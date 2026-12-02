@@ -119,9 +119,15 @@ export function runForwardRiskOptionsV7(input: {
   optionsData: ForwardRiskOptionsDataV7;
   startDate: string;
   endDate: string;
+  /** Optional score-only mode: the real next session DATE, never its prices. */
+  signalOnlyNextExecutionDate?: string;
 }): ForwardRiskOptionsV7Result {
   const coreBars = sortedBars(input.coreBars);
   const dates = coreBars.map(bar => isoDate(bar.timestamp));
+  const scoreOnly = input.signalOnlyNextExecutionDate !== undefined;
+  if (scoreOnly && (dates.at(-1) !== input.endDate || input.signalOnlyNextExecutionDate! <= input.endDate)) {
+    throw new Error('FORWARD_RISK_SCORE_ONLY_INVALID_CAUSAL_PREFIX');
+  }
   const coreCloses = coreBars.map(bar => bar.close);
   if (dates.length < MIN_CALIBRATION_SESSIONS + 80) return empty(input, ['Insufficient core history for V7 calibration.']);
 
@@ -130,7 +136,7 @@ export function runForwardRiskOptionsV7(input: {
   const vvix = align(input.optionsData.series.VVIX.points, dates);
 
   const raw: Array<{ index: number; date: string; executionDate: string; components: Record<string, number> }> = [];
-  for (let i = 20; i < dates.length - 1; i++) {
+  for (let i = 20; i < dates.length - (scoreOnly ? 0 : 1); i++) {
     const components: Record<string, number> = {
       vixLevel: vix[i] ?? Number.NaN,
       vixRise20: Math.max(0, delta(vix, i, 20)),
@@ -141,7 +147,7 @@ export function runForwardRiskOptionsV7(input: {
       vvixRise20: Math.max(0, delta(vvix, i, 20)),
       convexityDemandRatio: ratio(vvix[i], vix[i])
     };
-    raw.push({ index: i, date: dates[i], executionDate: dates[i + 1], components });
+    raw.push({ index: i, date: dates[i], executionDate: dates[i + 1] ?? input.signalOnlyNextExecutionDate!, components });
   }
 
   const componentNames = [
@@ -177,6 +183,13 @@ export function runForwardRiskOptionsV7(input: {
     signalScorePct: row.score * 100,
     components: row.normalized
   }));
+  if (scoreOnly) return {
+    ...empty(input, ['Score-only V8 context: outcome audits not evaluated.']),
+    status: points.length ? 'VALID' : 'INSUFFICIENT_DATA',
+    forecastsEvaluated: points.length,
+    signalForecasts: points.filter(point => point.signalScorePct >= SIGNAL_SCORE * 100).length,
+    points
+  };
   const byIndex = new Map(inWindow.map((row, idx) => [row.index, points[idx]] as const));
 
   const episodes = detectEpisodes(coreCloses)
