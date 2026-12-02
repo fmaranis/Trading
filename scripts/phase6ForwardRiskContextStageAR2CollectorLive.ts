@@ -17,6 +17,7 @@ import { PortfolioCandidateGate } from '../src/investment/decision/portfolioCand
 import {
   appendPhase6StageAR3Observations,
   markPhase6StageAR3Opened,
+  sha256Canonical,
   type Phase6StageAR3ProspectiveState,
   type Phase6StageAR3SignalObservation
 } from './phase6ForwardRiskContextStageAR3ProspectiveProtocol';
@@ -76,6 +77,7 @@ async function main() {
     return;
   }
 
+  if (!process.env.FRED_API_KEY?.trim()) throw new Error('FRED_API_KEY_REQUIRED');
   const nowIso = new Date().toISOString();
   let durable = await loadPhase6StageAR3DurableState(nowIso);
   let state = durable.state;
@@ -96,11 +98,11 @@ async function main() {
   let ownsServer = false;
   const healthUrl = 'http://127.0.0.1:3000/api/health';
   try {
-  if (!(await waitForHealth(healthUrl, 1500))) {
-    server = spawn('npm', ['run', 'dev'], { stdio: ['ignore', 'inherit', 'inherit'], shell: process.platform === 'win32', env: { ...process.env, DISABLE_HMR: 'true' } });
-    ownsServer = true;
-    if (!(await waitForHealth(healthUrl, 30_000))) throw new Error('PHASE6_STAGE_A_R3_LOCAL_SERVER_NOT_HEALTHY');
-  }
+    if (!(await waitForHealth(healthUrl, 1500))) {
+      server = spawn('npm', ['run', 'dev'], { stdio: ['ignore', 'inherit', 'inherit'], shell: process.platform === 'win32', env: { ...process.env, DISABLE_HMR: 'true' } });
+      ownsServer = true;
+      if (!(await waitForHealth(healthUrl, 30_000))) throw new Error('PHASE6_STAGE_A_R3_LOCAL_SERVER_NOT_HEALTHY');
+    }
 
     const registry = new MarketDataProviderRegistry();
     registry.register(new RealMarketDataProvider('http://127.0.0.1:3000/api/market-data/history'));
@@ -141,8 +143,15 @@ async function main() {
 
     const lastInformationDate = pendingSessions.at(-1)!.informationDate;
     const macro = await loadForwardRiskMacroDataV5VintageSafe(STAGE_A.sample.historyWarmupStartDate, lastInformationDate);
-    if (!macro.pointInTimeVintageSafe || macro.source !== 'FRED_API_ALFRED_REALTIME_PERIODS' ||
-        macro.failures.some(failure => !/^[A-Z0-9]+:PARTIAL_ALFRED_COVERAGE:/.test(failure))) {
+    // Only explicit ALFRED archival gaps entirely before the fresh window are accepted.
+    const historicalGap = (failure: string) => {
+      const match = failure.match(/^[A-Z0-9]+:PARTIAL_ALFRED_COVERAGE:(.+)$/);
+      return Boolean(match && match[1].split(',').every(window => {
+        const dates = window.match(/^(\d{4}-\d{2}-\d{2}):(\d{4}-\d{2}-\d{2})$/);
+        return dates && dates[2] < STAGE_A.sample.predictionStartDate;
+      }));
+    };
+    if (!macro.pointInTimeVintageSafe || macro.source !== 'FRED_API_ALFRED_REALTIME_PERIODS' || macro.failures.some(failure => !historicalGap(failure))) {
       throw new Error('PHASE6_STAGE_A_R3_MACRO_PROVIDER_FAILURE:' + macro.failures.join('|'));
     }
     const options = filterOptionsToDate(await loadForwardRiskOptionsDataV7(), lastInformationDate);
@@ -150,7 +159,8 @@ async function main() {
     let sessionsCollected = 0;
     for (const { informationDate, successorDate } of pendingSessions) {
       // The anchor scan is used as a calendar. No successor bar is passed to the scoring engines.
-      const coreBars = anchor.bars.filter(bar => isoDate(bar.timestamp) <= informationDate);
+      const coreBars = anchor.bars.filter(bar => isoDate(bar.timestamp) <= informationDate).sort((a,b) => a.timestamp.localeCompare(b.timestamp));
+      if (new Set(coreBars.map(bar => isoDate(bar.timestamp))).size !== coreBars.length) throw new Error('PHASE6_STAGE_A_R3_DUPLICATE_CORE_SESSION:' + informationDate);
       if (coreBars.length < STAGE_A.sample.minimumSignalCalibrationBarsBeforePredictionWindow || isoDate(coreBars.at(-1)?.timestamp ?? '') !== informationDate) {
         throw new Error('PHASE6_STAGE_A_R3_INVALID_CORE_PREFIX:' + informationDate);
       }
@@ -162,8 +172,9 @@ async function main() {
         macroData: macroPrefix, startDate: informationDate, endDate: informationDate,
         signalOnlyNextExecutionDate: successorDate
       });
+      const optionsPrefix = filterOptionsToDate(options, informationDate);
       const v7 = runForwardRiskOptionsV7({
-        coreBars, optionsData: filterOptionsToDate(options, informationDate),
+        coreBars, optionsData: optionsPrefix,
         startDate: informationDate, endDate: informationDate,
         signalOnlyNextExecutionDate: successorDate
       });
@@ -171,6 +182,7 @@ async function main() {
       const p7 = v7.points.find(point => point.informationDate === informationDate && point.executionDate === successorDate);
       if (!p5 || !p7 || v5.episodeAudits.length || v7.episodeAudits.length) throw new Error('PHASE6_STAGE_A_R3_EXACT_CAUSAL_POINT_UNAVAILABLE:' + informationDate);
       const context = resolveForwardRiskContextV1({ v5VulnerabilityScorePct: p5.vulnerabilityScorePct, v7OptionsScorePct: p7.signalScorePct });
+      const signalInputSha256 = sha256Canonical({informationDate, successorDate, coreBars, macroSeries:macroPrefix.series, optionsSeries:Object.values(optionsPrefix.series).map(series => ({id:series.id,points:series.points}))});
       const scan = await AssetUniverseScanner.scan(
         SAMPLE_CATALOG,
         STAGE_A.sample.historyWarmupStartDate,
@@ -185,7 +197,7 @@ async function main() {
         return {
           assetId: frozen.assetId,
           accepted: candidate?.status === 'ACCEPTED',
-          real: candidate?.response?.provenance?.sourceType === 'REAL',
+          real: candidate?.response?.provenance?.sourceType === 'REAL' && candidate.response.bars.every(bar => isoDate(bar.timestamp) <= informationDate),
           asOfDate: candidate?.asOfDate ?? null,
           gatePresent: gateById.has(frozen.assetId)
         };
@@ -198,6 +210,10 @@ async function main() {
         return {
           id: `${informationDate}:${frozen.assetId}`,
           informationDate,
+          executionDate: successorDate,
+          signalInputSha256,
+          candidateInputSha256: sha256Canonical({assetId:frozen.assetId,bars:candidate!.response!.bars,provider:candidate!.response!.provenance.provider ?? null}),
+          macroCoverageGaps: [...macro.failures],
           assetId: frozen.assetId,
           ticker: frozen.ticker,
           gateStatus: real && entry?.status === 'ELIGIBLE' ? 'ELIGIBLE' : 'REJECTED',
