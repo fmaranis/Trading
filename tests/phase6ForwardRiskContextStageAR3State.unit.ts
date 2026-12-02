@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { PHASE6_FORWARD_RISK_CONTEXT_STAGE_A_R3_PROTOCOL as R3 } from '../src/investment/decision/phase6ForwardRiskContextStageAR3Protocol';
+import { createEmptyPhase6StageAR3State, markPhase6StageAR3Opened, appendPhase6StageAR3Observations, verifyPhase6StageAR3State, type Phase6StageAR3SignalObservation } from '../scripts/phase6ForwardRiskContextStageAR3ProspectiveProtocol';
+
+const at='2026-12-09T12:00:00Z';
+const empty=createEmptyPhase6StageAR3State(at);
+assert.throws(()=>markPhase6StageAR3Opened(empty,'2026-12-02T00:00:00Z'),/OPEN_BEFORE_WINDOW/);
+const open=markPhase6StageAR3Opened(empty,at);
+type Draft=Omit<Phase6StageAR3SignalObservation,'previousObservationHashSha256'|'observationHashSha256'>;
+const rows: Draft[]=R3.sample.assets.map(asset=>({id:'2026-12-07:'+asset.assetId,informationDate:'2026-12-07',executionDate:'2026-12-08',signalInputSha256:'a'.repeat(64),candidateInputSha256:'b'.repeat(64),macroCoverageGaps:[],assetId:asset.assetId,ticker:asset.ticker,gateStatus:'ELIGIBLE',gateReason:'FIXTURE_ONLY',contextStatus:'AVAILABLE',v5VulnerabilityScorePct:82,v7OptionsScorePct:50,contextScorePct:82,highRiskContext:true,source:'V5',marketDataSourceType:'REAL',collectedAt:at}));
+const valid=appendPhase6StageAR3Observations(open,rows,at);
+assert.equal(valid.observationCount,10);
+assert.doesNotThrow(()=>verifyPhase6StageAR3State(valid));
+assert.equal(open.observationCount,0);
+assert.throws(()=>appendPhase6StageAR3Observations(open,rows.slice(1),at),/COMPLETE_SESSION/);
+assert.throws(()=>appendPhase6StageAR3Observations(valid,rows,at),/CHRONOLOGICAL/);
+assert.throws(()=>appendPhase6StageAR3Observations(open,[{...rows[0],marketDataSourceType:'UNAVAILABLE'},...rows.slice(1)],at),/INVALID_CONTEXT_OR_PROVENANCE/);
+assert.throws(()=>appendPhase6StageAR3Observations(open,[{...rows[0],source:'NONE'},...rows.slice(1)],at),/INVALID_CONTEXT_SOURCE/);
+assert.throws(()=>appendPhase6StageAR3Observations(open,[{...rows[0],signalInputSha256:'c'.repeat(64)},...rows.slice(1)],at),/INCONSISTENT_SESSION_CONTEXT/);
+assert.throws(()=>appendPhase6StageAR3Observations(open,[{...rows[0],executionDate:'2026-12-07'},...rows.slice(1)],at),/INVALID_CAUSAL_EVIDENCE/);
+assert.throws(()=>verifyPhase6StageAR3State({...valid,observations:valid.observations.map((row,i)=>i===0?{...row,gateReason:'tampered'}:row)}),/HASH_MISMATCH/);
+console.log('phase6ForwardRiskContextStageAR3State.unit: PASS (fixture only)');
