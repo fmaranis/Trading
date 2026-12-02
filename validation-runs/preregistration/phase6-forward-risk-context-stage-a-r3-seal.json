@@ -1,7 +1,7 @@
 {
   "version": "PHASE6_FORWARD_RISK_CONTEXT_STAGE_A_R3_SEAL_V1",
   "createdOn": "2026-12-02",
-  "methodologySourceHead": "7ef2bbf9fb1ea1ef76f70a818f6082db3c0ead39",
+  "methodologySourceHead": "5a42c1c75b2b293b39454a98cf7efc2edb687542",
   "sampleOpened": false,
   "marketOutcomesOpened": false,
   "productionDefault": "LEGACY",
@@ -77,15 +77,16 @@
     "src/investment/data/marketData/historicalMarketDataService.ts": "76eec06e4ea9ed3604492887c4e80c75f58f1887",
     "src/investment/data/marketData/registry.ts": "4edca2cac7a85b8be5f5e83c74bb4005c9f99f7c",
     "src/investment/data/marketData/providers/realMarketDataProvider.ts": "dc99dd4193f018f56aea91eb5ad772f37e44c44b",
-    "scripts/phase6ForwardRiskContextStageAR2CollectorLive.ts": "d70828e9cdb5f42b911f9d061f08d231be2d19db",
+    "scripts/phase6ForwardRiskContextStageAR2CollectorLive.ts": "ef94f01cfb7180c15d5b2d878267f74c8a1de337",
     "scripts/phase6ForwardRiskContextStageAR3ProspectiveProtocol.ts": "65cb1fb7fe4fc2de4510b43fb3003faf6d959c9e",
     "scripts/phase6ForwardRiskContextStageAR3StateStore.ts": "9c2367d5570ab5bd5078e05af921aac79cefc5a5",
-    "scripts/phase6ForwardRiskContextStageAR3Seal.ts": "11fd26c7201d2499eac478300d4504e5b3a896d9",
+    "scripts/phase6ForwardRiskContextStageAR3Seal.ts": "8f9d3777221e4384392347920aa290ebeb80e627",
     "scripts/forwardRiskCollectionIntegrity.ts": "4779e67af61ecd33195856904cfa2b0baae9ec87",
     "tests/forwardRiskCollectionIntegrity.unit.ts": "4ef17852a4556e712590ffc5e0ccb8ff8d8674c9",
     "tests/forwardRiskScoreOnly.unit.ts": "acd0215c5135086d92eeeedc25bbeded4da6f1f6",
     "tests/phase6ForwardRiskContextStageAR3State.unit.ts": "e95090f5af3f2fe2044a6ec4426f2ea785d8840c",
-    "tests/phase6ForwardRiskContextStageAR3Seal.unit.ts": "4794551c05df7f1038c1a209a13e95a0c62d5367"
+    "tests/phase6ForwardRiskContextStageAR3Seal.unit.ts": "4794551c05df7f1038c1a209a13e95a0c62d5367",
+    "src/investment/decision/phase6ForwardRiskContextStageAEvaluator.ts": "fc4dcaf9fe020e7c6a4ea585918ddc2d5ce43507"
   },
   "rules": [
     "New prospective sample, not a reseal of R2.",
@@ -96,5 +97,24 @@
     "R3 durable state fingerprints exact seal bytes; any post-opening changes invalidate the sample.",
     "No production changes or economic policy.",
     "Quick guards and tsc must pass before any collection."
-  ]
+  ],
+  "evaluationContract": {
+    "existingEvaluatorPath": "src/investment/decision/phase6ForwardRiskContextStageAEvaluator.ts",
+    "allFrozenRowsMatureBeforeOutcomeAccess": true,
+    "allFrozenRowsRequired": true,
+    "exactNextOpenAnd63RealSessions": true,
+    "strictAnchorCalendarCoverage": true,
+    "allCandidateBarsReal": true,
+    "economicPolicyAllowed": false,
+    "liveOutcomeAdapterWired": false,
+    "notes": "The future adapter must prove complete calendar and all ten rows per session, including rejected rows, and maturity of all frozen observations before loading the evaluation prices. It must use the recorded executionDate and the next open plus first 63 closes in the existing evaluator. No outcome access or economic policy during collection."
+  },
+  "preOpenTechnicalCorrection": {
+    "on": "2026-12-02",
+    "previousSealCommit": "e560f6d8ec2617badc99dea3591b40b0f8e9a263",
+    "r2DurableBlobPreserved": "3446da76a37a9d85626dc3795fb6a21091b43dd2",
+    "r3StateExists": false,
+    "marketOrOutcomesOpened": false,
+    "reason": "Freeze existing evaluator source and explicit all-row maturity contract; correct reporting of durable OPENED marker. No change to signal, gates, assets or window."
+  }
 }
