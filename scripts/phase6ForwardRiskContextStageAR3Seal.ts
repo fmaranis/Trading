@@ -21,5 +21,14 @@ export function verifyR3Seal(): void {
     const actual = createHash('sha1').update(Buffer.from('blob ' + bytes.length + '\0')).update(bytes).digest('hex');
     check(actual === sha, 'SEALED_FILE_CHANGED:' + file);
   }
+  const routes = fs.readFileSync('server/researchValidationRoutes.ts','utf8');
+  const start = routes.indexOf("id: 'phase6-forward-risk-context-stage-a-r2-readiness'");
+  const end = routes.indexOf("id: 'pead-earnings-source-audit-v1'", start);
+  const job = routes.slice(start,end);
+  check(start >= 0 && end > start && job.includes("visibility: 'CURRENT'") && job.includes("requiresGithubReplayToken: true") && job.includes("requiresFredApiKey: true"), 'EXISTING_JOB_WIRING');
+  const steps = ['tests/phase6ForwardRiskContextStageAR3Seal.unit.ts','tests/forwardRiskCollectionIntegrity.unit.ts','tests/forwardRiskScoreOnly.unit.ts','tests/phase6ForwardRiskContextStageAR3State.unit.ts','tests/coreArchitectureV1.unit.ts','tests/portfolioCandidateGate.unit.ts','tests/decisionArchitectureParity.unit.ts','tests/productSurfaceClosureV1.unit.ts',"'npm', args: ['run', 'lint']","'scripts/phase6ForwardRiskContextStageAR2CollectorLive.ts', '--r3'"];
+  let previous = -1;
+  for (const step of steps) { const i = job.indexOf(step); check(i > previous, 'JOB_STEP_ORDER:' + step); previous = i; }
+  check(!job.includes('phase6ForwardRiskContextStageAEvaluator'), 'OUTCOME_EVALUATOR_WIRED');
   console.log('PHASE6_STAGE_A_R3_SEAL_PASS', Object.keys(seal.manifestGitBlobSha1).length);
 }
