@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import { runForwardRiskVulnerabilityV5 } from '../src/investment/decision/forwardRiskVulnerabilityV5';
+import { runForwardRiskOptionsV7 } from '../src/investment/decision/forwardRiskOptionsV7';
+import { resolveForwardRiskContextV1 } from '../src/investment/decision/forwardRiskContextV1';
+import type { MultiAssetDataset } from '../src/investment/portfolioBacktesting/types';
+import type { ForwardRiskMacroDataV5 } from '../src/investment/decision/forwardRiskMacroDataV5';
+import type { ForwardRiskOptionsDataV7 } from '../src/investment/decision/forwardRiskOptionsDataV7';
+
+const days = Array.from({length: 1000}, (_, i) => new Date(Date.UTC(2022,0,1+i)).toISOString().slice(0,10));
+const bars = days.map((timestamp,i) => { const close = 100 + i/30 + 8*Math.sin(i/15); return {timestamp,open:close,high:close+1,low:close-1,close}; });
+const dataset = (end: number): MultiAssetDataset => ({timeframe:'1d',assets:[{assetId:'EUNL',ticker:'EUNL.DE',name:'SYNTHETIC TEST ONLY',bars:bars.slice(0,end),provenance:{sourceType:'SYNTHETIC',isReproducible:true}}]});
+const macro: ForwardRiskMacroDataV5 = {version:'FORWARD_RISK_MACRO_DATA_V5',source:'FRED_API_ALFRED_REALTIME_PERIODS',pointInTimeVintageSafe:true,startDate:days[0],endDate:days.at(-1)!,loaded:['T10Y2Y','T10Y3M','BAA10Y','WALCL'],failures:[],notes:['SYNTHETIC TEST FIXTURE ONLY'],series:[]};
+macro.series = macro.loaded.map((id,j) => ({id,frequency:id==='WALCL'?'WEEKLY':'DAILY',source:'FRED',observations:days.map((date,i)=>({date,value: j===3?100+i/20+Math.sin(i/8):1+Math.sin(i/(8+j))+i/3000}))}));
+const series = {} as ForwardRiskOptionsDataV7['series'];
+for (const [j,id] of (['VIX','VIX9D','VVIX'] as const).entries()) series[id] = {id,source:'CBOE_PUBLIC_HISTORICAL_CSV',url:'SYNTHETIC_TEST_ONLY',points:days.map((date,i)=>({date,value:15+j*7+Math.sin(i/(7+j))*4})),firstDate:days[0],lastDate:days.at(-1)!,fetchedAt:'SYNTHETIC_TEST_ONLY'};
+const options: ForwardRiskOptionsDataV7 = {version:'FORWARD_RISK_OPTIONS_DATA_V7',source:'CBOE_PUBLIC_HISTORICAL_CSV',series,failures:[],notes:['SYNTHETIC TEST FIXTURE ONLY']};
+for (const i of [800, 900, 950]) {
+  const date = days[i], next = days[i+1];
+  const old5 = runForwardRiskVulnerabilityV5({dataset:dataset(days.length),macroData:macro,startDate:date,endDate:date}).points[0];
+  const old7 = runForwardRiskOptionsV7({coreBars:bars,optionsData:options,startDate:date,endDate:date}).points[0];
+  const cutMacro = {...macro,endDate:date,series:macro.series.map(s=>({...s,observations:s.observations.filter(p=>p.date<=date)}))};
+  const cutSeries = {} as typeof series;
+  for (const id of ['VIX','VIX9D','VVIX'] as const) cutSeries[id]={...series[id],points:series[id].points.filter(p=>p.date<=date),lastDate:date};
+  const cutOptions = {...options,series:cutSeries};
+  const new5 = runForwardRiskVulnerabilityV5({dataset:dataset(i+1),macroData:cutMacro,startDate:date,endDate:date,signalOnlyNextExecutionDate:next});
+  const new7 = runForwardRiskOptionsV7({coreBars:bars.slice(0,i+1),optionsData:cutOptions,startDate:date,endDate:date,signalOnlyNextExecutionDate:next});
+  assert.ok(old5 && old7 && new5.points[0] && new7.points[0]);
+  assert.equal(new5.points[0].vulnerabilityScorePct,old5.vulnerabilityScorePct);
+  assert.equal(new7.points[0].signalScorePct,old7.signalScorePct);
+  assert.deepEqual(new5.points[0].components,old5.components);
+  assert.deepEqual(new7.points[0].components,old7.components);
+  assert.equal(new5.points[0].executionDate,next);
+  assert.equal(new7.points[0].executionDate,next);
+  assert.equal(new5.episodeAudits.length,0);
+  assert.equal(new7.episodeAudits.length,0);
+  assert.equal(new5.anticipationRatePct,null);
+  assert.equal(new7.anticipationRatePct,null);
+  assert.deepEqual(resolveForwardRiskContextV1({v5VulnerabilityScorePct:new5.points[0].vulnerabilityScorePct,v7OptionsScorePct:new7.points[0].signalScorePct}),resolveForwardRiskContextV1({v5VulnerabilityScorePct:old5.vulnerabilityScorePct,v7OptionsScorePct:old7.signalScorePct}));
+  assert.throws(()=>runForwardRiskOptionsV7({coreBars:bars,optionsData:options,startDate:date,endDate:date,signalOnlyNextExecutionDate:next}),/INVALID_CAUSAL_PREFIX/);
+}
+console.log('forwardRiskScoreOnly.unit: PASS (synthetic fixture only)');
