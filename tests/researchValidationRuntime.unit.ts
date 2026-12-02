@@ -66,7 +66,14 @@ for (const guard of [
 assert.match(quickBlock, /args: \['run', 'lint'\]/);
 assert.doesNotMatch(quickBlock, /scripts\/.*(?:Replay|Live)\.ts|Checkpoint prospectivo/, 'Quick closure cannot launch a long replay or live research');
 const currentVisibilityCount = (routes.match(/visibility: 'CURRENT'/g) ?? []).length;
-assert.equal(currentVisibilityCount, 1, 'Only the quick product regression check should be visible as CURRENT');
+assert.equal(currentVisibilityCount, 2, 'Only quick product regression and the existing V8 prospective collector should be CURRENT');
+const forwardR3Start = routes.indexOf("id: 'phase6-forward-risk-context-stage-a-r2-readiness'");
+const forwardR3End = routes.indexOf("id: 'pead-earnings-source-audit-v1'", forwardR3Start);
+const forwardR3Block = routes.slice(forwardR3Start,forwardR3End);
+assert.match(forwardR3Block, /visibility: 'CURRENT'/);
+assert.match(forwardR3Block, /requiresFredApiKey: true/);
+assert.match(forwardR3Block, /PHASE6_FORWARD_RISK_CONTEXT_STAGE_A_R3_COLLECTOR_RESULT/);
+assert.ok(forwardR3Block.indexOf("'npm', args: ['run', 'lint']") < forwardR3Block.indexOf("'scripts/phase6ForwardRiskContextStageAR2CollectorLive.ts', '--r3'"));
 const parkedVisibilityCount = (routes.match(/visibility: 'PARKED'/g) ?? []).length;
 assert.ok(parkedVisibilityCount >= 3, 'Parallel research lines should remain parked, not visible');
 assert.match(routes, /tests\/peadEarningsSourceAuditV1\.unit\.mjs/);
