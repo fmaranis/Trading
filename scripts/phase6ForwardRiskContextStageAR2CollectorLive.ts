@@ -1,34 +1,32 @@
 import { spawn } from 'node:child_process';
 import { anchorQueryEnd, assertCompleteResearchSession } from './forwardRiskCollectionIntegrity';
+import { verifyR3Seal } from './phase6ForwardRiskContextStageAR3Seal';
 import { HistoricalMarketDataService } from '../src/investment/data/marketData/historicalMarketDataService';
 import { MarketDataProviderRegistry } from '../src/investment/data/marketData/registry';
 import { RealMarketDataProvider } from '../src/investment/data/marketData/providers/realMarketDataProvider';
 import { AssetUniverseScanner } from '../src/investment/decision/assetUniverseScanner';
 import { EUR_ASSET_UNIVERSE, type AssetUniverseItem } from '../src/investment/decision/assetUniverse';
 import { historicalCashBenchmarkAnnualPct } from '../src/investment/decision/cashBenchmark';
-import { loadForwardRiskDiagnosticData } from '../src/investment/decision/forwardRiskDiagnosticData';
 import { resolveForwardRiskContextV1 } from '../src/investment/decision/forwardRiskContextV1';
 import { loadForwardRiskMacroDataV5VintageSafe } from '../src/investment/decision/forwardRiskMacroDataV5VintageSafe';
 import { loadForwardRiskOptionsDataV7, type ForwardRiskOptionsDataV7 } from '../src/investment/decision/forwardRiskOptionsDataV7';
 import { runForwardRiskOptionsV7 } from '../src/investment/decision/forwardRiskOptionsV7';
 import { runForwardRiskVulnerabilityV5 } from '../src/investment/decision/forwardRiskVulnerabilityV5';
-import { PHASE6_FORWARD_RISK_CONTEXT_STAGE_A_R2_PROTOCOL as STAGE_A } from '../src/investment/decision/phase6ForwardRiskContextStageAR2Protocol';
+import { PHASE6_FORWARD_RISK_CONTEXT_STAGE_A_R3_PROTOCOL as STAGE_A } from '../src/investment/decision/phase6ForwardRiskContextStageAR3Protocol';
 import { PortfolioCandidateGate } from '../src/investment/decision/portfolioCandidateGate';
 import {
-  appendPhase6StageAR2Observations,
-  markPhase6StageAR2Opened,
-  type Phase6StageAR2ProspectiveState,
-  type Phase6StageAR2SignalObservation
-} from './phase6ForwardRiskContextStageAR2ProspectiveProtocol';
-import { loadPhase6StageAR2DurableState, savePhase6StageAR2DurableState } from './phase6ForwardRiskContextStageAR2StateStore';
+  appendPhase6StageAR3Observations,
+  markPhase6StageAR3Opened,
+  type Phase6StageAR3ProspectiveState,
+  type Phase6StageAR3SignalObservation
+} from './phase6ForwardRiskContextStageAR3ProspectiveProtocol';
+import { loadPhase6StageAR3DurableState, savePhase6StageAR3DurableState } from './phase6ForwardRiskContextStageAR3StateStore';
 
 const MAX_CATCH_UP_SESSIONS_PER_RUN = 5;
-const SIGNAL_ANCHOR_IDS = new Set(['EUNL', 'VAGF', 'EUNA', 'IBCI', 'EUN6', 'DBX0AN', 'XEON', '4GLD', 'SGLD', 'AIGC', 'WCOA']);
 const SAMPLE_ASSET_IDS = new Set<string>(STAGE_A.sample.assets.map(row => row.assetId));
-const SIGNAL_CATALOG = EUR_ASSET_UNIVERSE.filter(asset => SIGNAL_ANCHOR_IDS.has(asset.assetId));
 const SAMPLE_CATALOG = EUR_ASSET_UNIVERSE.filter(asset => SAMPLE_ASSET_IDS.has(asset.assetId));
 
-type DraftObservation = Omit<Phase6StageAR2SignalObservation, 'previousObservationHashSha256' | 'observationHashSha256'>;
+type DraftObservation = Omit<Phase6StageAR3SignalObservation, 'previousObservationHashSha256' | 'observationHashSha256'>;
 
 function isoDate(value: string): string { return value.slice(0, 10); }
 function todayIso(): string { return new Date().toISOString().slice(0, 10); }
@@ -52,11 +50,11 @@ function filterOptionsToDate(data: ForwardRiskOptionsDataV7, endDate: string): F
   });
   return { ...data, series: Object.fromEntries(entries) as ForwardRiskOptionsDataV7['series'] };
 }
-function completedInformationSessions(anchorDates: string[], existingState: Phase6StageAR2ProspectiveState): Array<{ informationDate: string; successorDate: string }> {
+function completedInformationSessions(anchorDates: string[], existingState: Phase6StageAR3ProspectiveState): Array<{ informationDate: string; successorDate: string }> {
   const expectedPerDate = STAGE_A.sample.assets.length;
   const counts = new Map<string, number>();
   for (const row of existingState.observations) counts.set(row.informationDate, (counts.get(row.informationDate) ?? 0) + 1);
-  for (const [date, count] of counts) if (count !== expectedPerDate) throw new Error(`PHASE6_STAGE_A_R2_PARTIAL_DURABLE_SESSION:${date}:${count}`);
+  for (const [date, count] of counts) if (count !== expectedPerDate) throw new Error(`PHASE6_STAGE_A_R3_PARTIAL_DURABLE_SESSION:${date}:${count}`);
   const sessions: Array<{ informationDate: string; successorDate: string }> = [];
   for (let i = 0; i < anchorDates.length - 1; i++) {
     const informationDate = anchorDates[i];
@@ -69,11 +67,17 @@ function completedInformationSessions(anchorDates: string[], existingState: Phas
 }
 
 async function main() {
-  assertFrozenCatalog(SAMPLE_CATALOG, STAGE_A.sample.assets, 'PHASE6_STAGE_A_R2_SAMPLE');
-  if (!SIGNAL_CATALOG.some(row => row.assetId === 'EUNL')) throw new Error('PHASE6_STAGE_A_R2_EUNL_SIGNAL_ANCHOR_MISSING');
+  assertFrozenCatalog(SAMPLE_CATALOG, STAGE_A.sample.assets, 'PHASE6_STAGE_A_R3_SAMPLE');
+  if (!SAMPLE_CATALOG.some(row => row.assetId === 'EUNL')) throw new Error('PHASE6_STAGE_A_R3_EUNL_SIGNAL_ANCHOR_MISSING');
+  verifyR3Seal();
+  if (todayIso() < STAGE_A.sample.predictionStartDate) {
+    console.log('PHASE6_FORWARD_RISK_CONTEXT_STAGE_A_R3_COLLECTOR_RESULT');
+    console.log(JSON.stringify({version: STAGE_A.version, status:'WAITING_FOR_FROZEN_WINDOW', predictionStartDate: STAGE_A.sample.predictionStartDate, outcomeAccessed:false, productionDefault:'LEGACY'}));
+    return;
+  }
 
   const nowIso = new Date().toISOString();
-  let durable = await loadPhase6StageAR2DurableState(nowIso);
+  let durable = await loadPhase6StageAR3DurableState(nowIso);
   let state = durable.state;
   let remoteBlobSha = durable.remoteBlobSha;
 
@@ -82,28 +86,30 @@ async function main() {
   // opened/consumed and the missing session remains eligible only for the
   // deterministic post-freeze causal catch-up frozen in Stage A.
   if (state.sampleState === 'NOT_OPENED') {
-    state = markPhase6StageAR2Opened(state, nowIso);
-    const opened = await savePhase6StageAR2DurableState(state, remoteBlobSha);
+    state = markPhase6StageAR3Opened(state, nowIso);
+    const opened = await savePhase6StageAR3DurableState(state, remoteBlobSha);
     remoteBlobSha = opened.remoteBlobSha;
   }
-  if (state.sampleState !== 'OPENED_COLLECTING') throw new Error(`PHASE6_STAGE_A_R2_COLLECTION_NOT_OPEN:${state.sampleState}`);
+  if (state.sampleState !== 'OPENED_COLLECTING') throw new Error(`PHASE6_STAGE_A_R3_COLLECTION_NOT_OPEN:${state.sampleState}`);
 
   let server: ReturnType<typeof spawn> | null = null;
   let ownsServer = false;
   const healthUrl = 'http://127.0.0.1:3000/api/health';
+  try {
   if (!(await waitForHealth(healthUrl, 1500))) {
-    server = spawn('npm', ['run', 'dev'], { stdio: ['ignore', 'pipe', 'pipe'], shell: process.platform === 'win32', env: { ...process.env, DISABLE_HMR: 'true' } });
+    server = spawn('npm', ['run', 'dev'], { stdio: ['ignore', 'inherit', 'inherit'], shell: process.platform === 'win32', env: { ...process.env, DISABLE_HMR: 'true' } });
     ownsServer = true;
-    if (!(await waitForHealth(healthUrl, 30_000))) throw new Error('PHASE6_STAGE_A_R2_LOCAL_SERVER_NOT_HEALTHY');
+    if (!(await waitForHealth(healthUrl, 30_000))) throw new Error('PHASE6_STAGE_A_R3_LOCAL_SERVER_NOT_HEALTHY');
   }
 
-  try {
     const registry = new MarketDataProviderRegistry();
     registry.register(new RealMarketDataProvider('http://127.0.0.1:3000/api/market-data/history'));
     registry.setDefaultProvider('yahoo_finance');
     HistoricalMarketDataService.setRegistry(registry);
 
-    const marketEndDate = anchorQueryEnd(todayIso(), STAGE_A.sample.predictionEndDate);
+    // Only completed calendar days can supply the real successor date.
+    const completedDay = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+    const marketEndDate = anchorQueryEnd(completedDay, STAGE_A.sample.predictionEndDate);
     const anchorScan = await AssetUniverseScanner.scan(
       SAMPLE_CATALOG.filter(asset => asset.assetId === STAGE_A.observationContinuity.anchorAssetId),
       STAGE_A.sample.historyWarmupStartDate,
@@ -111,12 +117,13 @@ async function main() {
       { forceRefresh: false, concurrency: 1, maxSelected: 1, minimumBars: STAGE_A.sample.minimumCandidateHistoryBarsAtInformationDate, maxDataAgeDays: 7, currentOpenDiscovery: false }
     );
     const anchor = anchorScan.acceptedDataset.assets.find(row => row.assetId === STAGE_A.observationContinuity.anchorAssetId);
-    if (!anchor) throw new Error('PHASE6_STAGE_A_R2_REAL_ANCHOR_UNAVAILABLE');
-    const anchorDates = anchor.bars.map(bar => isoDate(bar.timestamp)).filter((date, index, all) => index === 0 || date !== all[index - 1]);
+    if (!anchor || anchor.provenance.sourceType !== 'REAL') throw new Error('PHASE6_STAGE_A_R3_REAL_ANCHOR_UNAVAILABLE');
+    const anchorDates = [...new Set(anchor.bars.map(bar => isoDate(bar.timestamp)).filter(date => date <= marketEndDate))].sort();
+    for (const date of new Set(state.observations.map(row => row.informationDate))) if (!anchorDates.includes(date)) throw new Error('PHASE6_STAGE_A_R3_ANCHOR_HISTORY_CHANGED:' + date);
     const pendingSessions = completedInformationSessions(anchorDates, state);
 
     if (!pendingSessions.length) {
-      console.log('PHASE6_FORWARD_RISK_CONTEXT_STAGE_A_R2_COLLECTOR_RESULT');
+      console.log('PHASE6_FORWARD_RISK_CONTEXT_STAGE_A_R3_COLLECTOR_RESULT');
       console.log(JSON.stringify({
         version: STAGE_A.version,
         status: 'NO_MATURE_INFORMATION_SESSION_TO_COLLECT',
@@ -133,44 +140,37 @@ async function main() {
     }
 
     const lastInformationDate = pendingSessions.at(-1)!.informationDate;
-    const signalMaterializationEndDate = pendingSessions.at(-1)!.successorDate;
-    const signalScan = await AssetUniverseScanner.scan(
-      SIGNAL_CATALOG,
-      STAGE_A.sample.historyWarmupStartDate,
-      signalMaterializationEndDate,
-      { forceRefresh: false, concurrency: 3, maxSelected: 10, minimumBars: 252, maxDataAgeDays: 7, currentOpenDiscovery: false }
-    );
-    const signalCore = signalScan.acceptedDataset.assets.find(row => row.assetId === 'EUNL');
-    if (!signalCore) throw new Error('PHASE6_STAGE_A_R2_SIGNAL_EUNL_UNAVAILABLE');
-    const diagnostic = await loadForwardRiskDiagnosticData(STAGE_A.sample.historyWarmupStartDate, lastInformationDate);
     const macro = await loadForwardRiskMacroDataV5VintageSafe(STAGE_A.sample.historyWarmupStartDate, lastInformationDate);
-    if (!macro.pointInTimeVintageSafe) throw new Error('PHASE6_STAGE_A_R2_V5_NOT_VINTAGE_SAFE');
-    const options = filterOptionsToDate(await loadForwardRiskOptionsDataV7(), lastInformationDate);
-    const v5 = runForwardRiskVulnerabilityV5({
-      dataset: signalScan.acceptedDataset,
-      diagnosticDataset: diagnostic.dataset,
-      macroData: macro,
-      startDate: STAGE_A.sample.predictionStartDate,
-      endDate: lastInformationDate
-    });
-    const v7 = runForwardRiskOptionsV7({
-      coreBars: signalCore.bars,
-      optionsData: options,
-      startDate: STAGE_A.sample.predictionStartDate,
-      endDate: lastInformationDate
-    });
-    const v5ByDate = new Map(v5.points.map(point => [point.informationDate, point.vulnerabilityScorePct] as const));
-    const v7ByDate = new Map(v7.points.map(point => [point.informationDate, point.signalScorePct] as const));
-    for (const { informationDate } of pendingSessions) {
-      if (!v5ByDate.has(informationDate)) throw new Error(`PHASE6_STAGE_A_R2_V5_POINT_NOT_MATERIALIZED:${informationDate}`);
-      if (!v7ByDate.has(informationDate)) throw new Error(`PHASE6_STAGE_A_R2_V7_POINT_NOT_MATERIALIZED:${informationDate}`);
+    if (!macro.pointInTimeVintageSafe || macro.source !== 'FRED_API_ALFRED_REALTIME_PERIODS' ||
+        macro.failures.some(failure => !/^[A-Z0-9]+:PARTIAL_ALFRED_COVERAGE:/.test(failure))) {
+      throw new Error('PHASE6_STAGE_A_R3_MACRO_PROVIDER_FAILURE:' + macro.failures.join('|'));
     }
-
+    const options = filterOptionsToDate(await loadForwardRiskOptionsDataV7(), lastInformationDate);
+    if (options.source !== 'CBOE_PUBLIC_HISTORICAL_CSV' || options.failures.length) throw new Error('PHASE6_STAGE_A_R3_OPTIONS_PROVIDER_FAILURE');
     let sessionsCollected = 0;
-    for (const { informationDate } of pendingSessions) {
-      const v5Score = v5ByDate.get(informationDate) ?? null;
-      const v7Score = v7ByDate.get(informationDate) ?? null;
-      const context = resolveForwardRiskContextV1({ v5VulnerabilityScorePct: v5Score, v7OptionsScorePct: v7Score });
+    for (const { informationDate, successorDate } of pendingSessions) {
+      // The anchor scan is used as a calendar. No successor bar is passed to the scoring engines.
+      const coreBars = anchor.bars.filter(bar => isoDate(bar.timestamp) <= informationDate);
+      if (coreBars.length < STAGE_A.sample.minimumSignalCalibrationBarsBeforePredictionWindow || isoDate(coreBars.at(-1)?.timestamp ?? '') !== informationDate) {
+        throw new Error('PHASE6_STAGE_A_R3_INVALID_CORE_PREFIX:' + informationDate);
+      }
+      const macroPrefix = { ...macro, endDate: informationDate, series: macro.series.map(series => ({
+        ...series, observations: series.observations.filter(row => row.date <= informationDate)
+      })) };
+      const v5 = runForwardRiskVulnerabilityV5({
+        dataset: { timeframe: '1d', assets: [{ ...anchor, bars: coreBars }] },
+        macroData: macroPrefix, startDate: informationDate, endDate: informationDate,
+        signalOnlyNextExecutionDate: successorDate
+      });
+      const v7 = runForwardRiskOptionsV7({
+        coreBars, optionsData: filterOptionsToDate(options, informationDate),
+        startDate: informationDate, endDate: informationDate,
+        signalOnlyNextExecutionDate: successorDate
+      });
+      const p5 = v5.points.find(point => point.informationDate === informationDate && point.executionDate === successorDate);
+      const p7 = v7.points.find(point => point.informationDate === informationDate && point.executionDate === successorDate);
+      if (!p5 || !p7 || v5.episodeAudits.length || v7.episodeAudits.length) throw new Error('PHASE6_STAGE_A_R3_EXACT_CAUSAL_POINT_UNAVAILABLE:' + informationDate);
+      const context = resolveForwardRiskContextV1({ v5VulnerabilityScorePct: p5.vulnerabilityScorePct, v7OptionsScorePct: p7.signalScorePct });
       const scan = await AssetUniverseScanner.scan(
         SAMPLE_CATALOG,
         STAGE_A.sample.historyWarmupStartDate,
@@ -212,14 +212,14 @@ async function main() {
           collectedAt
         };
       });
-      state = appendPhase6StageAR2Observations(state, rows, collectedAt);
-      const saved = await savePhase6StageAR2DurableState(state, remoteBlobSha);
+      state = appendPhase6StageAR3Observations(state, rows, collectedAt);
+      const saved = await savePhase6StageAR3DurableState(state, remoteBlobSha);
       remoteBlobSha = saved.remoteBlobSha;
       durable = { ...durable, state, existed: true, remoteBlobSha, persistence: saved.persistence };
       sessionsCollected++;
     }
 
-    console.log('PHASE6_FORWARD_RISK_CONTEXT_STAGE_A_R2_COLLECTOR_RESULT');
+    console.log('PHASE6_FORWARD_RISK_CONTEXT_STAGE_A_R3_COLLECTOR_RESULT');
     console.log(JSON.stringify({
       version: STAGE_A.version,
       status: 'PROSPECTIVE_SIGNAL_COLLECTION_UPDATED',
@@ -235,6 +235,8 @@ async function main() {
       outcomeAccessed: false,
       deterministicPostFreezeCausalCatchUp: true,
       successorSessionUsedOnlyForSignalMaterialization: true,
+      successorPricesPassedToScores: false,
+      scoreOnlyWithoutOutcomeAudit: true,
       persistence: durable.persistence
     }, null, 2));
   } finally {
@@ -242,10 +244,11 @@ async function main() {
   }
 }
 
-// R2 was opened under an immutable seal. This corrected implementation is
-// NOT authorized to append to R2. A fresh prospective protocol and seal must
-// explicitly authorize a successor before any live invocation is enabled.
-(async () => { void main; throw new Error('PHASE6_R2_ARCHIVED_REPAIR_REQUIRES_FRESH_SEAL'); })().catch(error => {
-  console.error('PHASE6_FORWARD_RISK_CONTEXT_STAGE_A_R2_COLLECTOR_FATAL', error);
+// Legacy filename retained to reuse the existing validation job; R2 cannot be written here.
+(async () => {
+  if (!process.argv.includes('--r3')) throw new Error('PHASE6_R2_ARCHIVED_USE_R3_JOB');
+  await main();
+})().catch(error => {
+  console.error('PHASE6_FORWARD_RISK_CONTEXT_STAGE_A_R3_COLLECTOR_FATAL', error);
   process.exit(1);
 });
