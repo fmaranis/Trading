@@ -40,6 +40,7 @@ interface JobDefinition {
   visibility: JobVisibility;
   historyLabel?: string;
   requiresGithubReplayToken?: boolean;
+  requiresFredApiKey?: boolean;
   requiresEodhdApiKey?: boolean;
   requiresSecEdgarUserAgent?: boolean;
   requiresTimesFmRunner?: boolean;
@@ -291,20 +292,23 @@ const JOBS: JobDefinition[] = [
   },
   {
     id: 'phase6-forward-risk-context-stage-a-r2-readiness',
-    name: 'Fase 6 · Forward Risk V8 como contexto · R2 collector',
-    description: 'Stage A R2 fresh desde 2026-09-21. Ejecuta seal/readiness, arquitectura, PortfolioCandidateGate, paridad, superficie y TypeScript; sólo si todo pasa abre/continúa la muestra R2, persiste OPENED_COLLECTING antes del primer acceso a mercado y registra señal/contexto REAL causal. La sesión sucesora sólo materializa executionDate; no lee outcomes de 63 sesiones, no ejecuta órdenes y producción permanece LEGACY.',
-    marker: 'PHASE6_FORWARD_RISK_CONTEXT_STAGE_A_R2_COLLECTOR_RESULT',
-    visibility: 'PARKED',
+    name: 'Fase 6 · Forward Risk V8 como contexto · R3',
+    description: 'Continuación técnica del mismo collector. R2 archivada. R3 congelada del 2026-12-07 al 2027-06-16: mismo V8, activos y gates, señal únicamente, sin outcomes ni órdenes. Ejecuta sello, paridad causal, integridad, estado, arquitectura y TypeScript antes de recopilar hasta cinco sesiones REAL pendientes. Si aún no empieza la ventana, sólo comprueba preparación. Producción LEGACY.',
+    marker: 'PHASE6_FORWARD_RISK_CONTEXT_STAGE_A_R3_COLLECTOR_RESULT',
+    visibility: 'CURRENT',
     requiresGithubReplayToken: true,
+    requiresFredApiKey: true,
     steps: [
-      { label: 'Guard seal R2 Fase 6', command: 'npx', args: ['tsx', 'tests/phase6ForwardRiskContextStageAR2Seal.unit.ts'] },
-      { label: 'Guard R2 Fase 6', command: 'npx', args: ['tsx', 'tests/phase6ForwardRiskContextStageAR2.unit.ts'] },
+      { label: 'Guard seal R3 Fase 6', command: 'npx', args: ['tsx', 'tests/phase6ForwardRiskContextStageAR3Seal.unit.ts'] },
+      { label: 'Guard integridad de sesión', command: 'npx', args: ['tsx', 'tests/forwardRiskCollectionIntegrity.unit.ts'] },
+      { label: 'Guard paridad causal V5/V7', command: 'npx', args: ['tsx', 'tests/forwardRiskScoreOnly.unit.ts'] },
+      { label: 'Guard estado durable R3', command: 'npx', args: ['tsx', 'tests/phase6ForwardRiskContextStageAR3State.unit.ts'] },
       { label: 'Guard arquitectura core', command: 'npx', args: ['tsx', 'tests/coreArchitectureV1.unit.ts'] },
       { label: 'Guard PortfolioCandidateGate', command: 'npx', args: ['tsx', 'tests/portfolioCandidateGate.unit.ts'] },
       { label: 'Guard paridad replay/producto', command: 'npx', args: ['tsx', 'tests/decisionArchitectureParity.unit.ts'] },
       { label: 'Guard superficie productiva', command: 'npx', args: ['tsx', 'tests/productSurfaceClosureV1.unit.ts'] },
       { label: 'TypeScript', command: 'npm', args: ['run', 'lint'] },
-      { label: 'Collector prospectivo REAL R2', command: 'npx', args: ['tsx', 'scripts/phase6ForwardRiskContextStageAR2CollectorLive.ts'] }
+      { label: 'Collector prospectivo REAL R3', command: 'npx', args: ['tsx', 'scripts/phase6ForwardRiskContextStageAR2CollectorLive.ts', '--r3'] }
     ]
   },
   {
@@ -787,6 +791,7 @@ function prerequisiteError(job: JobDefinition): string | null {
     if (job.id === 'quality-allocation-dynamic-future-forward-v1') return 'QUALITY_FF_DURABLE_GITHUB_TOKEN_REQUIRED';
     return 'DURABLE_GITHUB_TOKEN_REQUIRED';
   }
+  if (job.requiresFredApiKey && !process.env.FRED_API_KEY?.trim()) return 'FRED_API_KEY_REQUIRED';
   if (job.requiresEodhdApiKey && !process.env.EODHD_API_KEY?.trim()) return 'EODHD_API_KEY_REQUIRED';
   if (job.requiresSecEdgarUserAgent) {
     const secUa = process.env.SEC_EDGAR_USER_AGENT?.trim() ?? '';
