@@ -91,6 +91,7 @@ async function main() {
     state = markPhase6StageAR3Opened(state, nowIso);
     const opened = await savePhase6StageAR3DurableState(state, remoteBlobSha);
     remoteBlobSha = opened.remoteBlobSha;
+    durable = { ...durable, state, existed: true, remoteBlobSha, persistence: opened.persistence };
   }
   if (state.sampleState !== 'OPENED_COLLECTING') throw new Error(`PHASE6_STAGE_A_R3_COLLECTION_NOT_OPEN:${state.sampleState}`);
 
