@@ -37,6 +37,7 @@ export const PHASE6_FORWARD_RISK_CONTEXT_STAGE_A_R3_PROTOCOL = {
   },
   interpretation: {
     ...R2.interpretation,
+    r2IsFreshForSignalValidationOnly: false,
     r2CannotPromote: true,
     r3IsFreshForSignalValidationOnly: true
   }
