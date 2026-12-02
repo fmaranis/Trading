@@ -37,6 +37,7 @@ function syncTarget() {
   const branch = String(process.env.GITHUB_REPLAY_SYNC_BRANCH || DEFAULT_BRANCH).trim();
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository)) throw new Error('PHASE6_STAGE_A_R3_INVALID_DURABLE_REPOSITORY');
   if (!branch || branch.includes('..') || branch.startsWith('/') || branch.endsWith('/')) throw new Error('PHASE6_STAGE_A_R3_INVALID_DURABLE_BRANCH');
+  if (repository !== DEFAULT_REPOSITORY || branch !== DEFAULT_BRANCH) throw new Error('PHASE6_STAGE_A_R3_DURABLE_TARGET_NOT_CANONICAL');
   return { repository, branch, path: REMOTE_PATH };
 }
 
