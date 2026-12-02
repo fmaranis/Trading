@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { anchorQueryEnd, assertCompleteResearchSession } from './forwardRiskCollectionIntegrity';
 import { HistoricalMarketDataService } from '../src/investment/data/marketData/historicalMarketDataService';
 import { MarketDataProviderRegistry } from '../src/investment/data/marketData/registry';
 import { RealMarketDataProvider } from '../src/investment/data/marketData/providers/realMarketDataProvider';
@@ -102,7 +103,7 @@ async function main() {
     registry.setDefaultProvider('yahoo_finance');
     HistoricalMarketDataService.setRegistry(registry);
 
-    const marketEndDate = todayIso() < STAGE_A.sample.predictionEndDate ? todayIso() : STAGE_A.sample.predictionEndDate;
+    const marketEndDate = anchorQueryEnd(todayIso(), STAGE_A.sample.predictionEndDate);
     const anchorScan = await AssetUniverseScanner.scan(
       SAMPLE_CATALOG.filter(asset => asset.assetId === STAGE_A.observationContinuity.anchorAssetId),
       STAGE_A.sample.historyWarmupStartDate,
@@ -179,6 +180,16 @@ async function main() {
       const gate = PortfolioCandidateGate.apply(scan, historicalCashBenchmarkAnnualPct(informationDate), 10, 'LEGACY');
       const candidateById = new Map(scan.candidates.map(candidate => [candidate.asset.assetId, candidate] as const));
       const gateById = new Map(gate.entries.map(entry => [entry.assetId, entry] as const));
+      assertCompleteResearchSession(informationDate, STAGE_A.sample.assets.map(row => row.assetId), context.status === 'AVAILABLE', STAGE_A.sample.assets.map(frozen => {
+        const candidate = candidateById.get(frozen.assetId);
+        return {
+          assetId: frozen.assetId,
+          accepted: candidate?.status === 'ACCEPTED',
+          real: candidate?.response?.provenance?.sourceType === 'REAL',
+          asOfDate: candidate?.asOfDate ?? null,
+          gatePresent: gateById.has(frozen.assetId)
+        };
+      }));
       const collectedAt = new Date().toISOString();
       const rows: DraftObservation[] = STAGE_A.sample.assets.map(frozen => {
         const candidate = candidateById.get(frozen.assetId);
@@ -231,7 +242,10 @@ async function main() {
   }
 }
 
-main().catch(error => {
+// R2 was opened under an immutable seal. This corrected implementation is
+// NOT authorized to append to R2. A fresh prospective protocol and seal must
+// explicitly authorize a successor before any live invocation is enabled.
+(async () => { void main; throw new Error('PHASE6_R2_ARCHIVED_REPAIR_REQUIRES_FRESH_SEAL'); })().catch(error => {
   console.error('PHASE6_FORWARD_RISK_CONTEXT_STAGE_A_R2_COLLECTOR_FATAL', error);
   process.exit(1);
 });
