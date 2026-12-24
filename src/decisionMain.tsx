@@ -33,7 +33,7 @@ function DecisionApp() {
           </section>
           <section hidden={view !== 'VALIDATION'} aria-label="Investigación y validación">
             <ResearchValidationCenter />
-            <a href="/portfolio.html" className="mt-4 inline-block text-xs text-slate-400 underline">Laboratorio cuantitativo separado</a>
+            <a href="/portfolio.html" className="mt-4 inline-block text-xs text-slate-400 underline">Laboratorio experimental de asignación (no simula Custodia)</a>
           </section>
         </main>
         <footer className="mx-auto max-w-7xl px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-2 text-center text-[11px] text-slate-600">
