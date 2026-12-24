@@ -48,8 +48,8 @@ check('purchase registration consumes the same execution plan', registrationCode
 check('execution detail consumes the same plan without rebuilding candidate gate', executionCode.includes('executionPlan: PortfolioExecutionPlan') && !executionCode.includes('evaluatePortfolioDecision(') && !executionCode.includes('PortfolioCandidateGate.apply'));
 check('dashboard builds the execution plan once from the canonical decision', dashboard.includes('buildPortfolioExecutionPlan({') && dashboard.includes('portfolioDecision,') && dashboard.includes('applyTaxAwareExecutionOverlay({'));
 check('canonical portfolio wrapper starts from PortfolioDecisionEngine', core.includes('PortfolioDecisionEngine.evaluate(normalizedInput)'));
-check('canonical portfolio wrapper applies CORE_GATE_V1', core.includes('applyCoreGateV1(normalizedInput, baseline)'));
-check('canonical portfolio wrapper applies CORE_ARCHITECTURE_V1', core.includes('applyCoreArchitectureV1(normalizedInput, gated)'));
+check('canonical portfolio wrapper applies CORE_GATE_V1', core.includes('applyCoreGateV1(normalizedInput, baseline, audit?.gateCounters)'));
+check('canonical portfolio wrapper applies CORE_ARCHITECTURE_V1', core.includes('applyCoreArchitectureV1(normalizedInput, gated, audit?.architectureCounters)'));
 check('product surface does not fabricate one euro of deployable cash', interactive.includes('return Math.max(0,') && !interactive.includes('return Math.max(1, (p.stagedCapitalPlan'));
 
 console.log(`Canonical product decision surface: ${passed}/20 invariants passed.`);
