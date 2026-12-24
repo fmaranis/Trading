@@ -199,6 +199,7 @@ for (const riskProfile of ['LOW', 'MEDIUM', 'HIGH'] as const) {
     const replayInput = structuredClone(fixture);
     const replayBaseline = PortfolioDecisionEngine.evaluate(replayInput);
     const replayGate = applyCoreGateV1(replayInput, replayBaseline);
+    const expectedGatedSnapshot = structuredClone(replayGate);
     const replayDecision = applyCoreArchitectureV1(replayInput, replayGate);
     const liveDecision = evaluatePortfolioDecision(structuredClone(fixture));
     assert.deepEqual(liveDecision, replayDecision, `live/replay policy parity: ${riskProfile}/${cashEur}`);
@@ -209,7 +210,7 @@ for (const riskProfile of ['LOW', 'MEDIUM', 'HIGH'] as const) {
       gateCounters, architectureCounters,
       onGated: (_input, gated) => {
         observed++;
-        assert.deepEqual(gated, replayGate);
+        assert.deepEqual(gated, expectedGatedSnapshot);
       }
     });
     assert.equal(observed, 1);
