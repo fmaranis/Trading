@@ -141,8 +141,9 @@ requireText(alertAutomation, 'if (events.length > 0)', 'ALERTS_MUST_ONLY_NOTIFY_
 requireText(alertAutomation, 'const deliveredEvents = notificationSent ? events : [];', 'FAILED_WEBHOOK_MUST_NOT_MARK_EVENT_DELIVERED');
 requireText(alertAutomation, 'lastNotifiedActionableLevels: nextNotifiedLevels(', 'ALERT_DEDUPE_STATE_MUST_TRACK_DELIVERED_EVENTS');
 
-console.log('DECISION_ARCHITECTURE_PARITY_PASS');
+
 // Research evaluation must be scoped to a single replay, never replace the shared engine.
 forbidText(replayRotation, 'PortfolioDecisionEngine.evaluate =', 'REPLAY_MUST_NOT_MUTATE_SHARED_ENGINE');
 requireText(replayRotation, 'DynamicHistoricalReplayEngine.run(input, researchEvaluate)', 'REPLAY_MUST_PASS_SCOPED_EVALUATOR');
 requireText(replayCore, 'researchEvaluate ?? PortfolioDecisionEngine.evaluate.bind(PortfolioDecisionEngine)', 'REPLAY_DEFAULT_MUST_USE_SHARED_ENGINE');
+console.log('DECISION_ARCHITECTURE_PARITY_PASS');
