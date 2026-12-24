@@ -488,6 +488,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
   const [summary, setSummary] = useState<ReplaySummary | null>(null);
   const [positions, setPositions] = useState<PositionSummary[]>([]);
   const [autoRunning, setAutoRunning] = useState(false);
+  const [verifyEconomicParity, setVerifyEconomicParity] = useState(false);
   const [showAllSignals, setShowAllSignals] = useState(false);
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
 
@@ -565,7 +566,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
     if (!workerRef.current) return;
     setError(null); setStatus('RUNNING');
     setMessage(`Calculando tramo hasta ${endDate}. La interfaz permanece separada del cálculo.`);
-    workerRef.current.postMessage({ type: 'RUN', endDate });
+    workerRef.current.postMessage({ type: 'RUN', endDate, verifyEconomicParity: verifyEconomicParity && endDate === chunkEndsRef.current[chunkEndsRef.current.length - 1] });
   };
   const scheduleNextAuto = () => {
     if (!autoRunningRef.current) return;
@@ -727,7 +728,11 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
           const sourceLabel = scenario.source === 'ZERO' ? 'desde cero' : scenario.source === 'CURRENT_PORTFOLIO' ? 'cartera actual' : 'cartera manual';
           const simulationLabel = scenario.simulationMode === 'CUSTODIA_ENGINE' ? 'Motor Custodia' : 'Mantener cartera';
           setMessage(alreadyDone ? `La sesión ya contiene ${ends.length}/${ends.length} checkpoints.` : checkpointsRef.current.length ? `Reanudado: ${checkpointsRef.current.length}/${ends.length} checkpoints · ${pathRef.current.length} sesiones visibles.` : `Preparado: ${ends.length} checkpoints · ${sourceLabel} · ${simulationLabel} · cash ${cashLabel}.`);
-        } else if (response.type === 'RESULT') finishWorkerResult(response.requestedEndDate, response.result);
+        } else if (response.type === 'RESULT') {
+          finishWorkerResult(response.requestedEndDate, response.result);
+          const parity = response.result.notes.find(note => note.startsWith('ECONOMIC_PARITY_PASS:'));
+          if (parity) setMessage(parity);
+        }
         else if (response.type === 'ERROR') { setError(`El tramo ${response.requestedEndDate ?? ''} no pudo completarse: ${response.error}`); setStatus('READY'); setAutoRunning(false); autoRunningRef.current = false; }
       };
       worker.onerror = event => { setError(`El proceso aislado falló: ${event.message || 'WORKER_ERROR'}.`); setStatus('IDLE'); setAutoRunning(false); autoRunningRef.current = false; };
@@ -798,6 +803,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
     <div className="mt-2 text-[9px] font-bold text-violet-300">ESCENARIO: {scenarioLabel}</div>
 
     <div className="mt-3 flex flex-wrap gap-2">
+      <label className="flex items-center gap-2 text-xs text-slate-400"><input type="checkbox" checked={verifyEconomicParity} disabled={controlsLocked || scenario.simulationMode === 'HOLD_ONLY'} onChange={e => setVerifyEconomicParity(e.target.checked)}/>Verificar equivalencia económica (solo último tramo; cálculo adicional)</label>
       {status === 'IDLE' && <button type="button" onClick={() => void prepare()} className="flex min-h-11 items-center gap-2 rounded-xl border border-fuchsia-500/30 bg-fuchsia-500/10 px-4 py-2 text-xs font-bold text-fuchsia-100"><PlayCircle className="h-4 w-4"/>Preparar / reanudar</button>}
       {status === 'LOADING_DATA' && <button disabled className="flex min-h-11 items-center gap-2 rounded-xl border border-fuchsia-500/20 px-4 py-2 text-xs text-fuchsia-200 opacity-70"><Loader2 className="h-4 w-4 animate-spin"/>Cargando histórico REAL…</button>}
       {status === 'READY' && runMode === 'MANUAL' && <button type="button" onClick={runNextChunk} className="flex min-h-11 items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-bold text-emerald-100"><PlayCircle className="h-4 w-4"/>Ejecutar siguiente tramo</button>}
