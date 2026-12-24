@@ -159,7 +159,7 @@ function structuralCoreBenchmark(input: DynamicHistoricalReplayInput, result: Co
  * benchmark never feeds the trading decisions, so it cannot introduce look-ahead.
  */
 export class DynamicHistoricalReplayEngine {
-  static run(input: DynamicHistoricalReplayInput): DynamicHistoricalReplayResult {
+  static run(input: DynamicHistoricalReplayInput, researchEvaluate?: Parameters<typeof DynamicHistoricalReplayCoreEngine.run>[1]): DynamicHistoricalReplayResult {
     const cashBenchmarkMode: CashBenchmarkMode = input.cashBenchmarkMode ?? DEFAULT_REPLAY_CASH_BENCHMARK_MODE;
     const fixedAnnualPct = Number.isFinite(input.cashBenchmarkAnnualPct) ? Math.max(0, Number(input.cashBenchmarkAnnualPct)) : 2.5;
 
@@ -176,7 +176,7 @@ export class DynamicHistoricalReplayEngine {
       coreResult = DynamicHistoricalReplayCoreEngine.run({
         ...input,
         cashBenchmarkAnnualPct: fixedAnnualPct
-      });
+      }, researchEvaluate);
       engineSnapshot = activeReplayCashContextSnapshot();
     } finally {
       const closed = endReplayCashContext();
