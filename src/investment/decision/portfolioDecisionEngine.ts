@@ -179,14 +179,14 @@ export function buildH2CurrentScanIdentity(scan: AssetUniverseScanResult) {
     lastClose: row.lastClose,
     score: row.score,
     rejectionReason: row.reason ?? null,
-    sourceType: row.response?.provenance.sourceType ?? 'UNKNOWN',
-    provider: row.response?.provenance.provider ?? null,
-    datasetFingerprint: row.response?.provenance.datasetFingerprint ?? null,
-    fetchedAt: row.response?.provenance.fetchedAt ?? null,
+    sourceType: row.response?.provenance?.sourceType ?? 'UNKNOWN',
+    provider: row.response?.provenance?.provider ?? null,
+    datasetFingerprint: row.response?.provenance?.datasetFingerprint ?? null,
+    fetchedAt: row.response?.provenance?.fetchedAt ?? null,
     quoteCurrency: row.asset.currency,
-    analysisCurrency: row.response?.metadata.currency ?? null,
-    fxDatasetFingerprint: row.response?.metadata.fxDatasetFingerprint ?? null,
-    fxObservationDate: row.response?.metadata.fxObservationDate ?? null
+    analysisCurrency: row.response?.metadata?.currency ?? null,
+    fxDatasetFingerprint: row.response?.metadata?.fxDatasetFingerprint ?? null,
+    fxObservationDate: row.response?.metadata?.fxObservationDate ?? null
   })).sort((a, b) => a.assetId.localeCompare(b.assetId) || a.ticker.localeCompare(b.ticker));
   const selectedAssetIds = scan.selected.map(row => row.asset.assetId);
   const discovery = scan.currentOpenDiscovery ?? null;
@@ -216,7 +216,7 @@ export function buildH2CurrentScanIdentity(scan: AssetUniverseScanResult) {
       assetId: row.asset.assetId,
       ticker: row.asset.ticker,
       quoteCurrency: 'USD' as const,
-      analysisCurrency: row.response?.metadata.currency ?? null,
+      analysisCurrency: row.response?.metadata?.currency ?? null,
       status: row.status,
       rejectedReason: row.reason ?? null,
       scannerScore: row.score,
@@ -224,7 +224,7 @@ export function buildH2CurrentScanIdentity(scan: AssetUniverseScanResult) {
       volatilityPct: row.annualizedVolatilityPct,
       asOfDate: row.asOfDate,
       latestValueEur: row.lastClose,
-      fxObservationDate: row.response?.metadata.fxObservationDate ?? null,
+      fxObservationDate: row.response?.metadata?.fxObservationDate ?? null,
       researchOnly: true as const,
       productionAuthority: false as const
     })),
