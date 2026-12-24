@@ -210,6 +210,7 @@ export async function runDailyOpportunityCheck(): Promise<AlertAutomationState> 
         notificationSent = await notifyWebhook({
           source: 'Custodia', kind: 'CURRENT_ENTRY_OPPORTUNITY_EVENTS', generatedAt: new Date().toISOString(),
           marketDate, cashBenchmarkAnnualPct,
+          executionAuthority: 'NONE_INFORMATIONAL_SIGNAL',
           evidence: evidence ? { state: evidence.state, summary: evidence.summary } : { state: 'PRIMARY_ONLY' },
           eventRule: 'NEW_GOOD_ENTRY_OR_ESCALATION_TO_HIGH_CONVICTION',
           events,
