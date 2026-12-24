@@ -37,6 +37,7 @@ interface Props {
   eodhdValidation: EodhdCrossValidationResult | null;
   positionHealth: PortfolioPositionHealthResult | null;
   onInspectAsset?: (symbolOrIsin: string) => void;
+  view?: 'HOME' | 'PORTFOLIO';
 }
 
 function applyBrokerAvailabilityOverlay(plan: PortfolioExecutionPlan, scan: AssetUniverseScanResult): PortfolioExecutionPlan {
@@ -61,7 +62,7 @@ function applyBrokerAvailabilityOverlay(plan: PortfolioExecutionPlan, scan: Asse
   return { ...plan, lines, warnings: [...plan.warnings, `BROKER_USER_CONFIRMED_UNAVAILABLE:${blocked}`] };
 }
 
-export const MarketUtilityDashboard: React.FC<Props> = ({ scan, candidateGate, decision, positionHealth, onInspectAsset }) => {
+export const MarketUtilityDashboard: React.FC<Props> = ({ scan, candidateGate, decision, positionHealth, onInspectAsset, view }) => {
   const [taxRevision, setTaxRevision] = useState(0);
   const [brokerRevision, setBrokerRevision] = useState(0);
   // Explicit local-only research opt-in; never stored or sent to the backend.
@@ -198,12 +199,15 @@ export const MarketUtilityDashboard: React.FC<Props> = ({ scan, candidateGate, d
 
   return <section className="space-y-4">
     {/* One canonical portfolio decision plus one canonical executable plan. */}
+    <div hidden={view === 'PORTFOLIO'}>
     <CurrentOpportunityAlertsPanel scan={scan} candidateGate={candidateGate} decision={decision} portfolioDecision={portfolioDecision} executionPlan={executionPlan} onInspectAsset={onInspectAsset} />
 
     {/* Registration is derived from the exact executable plan shown above. */}
     <RealPurchaseRegistrationPanel scan={scan} executionPlan={executionPlan} />
+    </div>
 
     {/* Actual portfolio state reuses the same canonical decision; edits stay drafts until saved. */}
+    <div hidden={view === 'HOME'}>
     <UserPortfolioPanel scan={scan} portfolioDecision={portfolioDecision} positionHealth={positionHealth} onInspectAsset={onInspectAsset} />
 
     {/* Historical/pilot bookkeeping is secondary and cannot create a headline recommendation. */}
@@ -214,8 +218,9 @@ export const MarketUtilityDashboard: React.FC<Props> = ({ scan, candidateGate, d
       </summary>
       <div className="mt-4"><PilotOperationsPanel scan={scan} decision={decision} portfolioDecision={portfolioDecision} executionPlan={executionPlan} positionHealth={positionHealth} onInspectAsset={onInspectAsset} /></div>
     </details>
+    </div>
 
-    <details className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+    <details hidden={view === 'PORTFOLIO'} className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
       <summary className="touch-target flex cursor-pointer list-none items-center justify-between gap-3">
         <div><div className="font-bold text-white">Controles y detalle de ejecución</div><div className="mt-1 text-[10px] text-slate-500">Consenso, fiscalidad, broker y plan operativo del mismo resultado. Los ajustes de ejecución pueden aplazar una orden, pero no crean otra estrategia.</div></div>
         <ChevronDown className="h-4 w-4 shrink-0 text-slate-500"/>
