@@ -132,7 +132,7 @@ export const MarketUtilityDashboard: React.FC<Props> = ({ scan, candidateGate, d
       const evidence = assessPriceVolumeEvidence({
         bars: candidate.response?.bars ?? series?.bars ?? null,
         informationDate: candidate.asOfDate ?? decision.asOfDate.slice(0, 10),
-        provenance: candidate.response?.provenance.sourceType ?? series?.provenance.sourceType ?? null,
+        provenance: candidate.response?.provenance?.sourceType ?? series?.provenance?.sourceType ?? null,
         instrumentType: candidate.asset.instrumentType
       });
       const gate = gateByAssetId.get(candidate.asset.assetId);
