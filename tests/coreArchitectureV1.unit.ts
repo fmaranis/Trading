@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import {
   applyCoreArchitectureV1,
+  applyCoreGateV1,
+  evaluatePortfolioDecision,
   CORE_ARCHITECTURE_V1_LIMITS,
   type PortfolioEvaluationInput
 } from '../src/investment/decision/portfolioCoreGatePolicy';
 import { portfolioAssetRole } from '../src/investment/decision/portfolioAssetRole';
 import { applyStrategicCoreShortTermProtection } from '../src/investment/decision/strategicCorePolicy';
-import type { PortfolioDecisionResult } from '../src/investment/decision/portfolioDecisionEngine';
+import { PortfolioDecisionEngine, type PortfolioDecisionResult } from '../src/investment/decision/portfolioDecisionEngine';
 import {
   DYNAMIC_MARKET_SHORTLIST_TARGET,
   FIXED_PRODUCT_UNIVERSE_FORBIDDEN,
@@ -188,4 +190,18 @@ assert.match(protectedHealth.reason, /STRATEGIC_CORE_HOLD_V1/);
   assert.equal(Number(coreContribution.amountEur.toFixed(2)), 2_000);
 }
 
+// Compare the live wrapper with the legacy replay composition on identical inputs.
+// Synthetic deterministic fixtures test wiring, not investment performance.
+for (const riskProfile of ['LOW', 'MEDIUM', 'HIGH'] as const) {
+  for (const cashEur of [0, 1000, 10000]) {
+    const fixture = input(riskProfile);
+    fixture.portfolio.cashEur = cashEur;
+    const replayInput = structuredClone(fixture);
+    const replayBaseline = PortfolioDecisionEngine.evaluate(replayInput);
+    const replayGate = applyCoreGateV1(replayInput, replayBaseline);
+    const replayDecision = applyCoreArchitectureV1(replayInput, replayGate);
+    const liveDecision = evaluatePortfolioDecision(structuredClone(fixture));
+    assert.deepEqual(liveDecision, replayDecision, `live/replay policy parity: ${riskProfile}/${cashEur}`);
+  }
+}
 console.log('coreArchitectureV1.unit: PASS');
