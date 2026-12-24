@@ -202,6 +202,18 @@ for (const riskProfile of ['LOW', 'MEDIUM', 'HIGH'] as const) {
     const replayDecision = applyCoreArchitectureV1(replayInput, replayGate);
     const liveDecision = evaluatePortfolioDecision(structuredClone(fixture));
     assert.deepEqual(liveDecision, replayDecision, `live/replay policy parity: ${riskProfile}/${cashEur}`);
+    const gateCounters = { KEEP: 0, CORE: 0, CHALLENGER: 0 };
+    const architectureCounters = { protectedCoreSales: 0, cappedNonCoreContributions: 0, salesReturnedToCore: 0, coreTopUps: 0 };
+    let observed = 0;
+    const audited = evaluatePortfolioDecision(structuredClone(fixture), {
+      gateCounters, architectureCounters,
+      onGated: (_input, gated) => {
+        observed++;
+        assert.deepEqual(gated, replayGate);
+      }
+    });
+    assert.equal(observed, 1);
+    assert.deepEqual(audited, liveDecision, 'audit must not alter canonical decision');
   }
 }
 console.log('coreArchitectureV1.unit: PASS');
