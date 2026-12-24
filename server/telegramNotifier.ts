@@ -41,14 +41,14 @@ export function formatTelegramOpportunityMessage(input: {
   const high = input.events.filter(event => event.level === 'HIGH_CONVICTION').length;
   const good = input.events.filter(event => event.level === 'GOOD_ENTRY').length;
   return [
-    'CUSTODIA · NUEVA OPORTUNIDAD',
+    'CUSTODIA · SEÑAL DE OPORTUNIDAD (NO ORDEN)',
     `Mercado: ${input.marketDate}`,
     `Eventos nuevos: ${input.events.length} · HIGH ${high} · GOOD ${good}`,
     `Evidencia: ${input.evidenceState}`,
     '',
     ...input.events.map(alertLine),
     '',
-    'Aviso automático. Revisa Custodia antes de ejecutar cualquier operación.'
+    'Señal informativa, sin autorización de importe ni ejecución. Consulta el plan de Inicio en Custodia.'
   ].join('\n').slice(0, 4000);
 }
 
@@ -61,7 +61,7 @@ export async function notifyTelegramOpportunity(input: {
 }
 
 const MANAGEMENT_LABEL: Record<'ADD' | 'WATCH' | 'REDUCE' | 'EXIT', string> = {
-  ADD: 'AÑADIR', WATCH: 'VIGILAR', REDUCE: 'REDUCIR', EXIT: 'SALIR'
+  ADD: 'SEÑAL DE REFUERZO', WATCH: 'VIGILAR', REDUCE: 'SEÑAL DE REDUCCIÓN', EXIT: 'SEÑAL DE SALIDA'
 };
 
 export async function notifyTelegramPortfolioManagement(input: {
@@ -76,16 +76,16 @@ export async function notifyTelegramPortfolioManagement(input: {
   }>;
 }): Promise<boolean> {
   const lines: string[] = [
-    'CUSTODIA · GESTIÓN DE CARTERA',
+    'CUSTODIA · SALUD DE CARTERA (NO ORDEN)',
     `Mercado: ${input.marketDate}`,
     `Cambios nuevos: ${input.actionEvents.length}`,
     ''
   ];
   for (const event of input.actionEvents) {
-    const pct = event.action === 'REDUCE' && event.suggestedReductionPct != null ? ` ${event.suggestedReductionPct.toFixed(0)}%` : '';
+    const pct = event.action === 'REDUCE' && event.suggestedReductionPct != null ? ` (referencia de salud: ${event.suggestedReductionPct.toFixed(0)}%)` : '';
     lines.push(`• ${MANAGEMENT_LABEL[event.action]}${pct} · ${event.label} (${event.tickerOrIsin})`);
     lines.push(`  ${event.reason.slice(0, 500)}`);
   }
-  lines.push('', 'Aviso automático. Revisa Custodia antes de ejecutar cualquier operación.');
+  lines.push('', 'Señal informativa, sin autorización de importe ni ejecución. Consulta el plan de Inicio en Custodia.');
   return sendTelegramText(lines.join('\n'));
 }
