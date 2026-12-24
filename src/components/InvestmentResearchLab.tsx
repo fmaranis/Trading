@@ -12,7 +12,7 @@ import { SingleAssetResearchPanel } from './SingleAssetResearchPanel';
 import { HistoricalReplayProgressivePanel } from './HistoricalReplayProgressivePanel';
 import { HistoricalAuditJsonControls } from './HistoricalAuditJsonControls';
 
-interface Props { scan: AssetUniverseScanResult; decision: InvestmentDecisionResult; requestedSymbol?: string | null; }
+interface Props { scan: AssetUniverseScanResult; decision: InvestmentDecisionResult; requestedSymbol?: string | null; view?: 'OPPORTUNITIES' | 'REPLAY'; }
 type RankingMode = 'OPPORTUNITY' | 'MOMENTUM' | 'SAFETY' | 'PUNISHED';
 
 const HISTORICAL_AUDIT_STORAGE_KEY = 'historical_progressive_audit_v3';
@@ -55,7 +55,7 @@ function migrateHistoricalAuditCache(): void {
   }
 }
 
-export const InvestmentResearchLab: React.FC<Props> = ({ scan, decision, requestedSymbol }) => {
+export const InvestmentResearchLab: React.FC<Props> = ({ scan, decision, requestedSymbol, view }) => {
   migrateHistoricalAuditCache();
   const [rankingMode, setRankingMode] = useState<RankingMode>('OPPORTUNITY');
   const [showAll, setShowAll] = useState(false);
@@ -118,7 +118,7 @@ export const InvestmentResearchLab: React.FC<Props> = ({ scan, decision, request
   };
 
   return <div className="space-y-5">
-    <section className="rounded-2xl border border-violet-500/25 bg-gradient-to-br from-violet-950/35 via-slate-900 to-slate-950 p-5">
+    <section hidden={view === 'REPLAY'} className="rounded-2xl border border-violet-500/25 bg-gradient-to-br from-violet-950/35 via-slate-900 to-slate-950 p-5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <div className="flex items-center gap-2"><Radar className="h-5 w-5 text-violet-300"/><h1 className="text-xl font-bold text-white">Estudio de inversiones y señales</h1></div>
@@ -157,6 +157,6 @@ export const InvestmentResearchLab: React.FC<Props> = ({ scan, decision, request
       </div>
     </section>
 
-    <details className="rounded-2xl border border-indigo-500/20 bg-slate-900 p-4"><summary className="cursor-pointer list-none"><div className="font-bold text-white">Validación histórica auditada</div><div className="mt-1 text-[10px] text-slate-500">Una sola herramienta histórica: trayectoria, decisiones, operaciones, fiscalidad, comparación contra mantener y análisis por posición.</div></summary><div className="mt-4"><HistoricalAuditJsonControls onImported={() => setHistoricalReplayMountKey(value => value + 1)}/><HistoricalReplayProgressivePanel key={historicalReplayMountKey} capitalEur={decision.capitalEur} riskProfile={decision.riskProfile} horizonYears={decision.horizonYears}/></div></details>
+    <details hidden={view === 'OPPORTUNITIES'} open={view === 'REPLAY' ? true : undefined} className="rounded-2xl border border-indigo-500/20 bg-slate-900 p-4"><summary className="cursor-pointer list-none"><div className="font-bold text-white">Validación histórica auditada</div><div className="mt-1 text-[10px] text-slate-500">Una sola herramienta histórica: trayectoria, decisiones, operaciones, fiscalidad, comparación contra mantener y análisis por posición.</div></summary><div className="mt-4"><HistoricalAuditJsonControls onImported={() => setHistoricalReplayMountKey(value => value + 1)}/><HistoricalReplayProgressivePanel key={historicalReplayMountKey} capitalEur={decision.capitalEur} riskProfile={decision.riskProfile} horizonYears={decision.horizonYears}/></div></details>
   </div>;
 };
