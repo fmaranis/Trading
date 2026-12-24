@@ -3,10 +3,10 @@
     "format": "TRADING_HISTORICAL_REPLAY_AUDIT",
     "schemaVersion": 1,
     "replayStorageVersion": 4,
-    "exportedAt": "2026-12-24T09:49:04.357Z",
+    "exportedAt": "2026-12-24T09:50:20.560Z",
     "source": "fmaranis/Trading · Replay histórico auditado",
     "note": "Replay completo en JSON normal. La auditoría directamente legible por ChatGPT está en validation-runs/latest-chatgpt.json.",
-    "publishedAt": "2026-12-24T09:49:05.140Z",
+    "publishedAt": "2026-12-24T09:50:21.379Z",
     "githubStorageFormat": "plain-json"
   },
   "session": {
