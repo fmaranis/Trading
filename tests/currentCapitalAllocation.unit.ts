@@ -96,6 +96,11 @@ const usdMarketCandidate = {
 };
 const scanWithUsdResearch = { ...scan, candidates: [...scan.candidates, usdMarketCandidate] };
 const usdIdentity = buildH2CurrentScanIdentity(scanWithUsdResearch);
+check('937f1 partial response preserves unknown provenance rather than inventing REAL',
+  usdIdentity.candidateProvenance.some(row => row.assetId === 'USD_NVDA' && row.sourceType === 'UNKNOWN' && row.provider === null && row.datasetFingerprint === null));
+const missingMetadataIdentity = buildH2CurrentScanIdentity({ ...scan, candidates: [{ ...scan.candidates[0], response: { provenance: { sourceType: 'STATIC_REFERENCE' } } }] });
+check('937f2 missing metadata remains unknown while explicit source type is preserved',
+  missingMetadataIdentity.candidateProvenance[0].sourceType === 'STATIC_REFERENCE' && missingMetadataIdentity.candidateProvenance[0].analysisCurrency === null);
 check('937f H1/H2 scan identity exposes USD research FX provenance without making it an order',
   usdIdentity.usdResearchCandidates.length === 1
   && usdIdentity.usdResearchCandidates[0].ticker === 'NVDA'
