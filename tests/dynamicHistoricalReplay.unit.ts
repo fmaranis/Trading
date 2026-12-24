@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { HistoricalMarketDataService } from '../src/investment/data/marketData/historicalMarketDataService';
 import { AssetUniverseScanner } from '../src/investment/decision/assetUniverseScanner';
 import { DynamicHistoricalReplayEngine } from '../src/investment/decision/dynamicHistoricalReplay';
+import { runDynamicReplayWithRotationExperiment } from '../src/investment/decision/replayRotationPolicyExperiment';
+import { PortfolioDecisionEngine } from '../src/investment/decision/portfolioDecisionEngine';
+import { applyCoreGateV1, applyCoreArchitectureV1 } from '../src/investment/decision/portfolioCoreGatePolicy';
 import type { AssetUniverseItem } from '../src/investment/decision/assetUniverse';
 import type { MultiAssetDataset } from '../src/investment/portfolioBacktesting/types';
 
@@ -301,4 +304,33 @@ console.log('Dynamic Historical Replay: causal boundary, timing audit, staged de
   assert.ok(executedDirect.every(signal => signal.executionDate != null && signal.executionDate > signal.signalDate), 'direct selector must retain NEXT_OPEN causality');
   assert.ok(result.notes.some(note => note.includes('TIMESFM_DIRECT_SELECTOR_V1')), 'direct-selector replay must disclose its research-only mode');
   console.log('✓ direct TimesFM selector controls asset choice while canonical replay retains execution/cost/tax semantics');
+}
+
+// Economic regression on deterministic synthetic test bars, not market evidence.
+// Compare the former explicit composition with the actual canonical replay adapter.
+{
+  const options = {
+    dataset: dataset(false), catalog, startDate,
+    frequency: 'MONTHLY' as const, initialCapitalEur: 10_000,
+    riskProfile: 'MEDIUM' as const, horizonYears: 3 as const,
+    cashBenchmarkAnnualPct: 2.5, minimumBars: 252
+  };
+  const former = DynamicHistoricalReplayEngine.run(structuredClone(options), input =>
+    applyCoreArchitectureV1(input, applyCoreGateV1(input, PortfolioDecisionEngine.evaluate(input))));
+  const current = runDynamicReplayWithRotationExperiment(structuredClone(options), 'CORE_ARCHITECTURE_V1');
+  const economicSignals = (result: typeof former) => result.signals.map(signal => {
+    const { auditExtensions: _audit, ...economic } = signal as typeof signal & { auditExtensions?: unknown };
+    return economic;
+  });
+  assert.equal(current.decisions, former.decisions);
+  assert.ok(current.decisions > 10, 'parity must exercise repeated decisions');
+  assert.ok(current.signals.some(signal => signal.executed && !signal.isInitialAllocation), 'parity must exercise actual execution');
+  assert.deepEqual(economicSignals(current), economicSignals(former));
+  assert.deepEqual(current.events, former.events);
+  assert.deepEqual(current.equityPath, former.equityPath);
+  assert.equal(current.finalValueEur, former.finalValueEur);
+  assert.equal(current.totalFeesEur, former.totalFeesEur);
+  assert.equal(current.allCashFinalEur, former.allCashFinalEur);
+  assert.equal(current.staticBuyHoldFinalEur, former.staticBuyHoldFinalEur);
+  console.log('✓ canonical replay economic regression: signals, fills, equity, fees and benchmarks identical');
 }
