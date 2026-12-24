@@ -896,7 +896,8 @@ export class DynamicHistoricalReplayEngine {
     researchStaticBuyHold?: DynamicReplayResearchStaticBuyHold;
     /** Research-only: annotates existing signal rows; no changes to orders or wealth. */
     researchDecisionReachTrace?: boolean;
-  }): DynamicHistoricalReplayResult {
+  }, researchEvaluate?: typeof PortfolioDecisionEngine.evaluate): DynamicHistoricalReplayResult {
+    const evaluate = researchEvaluate ?? PortfolioDecisionEngine.evaluate.bind(PortfolioDecisionEngine);
     if (!(input.initialCapitalEur > 0)) throw new Error('El capital del replay dinámico debe ser > 0.');
     const frequency = input.frequency ?? 'MONTHLY';
     const minimumBars = input.minimumBars ?? 252;
@@ -1183,7 +1184,7 @@ export class DynamicHistoricalReplayEngine {
 
       const simulated = buildSimulatedPortfolio({ holdings, cashEur, dataset: input.dataset, catalog: input.catalog, date: decisionDate });
       const healthMap = buildHistoricalHealthMap({ holdings, scan: dateGate.scan, dataset: input.dataset, catalog: input.catalog, date: decisionDate, cashBenchmarkAnnualPct, stateByAsset: positionHealthStateByAsset });
-      const portfolioDecision = PortfolioDecisionEngine.evaluate({
+      const portfolioDecision = evaluate({
         portfolio: simulated.portfolio,
         scan: dateGate.scan,
         decision: liveDecision,
