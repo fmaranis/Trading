@@ -14,7 +14,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             <span className="hidden text-xs font-semibold text-slate-500 sm:inline">Portfolio Lab · acceso privado</span>
           </div>
         </div>
-        <div className="p-4 sm:p-6"><div className="mx-auto max-w-7xl"><PortfolioLab /></div></div>
+        <div className="p-4 sm:p-6"><div className="mx-auto max-w-7xl"><aside className="mb-4 rounded-xl border border-slate-700 bg-slate-900 p-4 text-sm text-slate-300"><strong>Laboratorio de asignación experimental</strong><p className="mt-1">Utiliza métodos de asignación y backtest independientes de la decisión productiva. Sus resultados no representan una simulación del motor actual de Custodia ni autorizan operaciones. Para simular Custodia, vuelve a la web principal y abre Simulación.</p></aside><PortfolioLab /></div></div>
       </div>
     </SecureAppGate>
   </React.StrictMode>
