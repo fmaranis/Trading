@@ -20,6 +20,7 @@ import {
 import {
   applyCoreArchitectureV1,
   applyCoreGateV1,
+  evaluatePortfolioDecision,
   CORE_ARCHITECTURE_V1_LIMITS,
   CORE_GATE_V1_THRESHOLDS,
   type CoreArchitectureV1Counters,
@@ -502,8 +503,25 @@ export function runDynamicReplayWithRotationExperiment(
     }
   };
 
+  const recordCoreSelection = (evaluationInput: PortfolioEvaluationInput, gated: PortfolioDecisionResult) => {
+      const selection = selectDynamicCoreV1(evaluationInput, gated);
+      coreSelectionAudit.push({
+        decisionDate: evaluationInput.decision.asOfDate,
+        selectedAssetId: selection.selectedAssetId,
+        selectedTicker: selection.selected?.asset.ticker ?? null,
+        incumbentAssetId: selection.incumbentAssetId,
+        incumbentHealthy: selection.incumbentHealthy,
+        incumbentState: selection.incumbentState,
+        reason: selection.reason,
+        candidates: selection.candidateScores.map(candidate => ({ ...candidate }))
+      });
+  };
+
   {
     const researchEvaluate = (evaluationInput: PortfolioEvaluationInput) => {
+      if (experiment === 'CORE_ARCHITECTURE_V1' && reentryFundingPolicy === 'LEGACY' && winnerProtectionPolicy === 'LEGACY') {
+        return evaluatePortfolioDecision(evaluationInput, { gateCounters, architectureCounters, onGated: recordCoreSelection });
+      }
       advanceResearchState(evaluationInput);
       const baseline = PortfolioDecisionEngine.evaluate(evaluationInput);
       const gated = applyCoreGateV1(evaluationInput, baseline, gateCounters);
@@ -518,17 +536,7 @@ export function runDynamicReplayWithRotationExperiment(
           })
         : gated;
 
-      const selection = selectDynamicCoreV1(evaluationInput, phase5Gated);
-      coreSelectionAudit.push({
-        decisionDate: evaluationInput.decision.asOfDate,
-        selectedAssetId: selection.selectedAssetId,
-        selectedTicker: selection.selected?.asset.ticker ?? null,
-        incumbentAssetId: selection.incumbentAssetId,
-        incumbentHealthy: selection.incumbentHealthy,
-        incumbentState: selection.incumbentState,
-        reason: selection.reason,
-        candidates: selection.candidateScores.map(candidate => ({ ...candidate }))
-      });
+      recordCoreSelection(evaluationInput, phase5Gated);
 
       const architecture = applyCoreArchitectureV1(evaluationInput, phase5Gated, architectureCounters);
       if (experiment === 'CORE_ARCHITECTURE_V1' && reentryFundingPolicy === EXIT_PROCEEDS_CUSTODY_V1) {
