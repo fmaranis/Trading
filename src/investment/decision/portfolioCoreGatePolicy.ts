@@ -501,12 +501,17 @@ export function applyCoreArchitectureV1(
  * + CORE_ARCHITECTURE_V1. Replay, UI y backend deben converger en esta misma
  * cadena para un estado idéntico.
  */
-export function evaluatePortfolioDecision(input: PortfolioEvaluationInput): PortfolioDecisionResult {
+export function evaluatePortfolioDecision(input: PortfolioEvaluationInput, audit?: {
+  gateCounters?: CoreGateV1Counters;
+  architectureCounters?: CoreArchitectureV1Counters;
+  onGated?: (input: PortfolioEvaluationInput, gated: PortfolioDecisionResult) => void;
+}): PortfolioDecisionResult {
   const normalizedInput: PortfolioEvaluationInput = {
     ...input,
     cashBenchmarkAnnualPct: input.cashBenchmarkAnnualPct ?? CashBenchmarkService.load()
   };
   const baseline = PortfolioDecisionEngine.evaluate(normalizedInput);
-  const gated = applyCoreGateV1(normalizedInput, baseline);
-  return applyCoreArchitectureV1(normalizedInput, gated);
+  const gated = applyCoreGateV1(normalizedInput, baseline, audit?.gateCounters);
+  audit?.onGated?.(normalizedInput, gated);
+  return applyCoreArchitectureV1(normalizedInput, gated, audit?.architectureCounters);
 }
