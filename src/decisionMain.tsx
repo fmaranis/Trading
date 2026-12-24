@@ -9,7 +9,7 @@ import './index.css';
 installReplaySessionStorageFallback();
 
 function DecisionApp() {
-  const [view, setView] = useState<'PORTFOLIO' | 'RESEARCH' | 'REPLAY' | 'VALIDATION'>('PORTFOLIO');
+  const [view, setView] = useState<'HOME' | 'PORTFOLIO' | 'RESEARCH' | 'REPLAY' | 'VALIDATION'>('HOME');
   return (
     <SecureAppGate>
       <div className="min-h-screen bg-[#0b0f19] text-slate-100">
@@ -21,7 +21,7 @@ function DecisionApp() {
               <div className="text-[9px] text-emerald-300 sm:hidden">Cadena productiva única · LEGACY</div>
             </div>
             <nav className="flex flex-wrap justify-end items-center gap-1 text-xs" aria-label="Navegación principal">
-              {([['PORTFOLIO', 'Inicio'], ['RESEARCH', 'Oportunidades'], ['REPLAY', 'Simulación'], ['VALIDATION', 'Investigación']] as const).map(([id, label]) => (
+              {([['HOME', 'Inicio'], ['PORTFOLIO', 'Mi cartera'], ['RESEARCH', 'Oportunidades'], ['REPLAY', 'Simulación'], ['VALIDATION', 'Investigación']] as const).map(([id, label]) => (
                 <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)} className={`min-h-11 rounded-xl px-3 py-2 font-semibold ${view === id ? 'bg-emerald-500/15 text-emerald-100' : 'text-slate-400 hover:bg-slate-800'}`}>{label}</button>
               ))}
             </nav>
@@ -29,7 +29,7 @@ function DecisionApp() {
         </header>
         <main className="mx-auto w-full max-w-7xl px-3 py-4 sm:px-6 sm:py-5 lg:px-8">
           <section id="decision-workspace" hidden={view === 'VALIDATION'} className="scroll-mt-20">
-            <InteractiveInvestmentDecisionCenter workspace={view === 'VALIDATION' ? 'PORTFOLIO' : view} onWorkspaceChange={setView} />
+            <InteractiveInvestmentDecisionCenter workspace={view === 'VALIDATION' ? 'HOME' : view} onWorkspaceChange={setView} />
           </section>
           <section hidden={view !== 'VALIDATION'} aria-label="Investigación y validación">
             <ResearchValidationCenter />
