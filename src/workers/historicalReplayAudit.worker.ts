@@ -2,6 +2,9 @@ import { REPLAY_WAIT_PRICE_VOLUME_VERSION, summarizeReplayWaitPriceVolume } from
 import { appendRotationCounterfactualAudit } from '../investment/decision/rotationCounterfactualAudit';
 import { hydrateDynamicPortfolioDiscoveryCatalog } from '../investment/decision/dynamicPortfolioDiscovery';
 import { runDynamicReplayWithRotationExperiment } from '../investment/decision/replayRotationPolicyExperiment';
+import { DynamicHistoricalReplayEngine } from '../investment/decision/dynamicHistoricalReplay';
+import { PortfolioDecisionEngine } from '../investment/decision/portfolioDecisionEngine';
+import { applyCoreGateV1, applyCoreArchitectureV1 } from '../investment/decision/portfolioCoreGatePolicy';
 import type { MultiAssetDataset } from '../investment/portfolioBacktesting/types';
 import type { AssetUniverseItem } from '../investment/decision/assetUniverse';
 import type { CashBenchmarkMode } from '../investment/decision/cashBenchmark';
@@ -32,7 +35,7 @@ interface InitMessage {
   initialPortfolio?: DynamicReplayInitialPortfolio;
 }
 
-interface RunMessage { type: 'RUN'; endDate: string; }
+interface RunMessage { type: 'RUN'; endDate: string; verifyEconomicParity?: boolean; }
 interface ResetMessage { type: 'RESET'; }
 type IncomingMessage = InitMessage | RunMessage | ResetMessage;
 
@@ -138,7 +141,31 @@ workerScope.onmessage = async (event: MessageEvent<IncomingMessage>) => {
   try {
     const dataset = truncateDataset(sourceDataset, message.endDate);
     const input = replayInput(dataset);
+    const referenceInput = message.verifyEconomicParity ? structuredClone(input) : null;
     const baseline = runDynamicReplayWithRotationExperiment(input, REPLAY_ROTATION_EXPERIMENT);
+    if (referenceInput) {
+      if (input.simulationMode === 'HOLD_ONLY') throw new Error('PARITY_REQUIRES_CUSTODIA_ENGINE');
+      if (!dataset.assets.length || dataset.assets.some(asset => asset.provenance?.sourceType !== 'REAL')) throw new Error('PARITY_REQUIRES_REAL_DATA');
+      const reference = DynamicHistoricalReplayEngine.run(referenceInput, evaluation =>
+        applyCoreArchitectureV1(evaluation, applyCoreGateV1(evaluation, PortfolioDecisionEngine.evaluate(evaluation))));
+      const signals = (rows: DynamicReplaySignal[]) => rows.map(row => {
+        const { auditExtensions: _audit, ...rest } = row as DynamicReplaySignal & { auditExtensions?: unknown };
+        return rest;
+      });
+      const comparisons = {
+        decisions: [baseline.decisions, reference.decisions],
+        signals: [signals(baseline.signals), signals(reference.signals)],
+        events: [baseline.events, reference.events],
+        equityPath: [baseline.equityPath, reference.equityPath],
+        finalValueEur: [baseline.finalValueEur, reference.finalValueEur],
+        totalFeesEur: [baseline.totalFeesEur, reference.totalFeesEur],
+        allCashFinalEur: [baseline.allCashFinalEur, reference.allCashFinalEur],
+        staticBuyHoldFinalEur: [baseline.staticBuyHoldFinalEur, reference.staticBuyHoldFinalEur]
+      };
+      const mismatches = Object.entries(comparisons).filter(([, pair]) => JSON.stringify(pair[0]) !== JSON.stringify(pair[1])).map(([key]) => key);
+      if (mismatches.length) throw new Error('ECONOMIC_PARITY_FAIL:' + mismatches.join(','));
+      baseline.notes.push('ECONOMIC_PARITY_PASS: mismo dataset REAL, señales, operaciones, patrimonio, comisiones y benchmarks; decisiones ' + baseline.decisions + ', capital final ' + baseline.finalValueEur);
+    }
     const result = input.simulationMode === 'HOLD_ONLY'
       ? baseline
       : appendRotationCounterfactualAudit({ result: baseline, dataset, catalog: configuration.catalog });
