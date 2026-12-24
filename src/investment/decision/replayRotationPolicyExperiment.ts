@@ -451,7 +451,6 @@ export function runDynamicReplayWithRotationExperiment(
     return result;
   }
 
-  const originalEvaluate = PortfolioDecisionEngine.evaluate;
   const gateCounters: CoreGateV1Counters = { KEEP: 0, CORE: 0, CHALLENGER: 0 };
   const architectureCounters: CoreArchitectureV1Counters = {
     protectedCoreSales: 0,
@@ -503,10 +502,10 @@ export function runDynamicReplayWithRotationExperiment(
     }
   };
 
-  try {
-    PortfolioDecisionEngine.evaluate = ((evaluationInput: PortfolioEvaluationInput) => {
+  {
+    const researchEvaluate = (evaluationInput: PortfolioEvaluationInput) => {
       advanceResearchState(evaluationInput);
-      const baseline = originalEvaluate.call(PortfolioDecisionEngine, evaluationInput);
+      const baseline = PortfolioDecisionEngine.evaluate(evaluationInput);
       const gated = applyCoreGateV1(evaluationInput, baseline, gateCounters);
       if (experiment === 'CORE_GATE_V1') return gated;
 
@@ -618,9 +617,9 @@ export function runDynamicReplayWithRotationExperiment(
         return architecture;
       }
       return applyCoreAlphaV2(evaluationInput, architecture, alphaCounters);
-    }) as typeof PortfolioDecisionEngine.evaluate;
+    };
 
-    const result = DynamicHistoricalReplayEngine.run(input) as DynamicReplayExperimentResult;
+    const result = DynamicHistoricalReplayEngine.run(input, researchEvaluate) as DynamicReplayExperimentResult;
     result.coreSelectionAudit = coreSelectionAudit;
     result.reentryCustodyAudit = reentryFundingPolicy === EXIT_PROCEEDS_CUSTODY_V1
       ? finalizeReentryAudit(input, result, allPredictedExits, reentryAuthorizations)
@@ -684,7 +683,5 @@ export function runDynamicReplayWithRotationExperiment(
       );
     }
     return result;
-  } finally {
-    PortfolioDecisionEngine.evaluate = originalEvaluate;
   }
 }
