@@ -28,9 +28,14 @@ const alertRoutes = source('server/alertAutomationRoutes.ts');
 const firestoreRules = source('firestore.rules');
 const packageJson = source('package.json');
 
-for (const [file, label] of [[decisionMain, 'MAIN'], [portfolioMain, 'PORTFOLIO_LAB'], [legacyMain, 'LEGACY']] as const) {
+for (const [file, label] of [[decisionMain, 'MAIN'], [portfolioMain, 'PORTFOLIO_LAB']] as const) {
   requireText(file, 'SecureAppGate', `${label}_MUST_BE_AUTH_GATED`);
 }
+
+// The retired bootstrap must delegate exclusively to the authenticated canonical entry.
+assert.equal(legacyMain.replace(/^\s*\/\/.*$/gm, '').trim(), "import './decisionMain';", 'LEGACY_MUST_DELEGATE_EXCLUSIVELY_TO_AUTH_GATED_MAIN');
+requireText(decisionMain, '<SecureAppGate>', 'CANONICAL_MAIN_MUST_RENDER_AUTH_GATE');
+requireText(portfolioMain, '<SecureAppGate>', 'PORTFOLIO_LAB_MUST_RENDER_AUTH_GATE');
 
 requireText(gate, "gate === 'DEV_BYPASS'", 'LOCAL_DEV_BYPASS_MISSING');
 requireText(gate, "if (gate === 'ERROR') return", 'AUTH_ERRORS_MUST_FAIL_CLOSED');
