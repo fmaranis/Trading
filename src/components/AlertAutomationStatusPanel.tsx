@@ -32,6 +32,11 @@ interface PrivateAlertStatus {
   lastNotificationAt: string | null;
   notificationFailed: boolean | null;
   errorPresent: boolean;
+  summaryLocalDate: string | null;
+  summaryConfirmedLocalDate: string | null;
+  summaryConfirmedAt: string | null;
+  summaryPendingPositions: number | null;
+  unavailableNoticeLocalDate: string | null;
 }
 
 export const AlertAutomationStatusPanel: React.FC = () => {
@@ -39,6 +44,7 @@ export const AlertAutomationStatusPanel: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [portfolioStatus, setPortfolioStatus] = useState<PrivateAlertStatus | null>(null);
   const [portfolioError, setPortfolioError] = useState(false);
+  const [portfolioUnavailable, setPortfolioUnavailable] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -59,6 +65,7 @@ export const AlertAutomationStatusPanel: React.FC = () => {
         const request = ++generation;
         setPortfolioStatus(null);
         setPortfolioError(false);
+        setPortfolioUnavailable(false);
         if (!user) return;
         accountFetch<PrivateAlertStatus>(user, '/api/alerts/portfolio-status', { cache: 'no-store' })
           .then(data => {
@@ -66,7 +73,8 @@ export const AlertAutomationStatusPanel: React.FC = () => {
           })
           .catch(err => {
             if (!alive || generation !== request || auth.currentUser?.uid !== user.uid) return;
-            if (String(err?.message) !== 'PORTFOLIO_ALERT_STATUS_NOT_AVAILABLE') setPortfolioError(true);
+            if (String(err?.message) === 'PORTFOLIO_ALERT_STATUS_NOT_AVAILABLE') setPortfolioUnavailable(true);
+            else setPortfolioError(true);
           });
       });
     }).catch(() => { /* The authenticated gate handles Firebase availability. */ });
@@ -75,7 +83,7 @@ export const AlertAutomationStatusPanel: React.FC = () => {
 
   return <section className="rounded-xl border border-sky-500/20 bg-sky-500/5 p-4">
     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-      <div><div className="flex items-center gap-2"><ServerCog className="h-4 w-4 text-sky-300"/><h3 className="font-bold">Alarmas autónomas</h3></div><p className="mt-1 text-[11px] text-slate-400">Comprobación diaria de oportunidades de entrada. Solo avisa cuando aparece una BUENA OPORTUNIDAD nueva o una señal existente escala a ALTA CONVICCIÓN; una señal ya confirmada no se repite mientras siga vigente; los envíos no confirmados quedan pendientes.</p></div>
+      <div><div className="flex items-center gap-2"><ServerCog className="h-4 w-4 text-sky-300"/><h3 className="font-bold">Alarmas autónomas</h3></div><p className="mt-1 text-[11px] text-slate-400">Comprobación diaria de oportunidades y resumen privado de cartera. Para oportunidades, solo avisa cuando aparece una BUENA OPORTUNIDAD nueva o una señal existente escala a ALTA CONVICCIÓN; una señal ya confirmada no se repite mientras siga vigente; los envíos no confirmados quedan pendientes.</p></div>
       {status && <span className={`rounded-lg border px-3 py-1 text-xs font-bold ${status.enabled ? 'border-emerald-500/30 text-emerald-300' : 'border-slate-700 text-slate-400'}`}>{status.enabled ? 'ACTIVADAS' : 'DESACTIVADAS'}</span>}
     </div>
 
@@ -90,8 +98,9 @@ export const AlertAutomationStatusPanel: React.FC = () => {
       </div>
       {status.pendingNotificationEventCount > 0 && <div className="mt-2 text-xs text-amber-300">{status.pendingNotificationEventCount} aviso(s) de mercado pendientes de confirmación. Se revisarán en la siguiente evaluación; no cuentan como enviados.</div>}
       {status.lastNotificationEventKeys.length > 0 && <div className="mt-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2 font-mono text-[10px] text-emerald-200">Últimos eventos avisados: {status.lastNotificationEventKeys.join(' · ')}</div>}
-      <div className="mt-2 text-[10px] text-slate-600">Las alertas del mercado y de salud de cartera son informativas, no son órdenes. El backend puede revisar ADD, WATCH, REDUCE y EXIT con la app cerrada si el usuario autorizado tiene la cartera sincronizada y Telegram configurado. Consulta siempre la decisión ejecutable de Inicio.</div>
+      <div className="mt-2 text-[10px] text-slate-600">Las alertas del mercado y de salud de cartera son informativas, no son órdenes. El resumen de mi cartera incluye mantener, vigilar, reforzar, reducir, salir y falta de datos, si mi cuenta tiene la cartera sincronizada y el canal privado de Telegram está configurado. No sustituye el plan ejecutable de Inicio. Consulta siempre la decisión ejecutable de Inicio.</div>
     </>}
+    {portfolioUnavailable && <p className="mt-2 text-xs text-amber-300">El seguimiento privado automático no está habilitado para esta cuenta o no se ha asignado al canal de avisos.</p>}
     {portfolioError && <p className="mt-2 text-xs text-amber-300">No se pudo consultar el estado privado de seguimiento.</p>}
     {portfolioStatus && <div className="mt-3 rounded-lg border border-sky-500/20 bg-slate-950 p-3 text-xs">
       <b className="text-sky-200">Seguimiento de mi cartera</b>
@@ -100,6 +109,9 @@ export const AlertAutomationStatusPanel: React.FC = () => {
       {portfolioStatus.lastMarketDate && <p className="mt-1 text-slate-400">Mercado del último intento: {portfolioStatus.lastMarketDate}.</p>}
       {portfolioStatus.lastEvaluatedAt && <p className="mt-1 text-slate-400">Mercado de la última evaluación: {portfolioStatus.lastEvaluationMarketDate ?? 'no acreditado'}.</p>}
       {portfolioStatus.lastEvaluatedAt && <p className="mt-1 text-slate-400">En esa evaluación: {portfolioStatus.confirmedEvents ?? '—'} confirmados por el canal · {portfolioStatus.unconfirmedEvents ?? '—'} sin confirmar. No acredita lectura del destinatario.</p>}
+      {portfolioStatus.summaryConfirmedAt && <p className="mt-1 text-slate-400">Último resumen diario completo confirmado por el canal: {portfolioStatus.summaryConfirmedLocalDate ?? '—'} · {new Date(portfolioStatus.summaryConfirmedAt).toLocaleString('es-ES')}.</p>}
+      {portfolioStatus.summaryLocalDate && portfolioStatus.summaryConfirmedLocalDate !== portfolioStatus.summaryLocalDate && <p className="mt-1 text-amber-300">Resumen del {portfolioStatus.summaryLocalDate} no confirmado completamente · {portfolioStatus.summaryPendingPositions ?? '—'} filas pendientes.</p>}
+      {portfolioStatus.unavailableNoticeLocalDate && <p className="mt-1 text-amber-300">Último aviso de evaluación no disponible: {portfolioStatus.unavailableNoticeLocalDate}.</p>}
       {portfolioStatus.lastNotificationAt && <p className="mt-1 text-slate-400">Último envío: {new Date(portfolioStatus.lastNotificationAt).toLocaleString('es-ES')}</p>}
       {portfolioStatus.notificationFailed && <p className="mt-1 text-amber-300">Quedaron uno o más avisos de la última evaluación sin confirmación de envío.</p>}
       {portfolioStatus.errorPresent && <p className="mt-1 text-amber-300">Error en el último intento registrado. No implica una evaluación nueva.</p>}

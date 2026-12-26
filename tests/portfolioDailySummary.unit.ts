@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import { runPortfolioManagementAlerts, portfolioDailyRows } from '../server/portfolioManagementAlerts';
+import { formatTelegramPortfolioDailyMessages, notifyTelegramPortfolioDaily, notifyTelegramPortfolioManagement, portfolioDailyRowKey, managementEventKey, TELEGRAM_TEXT_LIMIT, type PortfolioDailyRow, type ManagementEvent, type TelegramDeliveryReceipt } from '../server/telegramNotifier';
+import type { PortfolioPositionHealthResult } from '../src/investment/decision/portfolioPositionHealth';
+import type { AssetUniverseScanResult } from '../src/investment/decision/assetUniverseScanner';
+
+const position=(key:string,action:PortfolioDailyRow['action'])=>({key,label:'Fixture '+key,tickerOrIsin:key,action,reason:action==='DATA_MISSING'?'PRIVATE_PROVIDER_ERROR_TOKEN':'causal health fixture',suggestedReductionPct:action==='REDUCE'?25:null}) as PortfolioPositionHealthResult['positions'][number];
+let positions=[position('A','HOLD'),position('B','WATCH'),position('C','DATA_MISSING'),position('D','REDUCE'),position('E','EXIT'),position('F','ADD')];
+const rows=portfolioDailyRows(positions),dailyInput={localDate:'2026-12-26',marketDate:'2026-12-24',rows,totalPositions:6};
+let checks=0;
+const check=(condition:unknown,label:string)=>{assert.ok(condition,label);checks++;};
+const dailyText=formatTelegramPortfolioDailyMessages(dailyInput).map(b=>b.text).join('\n');
+for(const label of ['MANTENER','VIGILAR','SIN DATOS SUFICIENTES','SEÑAL DE REDUCCIÓN','SEÑAL DE SALIDA','SEÑAL DE REFUERZO','NO ORDEN'])check(dailyText.includes(label),label);
+check(!dailyText.includes('PRIVATE_PROVIDER_ERROR_TOKEN'),'no raw provider error');
+const many=Array.from({length:50},(_,i)=>({...rows[i%6],key:'row'+i,label:'x'.repeat(240),reason:'y'.repeat(500)}));
+const batches=formatTelegramPortfolioDailyMessages({...dailyInput,rows:many,totalPositions:50});
+check(batches.length>1&&batches.every(b=>b.text.length<=TELEGRAM_TEXT_LIMIT&&b.text.includes('NO ORDEN')),'complete bounded batches');
+assert.deepEqual(batches.flatMap(b=>b.eventKeys),many.map(portfolioDailyRowKey));checks++;
+assert.throws(()=>portfolioDailyRows([position('A','HOLD'),position('A','EXIT')]),/CONFLICT/);checks++;
+
+let store:Record<string,any>={}, reads:string[]=[], writes:string[]=[], active=true, configured=true, uid:string|null='owner', privateChannel=true;
+let date=new Date('2026-12-26T22:30:00Z'), raw:unknown=undefined, privateExists=true, evaluateFails=false;
+let deliveries: Array<{kind:string,rows:PortfolioDailyRow[]|ManagementEvent[]}>=[];
+let failKeys=new Set<string>(),uncertainKeys=new Set<string>();
+const receiptFor=(keys:string[]):TelegramDeliveryReceipt=>({deliveredKeys:keys.filter(k=>!failKeys.has(k)&&!uncertainKeys.has(k)),retryableKeys:keys.filter(k=>failKeys.has(k)),uncertainKeys:keys.filter(k=>uncertainKeys.has(k))});
+const deps={
+  resolveUid:()=>uid, firebaseConfigured:()=>configured, privateTelegramConfigured:()=>privateChannel, now:()=>date,
+  firebaseServices:()=>({auth:{getUser:async(id:string)=>{assert.equal(id,'owner');return {disabled:!active,customClaims:{accessGranted:true}}}},
+    db:{doc:(path:string)=>({get:async()=>{reads.push(path);if(path.endsWith('/state'))return {exists:privateExists,data:()=>({values:{custodia_user_portfolio_v1:JSON.stringify(raw===undefined?{portfolioDataVersion:2,holdings:positions.map(p=>({ticker:p.key,shares:1})),funds:[],cashEur:0}:raw)}})};return {exists:Object.keys(store).length>0,data:()=>store};},set:async(value:Record<string,unknown>,options:{merge:boolean})=>{writes.push(path);store=options.merge?{...store,...value}:value;}})}}) as unknown as ReturnType<typeof import('../server/firebaseAdmin').firebaseAdminServices>,
+  evaluate:async()=>{if(evaluateFails)throw Error('private raw');return {generatedAt:date.toISOString(),byKey:{},positions,warnings:[]};},
+  notifyDaily:async(input:Parameters<typeof notifyTelegramPortfolioDaily>[0])=>{deliveries.push({kind:'daily',rows:input.rows});return receiptFor(input.rows.map(portfolioDailyRowKey));},
+  notifyManagement:async(input:Parameters<typeof notifyTelegramPortfolioManagement>[0])=>{deliveries.push({kind:'changes',rows:input.actionEvents});return receiptFor(input.actionEvents.map(managementEventKey));}
+};
+const run=(outage=false)=>runPortfolioManagementAlerts({scan:outage?null:{} as AssetUniverseScanResult,marketDate:outage?null:'2026-12-24',defaultCashBenchmarkAnnualPct:2.5},deps);
+const reset=()=>{store={};reads=[];writes=[];deliveries=[];failKeys.clear();uncertainKeys.clear();date=new Date('2026-12-26T22:30:00Z');active=true;configured=true;uid='owner';privateChannel=true;privateExists=true;evaluateFails=false;raw=undefined;positions=[position('A','HOLD'),position('B','WATCH'),position('C','DATA_MISSING'),position('D','REDUCE'),position('E','EXIT'),position('F','ADD')];};
+await run();
+check(deliveries.length===1&&deliveries[0].kind==='daily'&&deliveries[0].rows.length===6,'actual private daily entrypoint sends all positions');
+check(store.lastCompletedSummaryLocalDate==='2026-12-26'&&store.lastConfirmedEventCount===4&&store.lastPendingEventCount===4,'receipt reflects four action events, all positions complete');
+assert.deepEqual(store.lastDeliveredActions,{B:'WATCH',D:'REDUCE',E:'EXIT',F:'ADD'});checks++;
+await run();check(deliveries.length===1,'same day unchanged no duplicate');
+positions[1]=position('B','EXIT');await run();
+check(deliveries.length===2&&deliveries[1].kind==='changes'&&deliveries[1].rows.length===1&&deliveries[1].rows[0].action==='EXIT','same-day genuinely changed position alerts');
+positions[1]=position('B','DATA_MISSING');await run();positions[1]=position('B','EXIT');await run();
+check(deliveries.length===2,'missing data not mistaken for resolved episode');
+date=new Date('2026-12-27T00:01:00+01:00');await run();
+check(deliveries.length===3&&deliveries[2].kind==='daily'&&store.lastCompletedSummaryLocalDate==='2026-12-27','Madrid date advances despite same market date');
+
+reset();uncertainKeys.add(portfolioDailyRowKey(rows[3]));failKeys.add(portfolioDailyRowKey(rows[0]));await run();
+check(store.lastCompletedSummaryLocalDate===null&&store.lastSummaryPendingCount===2&&store.lastConfirmedEventCount===3,'partial daily receipt not complete, no duplicate fallback');
+check(deliveries.length===1,'no immediate second transport on uncertain daily receipt');
+uncertainKeys.clear();failKeys.clear();await run();
+check(deliveries.length===2&&deliveries[1].kind==='daily'&&deliveries[1].rows.map(r=>r.key).join(',')==='A,D'&&store.lastCompletedSummaryLocalDate==='2026-12-26','retry only unconfirmed rows including HOLD');
+await run();check(deliveries.length===2,'all confirmed, no repeat');
+
+reset();positions=[];await run();check(deliveries.length===1&&deliveries[0].rows[0].action==='EMPTY'&&store.lastCompletedSummaryLocalDate==='2026-12-26','empty real synced portfolio explicit');
+reset();positions=[position('A','HOLD')];await run();check(deliveries.length===1&&deliveries[0].rows[0].action==='HOLD','all HOLD still sends');
+reset();positions=[position('A','DATA_MISSING')];await run();check(deliveries.length===1&&deliveries[0].rows[0].action==='DATA_MISSING','all missing data still sends');
+reset();privateExists=false;await run();check(deliveries.length===1&&deliveries[0].rows[0].action==='UNAVAILABLE'&&store.lastUnavailableNoticeLocalDate==='2026-12-26'&&!store.lastCompletedSummaryLocalDate,'missing sync sends generic private diagnostic, not false empty summary');
+await run();check(deliveries.length===1,'unavailable warning once per day');
+privateExists=true;await run();check(deliveries.length===2&&deliveries[1].rows.length===6,'same-day recovery sends real summary');
+reset();raw={holdings:[],funds:[]};await run();check(deliveries[0].rows[0].action==='UNAVAILABLE'&&store.lastError==='PORTFOLIO_STATE_NEEDS_SYNC','legacy raw cannot inject baseline holdings');
+reset();raw={portfolioDataVersion:1,holdings:[],funds:[]};await run();check(deliveries[0].rows[0].action==='UNAVAILABLE'&&store.lastError==='PORTFOLIO_STATE_NEEDS_SYNC','explicit legacy version rejected');
+reset();raw={portfolioDataVersion:2,holdings:[{ticker:'X',shares:1}],funds:[]};positions=[];await run();check(deliveries[0].rows[0].action==='UNAVAILABLE'&&store.lastError==='PORTFOLIO_HEALTH_COVERAGE_INCOMPLETE','incomplete health cannot appear as zero positions');
+reset();raw={portfolioDataVersion:2,holdings:[{}],funds:[]};await run();check(deliveries[0].rows[0].action==='UNAVAILABLE'&&store.lastError==='PORTFOLIO_STATE_INVALID','invalid portfolio not misreported empty');
+reset();active=false;await run();check(deliveries.length===0&&reads.length===0&&writes.length===0,'inactive account no private reads or sends');
+reset();uid=null;await run();check(deliveries.length===0&&reads.length===0&&writes.length===0,'unknown UID no sends');
+reset();privateChannel=false;await run();check(deliveries.length===0&&reads.length===0&&writes.length===0,'group/nonprivate channel no portfolio access');
+reset();evaluateFails=true;await run();check(deliveries[0].rows[0].action==='UNAVAILABLE'&&store.lastError==='PORTFOLIO_ALERT_EVALUATION_FAILED','failed health evaluation explicit generic warning');
+reset();await run(true);check(deliveries[0].rows[0].action==='UNAVAILABLE'&&store.lastMarketDate===null&&store.lastError==='PORTFOLIO_MARKET_EVIDENCE_UNAVAILABLE'&&reads.every(path=>!path.endsWith('/state')),'total market outage gives generic private notice without reading positions or fabricating date');
+check(reads.every(path=>path.startsWith('users/owner/private/'))&&writes.every(path=>path==='users/owner/private/portfolioAlertAutomation'),'only exact user-private documents');
+
+const env={token:process.env.TELEGRAM_BOT_TOKEN,chat:process.env.TELEGRAM_CHAT_ID,fetch:globalThis.fetch};
+let sends=0;
+try{
+  process.env.TELEGRAM_BOT_TOKEN='synthetic';process.env.TELEGRAM_CHAT_ID='-1234567';
+  globalThis.fetch=async()=>{sends++;throw Error('unexpected network')};
+  const blocked=await notifyTelegramPortfolioDaily(dailyInput);
+  check(blocked.deliveredKeys.length===0&&blocked.retryableKeys.length===6&&sends===0,'real notifier blocks group ID');
+  process.env.TELEGRAM_CHAT_ID='1234567';
+  globalThis.fetch=async (url,options)=>{sends++;assert.equal(url,'https://api.telegram.org/botsynthetic/sendMessage');const p=JSON.parse(String(options?.body));assert.equal(p.chat_id,'1234567');assert.ok(p.text.includes('MANTENER'));return Response.json({ok:true,result:{message_id:sends}})};
+  const sent=await notifyTelegramPortfolioDaily(dailyInput);
+  check(sent.deliveredKeys.length===6&&sends===1,'actual notifier synthetic positive private ID, all receipts');
+}finally{
+  globalThis.fetch=env.fetch;
+  if(env.token===undefined)delete process.env.TELEGRAM_BOT_TOKEN;else process.env.TELEGRAM_BOT_TOKEN=env.token;
+  if(env.chat===undefined)delete process.env.TELEGRAM_CHAT_ID;else process.env.TELEGRAM_CHAT_ID=env.chat;
+}
+console.log(`Private daily summary: ${checks} checks PASS; no actual portfolio, Firebase, providers or Telegram.`);

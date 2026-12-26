@@ -224,6 +224,7 @@ async function runDailyOpportunityCheckOnce(): Promise<AlertAutomationState> {
   state.lastRunLocalDate = localRunDate;
   state.lastError = null;
   await saveState(state);
+  let marketEvidenceAvailable = false;
   try {
     const registry = new MarketDataProviderRegistry();
     registry.register(new RealMarketDataProvider(`${baseUrl()}/api/market-data/history`));
@@ -235,8 +236,8 @@ async function runDailyOpportunityCheckOnce(): Promise<AlertAutomationState> {
     });
     // A provider outage is not a successful evaluation with zero opportunities.
     // Preserve the last successful evidence and confirmed-event history in the
-    // existing failure path; do not dispatch or evaluate private positions on
-    // a fabricated market date.
+    // existing failure path; never evaluate private positions on a fabricated
+    // date. Any private unavailability notice is explicitly undated.
     const today = isoDate(new Date());
     const validMarketDate = (date: string | null): date is string => typeof date === 'string'
       && /^\d{4}-\d{2}-\d{2}$/.test(date) && date <= today
@@ -244,6 +245,7 @@ async function runDailyOpportunityCheckOnce(): Promise<AlertAutomationState> {
     const acceptedCandidates = scan.candidates.filter(c => c.status === 'ACCEPTED' && validMarketDate(c.asOfDate));
     const marketDate = acceptedCandidates.map(c => c.asOfDate!).sort().at(-1);
     if (!marketDate) throw new Error('ALERT_MARKET_EVIDENCE_UNAVAILABLE');
+    marketEvidenceAvailable = true;
     const rawCashBenchmark = process.env.ALERT_CASH_BENCHMARK_PCT?.trim();
     const configuredCashBenchmark = rawCashBenchmark ? Number(rawCashBenchmark) : NaN;
     const cashBenchmarkAnnualPct = Number.isFinite(configuredCashBenchmark)
@@ -318,6 +320,11 @@ async function runDailyOpportunityCheckOnce(): Promise<AlertAutomationState> {
   } catch (error: any) {
     const failed = { ...state, lastRunLocalDate: localRunDate, lastError: error?.message || String(error) };
     await saveState(failed);
+    if (!marketEvidenceAvailable) {
+      // The private stream may report an unavailable evaluation, not invent
+      // market dates/holdings. Its own exact-account/private-channel gate applies.
+      await runPortfolioManagementAlerts({scan:null, marketDate:null, defaultCashBenchmarkAnnualPct:2.5}).catch(() => undefined);
+    }
     throw error;
   }
 }

@@ -55,6 +55,11 @@ export function projectPortfolioAlertStatus(raw: unknown) {
     unconfirmedEvents: confirmed !== null && detected !== null ? detected - confirmed : null,
     lastNotificationAt: timestamp(state.lastNotificationAt),
     notificationFailed: failed,
-    errorPresent
+    errorPresent,
+    summaryLocalDate: marketDate(state.summaryLocalDate),
+    summaryConfirmedLocalDate: marketDate(state.lastCompletedSummaryLocalDate),
+    summaryConfirmedAt: timestamp(state.lastSummaryConfirmedAt),
+    summaryPendingPositions: count(state.lastSummaryPendingCount),
+    unavailableNoticeLocalDate: marketDate(state.lastUnavailableNoticeLocalDate)
   };
 }

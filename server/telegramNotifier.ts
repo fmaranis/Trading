@@ -4,6 +4,12 @@ export function telegramNotificationConfigured(): boolean {
   return Boolean(process.env.TELEGRAM_BOT_TOKEN?.trim() && process.env.TELEGRAM_CHAT_ID?.trim());
 }
 
+// The existing market channel may be a group. Never put holdings in a
+// group/channel or username target; require the configured private chat ID.
+export function telegramPrivatePortfolioConfigured(): boolean {
+  return telegramNotificationConfigured() && /^[1-9]\d*$/.test(process.env.TELEGRAM_CHAT_ID?.trim() ?? '');
+}
+
 // Keep every message below Telegram's 4096 limit, including its heading and
 // no-order disclaimer. Use UTF-16 length conservatively and never cut a batch.
 export const TELEGRAM_TEXT_LIMIT = 4000;
@@ -125,6 +131,40 @@ export function formatTelegramManagementMessages(input: {
   ]);
 }
 
+export type PortfolioDailyRow = {
+  key: string; label: string; tickerOrIsin: string;
+  action: ManagementEvent['action'] | 'HOLD' | 'DATA_MISSING' | 'EMPTY' | 'UNAVAILABLE';
+  reason: string; suggestedReductionPct: number | null;
+};
+export function portfolioDailyRowKey(row: PortfolioDailyRow): string {
+  return JSON.stringify([row.key, row.action]);
+}
+const DAILY_LABEL = { ...MANAGEMENT_LABEL, HOLD: 'MANTENER', DATA_MISSING: 'SIN DATOS SUFICIENTES' } as const;
+export function formatTelegramPortfolioDailyMessages(input: {
+  localDate: string; marketDate: string; rows: PortfolioDailyRow[]; totalPositions: number;
+}): TelegramEventBatch[] {
+  return makeBatches(input.rows, portfolioDailyRowKey, row => {
+    if (row.action === 'EMPTY') return 'No hay posiciones de inversión registradas en la cartera sincronizada.';
+    if (row.action === 'UNAVAILABLE') return 'No se ha podido evaluar tu cartera. No interpretes la falta de avisos como una recomendación de mantener.';
+    const pct = row.action === 'REDUCE' && row.suggestedReductionPct != null && Number.isFinite(row.suggestedReductionPct)
+      ? ` (referencia de salud: ${row.suggestedReductionPct.toFixed(0)}%)` : '';
+    // DATA_MISSING may contain raw provider exception text. Do not send it.
+    const reason = row.action === 'DATA_MISSING' ? 'No hay evidencia suficiente para emitir una señal sobre esta posición.' : bounded(row.reason, 500);
+    return `• ${DAILY_LABEL[row.action]}${pct} · ${bounded(row.label, 240)} (${bounded(row.tickerOrIsin, 100)})\n  ${reason}`;
+  }, (_rows, batch, total) => [
+    'CUSTODIA · RESUMEN DIARIO DE MI CARTERA (NO ORDEN)',
+    `Revisión: ${bounded(input.localDate, 60)} · Referencia de mercado: ${bounded(input.marketDate, 60)}`,
+    input.rows.some(row => row.action === 'UNAVAILABLE') ? 'Evaluación no disponible' : `Posiciones registradas: ${input.totalPositions} · Lote ${batch}/${total}`,
+    'Salud por posición, no plan de ejecución. Los datos pueden tener fechas distintas; consulta Inicio para decisiones e importes.'
+  ]);
+}
+
+export async function notifyTelegramPortfolioDaily(input: Parameters<typeof formatTelegramPortfolioDailyMessages>[0]): Promise<TelegramDeliveryReceipt> {
+  const batches = formatTelegramPortfolioDailyMessages(input);
+  if (!telegramPrivatePortfolioConfigured()) return { deliveredKeys: [], retryableKeys: batches.flatMap(batch => batch.eventKeys), uncertainKeys: [] };
+  return sendBatches(batches);
+}
+
 async function sendBatches(batches: TelegramEventBatch[]): Promise<TelegramDeliveryReceipt> {
   const receipt: TelegramDeliveryReceipt = { deliveredKeys: [], retryableKeys: [], uncertainKeys: [] };
   for (let i = 0; i < batches.length; i++) {
@@ -150,5 +190,7 @@ export async function notifyTelegramOpportunity(input: {
 export async function notifyTelegramPortfolioManagement(input: {
   marketDate: string; actionEvents: ManagementEvent[];
 }): Promise<TelegramDeliveryReceipt> {
-  return sendBatches(formatTelegramManagementMessages(input));
+  const batches = formatTelegramManagementMessages(input);
+  if (!telegramPrivatePortfolioConfigured()) return { deliveredKeys: [], retryableKeys: batches.flatMap(batch => batch.eventKeys), uncertainKeys: [] };
+  return sendBatches(batches);
 }

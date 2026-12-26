@@ -40,6 +40,7 @@
     "test:broker-aware-execution-sweep:live": "tsx scripts/brokerAwareExecutionSweepLive.ts",
     "test:execution-fidelity": "tsx tests/executionFidelity.unit.ts",
     "test:opportunity-alerts": "tsx tests/opportunityAlerts.unit.ts",
+    "test:portfolio-alert-summary": "tsx tests/portfolioDailySummary.unit.ts",
     "test:current-opportunity-alerts": "tsx tests/currentOpportunityAlerts.unit.ts",
     "test:current-capital-allocation": "tsx tests/currentCapitalAllocation.unit.ts",
     "test:initial-cash-deployment": "tsx tests/initialCashDeployment.unit.ts",

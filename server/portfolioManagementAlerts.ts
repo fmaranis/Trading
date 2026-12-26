@@ -9,7 +9,7 @@ import { migrateUserPortfolioState, type UserPortfolioState } from '../src/inves
 import type { PortfolioExecutionHistoryEntry } from '../src/investment/decision/portfolioExecutionHistory';
 import type { TrackedTaxLot } from '../src/investment/decision/spanishTaxModel';
 import { firebaseAdminConfigured, firebaseAdminServices } from './firebaseAdmin';
-import { notifyTelegramPortfolioManagement, telegramNotificationConfigured, managementEventKey, type ManagementEvent, type TelegramDeliveryReceipt } from './telegramNotifier';
+import { notifyTelegramPortfolioManagement, notifyTelegramPortfolioDaily, telegramPrivatePortfolioConfigured, portfolioDailyRowKey, managementEventKey, type PortfolioDailyRow, type ManagementEvent, type TelegramDeliveryReceipt } from './telegramNotifier';
 
 type ManagementAction = 'ADD' | 'WATCH' | 'REDUCE' | 'EXIT';
 
@@ -19,6 +19,11 @@ interface PortfolioAlertState {
   lastMarketDate: string | null;
   lastError: string | null;
   updatedAt: string | null;
+  summaryLocalDate: string | null;
+  summaryDeliveredKeys: string[];
+  lastCompletedSummaryLocalDate: string | null;
+  lastSummaryConfirmedAt: string | null;
+  lastUnavailableNoticeLocalDate: string | null;
 }
 
 export interface PortfolioManagementAlertSummary {
@@ -36,7 +41,9 @@ const EMPTY_ALERT_STATE: PortfolioAlertState = {
   lastNotificationAt: null,
   lastMarketDate: null,
   lastError: null,
-  updatedAt: null
+  updatedAt: null,
+  summaryLocalDate: null, summaryDeliveredKeys: [], lastCompletedSummaryLocalDate: null,
+  lastSummaryConfirmedAt: null, lastUnavailableNoticeLocalDate: null
 };
 
 function parseStoredJson<T>(values: Record<string, unknown>, key: string, fallback: T): T {
@@ -153,15 +160,16 @@ export function planManagementEvents(positions: ManagementPosition[], previous: 
   }
   const currentActions = Object.fromEntries([...events].map(([key, event]) => [key, event.action]));
   const actionEvents = [...events.values()].filter(event => previous[event.key] !== event.action);
-  return { currentActions, actionEvents };
+  const unavailableKeys = new Set(positions.filter(position => position.action === 'DATA_MISSING').map(position => position.key || position.tickerOrIsin.toUpperCase()));
+  return { currentActions, actionEvents, unavailableKeys };
 }
 
 export function nextManagementActions(previous: Record<string, ManagementAction>,
-  current: Record<string, ManagementAction>, actionEvents: ManagementEvent[], receipt: TelegramDeliveryReceipt
+  current: Record<string, ManagementAction>, actionEvents: ManagementEvent[], receipt: TelegramDeliveryReceipt, unavailableKeys: ReadonlySet<string> = new Set()
 ): Record<string, ManagementAction> {
   const retained = new Map<string, ManagementAction>();
   for (const [key, action] of Object.entries(previous)) {
-    if (current[key] === action) retained.set(key, action);
+    if (current[key] === action || unavailableKeys.has(key)) retained.set(key, action);
   }
   const confirmed = new Set(receipt.deliveredKeys);
   const uncertain = new Set(receipt.uncertainKeys);
@@ -186,24 +194,77 @@ function normalizeAlertState(raw: unknown): PortfolioAlertState {
     lastNotificationAt: typeof value.lastNotificationAt === 'string' ? value.lastNotificationAt : null,
     lastMarketDate: typeof value.lastMarketDate === 'string' ? value.lastMarketDate : null,
     lastError: typeof value.lastError === 'string' ? value.lastError : null,
-    updatedAt: typeof value.updatedAt === 'string' ? value.updatedAt : null
+    updatedAt: typeof value.updatedAt === 'string' ? value.updatedAt : null,
+    summaryLocalDate: typeof value.summaryLocalDate === 'string' ? value.summaryLocalDate : null,
+    summaryDeliveredKeys: Array.isArray(value.summaryDeliveredKeys) ? value.summaryDeliveredKeys.filter((key: unknown) => typeof key === 'string') : [],
+    lastCompletedSummaryLocalDate: typeof value.lastCompletedSummaryLocalDate === 'string' ? value.lastCompletedSummaryLocalDate : null,
+    lastSummaryConfirmedAt: typeof value.lastSummaryConfirmedAt === 'string' ? value.lastSummaryConfirmedAt : null,
+    lastUnavailableNoticeLocalDate: typeof value.lastUnavailableNoticeLocalDate === 'string' ? value.lastUnavailableNoticeLocalDate : null
   };
 }
 
+const noReceipt = (): TelegramDeliveryReceipt => ({ deliveredKeys: [], retryableKeys: [], uncertainKeys: [] });
+
+function localDate(now: Date): string {
+  const values = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+  return ['year','month','day'].map(name => values.find(part => part.type === name)?.value).join('-');
+}
+
+export function portfolioDailyRows(positions: ManagementPosition[]): PortfolioDailyRow[] {
+  const rows = new Map<string, PortfolioDailyRow>();
+  for (const position of positions) {
+    const key = position.key || position.tickerOrIsin.toUpperCase();
+    if (!key || !(isManagementAction(position.action) || position.action === 'HOLD' || position.action === 'DATA_MISSING')) throw new Error('PORTFOLIO_DAILY_IDENTITY_OR_ACTION_INVALID');
+    const before = rows.get(key);
+    if(before) throw new Error('PORTFOLIO_DAILY_ACTION_CONFLICT');
+    if(!before) rows.set(key, {key,label:position.label,tickerOrIsin:position.tickerOrIsin,action:position.action,reason:position.reason,suggestedReductionPct:position.suggestedReductionPct});
+  }
+  return rows.size ? [...rows.values()] : [{key:'EMPTY',label:'',tickerOrIsin:'',action:'EMPTY',reason:'',suggestedReductionPct:null}];
+}
+
+type PortfolioAlertDependencies = {
+  resolveUid: typeof resolvePortfolioAlertUid; firebaseConfigured: typeof firebaseAdminConfigured;
+  firebaseServices: typeof firebaseAdminServices; privateTelegramConfigured: typeof telegramPrivatePortfolioConfigured;
+  evaluate: typeof evaluateWithPrivateContext; notifyDaily: typeof notifyTelegramPortfolioDaily;
+  notifyManagement: typeof notifyTelegramPortfolioManagement; now: () => Date;
+};
+const productionDependencies: PortfolioAlertDependencies = {
+  resolveUid:resolvePortfolioAlertUid, firebaseConfigured:firebaseAdminConfigured, firebaseServices:firebaseAdminServices,
+  privateTelegramConfigured:telegramPrivatePortfolioConfigured, evaluate:evaluateWithPrivateContext,
+  notifyDaily:notifyTelegramPortfolioDaily, notifyManagement:notifyTelegramPortfolioManagement, now:()=>new Date()
+};
+
 export async function runPortfolioManagementAlerts(input: {
-  scan: AssetUniverseScanResult;
-  marketDate: string;
+  scan: AssetUniverseScanResult | null;
+  marketDate: string | null;
   defaultCashBenchmarkAnnualPct: number;
-}): Promise<PortfolioManagementAlertSummary> {
-  const uid = resolvePortfolioAlertUid();
-  if (!uid || !firebaseAdminConfigured() || !telegramNotificationConfigured()) {
-    return { configured: false, evaluated: false, evaluatedPositions: 0, pendingEventCount: 0, rotationStatus: null, notificationSent: false, error: uid ? null : 'PORTFOLIO_ALERT_UID_NOT_CONFIGURED' };
+}, deps: PortfolioAlertDependencies = productionDependencies): Promise<PortfolioManagementAlertSummary> {
+  const uid = deps.resolveUid();
+  if (!uid || !deps.firebaseConfigured() || !deps.privateTelegramConfigured()) {
+    return { configured: false, evaluated: false, evaluatedPositions: 0, pendingEventCount: 0, rotationStatus: null, notificationSent: false, error: !uid ? 'PORTFOLIO_ALERT_UID_NOT_CONFIGURED' : !deps.firebaseConfigured() ? 'PORTFOLIO_ALERT_PERSISTENCE_UNAVAILABLE' : 'PORTFOLIO_ALERT_PRIVATE_CHANNEL_UNAVAILABLE' };
   }
 
-  const { auth, db } = firebaseAdminServices();
+  const { auth, db } = deps.firebaseServices();
+  const day = localDate(deps.now());
+  let authenticated = false;
   const stateRef = db.doc(`users/${uid}/private/portfolioAlertAutomation`);
   async function recordUnavailable(reason: string): Promise<PortfolioManagementAlertSummary> {
-    await stateRef.set({ lastError: reason, updatedAt: new Date().toISOString(), lastMarketDate: input.marketDate }, { merge: true }).catch(() => undefined);
+    // Never send even the generic private error to an unverified/disabled account.
+    let unavailableNoticeConfirmed = false;
+    if (authenticated) {
+      try {
+        const previousSnapshot = await stateRef.get();
+        const previous = normalizeAlertState(previousSnapshot.exists ? previousSnapshot.data() : null);
+        if (previous.lastUnavailableNoticeLocalDate !== day) {
+          const row: PortfolioDailyRow = {key:'UNAVAILABLE',label:'',tickerOrIsin:'',action:'UNAVAILABLE',reason:'',suggestedReductionPct:null};
+          const receipt = await deps.notifyDaily({localDate:day,marketDate:input.marketDate ?? 'No acreditada',rows:[row],totalPositions:0});
+          const key = portfolioDailyRowKey(row);
+          unavailableNoticeConfirmed = receipt.deliveredKeys.includes(key) && !receipt.uncertainKeys.includes(key);
+        }
+      } catch { /* report only recorded evaluation error; no external fallback */ }
+    }
+    if(authenticated) await stateRef.set({ lastError: reason, updatedAt: deps.now().toISOString(), lastMarketDate: input.marketDate,
+      ...(unavailableNoticeConfirmed ? {lastUnavailableNoticeLocalDate:day} : {}) }, { merge: true }).catch(() => undefined);
     return { configured: true, evaluated: false, evaluatedPositions: 0, pendingEventCount: 0, rotationStatus: null, notificationSent: false, error: reason };
   }
   try {
@@ -211,31 +272,81 @@ export async function runPortfolioManagementAlerts(input: {
     const active = !user.disabled && (user.customClaims?.accessGranted === true || user.customClaims?.isAdmin === true);
     if (!active) return { configured: true, evaluated: false, evaluatedPositions: 0, pendingEventCount: 0, rotationStatus: null, notificationSent: false, error: 'PORTFOLIO_ALERT_ACCOUNT_NOT_ACTIVE' };
 
+    authenticated = true;
+    if (!input.scan || !input.marketDate) return recordUnavailable('PORTFOLIO_MARKET_EVIDENCE_UNAVAILABLE');
     const privateSnapshot = await db.doc(`users/${uid}/private/state`).get();
     if (!privateSnapshot.exists) return recordUnavailable('PORTFOLIO_PRIVATE_STATE_NOT_FOUND');
     const values = (privateSnapshot.data()?.values ?? {}) as Record<string, unknown>;
     const rawPortfolio = parseStoredJson<any>(values, 'custodia_user_portfolio_v1', null);
     if (!rawPortfolio) return recordUnavailable('PORTFOLIO_STATE_NOT_FOUND');
-
+    // A legacy migration can append the built-in historical baseline. The
+    // notification backend must never infer a person's real holdings from it.
+    if (!Number.isSafeInteger(rawPortfolio.portfolioDataVersion) || rawPortfolio.portfolioDataVersion < 2
+      || !Array.isArray(rawPortfolio.holdings) || !Array.isArray(rawPortfolio.funds)
+      || rawPortfolio.funds.some((fund: any) => typeof fund?.id !== 'string' || !fund.id.trim())) {
+      return recordUnavailable('PORTFOLIO_STATE_NEEDS_SYNC');
+    }
     const portfolio = migrateUserPortfolioState(rawPortfolio);
+    if (portfolio.holdings.length !== rawPortfolio.holdings.length || (portfolio.funds?.length ?? 0) !== rawPortfolio.funds.length) {
+      return recordUnavailable('PORTFOLIO_STATE_INVALID');
+    }
     const executionHistory = normalizeExecutionHistory(parseStoredJson<unknown>(values, 'custodia_portfolio_execution_history_v1', []));
     const taxLots = normalizeTaxLots(parseStoredJson<unknown>(values, 'custodia_spanish_tax_lots_v1', {}));
     const cashBenchmarkAnnualPct = parseCashBenchmark(values, input.defaultCashBenchmarkAnnualPct);
-    const health = await evaluateWithPrivateContext({ portfolio, scan: input.scan, cashBenchmarkAnnualPct, executionHistory, taxLots });
+    const health = await deps.evaluate({ portfolio, scan: input.scan, cashBenchmarkAnnualPct, executionHistory, taxLots });
+    const expectedKeys = [...portfolio.holdings.map(h => h.ticker.toUpperCase()), ...(portfolio.funds ?? []).map(fund => fund.id)];
+    const actualKeys = new Set(health.positions.map(position => position.key));
+    if (expectedKeys.length !== health.positions.length || actualKeys.size !== expectedKeys.length
+      || new Set(expectedKeys).size !== expectedKeys.length || !expectedKeys.every(key => actualKeys.has(key))) {
+      return recordUnavailable('PORTFOLIO_HEALTH_COVERAGE_INCOMPLETE');
+    }
 
     const previousSnapshot = await stateRef.get();
     const previous = normalizeAlertState(previousSnapshot.exists ? previousSnapshot.data() : null);
-    const { currentActions, actionEvents } = planManagementEvents(health.positions, previous.lastDeliveredActions);
+    const { currentActions, actionEvents, unavailableKeys } = planManagementEvents(health.positions, previous.lastDeliveredActions);
     const pendingEventCount = actionEvents.length;
-    const receipt: TelegramDeliveryReceipt = pendingEventCount > 0
-      ? await notifyTelegramPortfolioManagement({ marketDate: input.marketDate, actionEvents }).catch(() => ({
-          deliveredKeys: [], retryableKeys: [], uncertainKeys: actionEvents.map(managementEventKey)
-        }))
-      : { deliveredKeys: [], retryableKeys: [], uncertainKeys: [] };
-    const deliveredActions = nextManagementActions(previous.lastDeliveredActions, currentActions, actionEvents, receipt);
+    const dailyRows = portfolioDailyRows(health.positions);
+    let summaryDelivered = new Set(previous.summaryLocalDate === day ? previous.summaryDeliveredKeys : []);
+    let summaryCompleteDate = previous.lastCompletedSummaryLocalDate;
+    let summaryConfirmedAt = previous.lastSummaryConfirmedAt;
+    let summaryPendingCount: number | null = null;
+    let receipt = noReceipt();
+    // Send all positions once per Madrid day, including HOLD and DATA_MISSING.
+    // The full daily snapshot also carries today's changed action signals; do
+    // not send them a second time in a separate event message.
+    if (summaryCompleteDate !== day) {
+      const remaining = dailyRows.filter(row => !summaryDelivered.has(portfolioDailyRowKey(row)));
+      const dailyReceipt = remaining.length ? await deps.notifyDaily({localDate:day,marketDate:input.marketDate,rows:remaining,totalPositions:health.positions.length}).catch(() => ({
+        deliveredKeys: [], retryableKeys: [], uncertainKeys: remaining.map(portfolioDailyRowKey)
+      })) : noReceipt();
+      const delivered = new Set(dailyReceipt.deliveredKeys);
+      const uncertain = new Set(dailyReceipt.uncertainKeys);
+      for (const row of remaining) {
+        const key = portfolioDailyRowKey(row);
+        if (delivered.has(key) && !uncertain.has(key)) summaryDelivered.add(key);
+      }
+      summaryPendingCount = dailyRows.filter(row => !summaryDelivered.has(portfolioDailyRowKey(row))).length;
+      if (summaryPendingCount === 0) { summaryCompleteDate = day; summaryConfirmedAt = deps.now().toISOString(); }
+      // A receipt for an exact daily row proves the corresponding action was
+      // notified as part of this summary, not as a separate duplicate message.
+      for (const event of actionEvents) {
+        const key = portfolioDailyRowKey(event);
+        if (summaryDelivered.has(key)) receipt.deliveredKeys.push(managementEventKey(event));
+        else if (uncertain.has(key)) receipt.uncertainKeys.push(managementEventKey(event));
+        else receipt.retryableKeys.push(managementEventKey(event));
+      }
+    } else if (pendingEventCount > 0) {
+      receipt = await deps.notifyManagement({ marketDate: input.marketDate, actionEvents }).catch(() => ({
+        deliveredKeys: [], retryableKeys: [], uncertainKeys: actionEvents.map(managementEventKey)
+      }));
+    }
+    // Bound the stored keys to the latest daily snapshot; positions removed
+    // during the same day's retry do not become orphaned notifications.
+    summaryDelivered = new Set(dailyRows.map(portfolioDailyRowKey).filter(key => summaryDelivered.has(key)));
+    const deliveredActions = nextManagementActions(previous.lastDeliveredActions, currentActions, actionEvents, receipt, unavailableKeys);
     const deliveredCount = actionEvents.filter(event => deliveredActions[event.key] === event.action).length;
     const notificationSent = pendingEventCount > 0 && deliveredCount === pendingEventCount;
-    const now = new Date().toISOString();
+    const now = deps.now().toISOString();
     await stateRef.set({
       lastDeliveredActions: deliveredActions,
       lastNotificationAt: deliveredCount > 0 ? now : previous.lastNotificationAt,
@@ -248,7 +359,11 @@ export async function runPortfolioManagementAlerts(input: {
       lastPendingEventCount: pendingEventCount,
       lastConfirmedEventCount: deliveredCount,
       lastNotificationFailed: deliveredCount < pendingEventCount,
-      lastRotationStatus: null
+      lastRotationStatus: null,
+      summaryLocalDate: day, summaryDeliveredKeys: [...summaryDelivered],
+      lastCompletedSummaryLocalDate: summaryCompleteDate, lastSummaryConfirmedAt: summaryConfirmedAt,
+      lastSummaryPendingCount: summaryPendingCount ?? 0,
+      lastUnavailableNoticeLocalDate: previous.lastUnavailableNoticeLocalDate
     }, { merge: false });
 
     return {

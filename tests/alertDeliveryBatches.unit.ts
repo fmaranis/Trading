@@ -18,7 +18,7 @@ const oppBatches=formatTelegramOpportunityMessages(oppInput),healthBatches=forma
 let checks=0;
 function check(name:string,condition:unknown){assert.ok(condition,name);checks++;console.log('PASS',name);}
 const originals = { fetch:globalThis.fetch, token:process.env.TELEGRAM_BOT_TOKEN, chat:process.env.TELEGRAM_CHAT_ID };
-process.env.TELEGRAM_BOT_TOKEN='synthetic';process.env.TELEGRAM_CHAT_ID='synthetic-chat';
+process.env.TELEGRAM_BOT_TOKEN='synthetic';process.env.TELEGRAM_CHAT_ID='123456789';
 let calls:string[]=[];
 let outcomes:Array<'OK'|'REJECT'|'BAD_BODY'|'NETWORK'|'SERVER'|'OK_FALSE'>=[];
 function mock(...plan:typeof outcomes) {
@@ -26,7 +26,7 @@ function mock(...plan:typeof outcomes) {
   globalThis.fetch=async (url,options)=>{
     assert.equal(String(url),'https://api.telegram.org/botsynthetic/sendMessage','never contact a real service');
     const payload=JSON.parse(String(options?.body));
-    assert.equal(payload.chat_id,'synthetic-chat');
+    assert.equal(payload.chat_id,'123456789');
     assert.ok(payload.text.length<=TELEGRAM_TEXT_LIMIT);
     calls.push(payload.text);
     const outcome=outcomes.shift()??'OK';

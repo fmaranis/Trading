@@ -88,7 +88,7 @@ try {
   assert.deepEqual(readUids,[]); pass();
   const o=await call('/api/alerts/portfolio-status?uid=other','owner');
   assert.equal(o.status,200); assert.equal(o.cache,'private, no-store'); assert.deepEqual(readUids,['owner']);
-  assert.deepEqual(o.body,{lastCheckedAt:newTime,lastEvaluatedAt:oldTime,lastMarketDate:'2026-12-24',lastEvaluationMarketDate:'2026-12-23',evaluatedPositions:7,detectedEvents:2,confirmedEvents:1,unconfirmedEvents:1,lastNotificationAt:oldTime,notificationFailed:true,errorPresent:true});
+  assert.deepEqual(o.body,{lastCheckedAt:newTime,lastEvaluatedAt:oldTime,lastMarketDate:'2026-12-24',lastEvaluationMarketDate:'2026-12-23',evaluatedPositions:7,detectedEvents:2,confirmedEvents:1,unconfirmedEvents:1,lastNotificationAt:oldTime,notificationFailed:true,errorPresent:true,summaryLocalDate:null,summaryConfirmedLocalDate:null,summaryConfirmedAt:null,summaryPendingPositions:null,unavailableNoticeLocalDate:null});
   assert.doesNotMatch(JSON.stringify(o.body),/private-position|private error text|owner|former-owner|lastDeliveredActions/); pass();
 
   configuredUid='other';
@@ -96,7 +96,7 @@ try {
   const other=await call('/api/alerts/portfolio-status','other'); assert.equal(other.body.evaluatedPositions,42); assert.deepEqual(readUids,['owner','other']); pass();
   configuredUid='empty';
   const empty=await call('/api/alerts/portfolio-status','empty'); assert.equal(empty.status,200);
-  assert.deepEqual(empty.body,{lastCheckedAt:null,lastEvaluatedAt:null,lastMarketDate:null,lastEvaluationMarketDate:null,evaluatedPositions:null,detectedEvents:null,confirmedEvents:null,unconfirmedEvents:null,lastNotificationAt:null,notificationFailed:null,errorPresent:false});
+  assert.deepEqual(empty.body,{lastCheckedAt:null,lastEvaluatedAt:null,lastMarketDate:null,lastEvaluationMarketDate:null,evaluatedPositions:null,detectedEvents:null,confirmedEvents:null,unconfirmedEvents:null,lastNotificationAt:null,notificationFailed:null,errorPresent:false,summaryLocalDate:null,summaryConfirmedLocalDate:null,summaryConfirmedAt:null,summaryPendingPositions:null,unavailableNoticeLocalDate:null});
   assert.deepEqual(readUids,['owner','other','empty']); pass();
   configuredUid=null;
   assert.equal((await call('/api/alerts/portfolio-status','admin')).status,403); assert.equal(readUids.length,3); pass();
@@ -136,6 +136,8 @@ try {
   assert.equal(overCount.confirmedEvents,null); assert.equal(overCount.unconfirmedEvents,null); pass();
   const inconsistent=projectPortfolioAlertStatus({...rawOwner,lastConfirmedEventCount:2});
   assert.equal(inconsistent.confirmedEvents,null); assert.equal(inconsistent.unconfirmedEvents,null); pass();
+  const daily=projectPortfolioAlertStatus({...rawOwner,summaryLocalDate:'2026-12-25',lastCompletedSummaryLocalDate:'2026-12-24',lastSummaryConfirmedAt:oldTime,lastSummaryPendingCount:3,lastUnavailableNoticeLocalDate:'2026-12-25',summaryDeliveredKeys:['private-secret-row']});
+  assert.equal(daily.summaryLocalDate,'2026-12-25');assert.equal(daily.summaryConfirmedLocalDate,'2026-12-24');assert.equal(daily.summaryPendingPositions,3);assert.equal(daily.unavailableNoticeLocalDate,'2026-12-25');assert.doesNotMatch(JSON.stringify(daily),/private-secret-row|summaryDeliveredKeys/);pass();
   const invalidDate=projectPortfolioAlertStatus({...rawOwner,lastEvaluationMarketDate:'2026-02-31'});
   assert.equal(invalidDate.lastEvaluationMarketDate,null); pass();
 
