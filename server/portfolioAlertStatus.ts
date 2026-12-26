@@ -2,10 +2,11 @@ import { firebaseAdminConfigured, firebaseAdminServices } from './firebaseAdmin'
 import { resolvePortfolioAlertUid } from './portfolioManagementAlerts';
 
 function timestamp(value: unknown): string | null {
-  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value) && Number.isFinite(Date.parse(value)) ? value : null;
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value ? value : null;
 }
 function marketDate(value: unknown): string | null {
-  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+    && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value ? value : null;
 }
 function count(value: unknown): number | null {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
@@ -30,14 +31,30 @@ export function projectPortfolioAlertStatus(raw: unknown) {
   // latest recorded attempt succeeded. A merged error must not masquerade as success.
   const lastEvaluatedAt = timestamp(state.lastEvaluationAt) ??
     (!errorPresent && positions !== null ? lastCheckedAt : null);
+  const detected = lastEvaluatedAt ? count(state.lastPendingEventCount) : null;
+  const failed = lastEvaluatedAt && typeof state.lastNotificationFailed === 'boolean' ? state.lastNotificationFailed : null;
+  const confirmedInput = count(state.lastConfirmedEventCount);
+  // Only an explicit, internally consistent receipt count is evidence of confirmation.
+  const confirmed = detected !== null && confirmedInput !== null && confirmedInput <= detected
+    && failed === (confirmedInput < detected) ? confirmedInput : null;
+  // A legacy merged error can have overwritten lastMarketDate. Never infer the
+  // previously evaluated market date from that failed attempt.
+  const evaluatedMarketDate = lastEvaluatedAt
+    ? (Object.hasOwn(state, 'lastEvaluationMarketDate')
+      ? marketDate(state.lastEvaluationMarketDate)
+      : !errorPresent ? marketDate(state.lastMarketDate) : null)
+    : null;
   return {
     lastCheckedAt,
     lastEvaluatedAt,
     lastMarketDate: marketDate(state.lastMarketDate),
+    lastEvaluationMarketDate: evaluatedMarketDate,
     evaluatedPositions: lastEvaluatedAt ? positions : null,
-    detectedEvents: lastEvaluatedAt ? count(state.lastPendingEventCount) : null,
+    detectedEvents: detected,
+    confirmedEvents: confirmed,
+    unconfirmedEvents: confirmed !== null && detected !== null ? detected - confirmed : null,
     lastNotificationAt: timestamp(state.lastNotificationAt),
-    notificationFailed: lastEvaluatedAt && typeof state.lastNotificationFailed === 'boolean' ? state.lastNotificationFailed : null,
+    notificationFailed: failed,
     errorPresent
   };
 }

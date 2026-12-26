@@ -240,11 +240,13 @@ export async function runPortfolioManagementAlerts(input: {
       lastDeliveredActions: deliveredActions,
       lastNotificationAt: deliveredCount > 0 ? now : previous.lastNotificationAt,
       lastMarketDate: input.marketDate,
+      lastEvaluationMarketDate: input.marketDate,
       lastError: null,
       updatedAt: now,
       lastEvaluationAt: now,
       lastEvaluatedPositionCount: health.positions.length,
       lastPendingEventCount: pendingEventCount,
+      lastConfirmedEventCount: deliveredCount,
       lastNotificationFailed: deliveredCount < pendingEventCount,
       lastRotationStatus: null
     }, { merge: false });

@@ -20,7 +20,7 @@ const marketOnly = {
 } as unknown as AlertAutomationState;
 const rawOwner = {
   updatedAt: newTime, lastEvaluationAt: oldTime, lastMarketDate: '2026-12-24',
-  lastEvaluatedPositionCount: 7, lastPendingEventCount: 2, lastNotificationAt: oldTime,
+  lastEvaluatedPositionCount: 7, lastPendingEventCount: 2, lastConfirmedEventCount: 1, lastEvaluationMarketDate: '2026-12-23', lastNotificationAt: oldTime,
   lastError: 'private error text', lastNotificationFailed: true,
   lastDeliveredActions: { 'private-position': 'EXIT' }, uid: 'owner'
 };
@@ -88,7 +88,7 @@ try {
   assert.deepEqual(readUids,[]); pass();
   const o=await call('/api/alerts/portfolio-status?uid=other','owner');
   assert.equal(o.status,200); assert.equal(o.cache,'private, no-store'); assert.deepEqual(readUids,['owner']);
-  assert.deepEqual(o.body,{lastCheckedAt:newTime,lastEvaluatedAt:oldTime,lastMarketDate:'2026-12-24',evaluatedPositions:7,detectedEvents:2,lastNotificationAt:oldTime,notificationFailed:true,errorPresent:true});
+  assert.deepEqual(o.body,{lastCheckedAt:newTime,lastEvaluatedAt:oldTime,lastMarketDate:'2026-12-24',lastEvaluationMarketDate:'2026-12-23',evaluatedPositions:7,detectedEvents:2,confirmedEvents:1,unconfirmedEvents:1,lastNotificationAt:oldTime,notificationFailed:true,errorPresent:true});
   assert.doesNotMatch(JSON.stringify(o.body),/private-position|private error text|owner|former-owner|lastDeliveredActions/); pass();
 
   configuredUid='other';
@@ -96,7 +96,7 @@ try {
   const other=await call('/api/alerts/portfolio-status','other'); assert.equal(other.body.evaluatedPositions,42); assert.deepEqual(readUids,['owner','other']); pass();
   configuredUid='empty';
   const empty=await call('/api/alerts/portfolio-status','empty'); assert.equal(empty.status,200);
-  assert.deepEqual(empty.body,{lastCheckedAt:null,lastEvaluatedAt:null,lastMarketDate:null,evaluatedPositions:null,detectedEvents:null,lastNotificationAt:null,notificationFailed:null,errorPresent:false});
+  assert.deepEqual(empty.body,{lastCheckedAt:null,lastEvaluatedAt:null,lastMarketDate:null,lastEvaluationMarketDate:null,evaluatedPositions:null,detectedEvents:null,confirmedEvents:null,unconfirmedEvents:null,lastNotificationAt:null,notificationFailed:null,errorPresent:false});
   assert.deepEqual(readUids,['owner','other','empty']); pass();
   configuredUid=null;
   assert.equal((await call('/api/alerts/portfolio-status','admin')).status,403); assert.equal(readUids.length,3); pass();
@@ -129,6 +129,15 @@ try {
   assert.equal(legacyError.lastEvaluatedAt,null); assert.equal(legacyError.evaluatedPositions,null); assert.equal(legacyError.errorPresent,true); pass();
   const corrupt=projectPortfolioAlertStatus({updatedAt:'private-string',lastEvaluationAt:'invalid',lastMarketDate:'secret', lastEvaluatedPositionCount:'7',lastPendingEventCount:-1});
   assert.equal(corrupt.lastCheckedAt,null); assert.equal(corrupt.lastMarketDate,null); assert.equal(corrupt.evaluatedPositions,null); pass();
+
+  const uncertainLegacy=projectPortfolioAlertStatus({...rawOwner,lastEvaluationMarketDate:undefined,lastConfirmedEventCount:undefined});
+  assert.equal(uncertainLegacy.lastEvaluationMarketDate,null); assert.equal(uncertainLegacy.confirmedEvents,null); assert.equal(uncertainLegacy.unconfirmedEvents,null); pass();
+  const overCount=projectPortfolioAlertStatus({...rawOwner,lastConfirmedEventCount:3});
+  assert.equal(overCount.confirmedEvents,null); assert.equal(overCount.unconfirmedEvents,null); pass();
+  const inconsistent=projectPortfolioAlertStatus({...rawOwner,lastConfirmedEventCount:2});
+  assert.equal(inconsistent.confirmedEvents,null); assert.equal(inconsistent.unconfirmedEvents,null); pass();
+  const invalidDate=projectPortfolioAlertStatus({...rawOwner,lastEvaluationMarketDate:'2026-02-31'});
+  assert.equal(invalidDate.lastEvaluationMarketDate,null); pass();
 
   delete process.env.ALERT_PORTFOLIO_UID; process.env.FIREBASE_BOOTSTRAP_ADMIN_UIDS='one, two';
   assert.equal(resolvePortfolioAlertUid(),null); process.env.FIREBASE_BOOTSTRAP_ADMIN_UIDS=' one '; assert.equal(resolvePortfolioAlertUid(),'one');

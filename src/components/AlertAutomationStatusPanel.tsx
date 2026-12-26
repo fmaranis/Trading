@@ -24,8 +24,11 @@ interface PrivateAlertStatus {
   lastCheckedAt: string | null;
   lastEvaluatedAt: string | null;
   lastMarketDate: string | null;
+  lastEvaluationMarketDate: string | null;
   evaluatedPositions: number | null;
   detectedEvents: number | null;
+  confirmedEvents: number | null;
+  unconfirmedEvents: number | null;
   lastNotificationAt: string | null;
   notificationFailed: boolean | null;
   errorPresent: boolean;
@@ -94,6 +97,9 @@ export const AlertAutomationStatusPanel: React.FC = () => {
       <b className="text-sky-200">Seguimiento de mi cartera</b>
       <p className="mt-1 text-slate-400">{portfolioStatus.lastCheckedAt ? `Último registro: ${new Date(portfolioStatus.lastCheckedAt).toLocaleString('es-ES')}` : 'Sin registro de seguimiento para esta cuenta.'}</p>
       {portfolioStatus.lastEvaluatedAt && <p className="mt-1 text-slate-400">Última evaluación registrada: {new Date(portfolioStatus.lastEvaluatedAt).toLocaleString('es-ES')} · {portfolioStatus.evaluatedPositions ?? '—'} posiciones · {portfolioStatus.detectedEvents ?? '—'} eventos detectados.</p>}
+      {portfolioStatus.lastMarketDate && <p className="mt-1 text-slate-400">Mercado del último intento: {portfolioStatus.lastMarketDate}.</p>}
+      {portfolioStatus.lastEvaluatedAt && <p className="mt-1 text-slate-400">Mercado de la última evaluación: {portfolioStatus.lastEvaluationMarketDate ?? 'no acreditado'}.</p>}
+      {portfolioStatus.lastEvaluatedAt && <p className="mt-1 text-slate-400">En esa evaluación: {portfolioStatus.confirmedEvents ?? '—'} confirmados por el canal · {portfolioStatus.unconfirmedEvents ?? '—'} sin confirmar. No acredita lectura del destinatario.</p>}
       {portfolioStatus.lastNotificationAt && <p className="mt-1 text-slate-400">Último envío: {new Date(portfolioStatus.lastNotificationAt).toLocaleString('es-ES')}</p>}
       {portfolioStatus.notificationFailed && <p className="mt-1 text-amber-300">Quedaron uno o más avisos de la última evaluación sin confirmación de envío.</p>}
       {portfolioStatus.errorPresent && <p className="mt-1 text-amber-300">Error en el último intento registrado. No implica una evaluación nueva.</p>}
