@@ -9,7 +9,7 @@ import { migrateUserPortfolioState, type UserPortfolioState } from '../src/inves
 import type { PortfolioExecutionHistoryEntry } from '../src/investment/decision/portfolioExecutionHistory';
 import type { TrackedTaxLot } from '../src/investment/decision/spanishTaxModel';
 import { firebaseAdminConfigured, firebaseAdminServices } from './firebaseAdmin';
-import { notifyTelegramPortfolioManagement, telegramNotificationConfigured } from './telegramNotifier';
+import { notifyTelegramPortfolioManagement, telegramNotificationConfigured, managementEventKey, type ManagementEvent, type TelegramDeliveryReceipt } from './telegramNotifier';
 
 type ManagementAction = 'ADD' | 'WATCH' | 'REDUCE' | 'EXIT';
 
@@ -135,6 +135,43 @@ function isManagementAction(action: string): action is ManagementAction {
   return action === 'ADD' || action === 'WATCH' || action === 'REDUCE' || action === 'EXIT';
 }
 
+type ManagementPosition = Pick<PortfolioPositionHealthResult['positions'][number],
+  'key' | 'label' | 'tickerOrIsin' | 'action' | 'reason' | 'suggestedReductionPct'>;
+
+export function planManagementEvents(positions: ManagementPosition[], previous: Record<string, ManagementAction>) {
+  const events = new Map<string, ManagementEvent>();
+  for (const position of positions) {
+    if (!isManagementAction(position.action)) continue;
+    const key = position.key || position.tickerOrIsin.toUpperCase();
+    if (!key) throw new Error('PORTFOLIO_ALERT_POSITION_IDENTITY_MISSING');
+    const before = events.get(key);
+    if (before && before.action !== position.action) throw new Error('PORTFOLIO_ALERT_POSITION_ACTION_CONFLICT');
+    if (!before) events.set(key, {
+      key, label: position.label, tickerOrIsin: position.tickerOrIsin, action: position.action,
+      reason: position.reason, suggestedReductionPct: position.suggestedReductionPct
+    });
+  }
+  const currentActions = Object.fromEntries([...events].map(([key, event]) => [key, event.action]));
+  const actionEvents = [...events.values()].filter(event => previous[event.key] !== event.action);
+  return { currentActions, actionEvents };
+}
+
+export function nextManagementActions(previous: Record<string, ManagementAction>,
+  current: Record<string, ManagementAction>, actionEvents: ManagementEvent[], receipt: TelegramDeliveryReceipt
+): Record<string, ManagementAction> {
+  const retained = new Map<string, ManagementAction>();
+  for (const [key, action] of Object.entries(previous)) {
+    if (current[key] === action) retained.set(key, action);
+  }
+  const confirmed = new Set(receipt.deliveredKeys);
+  const uncertain = new Set(receipt.uncertainKeys);
+  for (const event of actionEvents) {
+    const key = managementEventKey(event);
+    if (confirmed.has(key) && !uncertain.has(key) && current[event.key] === event.action) retained.set(event.key, event.action);
+  }
+  return Object.fromEntries(retained);
+}
+
 function normalizeAlertState(raw: unknown): PortfolioAlertState {
   const value: any = raw && typeof raw === 'object' ? raw : {};
   const actions: Record<string, ManagementAction> = {};
@@ -188,50 +225,27 @@ export async function runPortfolioManagementAlerts(input: {
 
     const previousSnapshot = await stateRef.get();
     const previous = normalizeAlertState(previousSnapshot.exists ? previousSnapshot.data() : null);
-    const currentActions: Record<string, ManagementAction> = {};
-    const actionEvents = health.positions
-      .filter(position => isManagementAction(position.action))
-      .map(position => {
-        const key = position.key || position.tickerOrIsin.toUpperCase();
-        currentActions[key] = position.action as ManagementAction;
-        return { key, position };
-      })
-      .filter(({ key, position }) => previous.lastDeliveredActions[key] !== position.action)
-      .map(({ position }) => ({
-        key: position.key,
-        label: position.label,
-        tickerOrIsin: position.tickerOrIsin,
-        action: position.action as ManagementAction,
-        reason: position.reason,
-        suggestedReductionPct: position.suggestedReductionPct
-      }));
-
+    const { currentActions, actionEvents } = planManagementEvents(health.positions, previous.lastDeliveredActions);
     const pendingEventCount = actionEvents.length;
-
-    let notificationSent = false;
-    if (pendingEventCount > 0) {
-      notificationSent = await notifyTelegramPortfolioManagement({
-        marketDate: input.marketDate,
-        actionEvents
-      }).catch(() => false);
-    }
-
-    const retainedActions: Record<string, ManagementAction> = {};
-    for (const [key, action] of Object.entries(previous.lastDeliveredActions)) {
-      if (currentActions[key] === action) retainedActions[key] = action;
-    }
-    const deliveredActions = notificationSent ? currentActions : retainedActions;
+    const receipt: TelegramDeliveryReceipt = pendingEventCount > 0
+      ? await notifyTelegramPortfolioManagement({ marketDate: input.marketDate, actionEvents }).catch(() => ({
+          deliveredKeys: [], retryableKeys: [], uncertainKeys: actionEvents.map(managementEventKey)
+        }))
+      : { deliveredKeys: [], retryableKeys: [], uncertainKeys: [] };
+    const deliveredActions = nextManagementActions(previous.lastDeliveredActions, currentActions, actionEvents, receipt);
+    const deliveredCount = actionEvents.filter(event => deliveredActions[event.key] === event.action).length;
+    const notificationSent = pendingEventCount > 0 && deliveredCount === pendingEventCount;
     const now = new Date().toISOString();
     await stateRef.set({
       lastDeliveredActions: deliveredActions,
-      lastNotificationAt: notificationSent ? now : previous.lastNotificationAt,
+      lastNotificationAt: deliveredCount > 0 ? now : previous.lastNotificationAt,
       lastMarketDate: input.marketDate,
       lastError: null,
       updatedAt: now,
       lastEvaluationAt: now,
       lastEvaluatedPositionCount: health.positions.length,
       lastPendingEventCount: pendingEventCount,
-      lastNotificationFailed: pendingEventCount > 0 && !notificationSent,
+      lastNotificationFailed: deliveredCount < pendingEventCount,
       lastRotationStatus: null
     }, { merge: false });
 

@@ -138,6 +138,8 @@ try {
   assert.match(ui,/accountFetch<PrivateAlertStatus>\(user, '\/api\/alerts\/portfolio-status', \{ cache: 'no-store' \}\)/);
   assert.match(ui,/generation === request && auth\.currentUser\?\.uid === user\.uid/);
   assert.match(ui,/setPortfolioStatus\(null\)/);
+  assert.match(ui,/status\.pendingNotificationEventCount > 0/);
+  assert.match(ui,/sin confirmación de envío/);
   const persistence=readFileSync('server/alertAutomation.ts','utf8');
   assert.doesNotMatch(persistence,/lastPortfolioManagementSummary: portfolioManagementSummary|parsed\?\.lastPortfolioManagementSummary/);
   const ownerReader=readFileSync('server/portfolioAlertStatus.ts','utf8');

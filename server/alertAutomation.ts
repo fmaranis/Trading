@@ -12,7 +12,7 @@ import {
   type CurrentOpportunityAlert
 } from '../src/investment/decision';
 import { firebaseAdminConfigured, firebaseAdminServices } from './firebaseAdmin';
-import { notifyTelegramOpportunity, telegramNotificationConfigured } from './telegramNotifier';
+import { notifyTelegramOpportunity, telegramNotificationConfigured, opportunityEventKey, type TelegramDeliveryReceipt } from './telegramNotifier';
 import { runPortfolioManagementAlerts } from './portfolioManagementAlerts';
 
 const STATE_DIR = path.join(process.cwd(), '.runtime');
@@ -113,21 +113,59 @@ function levelRank(level: NotifiedOpportunityLevel | undefined): number {
   if (level === 'GOOD_ENTRY') return 1;
   return 0;
 }
-function newOpportunityEvents(previousNotified: Record<string, NotifiedOpportunityLevel>, current: CurrentOpportunityAlert[]): CurrentOpportunityAlert[] {
-  return current.filter(alert => isActionable(alert) && levelRank(alert.level) > levelRank(previousNotified[alert.assetId]));
+function uniqueActionable(current: CurrentOpportunityAlert[]): CurrentOpportunityAlert[] {
+  const best = new Map<string, CurrentOpportunityAlert & { level: NotifiedOpportunityLevel }>();
+  for (const alert of current.filter(isActionable)) {
+    if (levelRank(alert.level) > levelRank(best.get(alert.assetId)?.level)) best.set(alert.assetId, alert);
+  }
+  return [...best.values()];
 }
-function nextNotifiedLevels(
+export function newOpportunityEvents(previousNotified: Record<string, NotifiedOpportunityLevel>, current: CurrentOpportunityAlert[]): CurrentOpportunityAlert[] {
+  return uniqueActionable(current).filter(alert => isActionable(alert) && levelRank(alert.level) > levelRank(previousNotified[alert.assetId]));
+}
+export function nextNotifiedLevels(
   previous: Record<string, NotifiedOpportunityLevel>,
   current: CurrentOpportunityAlert[],
   deliveredEvents: CurrentOpportunityAlert[]
 ): Record<string, NotifiedOpportunityLevel> {
-  const currentActionable = new Map(current.filter(isActionable).map(alert => [alert.assetId, alert.level]));
+  const currentActionable = new Map(uniqueActionable(current).filter(isActionable).map(alert => [alert.assetId, alert.level]));
   const next: Record<string, NotifiedOpportunityLevel> = {};
   for (const [assetId, level] of Object.entries(previous)) {
     if (currentActionable.has(assetId)) next[assetId] = level;
   }
   for (const alert of deliveredEvents) if (isActionable(alert)) next[alert.assetId] = alert.level;
   return next;
+}
+
+// A Telegram acceptance proves only that one batch was accepted. Fallback
+// includes only definite rejections or batches never attempted, not uncertain
+// responses; unknown events remain pending until a later evaluation.
+export async function deliverOpportunityEvents(
+  events: CurrentOpportunityAlert[],
+  telegram: ((rows: CurrentOpportunityAlert[]) => Promise<TelegramDeliveryReceipt>) | null,
+  webhook: (rows: CurrentOpportunityAlert[]) => Promise<boolean>
+): Promise<CurrentOpportunityAlert[]> {
+  const unique = uniqueActionable(events);
+  if (!unique.length) return [];
+  const delivered = new Set<string>();
+  let fallback = unique;
+  if (telegram) {
+    const receipt = await telegram(unique).catch((): TelegramDeliveryReceipt => ({
+      deliveredKeys: [], retryableKeys: [], uncertainKeys: unique.map(opportunityEventKey)
+    }));
+    const keys = new Set(unique.map(opportunityEventKey));
+    const uncertain = new Set(receipt.uncertainKeys);
+    for (const key of receipt.deliveredKeys) if (keys.has(key) && !uncertain.has(key)) delivered.add(key);
+    const retryable = new Set(receipt.retryableKeys);
+    fallback = unique.filter(row => {
+      const key = opportunityEventKey(row);
+      return retryable.has(key) && !delivered.has(key) && !uncertain.has(key);
+    });
+  }
+  if (fallback.length && await webhook(fallback).catch(() => false)) {
+    for (const row of fallback) delivered.add(opportunityEventKey(row));
+  }
+  return unique.filter(row => delivered.has(opportunityEventKey(row)));
 }
 
 async function crossValidateEodhd(scan: Awaited<ReturnType<typeof AssetUniverseScanner.scan>>): Promise<any | null> {
@@ -169,7 +207,16 @@ function configuredRunTime(): { hour: number; minute: number } {
   return { hour: Number.isFinite(h) ? Math.max(0, Math.min(23, h)) : 22, minute: Number.isFinite(m) ? Math.max(0, Math.min(59, m)) : 30 };
 }
 
-export async function runDailyOpportunityCheck(): Promise<AlertAutomationState> {
+let opportunityRunInFlight: Promise<AlertAutomationState> | null = null;
+export function runDailyOpportunityCheck(): Promise<AlertAutomationState> {
+  // Coalesce scheduler and manual run-now within this process. This does not
+  // claim cross-instance/distributed exactly-once delivery.
+  if (!opportunityRunInFlight) {
+    opportunityRunInFlight = runDailyOpportunityCheckOnce().finally(() => { opportunityRunInFlight = null; });
+  }
+  return opportunityRunInFlight;
+}
+async function runDailyOpportunityCheckOnce(): Promise<AlertAutomationState> {
   const state = await loadState();
   const localRunDate = madridClock().date;
   state.lastAttemptAt = new Date().toISOString();
@@ -191,7 +238,7 @@ export async function runDailyOpportunityCheck(): Promise<AlertAutomationState> 
       ? Math.min(50, Math.max(0, configuredCashBenchmark)) : 2.5;
     const gate = PortfolioCandidateGate.apply(scan, cashBenchmarkAnnualPct, 12);
     const alerts = CurrentOpportunityAlertEngine.evaluate(gate.scan, cashBenchmarkAnnualPct);
-    const actionable = alerts.filter(isActionable);
+    const actionable = uniqueActionable(alerts);
     const firstRealTelegramDelivery = telegramNotificationConfigured() && state.lastNotificationAt === null;
     const events = firstRealTelegramDelivery ? actionable : newOpportunityEvents(state.lastNotifiedActionableLevels, alerts);
 
@@ -203,46 +250,45 @@ export async function runDailyOpportunityCheck(): Promise<AlertAutomationState> 
     }) : null;
     const marketDate = scan.candidates.filter(c => c.status === 'ACCEPTED' && c.asOfDate).map(c => c.asOfDate!).sort().at(-1) ?? isoDate(new Date());
 
-    let notificationSent = false;
+    let deliveredEvents: CurrentOpportunityAlert[] = [];
     if (events.length > 0) {
       const evidenceState = evidence?.state ?? 'PRIMARY_ONLY';
-      if (telegramNotificationConfigured()) {
-        notificationSent = await notifyTelegramOpportunity({ marketDate, events, evidenceState }).catch(() => false);
-      }
-      if (!notificationSent) {
-        notificationSent = await notifyWebhook({
+      deliveredEvents = await deliverOpportunityEvents(
+        events,
+        telegramNotificationConfigured() ? rows => notifyTelegramOpportunity({ marketDate, events: rows, evidenceState }) : null,
+        rows => notifyWebhook({
           source: 'Custodia', kind: 'CURRENT_ENTRY_OPPORTUNITY_EVENTS', generatedAt: new Date().toISOString(),
           marketDate, cashBenchmarkAnnualPct,
           executionAuthority: 'NONE_INFORMATIONAL_SIGNAL',
           evidence: evidence ? { state: evidence.state, summary: evidence.summary } : { state: 'PRIMARY_ONLY' },
           eventRule: 'NEW_GOOD_ENTRY_OR_ESCALATION_TO_HIGH_CONVICTION',
-          events,
-          highConviction: events.filter(alert => alert.level === 'HIGH_CONVICTION'),
-          goodEntries: events.filter(alert => alert.level === 'GOOD_ENTRY'),
+          events: rows,
+          highConviction: rows.filter(alert => alert.level === 'HIGH_CONVICTION'),
+          goodEntries: rows.filter(alert => alert.level === 'GOOD_ENTRY'),
           currentActionableCount: actionable.length
-        }).catch(() => false);
-      }
+        })
+      );
     }
-    const deliveredEvents = notificationSent ? events : [];
-
-    await runPortfolioManagementAlerts({
-      scan,
-      marketDate,
-      defaultCashBenchmarkAnnualPct: cashBenchmarkAnnualPct
-    }).catch(() => undefined);
+    const notificationSent = deliveredEvents.length > 0;
 
     const next: AlertAutomationState = {
       lastAttemptAt: state.lastAttemptAt, lastSuccessAt: new Date().toISOString(), lastRunLocalDate: localRunDate,
       lastMarketDate: marketDate, lastError: null, lastAlerts: alerts, lastDecision: null,
       lastEvidenceState: evidence?.state ?? 'PRIMARY_ONLY',
       lastNotificationAt: notificationSent ? new Date().toISOString() : state.lastNotificationAt,
-      lastNotificationEventCount: notificationSent ? events.length : 0,
-      lastNotificationEventKeys: notificationSent ? events.map(alert => `${alert.assetId}:${alert.level}`) : [],
+      lastNotificationEventCount: deliveredEvents.length,
+      lastNotificationEventKeys: deliveredEvents.map(opportunityEventKey),
       lastNotifiedActionableLevels: nextNotifiedLevels(state.lastNotifiedActionableLevels, alerts, deliveredEvents),
       lastPortfolioManagementAt: null,
       lastPortfolioManagementSummary: null
     };
+    // Persist market delivery before evaluating private account health, which
+    // is a separate protected informational stream. A process crash between
+    // transport acceptance and persistence is still not exactly-once.
     await saveState(next);
+    await runPortfolioManagementAlerts({
+      scan, marketDate, defaultCashBenchmarkAnnualPct: cashBenchmarkAnnualPct
+    }).catch(() => undefined);
     return next;
   } catch (error: any) {
     const failed = { ...state, lastRunLocalDate: localRunDate, lastError: error?.message || String(error) };
@@ -255,7 +301,7 @@ export async function getAlertAutomationStatus() {
   const webhookConfigured = Boolean(process.env.ALERT_WEBHOOK_URL?.trim());
   const telegramConfigured = telegramNotificationConfigured();
   const state = await loadState();
-  const actionable = state.lastAlerts.filter(isActionable);
+  const actionable = uniqueActionable(state.lastAlerts);
   const firstRealTelegramDelivery = telegramConfigured && state.lastNotificationAt === null;
   const pendingEvents = firstRealTelegramDelivery ? actionable : newOpportunityEvents(state.lastNotifiedActionableLevels, state.lastAlerts);
   return {

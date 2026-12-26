@@ -138,7 +138,9 @@ requireText(alertAutomation, 'function newOpportunityEvents(', 'ALERT_EVENT_DIFF
 requireText(alertAutomation, "kind: 'CURRENT_ENTRY_OPPORTUNITY_EVENTS'", 'ALERT_EVENT_PAYLOAD_MISSING');
 requireText(alertAutomation, 'levelRank(alert.level) > levelRank(previousNotified[alert.assetId])', 'ALERT_ESCALATION_RULE_MISSING');
 requireText(alertAutomation, 'if (events.length > 0)', 'ALERTS_MUST_ONLY_NOTIFY_NEW_EVENTS');
-requireText(alertAutomation, 'const deliveredEvents = notificationSent ? events : [];', 'FAILED_WEBHOOK_MUST_NOT_MARK_EVENT_DELIVERED');
+requireText(alertAutomation, 'return unique.filter(row => delivered.has(opportunityEventKey(row)));', 'ONLY_CONFIRMED_EVENT_KEYS_MAY_BE_DELIVERED');
+requireText(alertAutomation, 'retryable.has(key) && !delivered.has(key) && !uncertain.has(key)', 'WEBHOOK_FALLBACK_MUST_EXCLUDE_CONFIRMED_OR_UNCERTAIN');
+requireText(alertAutomation, 'lastNotificationEventCount: deliveredEvents.length', 'DELIVERED_COUNT_MUST_BE_PER_EVENT');
 requireText(alertAutomation, 'lastNotifiedActionableLevels: nextNotifiedLevels(', 'ALERT_DEDUPE_STATE_MUST_TRACK_DELIVERED_EVENTS');
 
 

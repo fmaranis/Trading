@@ -14,6 +14,7 @@ interface AlertAutomationStatus {
   lastEvidenceState: string | null;
   lastNotificationAt: string | null;
   lastNotificationEventCount: number;
+  pendingNotificationEventCount: number;
   lastNotificationEventKeys: string[];
   lastErrorPresent: boolean;
   lastAlertCount: number;
@@ -71,7 +72,7 @@ export const AlertAutomationStatusPanel: React.FC = () => {
 
   return <section className="rounded-xl border border-sky-500/20 bg-sky-500/5 p-4">
     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-      <div><div className="flex items-center gap-2"><ServerCog className="h-4 w-4 text-sky-300"/><h3 className="font-bold">Alarmas autónomas</h3></div><p className="mt-1 text-[11px] text-slate-400">Comprobación diaria de oportunidades de entrada. Solo avisa cuando aparece una BUENA OPORTUNIDAD nueva o una señal existente escala a ALTA CONVICCIÓN; mantener la misma señal otro día no repite el aviso.</p></div>
+      <div><div className="flex items-center gap-2"><ServerCog className="h-4 w-4 text-sky-300"/><h3 className="font-bold">Alarmas autónomas</h3></div><p className="mt-1 text-[11px] text-slate-400">Comprobación diaria de oportunidades de entrada. Solo avisa cuando aparece una BUENA OPORTUNIDAD nueva o una señal existente escala a ALTA CONVICCIÓN; una señal ya confirmada no se repite mientras siga vigente; los envíos no confirmados quedan pendientes.</p></div>
       {status && <span className={`rounded-lg border px-3 py-1 text-xs font-bold ${status.enabled ? 'border-emerald-500/30 text-emerald-300' : 'border-slate-700 text-slate-400'}`}>{status.enabled ? 'ACTIVADAS' : 'DESACTIVADAS'}</span>}
     </div>
 
@@ -81,9 +82,10 @@ export const AlertAutomationStatusPanel: React.FC = () => {
         <div className="rounded-lg bg-slate-950 p-3"><Clock3 className="mb-1 h-3.5 w-3.5 text-sky-300"/><div className="text-slate-500">Comprobación</div><b>{status.runTimeLocal}</b><div className="text-[10px] text-slate-600">{status.timezone}</div></div>
         <div className="rounded-lg bg-slate-950 p-3"><div className="text-slate-500">Último mercado</div><b>{status.lastMarketDate ?? '—'}</b><div className="text-[10px] text-slate-600">{status.lastSuccessAt ? new Date(status.lastSuccessAt).toLocaleString('es-ES') : 'sin ejecución'}</div></div>
         <div className="rounded-lg bg-slate-950 p-3"><div className="text-slate-500">Evidencia</div><b>{status.lastEvidenceState ?? '—'}</b></div>
-        <div className="rounded-lg bg-slate-950 p-3"><BellRing className="mb-1 h-3.5 w-3.5 text-amber-300"/><div className="text-slate-500">Último aviso</div><b>{status.lastNotificationEventCount > 0 ? `${status.lastNotificationEventCount} evento(s)` : status.lastNotificationAt ? 'sin evento nuevo hoy' : 'sin envío registrado'}</b><div className="text-[10px] text-slate-600">{status.notificationChannelConfigured ? 'canal configurado' : 'canal sin configurar'}</div></div>
+        <div className="rounded-lg bg-slate-950 p-3"><BellRing className="mb-1 h-3.5 w-3.5 text-amber-300"/><div className="text-slate-500">Último aviso</div><b>{status.lastNotificationEventCount > 0 ? `${status.lastNotificationEventCount} evento(s)` : status.lastNotificationAt ? 'sin envío confirmado en esta ejecución' : 'sin envío registrado'}</b><div className="text-[10px] text-slate-600">{status.notificationChannelConfigured ? 'canal configurado' : 'canal sin configurar'}</div></div>
         <div className="rounded-lg bg-slate-950 p-3"><div className="text-slate-500">Último análisis</div><b>{status.lastAlertCount} entrada(s) válida(s)</b><div className={`text-[10px] ${status.lastErrorPresent ? 'text-rose-300' : 'text-slate-600'}`}>{status.lastErrorPresent ? 'error registrado en backend' : 'sin error registrado'}</div></div>
       </div>
+      {status.pendingNotificationEventCount > 0 && <div className="mt-2 text-xs text-amber-300">{status.pendingNotificationEventCount} aviso(s) de mercado pendientes de confirmación. Se revisarán en la siguiente evaluación; no cuentan como enviados.</div>}
       {status.lastNotificationEventKeys.length > 0 && <div className="mt-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2 font-mono text-[10px] text-emerald-200">Últimos eventos avisados: {status.lastNotificationEventKeys.join(' · ')}</div>}
       <div className="mt-2 text-[10px] text-slate-600">Las alertas del mercado y de salud de cartera son informativas, no son órdenes. El backend puede revisar ADD, WATCH, REDUCE y EXIT con la app cerrada si el usuario autorizado tiene la cartera sincronizada y Telegram configurado. Consulta siempre la decisión ejecutable de Inicio.</div>
     </>}
@@ -93,7 +95,7 @@ export const AlertAutomationStatusPanel: React.FC = () => {
       <p className="mt-1 text-slate-400">{portfolioStatus.lastCheckedAt ? `Último registro: ${new Date(portfolioStatus.lastCheckedAt).toLocaleString('es-ES')}` : 'Sin registro de seguimiento para esta cuenta.'}</p>
       {portfolioStatus.lastEvaluatedAt && <p className="mt-1 text-slate-400">Última evaluación registrada: {new Date(portfolioStatus.lastEvaluatedAt).toLocaleString('es-ES')} · {portfolioStatus.evaluatedPositions ?? '—'} posiciones · {portfolioStatus.detectedEvents ?? '—'} eventos detectados.</p>}
       {portfolioStatus.lastNotificationAt && <p className="mt-1 text-slate-400">Último envío: {new Date(portfolioStatus.lastNotificationAt).toLocaleString('es-ES')}</p>}
-      {portfolioStatus.notificationFailed && <p className="mt-1 text-amber-300">No se confirmó el envío de eventos de la última evaluación.</p>}
+      {portfolioStatus.notificationFailed && <p className="mt-1 text-amber-300">Quedaron uno o más avisos de la última evaluación sin confirmación de envío.</p>}
       {portfolioStatus.errorPresent && <p className="mt-1 text-amber-300">Error en el último intento registrado. No implica una evaluación nueva.</p>}
     </div>}
   </section>;
