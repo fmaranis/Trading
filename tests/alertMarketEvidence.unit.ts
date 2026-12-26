@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { AssetUniverseScanner, PortfolioCandidateGate, CurrentOpportunityAlertEngine } from '../src/investment/decision';
+import { AssetUniverseScanner, PortfolioCandidateGate, CurrentOpportunityAlertEngine, type CurrentOpportunityAlert } from '../src/investment/decision';
 import type { AssetUniverseScanResult, AssetScanCandidate } from '../src/investment/decision/assetUniverseScanner';
 
 const originalCwd = process.cwd();
@@ -22,9 +22,14 @@ const initial = {
   lastNotificationEventCount:1,lastNotificationEventKeys:['TEST:GOOD_ENTRY'],
   lastNotifiedActionableLevels:{TEST:'GOOD_ENTRY'},lastPortfolioManagementAt:null,lastPortfolioManagementSummary:null
 };
-const candidate=(status:AssetScanCandidate['status'],asOfDate:string|null)=>({status,asOfDate,asset:{assetId:'TEST'}} as AssetScanCandidate);
+const candidate=(status:AssetScanCandidate['status'],asOfDate:string|null,assetId='TEST')=>({status,asOfDate,asset:{assetId}} as AssetScanCandidate);
 let current:AssetScanCandidate[]=[];
 let checks=0;
+let gateEntries: ReturnType<typeof PortfolioCandidateGate.apply>['entries']=[];
+let currentAlerts: CurrentOpportunityAlert[]=[];
+let telegramCalls=0;
+const rejected=(reason:string,assetId='TEST')=>({assetId,status:'REJECTED',reason} as typeof gateEntries[number]);
+const action={...oldEvent,asOfDate:'2025-01-03',timingState:'ENTRY_READY',timingScore:70,rankingScore:1} as CurrentOpportunityAlert;
 try {
   for(const key of envKeys)delete process.env[key];
   process.env.NODE_ENV='test';
@@ -36,9 +41,11 @@ try {
   fs.mkdirSync(path.dirname(statePath));
   const {runDailyOpportunityCheck,getAlertAutomationStatus}=await import('../server/alertAutomation');
   AssetUniverseScanner.scan=async()=>{scanCalls++;return {candidates:current, selected:[], accepted:current.filter(c=>c.status==='ACCEPTED').length} as unknown as AssetUniverseScanResult;};
-  PortfolioCandidateGate.apply=((scan:AssetUniverseScanResult)=>{gateCalls++;return {scan,entries:[],eligibleCount:0,rejectedCount:0,selectedCount:0,selectionPolicy:'LEGACY'};}) as typeof PortfolioCandidateGate.apply;
-  CurrentOpportunityAlertEngine.evaluate=()=>{evaluateCalls++;return [];};
-  globalThis.fetch=async (url)=>{fetchCalls++;assert.ok(String(url).endsWith('/api/eodhd/status'),'no real transport or market data');return Response.json({configured:false});};
+  PortfolioCandidateGate.apply=((scan:AssetUniverseScanResult)=>{gateCalls++;return {scan,entries:gateEntries,eligibleCount:0,rejectedCount:0,selectedCount:0,selectionPolicy:'LEGACY'};}) as typeof PortfolioCandidateGate.apply;
+  CurrentOpportunityAlertEngine.evaluate=()=>{evaluateCalls++;return currentAlerts;};
+  globalThis.fetch=async (url)=>{fetchCalls++;
+    if(String(url)==='https://api.telegram.org/botsynthetic/sendMessage'){telegramCalls++;return Response.json({ok:true,result:{message_id:telegramCalls}});}
+    assert.ok(String(url).endsWith('/api/eodhd/status'),'no real transport or market data');return Response.json({configured:false});};
   for(const candidates of [[],[candidate('REJECTED','2025-01-02')],[candidate('ACCEPTED',null)],[candidate('ACCEPTED','2025-02-31')],[candidate('ACCEPTED','9999-12-31')]]){
     current=candidates;
     fs.writeFileSync(statePath,JSON.stringify(initial));
@@ -54,12 +61,43 @@ try {
   }
   // An accepted valid date with no actionable signal remains a successful evaluation.
   current=[candidate('ACCEPTED','2025-01-02'),candidate('ACCEPTED','2025-01-03'),candidate('REJECTED','9999-01-01')];
+  gateEntries=[rejected('ENTRY_TIMING_WAIT')];
   const success=await runDailyOpportunityCheck();
   assert.equal(success.lastMarketDate,'2025-01-03');checks++;
   assert.equal(success.lastError,null);checks++;
   assert.deepEqual(success.lastAlerts,[]);checks++;
   assert.deepEqual(success.lastNotifiedActionableLevels,{});checks++;
   assert.deepEqual([gateCalls,evaluateCalls,fetchCalls],[1,1,1]);checks++;
+  // Partial scans must not manufacture a new opportunity episode on recovery.
+  for(const [label,candidates,entries,alerts] of [
+    ['missing',[candidate('ACCEPTED','2025-01-03','OTHER')],[],[]],
+    ['rejected',[candidate('REJECTED','2025-01-03'),candidate('ACCEPTED','2025-01-03','OTHER')],[rejected('DATA_REJECTED')],[]],
+    ['invalid date',[candidate('ACCEPTED','2025-02-31'),candidate('ACCEPTED','2025-01-03','OTHER')],[rejected('ENTRY_TIMING_WAIT')],[]],
+    ['consensus unavailable',[candidate('ACCEPTED','2025-01-03')],[rejected('CONSENSUS_UNAVAILABLE')],[]],
+    ['cash evidence unavailable',[candidate('ACCEPTED','2025-01-03')],[rejected('CASH_COMPARISON_UNAVAILABLE')],[]],
+    ['outside shortlist',[candidate('ACCEPTED','2025-01-03')],[rejected('OUTSIDE_DYNAMIC_MARKET_SHORTLIST')],[]],
+  ] as const){
+    fs.writeFileSync(statePath,JSON.stringify(initial));
+    current=[...candidates];gateEntries=[...entries];currentAlerts=[...alerts];
+    const missing=await runDailyOpportunityCheck();
+    assert.deepEqual(missing.lastNotifiedActionableLevels,{TEST:'GOOD_ENTRY'},label);checks++;
+    current=[candidate('ACCEPTED','2025-01-03')];gateEntries=[];currentAlerts=[action];
+    const before=telegramCalls;
+    const recovery=await runDailyOpportunityCheck();
+    assert.equal(telegramCalls,before,label);checks++;
+    assert.deepEqual(recovery.lastNotifiedActionableLevels,{TEST:'GOOD_ENTRY'});checks++;
+  }
+  for(const reason of ['ENTRY_TIMING_WAIT','DOES_NOT_BEAT_CASH','CONSENSUS_WATCH','CONSENSUS_AVOID','STRUCTURAL_DOWNTREND','VALID_ENTRY']){
+    fs.writeFileSync(statePath,JSON.stringify(initial));
+    current=[candidate('ACCEPTED','2025-01-03')];
+    gateEntries=reason==='VALID_ENTRY'?[]:[rejected(reason)];currentAlerts=reason==='VALID_ENTRY'?[{...action,level:'VALID_ENTRY'}]:[];
+    const resolved=await runDailyOpportunityCheck();
+    assert.deepEqual(resolved.lastNotifiedActionableLevels,{},reason);checks++;
+    currentAlerts=[action];gateEntries=[];const before=telegramCalls;
+    const renewed=await runDailyOpportunityCheck();
+    assert.equal(telegramCalls,before+1,reason);checks++;
+    assert.deepEqual(renewed.lastNotifiedActionableLevels,{TEST:'GOOD_ENTRY'});checks++;
+  }
   console.log(`Alert market evidence: ${checks} checks PASS; no external calls`);
 } finally {
   AssetUniverseScanner.scan=scanOriginal;PortfolioCandidateGate.apply=gateOriginal;CurrentOpportunityAlertEngine.evaluate=evaluateOriginal;globalThis.fetch=fetchOriginal;

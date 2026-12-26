@@ -77,19 +77,19 @@ try {
   mock('OK','REJECT');
   const confirmed=await deliverOpportunityEvents(events,rows=>notifyTelegramOpportunity({...oppInput,events:rows}),async()=>false);
   assert.deepEqual(confirmed.map(opportunityEventKey),oppBatches[0].eventKeys);checks++;
-  const state=nextNotifiedLevels({},events,confirmed);
+  const state=nextNotifiedLevels({},events,confirmed,new Set());
   const retry=newOpportunityEvents(state,events);
   assert.deepEqual(retry.map(opportunityEventKey),oppBatches.slice(1).flatMap(b=>b.eventKeys));checks++;
   mock();
   const second=await deliverOpportunityEvents(retry,rows=>notifyTelegramOpportunity({...oppInput,events:rows}),async()=>false);
-  check('same market day manual re-evaluation retries only unconfirmed',newOpportunityEvents(nextNotifiedLevels(state,events,second),events).length===0);
+  check('same market day manual re-evaluation retries only unconfirmed',newOpportunityEvents(nextNotifiedLevels(state,events,second,new Set()),events).length===0);
   for(const fail of ['NETWORK','BAD_BODY','SERVER','OK_FALSE'] as const){
     mock('OK',fail);fallback=[];
     const result=await deliverOpportunityEvents(events,rows=>notifyTelegramOpportunity({...oppInput,events:rows}),async rows=>{fallback=rows;return true;});
     const uncertain=new Set(oppBatches[1].eventKeys);
     check(fail+' ambiguous batch never immediately sent via webhook or marked confirmed',
       fallback.every(e=>!uncertain.has(opportunityEventKey(e)))&&result.every(e=>!uncertain.has(opportunityEventKey(e)))&&result.length===events.length-uncertain.size);
-    check(fail+' uncertain events still pending',newOpportunityEvents(nextNotifiedLevels({},events,result),events).every(e=>uncertain.has(opportunityEventKey(e))));
+    check(fail+' uncertain events still pending',newOpportunityEvents(nextNotifiedLevels({},events,result,new Set()),events).every(e=>uncertain.has(opportunityEventKey(e))));
   }
   mock();
   let webCalls=0;
@@ -97,11 +97,11 @@ try {
   check('webhook-only works without Telegram', (await deliverOpportunityEvents(events,null,async rows=>rows.length===25)).length===25&&calls.length===0);
   const e=events[0],eHigh={...e,level:'HIGH_CONVICTION'} as CurrentOpportunityAlert;
   check('same asset duplicate/stronger level unique',newOpportunityEvents({},[e,e,eHigh]).length===1&&newOpportunityEvents({},[e,eHigh])[0].level==='HIGH_CONVICTION');
-  const lowState=nextNotifiedLevels({},[e],[e]);
+  const lowState=nextNotifiedLevels({},[e],[e],new Set());
   check('GOOD escalates to HIGH',newOpportunityEvents(lowState,[eHigh]).length===1);
-  const highState=nextNotifiedLevels(lowState,[eHigh],[eHigh]);
+  const highState=nextNotifiedLevels(lowState,[eHigh],[eHigh],new Set());
   check('downgrade not repeat',newOpportunityEvents(highState,[e]).length===0);
-  check('disappearance resets episode',newOpportunityEvents(nextNotifiedLevels(highState,[],[]),[e]).length===1);
+  check('confirmed non-actionability resets episode',newOpportunityEvents(nextNotifiedLevels(highState,[],[],new Set([e.assetId])),[e]).length===1);
   const mPlan=planManagementEvents(health,{});
   mock('OK','REJECT');const mReceipt=await notifyTelegramPortfolioManagement(healthInput);
   const mState=nextManagementActions({},mPlan.currentActions,mPlan.actionEvents,mReceipt);

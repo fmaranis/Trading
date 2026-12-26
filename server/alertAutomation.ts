@@ -126,12 +126,13 @@ export function newOpportunityEvents(previousNotified: Record<string, NotifiedOp
 export function nextNotifiedLevels(
   previous: Record<string, NotifiedOpportunityLevel>,
   current: CurrentOpportunityAlert[],
-  deliveredEvents: CurrentOpportunityAlert[]
+  deliveredEvents: CurrentOpportunityAlert[],
+  confirmedNonActionable: ReadonlySet<string>
 ): Record<string, NotifiedOpportunityLevel> {
   const currentActionable = new Map(uniqueActionable(current).filter(isActionable).map(alert => [alert.assetId, alert.level]));
   const next: Record<string, NotifiedOpportunityLevel> = {};
   for (const [assetId, level] of Object.entries(previous)) {
-    if (currentActionable.has(assetId)) next[assetId] = level;
+    if (currentActionable.has(assetId) || !confirmedNonActionable.has(assetId)) next[assetId] = level;
   }
   for (const alert of deliveredEvents) if (isActionable(alert)) next[alert.assetId] = alert.level;
   return next;
@@ -237,13 +238,11 @@ async function runDailyOpportunityCheckOnce(): Promise<AlertAutomationState> {
     // existing failure path; do not dispatch or evaluate private positions on
     // a fabricated market date.
     const today = isoDate(new Date());
-    const marketDate = scan.candidates
-      .filter(c => c.status === 'ACCEPTED')
-      .map(c => c.asOfDate)
-      .filter((date): date is string => typeof date === 'string'
-        && /^\d{4}-\d{2}-\d{2}$/.test(date) && date <= today
-        && Number.isFinite(Date.parse(date)) && isoDate(new Date(date)) === date)
-      .sort().at(-1);
+    const validMarketDate = (date: string | null): date is string => typeof date === 'string'
+      && /^\d{4}-\d{2}-\d{2}$/.test(date) && date <= today
+      && Number.isFinite(Date.parse(date)) && isoDate(new Date(date)) === date;
+    const acceptedCandidates = scan.candidates.filter(c => c.status === 'ACCEPTED' && validMarketDate(c.asOfDate));
+    const marketDate = acceptedCandidates.map(c => c.asOfDate!).sort().at(-1);
     if (!marketDate) throw new Error('ALERT_MARKET_EVIDENCE_UNAVAILABLE');
     const rawCashBenchmark = process.env.ALERT_CASH_BENCHMARK_PCT?.trim();
     const configuredCashBenchmark = rawCashBenchmark ? Number(rawCashBenchmark) : NaN;
@@ -251,6 +250,19 @@ async function runDailyOpportunityCheckOnce(): Promise<AlertAutomationState> {
       ? Math.min(50, Math.max(0, configuredCashBenchmark)) : 2.5;
     const gate = PortfolioCandidateGate.apply(scan, cashBenchmarkAnnualPct, 12);
     const alerts = CurrentOpportunityAlertEngine.evaluate(gate.scan, cashBenchmarkAnnualPct);
+    // Absence from the evaluated surface is not a confirmed end to an
+    // episode: a provider failure, missing consensus or shortlist exclusion
+    // can temporarily hide the same opportunity. Only explicit evaluated
+    // non-actionability with accepted market evidence resets its receipt.
+    const acceptedIds = new Set(acceptedCandidates.map(c => c.asset.assetId));
+    const evaluatedNonActionableReasons = new Set([
+      'DOES_NOT_BEAT_CASH', 'STRUCTURAL_DOWNTREND', 'CONSENSUS_WATCH',
+      'CONSENSUS_AVOID', 'ENTRY_TIMING_WAIT'
+    ]);
+    const confirmedNonActionable = new Set([
+      ...gate.entries.filter(entry => entry.status === 'REJECTED' && evaluatedNonActionableReasons.has(entry.reason)).map(entry => entry.assetId),
+      ...alerts.filter(alert => alert.level === 'VALID_ENTRY').map(alert => alert.assetId)
+    ].filter(assetId => acceptedIds.has(assetId)));
     const actionable = uniqueActionable(alerts);
     const firstRealTelegramDelivery = telegramNotificationConfigured() && state.lastNotificationAt === null;
     const events = firstRealTelegramDelivery ? actionable : newOpportunityEvents(state.lastNotifiedActionableLevels, alerts);
@@ -291,7 +303,7 @@ async function runDailyOpportunityCheckOnce(): Promise<AlertAutomationState> {
       lastNotificationAt: notificationSent ? new Date().toISOString() : state.lastNotificationAt,
       lastNotificationEventCount: deliveredEvents.length,
       lastNotificationEventKeys: deliveredEvents.map(opportunityEventKey),
-      lastNotifiedActionableLevels: nextNotifiedLevels(state.lastNotifiedActionableLevels, alerts, deliveredEvents),
+      lastNotifiedActionableLevels: nextNotifiedLevels(state.lastNotifiedActionableLevels, alerts, deliveredEvents, confirmedNonActionable),
       lastPortfolioManagementAt: null,
       lastPortfolioManagementSummary: null
     };
