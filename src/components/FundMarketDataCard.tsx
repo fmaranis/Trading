@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { RefreshCw, Trash2 } from 'lucide-react';
+import { FundFiscalEvidencePreview } from './FundFiscalEvidencePreview';
 import { FundMarketDataService, type FundMarketDataResult } from '../investment/data/marketData/fundMarketData';
 import { assessFundTaxReview, type FundPosition, valueFundFromNav } from '../investment/decision';
 
@@ -69,6 +70,7 @@ export const FundMarketDataCard: React.FC<Props> = ({ fund, onChange, onRemove, 
       <button onClick={()=>void load()} disabled={loading} className="flex items-center gap-1 rounded border border-slate-700 px-2 py-1 hover:text-slate-300"><RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`}/>Actualizar</button>
     </div>
     {fund.fiscalBasisReviewRequired && <div className="mt-2 text-[10px] text-amber-200">Base fiscal pendiente de reconciliar con justificante del broker. El importe y la fecha registrados no sustituyen los lotes fiscales. {fund.units == null ? 'Introduce las participaciones reales; no se infieren del coste y fecha tras un traspaso.' : 'Las participaciones permiten valorar el fondo, no calcular por sí solas su base fiscal.'}</div>}
+    {fund.fiscalBasisReviewRequired && <FundFiscalEvidencePreview key={JSON.stringify([fund.id,fund.isin,fund.broker,fund.units,fund.acquisitionDate,fund.investedEur])} fund={fund}/> }
     {valuation.precision === 'ESTIMATED_FROM_ENTRY_NAV' && <div className="mt-2 text-[10px] text-amber-200">La posición se estima suponiendo que el importe aportado se convirtió al VL del primer día disponible desde la fecha indicada. Introduce las participaciones reales de MyInvestor para obtener el valor exacto.</div>}
   </div>;
 };
