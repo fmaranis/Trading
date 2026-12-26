@@ -232,6 +232,19 @@ async function runDailyOpportunityCheckOnce(): Promise<AlertAutomationState> {
     const scan = await AssetUniverseScanner.scan(EUR_PORTFOLIO_DISCOVERY_UNIVERSE, liveDecisionHistoryStart(), isoDate(new Date()), {
       forceRefresh: true, concurrency: 3, maxSelected: 12, minimumBars: 252, maxDataAgeDays: 7
     });
+    // A provider outage is not a successful evaluation with zero opportunities.
+    // Preserve the last successful evidence and confirmed-event history in the
+    // existing failure path; do not dispatch or evaluate private positions on
+    // a fabricated market date.
+    const today = isoDate(new Date());
+    const marketDate = scan.candidates
+      .filter(c => c.status === 'ACCEPTED')
+      .map(c => c.asOfDate)
+      .filter((date): date is string => typeof date === 'string'
+        && /^\d{4}-\d{2}-\d{2}$/.test(date) && date <= today
+        && Number.isFinite(Date.parse(date)) && isoDate(new Date(date)) === date)
+      .sort().at(-1);
+    if (!marketDate) throw new Error('ALERT_MARKET_EVIDENCE_UNAVAILABLE');
     const rawCashBenchmark = process.env.ALERT_CASH_BENCHMARK_PCT?.trim();
     const configuredCashBenchmark = rawCashBenchmark ? Number(rawCashBenchmark) : NaN;
     const cashBenchmarkAnnualPct = Number.isFinite(configuredCashBenchmark)
@@ -248,7 +261,7 @@ async function runDailyOpportunityCheckOnce(): Promise<AlertAutomationState> {
       checked: eodhd.checked, matched: eodhd.matched, divergent: eodhd.divergent,
       summaryState: eodhd.summaryState, checkedAt: eodhd.checkedAt
     }) : null;
-    const marketDate = scan.candidates.filter(c => c.status === 'ACCEPTED' && c.asOfDate).map(c => c.asOfDate!).sort().at(-1) ?? isoDate(new Date());
+
 
     let deliveredEvents: CurrentOpportunityAlert[] = [];
     if (events.length > 0) {
