@@ -1,4 +1,4 @@
-import { PortfolioDecisionEngine } from '../src/investment/decision';
+import { CurrentOpportunityAlertEngine, PortfolioCandidateGate, PortfolioDecisionEngine } from '../src/investment/decision';
 
 let passed = 0;
 function check(name: string, condition: boolean) {
@@ -25,6 +25,7 @@ const scan: any = {
 
 const decision: any = {
   cashWeight: 0.10,
+  riskProfile: 'MEDIUM', horizonYears: 3,
   assets: [
     { assetId: 'FUND_VANGUARD_GLOBAL', ticker: 'IE00B03HD191', name: 'Global fund', weight: 0.45 },
     { assetId: 'FUND_VANGUARD_EMERGING', ticker: 'IE0031786696', name: 'Emerging fund', weight: 0.15 },
@@ -43,10 +44,46 @@ const portfolio: any = {
   updatedAt: '2026-08-28T00:00:00Z'
 };
 
+// The reconciliation-only scan above intentionally has no price histories. It is
+// NOT an actionable market scan. Build an independent, explicitly synthetic
+// positive control with enough history for the real gate and timing functions.
+// This is a unit fixture, not market evidence or a recommendation about EUN6.
+const cashBenchmarkAnnualPct = 2.5;
+function makeScan(histories: ReadonlyArray<{ index: number; dailyMultiplier: number }>): any {
+  const dates: string[] = [];
+  for (let d = new Date('2026-08-28T00:00:00Z'); dates.length < 320; d.setUTCDate(d.getUTCDate() - 1)) {
+    if (d.getUTCDay() !== 0 && d.getUTCDay() !== 6) dates.unshift(d.toISOString());
+  }
+  const series = histories.map(({ index, dailyMultiplier }) => {
+    const base = scan.candidates[index];
+    const bars = dates.map((timestamp, i) => {
+      const close = base.lastClose / dailyMultiplier ** (319 - i);
+      return { timestamp, open: close * 0.999, high: close * 1.002, low: close * 0.998, close, volume: 1000 };
+    });
+    const momentum = (n: number) => (bars.at(-1)!.close / bars.at(-1 - n)!.close - 1) * 100;
+    const candidate = { ...base, bars: bars.length, asOfDate: bars.at(-1)!.timestamp.slice(0, 10),
+      momentum20Pct: momentum(20), momentum60Pct: momentum(60), momentum120Pct: momentum(120),
+      annualizedVolatilityPct: 0, maxDrawdownPct: dailyMultiplier >= 1 ? 0 : (1 - bars.at(-1)!.close / bars[0].close) * 100,
+      score: momentum(120) };
+    return { candidate, assetSeries: { assetId: base.asset.assetId, ticker: base.asset.ticker,
+      name: base.asset.name, currency: 'EUR', bars, provenance: { sourceType: 'SYNTHETIC', provider: 'unit', symbol: base.asset.ticker, isReproducible: true } } };
+  });
+  const candidates = scan.candidates.map((base: any) => series.find(row => row.candidate.asset.assetId === base.asset.assetId)?.candidate ?? base);
+  const dataset = { timeframe: '1d', assets: series.map(row => row.assetSeries) };
+  return { ...scan, candidates, selected: series.map(row => row.candidate), acceptedDataset: dataset, dataset };
+}
+const eligibleScan = makeScan([{ index: 0, dailyMultiplier: 1.0022 }, { index: 3, dailyMultiplier: 1.0022 }]);
+const weakScan = makeScan([{ index: 3, dailyMultiplier: 1.00005 }]);
+const eligible = PortfolioDecisionEngine.evaluate({ portfolio, scan: eligibleScan, decision, cashBenchmarkAnnualPct,
+  fundMarketValues: { global: 12581.76, emerging: 1429.10 } });
+const weak = PortfolioDecisionEngine.evaluate({ portfolio, scan: weakScan, decision, cashBenchmarkAnnualPct,
+  fundMarketValues: { global: 12581.76, emerging: 1429.10 } });
+
 const result = PortfolioDecisionEngine.evaluate({
   portfolio,
   scan,
   decision,
+  cashBenchmarkAnnualPct,
   fundMarketValues: { global: 12581.76, emerging: 1429.10 }
 });
 
@@ -55,15 +92,31 @@ check('502 pending 13000 EUR is not counted as already invested', result.pending
 check('503 total planned capital combines current invested plus deployable capital', Math.abs(result.totalPlannedCapitalEur - 27010.86) < 1e-6);
 check('504 global fund exposure is aggregated into GLOBAL_EQUITY before new allocation', Math.abs((result.exposures.find(x => x.category === 'GLOBAL_EQUITY')?.currentValueEur ?? 0) - 12581.76) < 1e-6);
 check('505 emerging fund exposure is aggregated into EMERGING_EQUITY', Math.abs((result.exposures.find(x => x.category === 'EMERGING_EQUITY')?.currentValueEur ?? 0) - 1429.10) < 1e-6);
-check('506 new contributions do not allocate from zero and therefore avoid duplicating existing global exposure', (result.contributions.find(x => x.category === 'GLOBAL_EQUITY')?.amountEur ?? 0) < 13000 * 0.45);
-check('507 underweight government bonds receive new capital', (result.contributions.find(x => x.category === 'GOV_BONDS')?.amountEur ?? 0) > 0);
-check('508 target cash is reserved before new investment', Math.abs(result.targetCashEur - result.totalPlannedCapitalEur * 0.10) < 1e-6 && result.recommendedNewInvestmentEur <= result.deployableToAssetsEur + 1e-9);
+check('506 new contributions do not allocate from zero and therefore avoid duplicating existing global exposure', eligible.contributions.length > 0
+  && CurrentOpportunityAlertEngine.evaluate(eligibleScan, cashBenchmarkAnnualPct).some(x => x.assetId === 'FUND_VANGUARD_GLOBAL')
+  && !eligible.contributions.some(x => x.category === 'GLOBAL_EQUITY'));
+check('507 underweight government bonds receive new capital only when independently eligible and timing-approved',
+  PortfolioCandidateGate.apply(eligibleScan, cashBenchmarkAnnualPct).entries.some(x => x.assetId === 'EUN6' && x.status === 'ELIGIBLE')
+  && CurrentOpportunityAlertEngine.evaluate(eligibleScan, cashBenchmarkAnnualPct).some(x => x.assetId === 'EUN6')
+  && (eligible.contributions.find(x => x.category === 'GOV_BONDS')?.amountEur ?? 0) > 0);
+check('507a underweight category alone without price history cannot generate a purchase',
+  result.exposures.some(x => x.category === 'GOV_BONDS' && x.gapEur > 0)
+  && result.contributions.length === 0 && result.recommendedNewInvestmentEur === 0);
+check('507b underweight bonds with below-cash history cannot generate a purchase',
+  PortfolioCandidateGate.apply(weakScan, cashBenchmarkAnnualPct).entries.some(x => x.assetId === 'EUN6' && x.status === 'REJECTED' && x.reason === 'DOES_NOT_BEAT_CASH')
+  && weak.contributions.length === 0 && weak.recommendedNewInvestmentEur === 0);
+check('507c eligible contributions preserve finite capital and the timing-authorized starter cap',
+  eligible.contributions.length > 0 && eligible.contributions.every(x => x.amountEur > 0
+    && x.amountEur <= (x.executableTargetAssetValueEur ?? 0) - (x.currentAssetValueEur ?? 0) + 1e-9
+    && x.amountEur <= eligible.totalPlannedCapitalEur * 0.05 + 1e-9)
+  && eligible.recommendedNewInvestmentEur <= eligible.deployableToAssetsEur + 1e-9);
+check('508 target cash is reserved before new investment', Math.abs(eligible.targetCashEur - eligible.totalPlannedCapitalEur * 0.10) < 1e-6 && eligible.recommendedNewInvestmentEur <= eligible.deployableToAssetsEur + 1e-9 && eligible.residualPlannedCashEur >= eligible.targetCashEur - 1e-9);
 check('509 allocation drift alone never emits REDUCE/EXIT for a real fund', result.existingPositions.every(x => x.instrumentType !== 'MUTUAL_FUND' || (x.action !== 'REDUCE' && x.action !== 'EXIT')));
-check('510 position actions distinguish existing holdings from contribution recommendations', result.existingPositions.length === 2 && result.contributions.length > 0);
-check('511 contribution recommendations identify instrument type', result.contributions.every(x => x.instrumentType === 'MUTUAL_FUND' || x.instrumentType === 'ETF_ETC'));
-check('512 no contribution exceeds its category deficit', result.contributions.every(x => x.amountEur <= x.targetCategoryGapEur + 1e-9));
+check('510 position actions distinguish existing holdings from contribution recommendations', eligible.existingPositions.length === 2 && eligible.contributions.length > 0 && eligible.contributions.every(x => !eligible.existingPositions.some(p => p.assetId === x.assetId)));
+check('511 contribution recommendations identify instrument type', eligible.contributions.length > 0 && eligible.contributions.every(x => x.instrumentType === 'MUTUAL_FUND' || x.instrumentType === 'ETF_ETC'));
+check('512 in this bond fixture contribution is below its category deficit', eligible.contributions.length > 0 && eligible.contributions.every(x => x.amountEur <= x.targetCategoryGapEur + 1e-9));
 
-const missing = PortfolioDecisionEngine.evaluate({ portfolio, scan, decision, fundMarketValues: {} });
+const missing = PortfolioDecisionEngine.evaluate({ portfolio, scan: eligibleScan, decision, cashBenchmarkAnnualPct, fundMarketValues: {} });
 check('513 missing fund valuation stays explicit instead of using cost basis as market value', missing.existingPositions.filter(x => x.instrumentType === 'MUTUAL_FUND').every(x => x.action === 'DATA_MISSING'));
 check('514 missing fund market values are excluded from precise invested exposure', missing.currentInvestedValueEur === 0);
 check('515 missing existing valuations block new contribution recommendations', missing.recommendedNewInvestmentEur === 0 && missing.contributions.length === 0 && missing.warnings.some(x => x.includes('bloquea temporalmente')));
@@ -104,4 +157,4 @@ const watchKnown: any = { ...reduceHealth, action: 'WATCH', reason: 'Under cash 
 const watchedKnown = PortfolioDecisionEngine.evaluate({ portfolio: withEtf, scan, decision, positionHealth: { 'EUNL.DE': watchKnown } });
 check('522 weak cash comparison alone remains WATCH and cannot become a sale', watchedKnown.existingPositions[0]?.action === 'WATCH');
 
-console.log(`Portfolio-aware decision engine: ${passed}/22 invariants passed.`);
+console.log(`Portfolio-aware decision engine: ${passed}/25 invariants passed.`);

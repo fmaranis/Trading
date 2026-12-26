@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { BellRing, BarChart3, CheckCircle2, Eye, GitBranch, Repeat2, ShieldAlert, Sparkles } from 'lucide-react';
 import {
-  CashBenchmarkService,
   CurrentOpportunityAlertEngine,
   resolveSecurityIsin,
   type AssetUniverseScanResult,
@@ -80,7 +79,9 @@ function positionLine(lines: PortfolioExecutionLine[], position: PortfolioPositi
 }
 
 export const CurrentOpportunityAlertsPanel: React.FC<Props> = ({ scan, candidateGate, decision, portfolioDecision, executionPlan, onInspectAsset }) => {
-  const cashBenchmark = CashBenchmarkService.load();
+  // Read the cash hurdle from the exact canonical plan shown below, not from
+  // mutable browser storage (which may have changed since calculation).
+  const cashBenchmark = executionPlan.cashBenchmarkAnnualPct;
   const alerts = useMemo(() => CurrentOpportunityAlertEngine.evaluate(scan, cashBenchmark), [scan, decision.asOfDate, cashBenchmark]);
   const alertByAsset = useMemo(() => new Map(alerts.map(alert => [alert.assetId, alert])), [alerts]);
 
@@ -97,7 +98,15 @@ export const CurrentOpportunityAlertsPanel: React.FC<Props> = ({ scan, candidate
     .map(position => ({ position, line: positionLine(sellLines, position) }))
     .filter((row): row is { position: PortfolioPositionDecision; line: PortfolioExecutionLine } => Boolean(row.line));
   const canonicalWatch = portfolioDecision.existingPositions.filter(position => position.action === 'WATCH');
-  const deferredContributions = portfolioDecision.contributions.filter(contribution => !contributionLine(buyLines, contribution));
+  // Closed or dismissed acquisitions, pending transfers, and explicit REVIEW
+  // lines already have a disposition in this plan. Only genuinely unmatched
+  // theoretical proposals need an additional diagnostic; they are not orders.
+  const destinationLines = executionPlan.lines.filter(line =>
+    line.action === 'BUY_ETF' || line.action === 'SUBSCRIBE_FUND' || line.action === 'TRANSFER_FUND'
+    || (line.action === 'REVIEW' && Boolean(line.targetAssetId || (!line.sourceId && line.targetTicker)))
+  );
+  const unmatchedContributions = portfolioDecision.contributions.filter(contribution => !contributionLine(destinationLines, contribution));
+  const deferredCount = reviewLines.length + unmatchedContributions.length;
   const fundedAssetIds = new Set(portfolioDecision.contributions.map(row => row.assetId));
   const unfundedAlerts = alerts.filter(alert => !fundedAssetIds.has(alert.assetId));
 
@@ -153,8 +162,8 @@ export const CurrentOpportunityAlertsPanel: React.FC<Props> = ({ scan, candidate
 
   const headlineDetail = hasActions
     ? 'La orden visible ya incorpora la decisión canónica de cartera y los controles de ejecución disponibles: títulos enteros, costes y fiscalidad.'
-    : reviewLines.length > 0
-      ? 'El motor detecta movimientos teóricos, pero ninguno queda ejecutable hoy después de los controles de ejecución. Se muestran como REVIEW, no como órdenes.'
+    : deferredCount > 0
+      ? 'El motor detecta movimientos teóricos, pero ninguno queda ejecutable hoy en el plan. Se detallan los REVIEW y las propuestas sin línea de ejecución; no son órdenes.'
       : 'La cadena productiva final no deja ninguna orden ejecutable. Mantener liquidez también es una decisión válida.';
 
   return <section className={`rounded-2xl border p-4 sm:p-5 ${hasActions ? 'border-emerald-400/35 bg-emerald-500/5' : 'border-amber-500/20 bg-slate-900'}`}>
@@ -250,11 +259,11 @@ export const CurrentOpportunityAlertsPanel: React.FC<Props> = ({ scan, candidate
       <p className="mt-2 text-[10px] text-slate-500">La comparación con el efectivo usa una aproximación basada en momentum histórico de 120 sesiones: no es una predicción de rentabilidad ni garantiza que esperar sea lo más rentable.</p>
     </div>}
 
-    {!hasActions && <div className="mt-4 rounded-xl border border-dashed border-slate-700 bg-slate-950/50 p-4 text-sm text-slate-400">No hay una orden ejecutable hoy. Si existe una idea teórica aplazada por coste, cash, datos o fiscalidad, queda abajo como REVIEW y no se confunde con una operación.</div>}
+    {!hasActions && <div className="mt-4 rounded-xl border border-dashed border-slate-700 bg-slate-950/50 p-4 text-sm text-slate-400">No hay una orden ejecutable hoy. Si el plan contiene una revisión o falta una línea de ejecución para una propuesta, se indica abajo sin confundirla con una operación.</div>}
 
-    {(reviewLines.length > 0 || deferredContributions.length > 0) && <details className="mt-4 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3">
-      <summary className="touch-target flex cursor-pointer items-center text-xs font-bold text-amber-100">Movimientos del motor que no son orden ejecutable hoy · {reviewLines.length}</summary>
-      <div className="mt-3 space-y-2">{reviewLines.map(line => <div key={line.id} className="rounded-lg border border-amber-500/15 bg-slate-950/50 p-3 text-[10px] text-slate-300"><b className="text-amber-100">REVIEW · {line.targetTicker ?? line.sourceLabel ?? line.sourceIsin ?? 'posición'}</b><div className="mt-1">{line.instruction}</div><div className="mt-1 text-slate-500">{line.rationale}</div></div>)}</div>
+    {deferredCount > 0 && <details className="mt-4 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3">
+      <summary className="touch-target flex cursor-pointer items-center text-xs font-bold text-amber-100">Movimientos del motor que no son orden ejecutable hoy · {deferredCount}</summary>
+      <div className="mt-3 space-y-2">{reviewLines.map(line => <div key={line.id} className="rounded-lg border border-amber-500/15 bg-slate-950/50 p-3 text-[10px] text-slate-300"><b className="text-amber-100">REVIEW · {line.targetTicker ?? line.sourceLabel ?? line.sourceIsin ?? 'posición'}</b><div className="mt-1">{line.instruction}</div><div className="mt-1 text-slate-500">{line.rationale}</div></div>)}{unmatchedContributions.map(contribution => <div key={contribution.assetId} className="rounded-lg border border-amber-500/15 bg-slate-950/50 p-3 text-[10px] text-slate-300"><b className="text-amber-100">Sin línea de ejecución · {contribution.ticker}</b><div className="mt-1">Propuesta teórica del motor: {contribution.amountEur.toFixed(2)} €. El plan no contiene una línea para este destino; no es una orden ejecutable.</div><div className="mt-1 text-slate-500">{contribution.reason}</div></div>)}</div>
     </details>}
 
     {unfundedAlerts.length > 0 && <details className="mt-4 rounded-xl border border-slate-800 bg-slate-950/40 p-3">

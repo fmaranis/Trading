@@ -10,9 +10,9 @@ const scan = { scanned: 0, accepted: 0, rejected: 0, selected: [], candidates: [
 const decision = { asOfDate: '2026-01-02' } as InvestmentDecisionResult;
 const contribution = { assetId: 'TEST', ticker: 'TEST', name: 'SYNTHETIC', amountEur: 120, targetAssetValueEur: 700, currentAssetValueEur: 200, executableTargetAssetValueEur: 400, reason: 'Synthetic fixture' } as ContributionRecommendation;
 const portfolio = { contributions: [contribution], existingPositions: [], warnings: [], currentCashEur: 1000, pendingCapitalEur: 0, targetCashEur: 100, residualPlannedCashEur: 880, recommendedNewInvestmentEur: 120 } as PortfolioDecisionResult;
-const plan = { warnings: [], lines: [{ id: 'TEST_L', action: 'BUY_ETF', status: 'PENDING', targetAssetId: 'TEST', amountEur: 100, instruction: 'Synthetic', rationale: 'Synthetic' }] } as PortfolioExecutionPlan;
-function render(p=portfolio, e=plan) {
-  return renderToStaticMarkup(<CurrentOpportunityAlertsPanel scan={scan} candidateGate={null} decision={decision} portfolioDecision={p} executionPlan={e} />);
+const plan = { cashBenchmarkAnnualPct: 2.5, warnings: [], lines: [{ id: 'TEST_L', action: 'BUY_ETF', status: 'PENDING', targetAssetId: 'TEST', amountEur: 100, instruction: 'Synthetic', rationale: 'Synthetic' }] } as PortfolioExecutionPlan;
+function render(p=portfolio, e=plan, market=scan) {
+  return renderToStaticMarkup(<CurrentOpportunityAlertsPanel scan={market} candidateGate={null} decision={decision} portfolioDecision={p} executionPlan={e} />);
 }
 const html = render();
 for (const item of ['HOY: INVERTIR 100.00 €','Objetivo teórico del motor 120.00 €','Objetivo estratégico total: 700.00 €','Ya en cartera: 200.00 €','Objetivo autorizado hoy por el motor: 400.00 €']) assert.ok(html.includes(item), item);
@@ -21,4 +21,43 @@ assert.ok(!missing.includes('Objetivo estratégico total:') && !missing.includes
 const noOrder = render(portfolio,{...plan,lines:[{...plan.lines[0],status:'DONE'}]});
 assert.ok(noOrder.includes('HOY: NO MOVER DINERO'));
 assert.ok(!noOrder.includes('Objetivo estratégico total:'));
-console.log('SSR synthetic: distinct amounts, missing data, completed order excluded: PASS (3 cases)');
+// A closed order must not reappear in an empty pending review section.
+assert.ok(!noOrder.includes('Movimientos del motor que no son orden ejecutable hoy'));
+const dismissed = render(portfolio, {...plan, lines: [{...plan.lines[0], status:'DISMISSED'}]});
+assert.ok(!dismissed.includes('Movimientos del motor que no son orden ejecutable hoy'));
+// A transfer already present in the canonical plan is not an unexecuted purchase.
+const transfer = render(portfolio, {...plan, lines: [{...plan.lines[0], action:'TRANSFER_FUND', sourceLabel:'Fondo origen', targetTicker:'TEST'}]});
+assert.ok(transfer.includes('HOY: TRASPASAR / ROTAR 1 POSICIÓN'));
+assert.ok(!transfer.includes('Movimientos del motor que no son orden ejecutable hoy'));
+// If a proposal has no corresponding canonical line, identify it explicitly,
+// never invent a reason or promote it to a pending order.
+const unmatched = render(portfolio, {...plan, lines:[]});
+assert.ok(unmatched.includes('HOY: NO MOVER DINERO'));
+assert.ok(unmatched.includes('Sin línea de ejecución · TEST'));
+assert.ok(unmatched.includes('120.00 €') && unmatched.includes('Movimientos del motor que no son orden ejecutable hoy · 1'));
+const review = render(portfolio, {...plan,lines:[{...plan.lines[0],action:'REVIEW',instruction:'No comprar: coste'}]});
+assert.ok(review.includes('Movimientos del motor que no son orden ejecutable hoy · 1'));
+assert.ok(review.includes('No comprar: coste') && !review.includes('Sin línea de ejecución · TEST'));
+// A review of a sale with the same ticker is not a disposition of a buy proposal.
+const saleReview = render(portfolio, {...plan,lines:[{...plan.lines[0],action:'REVIEW',targetAssetId:undefined,targetTicker:'TEST',sourceId:'TEST',instruction:'No vender: coste'}]});
+assert.ok(saleReview.includes('Movimientos del motor que no son orden ejecutable hoy · 2'));
+assert.ok(saleReview.includes('No vender: coste') && saleReview.includes('Sin línea de ejecución · TEST'));
+const mixed = render({...portfolio,contributions:[contribution,{...contribution,assetId:'ALT',ticker:'ALT.DE'}]},plan);
+assert.ok(mixed.includes('HOY: INVERTIR 100.00 €') && mixed.includes('Sin línea de ejecución · ALT.DE'));
+assert.ok(!mixed.includes('Sin línea de ejecución · TEST'));
+// Synthetic current candidate whose annualized momentum beats the default cash
+// rate but not the (deliberately different) rate used by the execution plan.
+const bars = Array.from({length:320}, (_,i) => {
+  const close=100*1.0006**i;
+  return {timestamp:new Date(Date.UTC(2025,0,1+i)).toISOString(),open:close*.999,high:close*1.002,low:close*.998,close,volume:1000};
+});
+const asset = {assetId:'ALT',ticker:'ALT.DE',name:'Synthetic ALT',category:'GLOBAL_EQUITY',currency:'EUR'};
+const candidate = {asset,status:'ACCEPTED',bars:bars.length,asOfDate:bars.at(-1)!.timestamp.slice(0,10),lastClose:bars.at(-1)!.close,momentum20Pct:(1.0006**20-1)*100,momentum60Pct:(1.0006**60-1)*100,momentum120Pct:(1.0006**120-1)*100,annualizedVolatilityPct:0,maxDrawdownPct:0,score:10};
+const series = {timeframe:'1d',assets:[{...asset,bars,provenance:{sourceType:'SYNTHETIC',provider:'unit',symbol:asset.ticker,isReproducible:true}}]};
+const market = {...scan,scanned:1,accepted:1,candidates:[candidate],selected:[candidate],dataset:series,acceptedDataset:series} as unknown as AssetUniverseScanResult;
+const noContributions = {...portfolio,contributions:[],recommendedNewInvestmentEur:0};
+const lowCash = render(noContributions,{...plan,lines:[],cashBenchmarkAnnualPct:2.5},market);
+const highCash = render(noContributions,{...plan,lines:[],cashBenchmarkAnnualPct:40},market);
+assert.ok(lowCash.includes('Otras oportunidades válidas que no reciben capital (1)'));
+assert.ok(!highCash.includes('Otras oportunidades válidas que no reciben capital'));
+console.log('SSR synthetic: amounts, missing data, closed/discarded orders, transfer, unmatched, review, canonical cash: PASS (11 cases)');
