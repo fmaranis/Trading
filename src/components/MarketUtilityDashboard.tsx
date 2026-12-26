@@ -22,6 +22,7 @@ import {
   type PortfolioExecutionPlan,
   type PortfolioPositionHealthResult
 } from '../investment/decision';
+import { portfolioForLiveValuation } from '../investment/decision/liveFundValuation';
 import { downloadJsonFile } from '../jsonDownload';
 import { CurrentOpportunityAlertsPanel } from './CurrentOpportunityAlertsPanel';
 import { UserPortfolioPanel } from './UserPortfolioPanel';
@@ -84,14 +85,15 @@ export const MarketUtilityDashboard: React.FC<Props> = ({ scan, candidateGate, d
     };
   }, []);
 
+  const valuationPortfolio = useMemo(() => portfolioForLiveValuation(portfolio, positionHealth), [portfolio, positionHealth]);
   const portfolioDecision = useMemo(() => evaluatePortfolioDecision({
-    portfolio,
+    portfolio: valuationPortfolio,
     scan,
     decision,
     positionHealth: positionHealth?.byKey,
     cashBenchmarkAnnualPct,
     researchReachTrace: h2ResearchEnabled
-  }), [portfolio, scan, decision, positionHealth, cashBenchmarkAnnualPct, h2ResearchEnabled]);
+  }), [valuationPortfolio, scan, decision, positionHealth, cashBenchmarkAnnualPct, h2ResearchEnabled]);
 
   const h2Readout = useMemo(() => {
     if (!h2ResearchEnabled || !portfolioDecision.researchReachTrace) return null;
@@ -177,7 +179,7 @@ export const MarketUtilityDashboard: React.FC<Props> = ({ scan, candidateGate, d
 
   const executionPlan = useMemo(() => {
     const raw = buildPortfolioExecutionPlan({
-      portfolio,
+      portfolio: valuationPortfolio,
       scan,
       decisionAsOf: decision.asOfDate,
       portfolioDecision,
@@ -187,7 +189,7 @@ export const MarketUtilityDashboard: React.FC<Props> = ({ scan, candidateGate, d
     const currentValueByKey = Object.fromEntries(healthEntries.map(([key, health]) => [key, health.currentValueEur ?? null]));
     const taxAware = applyTaxAwareExecutionOverlay({
       plan: raw,
-      portfolio,
+      portfolio: valuationPortfolio,
       portfolioDecision,
       scan,
       horizonYears: decision.horizonYears,
@@ -195,7 +197,7 @@ export const MarketUtilityDashboard: React.FC<Props> = ({ scan, candidateGate, d
       currentValueByKey
     });
     return applyBrokerAvailabilityOverlay(taxAware, scan);
-  }, [portfolio, scan, decision.asOfDate, decision.horizonYears, portfolioDecision, cashBenchmarkAnnualPct, positionHealth, taxRevision, brokerRevision]);
+  }, [valuationPortfolio, scan, decision.asOfDate, decision.horizonYears, portfolioDecision, cashBenchmarkAnnualPct, positionHealth, taxRevision, brokerRevision]);
 
   return <section className="space-y-4">
     {/* One canonical portfolio decision plus one canonical executable plan. */}

@@ -1,6 +1,6 @@
 import type { PriceBar } from '../backtesting/types';
 import { HistoricalMarketDataService } from '../data/marketData/historicalMarketDataService';
-import { FundMarketDataService } from '../data/marketData/fundMarketData';
+import { FundMarketDataService, fundQuoteHasVerifiedEur } from '../data/marketData/fundMarketData';
 import type { AssetUniverseCategory } from './assetUniverse';
 import type { AssetUniverseScanResult } from './assetUniverseScanner';
 import { assessAgainstCashBenchmark } from './cashBenchmark';
@@ -35,6 +35,8 @@ export interface PortfolioPositionHealthSnapshot {
   reason: string;
   source: 'UNIVERSE_SCAN' | 'ARBITRARY_REAL_SERIES';
   currency: string | null;
+  /** Explicit current direct NAV evidence; scanner and research unchanged. */
+  fundQuoteCurrencyStatus?: 'VERIFIED_EUR' | 'UNVERIFIED';
   currentUnitPrice: number | null;
   currentValueEur: number | null;
   consensusScore: number | null;
@@ -434,15 +436,30 @@ function assessmentSnapshot(input: {
   };
 }
 
-async function arbitraryBars(symbol: string): Promise<{ bars: PriceBar[]; currency: string | null; currentPrice: number | null }> {
+async function arbitraryBars(symbol: string): Promise<{ bars: PriceBar[]; currency: string | null; currentPrice: number | null; fundQuoteCurrencyStatus?: 'VERIFIED_EUR' | 'UNVERIFIED' }> {
   const endDate = isoDate(new Date());
   if (looksLikeIsin(symbol)) {
     const fund = await FundMarketDataService.history(symbol, twoYearsAgo(), endDate);
     const bars: PriceBar[] = fund.points.map(point => ({ timestamp: `${point.date}T00:00:00.000Z`, open: point.nav, high: point.nav, low: point.nav, close: point.nav, volume: 0 }));
-    return { bars, currency: fund.currency || null, currentPrice: fund.latestNav };
+    const last = fund.points.at(-1);
+    const verified = fundQuoteHasVerifiedEur(fund)
+      && typeof fund.isin === 'string' && fund.isin.trim().toUpperCase() === symbol.trim().toUpperCase()
+      && last != null && Number.isFinite(last.nav) && last.nav > 0
+      && fund.latestDate === last.date && fund.latestNav === last.nav;
+    return { bars, currency: verified ? 'EUR' : null, currentPrice: fund.latestNav, fundQuoteCurrencyStatus: verified ? 'VERIFIED_EUR' : 'UNVERIFIED' };
   }
   const response = await HistoricalMarketDataService.getHistoricalBars({ symbol, startDate: twoYearsAgo(), endDate, timeframe: '1d', adjusted: true }, { forceRefresh: false, maxRetries: 1 });
   return { bars: response.bars, currency: response.metadata.currency ?? null, currentPrice: response.bars.at(-1)?.close ?? null };
+}
+
+function fundCurrencyMissing(input: { key: string; label: string; symbol: string; source: PortfolioPositionHealthSnapshot['source'] }): PortfolioPositionHealthSnapshot {
+  return {
+    key: input.key, label: input.label, tickerOrIsin: input.symbol,
+    action: 'DATA_MISSING', reason: 'Falta acreditar la divisa EUR del VL para valorar y evaluar el fondo con el motor de cartera.',
+    source: input.source, currency: null, fundQuoteCurrencyStatus: 'UNVERIFIED',
+    currentUnitPrice: null, currentValueEur: null, consensusScore: null, favorableVotes: null,
+    unfavorableVotes: null, structuralDowntrend: null, excessVsCashPctPoints: null, suggestedReductionPct: null
+  };
 }
 
 async function evaluateArbitrary(input: {
@@ -453,11 +470,12 @@ async function evaluateArbitrary(input: {
   cashBenchmarkAnnualPct: number;
 }): Promise<PortfolioPositionHealthSnapshot> {
   const data = await arbitraryBars(input.symbol);
+  if (data.fundQuoteCurrencyStatus === 'UNVERIFIED') return fundCurrencyMissing({ ...input, source: 'ARBITRARY_REAL_SERIES' });
   const research = SingleAssetResearchEngine.run({ symbol: input.symbol, bars: data.bars, displayStartDate: oneYearAgo(), endDate: isoDate(new Date()), frequency: 'MONTHLY', cashBenchmarkAnnualPct: input.cashBenchmarkAnnualPct });
   const currentValueEur = data.currency === 'EUR' && data.currentPrice != null && input.unitsOrShares != null
     ? data.currentPrice * input.unitsOrShares
     : null;
-  return assessmentSnapshot({
+  const snapshot = assessmentSnapshot({
     key: input.key,
     label: input.label,
     tickerOrIsin: input.symbol,
@@ -469,6 +487,7 @@ async function evaluateArbitrary(input: {
     momentum120Pct: research.currentAssessment?.momentum120Pct,
     cashBenchmarkAnnualPct: input.cashBenchmarkAnnualPct
   });
+  return data.fundQuoteCurrencyStatus ? { ...snapshot, fundQuoteCurrencyStatus: data.fundQuoteCurrencyStatus } : snapshot;
 }
 
 /** Explicit per-account snapshot for server-side callers. No process-global browser state.
@@ -572,6 +591,7 @@ export class PortfolioPositionHealthService {
       try {
         const monitored = await evaluateArbitrary({ key: fund.id, label: fund.name, symbol: fund.isin, unitsOrShares: fund.units ?? null, cashBenchmarkAnnualPct });
         positions.push(monitored);
+        if (monitored.fundQuoteCurrencyStatus === 'UNVERIFIED') warnings.push(`FUND_CURRENCY_UNVERIFIED:${fund.isin.toUpperCase()}`);
       } catch (error: any) {
         positions.push({ key: fund.id, label: fund.name, tickerOrIsin: fund.isin, action: 'DATA_MISSING', reason: error?.message || String(error), source: 'ARBITRARY_REAL_SERIES', currency: null, currentUnitPrice: null, currentValueEur: fund.currentValueEur ?? null, consensusScore: null, favorableVotes: null, unfavorableVotes: null, structuralDowntrend: null, excessVsCashPctPoints: null, suggestedReductionPct: null });
       }
