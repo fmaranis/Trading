@@ -10,6 +10,7 @@ import {
   type SpanishTaxSettings
 } from './spanishTaxModel';
 import type { UserPortfolioState } from './userPortfolio';
+import { findFundExecutionSource } from './fundPortfolio';
 
 function findCandidate(scan: AssetUniverseScanResult, key: string | undefined) {
   if (!key) return undefined;
@@ -74,7 +75,7 @@ export function applyTaxAwareExecutionOverlay(input: {
         } else precision = 'base de adquisición/FIFO incompleta';
       }
     } else {
-      const fund = (portfolio.funds ?? []).find(f => f.id === line.sourceId || (!!line.sourceIsin && f.isin.toUpperCase() === line.sourceIsin.toUpperCase()));
+      const fund = findFundExecutionSource(portfolio.funds ?? [], line.sourceId, line.sourceIsin);
       const healthValue = fund ? input.currentValueByKey?.[fund.id] ?? input.currentValueByKey?.[fund.isin.toUpperCase()] : null;
       const currentValue = healthValue ?? fund?.currentValueEur ?? null;
       if (fund) {

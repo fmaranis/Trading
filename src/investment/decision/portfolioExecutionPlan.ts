@@ -44,6 +44,7 @@ export function buildPortfolioExecutionPlan(input: { portfolio: UserPortfolioSta
   const { portfolio, scan, decisionAsOf, portfolioDecision } = input;
   const cashBenchmarkAnnualPct = Number.isFinite(input.cashBenchmarkAnnualPct) ? Math.max(0, Number(input.cashBenchmarkAnnualPct)) : DEFAULT_CASH_BENCHMARK_ANNUAL_PCT;
   const lines: PortfolioExecutionLine[] = [], warnings: string[] = [];
+  let transferIndex = 0;
   const exposureByCategory = new Map(portfolioDecision.exposures.map(x => [x.category, x]));
   const portfolioCapital = Math.max(0, portfolioDecision.totalPlannedCapitalEur || (portfolioDecision.currentInvestedValueEur + portfolioDecision.currentCashEur + portfolioDecision.pendingCapitalEur));
   const adaptivePolicy = executionPolicyForCapital(portfolioCapital);
@@ -113,21 +114,51 @@ export function buildPortfolioExecutionPlan(input: { portfolio: UserPortfolioSta
 
     if (position.instrumentType === 'MUTUAL_FUND') {
       const fund = (portfolio.funds ?? []).find(f => f.id === position.id);
-      const possibleFundTarget = portfolioDecision.contributions.filter(c => c.instrumentType === 'MUTUAL_FUND').sort((a, b) => b.amountEur - a.amountEur)[0];
-      const targetCandidate = possibleFundTarget ? findCandidate(scan, possibleFundTarget.assetId) : undefined;
-      const targetAsset = targetCandidate?.asset;
-      const canPreferTransfer = Boolean(fund?.transferable && possibleFundTarget && position.action !== 'REVIEW_TRANSFER' ? true : position.action === 'REVIEW_TRANSFER' && possibleFundTarget);
+      // A transfer is a funding channel of an existing canonical allocation, not
+      // an additional allocation. Only the exact source/destination pair from
+      // the decision may consume an actionable fund subscription. Never redirect
+      // an unrelated sale to the largest contribution or bypass its execution gates.
+      const targetLine = position.rotationChallengerAssetId
+        ? lines.find(line => line.action === 'SUBSCRIBE_FUND'
+          && line.targetAssetId === position.rotationChallengerAssetId)
+        : undefined;
+      const distinctFund = Boolean(fund && targetLine?.targetIsin
+        && fund.isin.toUpperCase() !== targetLine.targetIsin.toUpperCase()
+        && fund.id !== targetLine.targetAssetId);
+      const fullTransferFitsAllocation = amount != null && Number.isFinite(amount) && amount > 0
+        && targetLine?.amountEur != null && Number.isFinite(targetLine.amountEur)
+        && amount <= targetLine.amountEur + 1e-8;
 
-      if (canPreferTransfer && fund && possibleFundTarget) {
-        const hurdle = assessAgainstCashBenchmark({ momentum120Pct: targetCandidate?.momentum120Pct, benchmarkAnnualPct: cashBenchmarkAnnualPct, notionalEur: amount ?? possibleFundTarget.amountEur, estimatedFeeEur: 0 });
-        if (hurdle.passes === true) {
-          lines.push({ id: uid('transfer', lines.length), action: 'TRANSFER_FUND', status: 'PENDING', instrumentType: 'MUTUAL_FUND', sourceId: fund.id, sourceLabel: fund.name, sourceIsin: fund.isin, targetAssetId: possibleFundTarget.assetId, targetTicker: possibleFundTarget.ticker, targetName: possibleFundTarget.name, targetIsin: targetAsset?.isin, category: position.category, amountEur: amount, shares: null, estimatedPriceEur: null, estimatedFeeEur: null, estimatedAnnualReturnProxyPct: hurdle.netAnnualizedProxyPct, cashBenchmarkAnnualPct, excessReturnVsCashPctPoints: hurdle.excessVsCashPctPoints, instruction: `Revisar un traspaso${amount != null ? ` por aproximadamente ${amount.toFixed(2)} €` : ''} desde ${fund.name}${fund.isin ? ` (${fund.isin})` : ''} hacia ${possibleFundTarget.name}${targetAsset?.isin ? ` (${targetAsset.isin})` : ''}.`, rationale: `${position.reason} El destino supera el benchmark de efectivo según el proxy histórico actual.`, taxNote: 'Debe confirmarse elegibilidad fiscal y operativa en la entidad antes de cursarlo.' });
-          continue;
+      if (position.action !== 'REVIEW_TRANSFER' && fund?.transferable && distinctFund && targetLine && fullTransferFitsAllocation) {
+        const transferAmount = Math.min(amount!, targetLine.amountEur!);
+        const remainingSubscription = Math.max(0, targetLine.amountEur! - transferAmount);
+        // Keep the planned destination/category/proxy, with source identity
+        // attached expressly. Multiple sources can consume the allocation once.
+        lines.push({
+          ...targetLine, id: uid('transfer', transferIndex++), action: 'TRANSFER_FUND',
+          sourceId: fund.id, sourceLabel: fund.name, sourceIsin: fund.isin,
+          amountEur: transferAmount, shares: null, estimatedPriceEur: null, estimatedFeeEur: null,
+          instruction: `Revisar un traspaso por aproximadamente ${transferAmount.toFixed(2)} € desde ${fund.name} (${fund.isin}) hacia ${targetLine.targetName ?? targetLine.targetTicker} (${targetLine.targetIsin}).`,
+          rationale: `${position.reason} Este importe financia la asignación canónica al destino; no es una suscripción adicional.`,
+          taxNote: 'Debe confirmarse elegibilidad fiscal y operativa en la entidad antes de cursarlo.'
+        });
+        if (remainingSubscription <= 1e-8) {
+          lines.splice(lines.indexOf(targetLine), 1);
+        } else {
+          targetLine.amountEur = remainingSubscription;
+          targetLine.instruction = `Suscribir aproximadamente ${remainingSubscription.toFixed(2)} € del fondo ${targetLine.targetName ?? targetLine.targetTicker} (ISIN ${targetLine.targetIsin}); importe adicional al traspaso, no el total de la asignación.`;
+          targetLine.rationale += ' El importe de suscripción se ha reducido por los traspasos vinculados a esta asignación.';
         }
+        continue;
+      }
+
+      const needsTransferReview = Boolean(position.rotationChallengerAssetId && fund?.transferable);
+      if (needsTransferReview && fund) {
+        warnings.push(`FUND_TRANSFER_PAIR_REQUIRES_REVIEW:${fund.isin}:${position.rotationChallengerAssetId}`);
       }
 
       const fullExit = position.action === 'EXIT';
-      lines.push({ id: uid('redeem', lines.length), action: position.action === 'REVIEW_TRANSFER' ? 'REVIEW' : 'REDEEM_FUND', status: 'PENDING', instrumentType: 'MUTUAL_FUND', sourceId: fund?.id ?? position.id, sourceLabel: fund?.name ?? position.label, sourceIsin: fund?.isin, category: position.category, amountEur: amount, shares: null, estimatedPriceEur: null, estimatedFeeEur: null, cashBenchmarkAnnualPct, instruction: position.action === 'REVIEW_TRANSFER' ? `Revisar cómo reducir ${position.label}; no se ha encontrado automáticamente un fondo destino elegible para traspaso.` : fullExit ? `Revisar la salida completa de ${position.label}${amount != null ? ` (aprox. ${amount.toFixed(2)} €)` : ''}.` : `Revisar un reembolso parcial${amount != null ? ` de aproximadamente ${amount.toFixed(2)} €` : ''} de ${position.label}.`, rationale: position.reason, taxNote: 'Antes de reembolsar, comprobar si un traspaso entre fondos elegibles es fiscal y operativamente preferible.' });
+      lines.push({ id: uid('redeem', lines.length), action: position.action === 'REVIEW_TRANSFER' ? 'REVIEW' : 'REDEEM_FUND', status: 'PENDING', instrumentType: 'MUTUAL_FUND', sourceId: fund?.id ?? position.id, sourceLabel: fund?.name ?? position.label, sourceIsin: fund?.isin, category: position.category, amountEur: amount, shares: null, estimatedPriceEur: null, estimatedFeeEur: null, cashBenchmarkAnnualPct, instruction: position.action === 'REVIEW_TRANSFER' ? `Revisar cómo reducir ${position.label}; no se ha encontrado automáticamente un fondo destino elegible para traspaso.` : fullExit ? `Revisar la salida completa de ${position.label}${amount != null ? ` (aprox. ${amount.toFixed(2)} €)` : ''}.` : `Revisar un reembolso parcial${amount != null ? ` de aproximadamente ${amount.toFixed(2)} €` : ''} de ${position.label}.`, rationale: position.reason + (needsTransferReview ? ' No se ha podido conciliar un traspaso íntegro con la asignación ejecutable del destino. Confirmar la alternativa antes de cursar el reembolso; no se amplía la compra.' : ''), taxNote: 'Antes de reembolsar, comprobar si un traspaso entre fondos elegibles es fiscal y operativamente preferible.' });
       continue;
     }
 

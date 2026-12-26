@@ -111,6 +111,7 @@ export const CurrentOpportunityAlertsPanel: React.FC<Props> = ({ scan, candidate
   const unfundedAlerts = alerts.filter(alert => !fundedAssetIds.has(alert.assetId));
 
   const executableBuyAmount = buyLines.reduce((sum, line) => sum + Math.max(0, line.amountEur ?? 0), 0);
+  const executableTransferAmount = transferLines.reduce((sum, line) => sum + Math.max(0, line.amountEur ?? 0), 0);
   const theoreticalBuyAmount = portfolioDecision.recommendedNewInvestmentEur;
   const hasBuys = executableBuys.length > 0;
   const hasSales = executableSales.length > 0;
@@ -174,7 +175,7 @@ export const CurrentOpportunityAlertsPanel: React.FC<Props> = ({ scan, candidate
           <h2 className={`mt-2 text-xl font-black sm:text-2xl ${hasActions ? 'text-emerald-100' : 'text-amber-100'}`}>{headline}</h2>
           <p className="mt-2 max-w-3xl text-xs text-slate-300">{headlineDetail}</p>
         </div>
-        <div className="rounded-xl border border-slate-700 bg-slate-950/60 px-4 py-3 text-left md:text-right"><div className="text-[9px] uppercase text-slate-500">Dinero nuevo disponible</div><div className="mt-1 font-mono text-lg font-black text-white">{availableCapital.toFixed(2)} €</div><div className="text-[9px] text-slate-500">Motor {theoreticalBuyAmount.toFixed(2)} € · ejecutable {executableBuyAmount.toFixed(2)} €</div></div>
+        <div className="rounded-xl border border-slate-700 bg-slate-950/60 px-4 py-3 text-left md:text-right"><div className="text-[9px] uppercase text-slate-500">Dinero nuevo disponible</div><div className="mt-1 font-mono text-lg font-black text-white">{availableCapital.toFixed(2)} €</div><div className="text-[9px] text-slate-500">Asignación motor {theoreticalBuyAmount.toFixed(2)} € · compras {executableBuyAmount.toFixed(2)} € · traspasos {executableTransferAmount.toFixed(2)} €</div></div>
       </div>
 
       <div className="mt-4 grid gap-2 md:grid-cols-3">
@@ -275,7 +276,7 @@ export const CurrentOpportunityAlertsPanel: React.FC<Props> = ({ scan, candidate
       <summary className="touch-target flex cursor-pointer items-center gap-2 text-xs font-bold text-cyan-100"><GitBranch className="h-4 w-4"/>Cómo se calculó esta decisión</summary>
       <div className="mt-3 text-[10px] leading-relaxed text-slate-400">
         <div className="mobile-scroll-x pb-1 font-semibold text-cyan-100"><span className="whitespace-nowrap">AssetUniverseScanner → Top64 dinámico → PortfolioCandidateGate → InvestmentDecisionEngine → evaluatePortfolioDecision → CORE_GATE_V1 → CORE_ARCHITECTURE_V1 → ejecución</span></div>
-        <div className="mt-2">Política productiva: <b className="text-emerald-200">LEGACY</b>. Capital disponible {availableCapital.toFixed(2)} € · asignación teórica nueva {theoreticalBuyAmount.toFixed(2)} € · orden de compra ejecutable {executableBuyAmount.toFixed(2)} € · {reviewLines.length} REVIEW.</div>
+        <div className="mt-2">Política productiva: <b className="text-emerald-200">LEGACY</b>. Capital disponible {availableCapital.toFixed(2)} € · asignación teórica nueva {theoreticalBuyAmount.toFixed(2)} € · compras ejecutables {executableBuyAmount.toFixed(2)} € · traspasos ejecutables {executableTransferAmount.toFixed(2)} € · {reviewLines.length} REVIEW.</div>
         <div className="mt-1">Cash objetivo {portfolioDecision.targetCashEur.toFixed(2)} € · cash teórico tras plan {portfolioDecision.residualPlannedCashEur.toFixed(2)} €.</div>
         {portfolioDecision.warnings.length > 0 && <div className="mt-2 text-amber-200">Avisos de cartera: {portfolioDecision.warnings.join(' · ')}</div>}
         {executionPlan.warnings.length > 0 && <div className="mt-1 text-amber-200">Avisos de ejecución: {executionPlan.warnings.join(' · ')}</div>}

@@ -154,7 +154,9 @@ check('1019 headline uses executable BUY SELL TRANSFER lines rather than theoret
   assert.match(alerts, /line\.action === 'BUY_ETF'/);
   assert.match(alerts, /line\.action === 'SELL_ETF'/);
   assert.match(alerts, /line\.action === 'TRANSFER_FUND'/);
-  assert.match(alerts, /Motor \{theoreticalBuyAmount\.toFixed\(2\)\} € · ejecutable/);
+  assert.match(alerts, /Asignación motor \{theoreticalBuyAmount\.toFixed\(2\)\} € · compras \{executableBuyAmount\.toFixed\(2\)\} € · traspasos \{executableTransferAmount\.toFixed\(2\)\} €/);
+  assert.match(alerts, /const executableTransferAmount = transferLines\.reduce\(/);
+  assert.match(alerts, /const executableBuyAmount = buyLines\.reduce\(/);
 });
 check('1020 theoretical movement suppressed by costs or tax is labeled REVIEW, not executable', () => {
   assert.match(alerts, /line\.action === 'REVIEW'/);

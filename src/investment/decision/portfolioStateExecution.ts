@@ -1,4 +1,4 @@
-import type { FundPosition } from './fundPortfolio';
+import { findFundExecutionSource, type FundPosition } from './fundPortfolio';
 import { PortfolioExecutionHistoryService } from './portfolioExecutionHistory';
 import type { PortfolioExecutionLine } from './portfolioExecutionPlan';
 import { TaxLotLedgerService } from './spanishTaxModel';
@@ -113,7 +113,7 @@ function addFundPosition(funds: FundPosition[], line: PortfolioExecutionLine, am
 }
 
 function reduceFundPosition(funds: FundPosition[], line: PortfolioExecutionLine, requestedAmountEur: number): { funds: FundPosition[]; amountEur: number } {
-  const source = funds.find(fund => fund.id === line.sourceId || (!!line.sourceIsin && fund.isin.toUpperCase() === line.sourceIsin.toUpperCase()));
+  const source = findFundExecutionSource(funds, line.sourceId, line.sourceIsin);
   if (!source) throw new Error('No se encuentra el fondo origen en la cartera actual.');
   const currentValue = Math.max(0, source.currentValueEur ?? source.investedEur);
   const requested = requirePositiveFiniteEur(requestedAmountEur, 'reembolso o traspaso del fondo');

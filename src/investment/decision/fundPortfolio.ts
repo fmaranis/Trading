@@ -13,6 +13,15 @@ export interface FundPosition {
   broker?: string;
 }
 
+/** A confirmed movement identifies one portfolio record, not every holding of an ISIN. */
+export function findFundExecutionSource(funds: readonly FundPosition[], sourceId?: string, sourceIsin?: string): FundPosition | undefined {
+  const isin = sourceIsin?.trim().toUpperCase();
+  const matches = sourceId
+    ? funds.filter(fund => fund.id === sourceId && (!isin || fund.isin.toUpperCase() === isin))
+    : isin ? funds.filter(fund => fund.isin.toUpperCase() === isin) : [];
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
 export interface StagedCapitalPlan {
   availableEur: number;
   horizonMonths: number;

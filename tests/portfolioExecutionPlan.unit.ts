@@ -82,9 +82,17 @@ ok(usdSellPlan.lines.some(line => line.targetTicker === 'NVDA' && line.action ==
 ok(plan.lines.some(x => x.action === 'BUY_ETF' && x.shares === 4 && x.amountEur === 160 && x.estimatedFeeEur === 1), 'ETF contribution becomes whole-share costed buy instruction when it beats cash');
 ok(plan.lines.some(x => x.action === 'SUBSCRIBE_FUND' && x.targetIsin === 'NEW456' && x.amountEur === 200), 'fund contribution becomes subscription when it beats cash');
 ok(plan.lines.some(x => x.action === 'SELL_ETF' && x.shares === 2 && x.amountEur === 100 && x.estimatedFeeEur === 1), 'ETF overweight becomes quantified costed partial sale');
-const transfer = plan.lines.find(x => x.action === 'TRANSFER_FUND');
-ok(!!transfer, 'transferable overweight fund prefers transfer review when destination also beats cash benchmark');
+const unpaired = plan.lines.find(x => x.sourceId === 'fund_old');
+ok(unpaired?.action === 'REVIEW' && !plan.lines.some(x=>x.action === 'TRANSFER_FUND'),
+  'unpaired REVIEW_TRANSFER does not invent an executable destination from an unrelated contribution');
+const pairedDecision = {...portfolioDecision, existingPositions: portfolioDecision.existingPositions.map((row: any) =>
+  row.id === 'fund_old' ? {...row, action: 'REDUCE', rotationChallengerAssetId:'FUND2', rotationChallengerTicker:'FUND2'} : row)};
+const pairedPlan = buildPortfolioExecutionPlan({portfolio, scan, decisionAsOf:'2026-08-28',portfolioDecision:pairedDecision,cashBenchmarkAnnualPct:2.5});
+const transfer = pairedPlan.lines.find(x=>x.action === 'TRANSFER_FUND');
+ok(transfer?.amountEur === 200 && !pairedPlan.lines.some(x=>x.action === 'SUBSCRIBE_FUND' && x.targetAssetId === 'FUND2'),
+  'explicit canonical transfer replaces exactly the matched subscription, not another allocation');
 ok(transfer?.sourceIsin === 'OLD123' && transfer?.targetIsin === 'NEW456', 'fund transfer preserves source and destination ISINs');
+ok(transfer?.category === 'US_EQUITY', 'fund transfer uses destination category instead of source category');
 ok(transfer?.taxNote?.includes('elegibilidad fiscal') === true, 'fund transfer carries explicit tax eligibility warning');
 ok(plan.warnings.some(x => x.startsWith('ADAPTIVE_EXECUTION_POLICY:MEDIUM:')), 'portfolio plan records its adaptive capital band');
 ok(plan.warnings.some(x => x === 'CASH_BENCHMARK_ANNUAL_PCT:2.50'), 'portfolio plan records the cash benchmark');

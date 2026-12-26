@@ -29,6 +29,14 @@ assert.ok(!dismissed.includes('Movimientos del motor que no son orden ejecutable
 const transfer = render(portfolio, {...plan, lines: [{...plan.lines[0], action:'TRANSFER_FUND', sourceLabel:'Fondo origen', targetTicker:'TEST'}]});
 assert.ok(transfer.includes('HOY: TRASPASAR / ROTAR 1 POSICIÓN'));
 assert.ok(!transfer.includes('Movimientos del motor que no son orden ejecutable hoy'));
+assert.ok(transfer.includes('compras 0.00 € · traspasos 100.00 €'));
+const splitTransfer = render(portfolio, {...plan,lines:[
+  {...plan.lines[0],action:'SUBSCRIBE_FUND',amountEur:20},
+  {...plan.lines[0],id:'TR_L',action:'TRANSFER_FUND',amountEur:100,sourceLabel:'Fondo origen',targetTicker:'TEST'}
+]});
+assert.ok(splitTransfer.includes('compras 20.00 € · traspasos 100.00 €'));
+assert.ok(splitTransfer.includes('Traspaso / rotación ejecutable'));
+assert.ok(!splitTransfer.includes('Sin línea de ejecución · TEST'));
 // If a proposal has no corresponding canonical line, identify it explicitly,
 // never invent a reason or promote it to a pending order.
 const unmatched = render(portfolio, {...plan, lines:[]});
@@ -60,4 +68,4 @@ const lowCash = render(noContributions,{...plan,lines:[],cashBenchmarkAnnualPct:
 const highCash = render(noContributions,{...plan,lines:[],cashBenchmarkAnnualPct:40},market);
 assert.ok(lowCash.includes('Otras oportunidades válidas que no reciben capital (1)'));
 assert.ok(!highCash.includes('Otras oportunidades válidas que no reciben capital'));
-console.log('SSR synthetic: amounts, missing data, closed/discarded orders, transfer, unmatched, review, canonical cash: PASS (11 cases)');
+console.log('SSR synthetic: amounts, missing data, closed/discarded orders, transfer, unmatched, review, canonical cash: PASS (12 cases)');
