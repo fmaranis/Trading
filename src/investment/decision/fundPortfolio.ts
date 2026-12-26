@@ -10,6 +10,8 @@ export interface FundPosition {
   currentValueEur?: number | null;
   units?: number | null;
   transferable: boolean;
+  /** Recorded market entry is not verified fiscal acquisition data after a transfer. */
+  fiscalBasisReviewRequired?: true;
   broker?: string;
 }
 
@@ -20,6 +22,26 @@ export function findFundExecutionSource(funds: readonly FundPosition[], sourceId
     ? funds.filter(fund => fund.id === sourceId && (!isin || fund.isin.toUpperCase() === isin))
     : isin ? funds.filter(fund => fund.isin.toUpperCase() === isin) : [];
   return matches.length === 1 ? matches[0] : undefined;
+}
+
+/** Existing private transfer history is evidence a position may contain
+ * deferred fiscal lots, not proof of their cost/date. Match only identifiers.
+ * A matching historic transfer is conservatively flagged even if the current
+ * position was subsequently edited; a broker reconciliation is still needed. */
+export function markFundFiscalReviewFromTransfers(
+  funds: readonly FundPosition[],
+  history: readonly { action: string; sourceId?: string; sourceIsin?: string; targetAssetId?: string; targetIsin?: string; targetTicker?: string }[]
+): FundPosition[] {
+  const transfers = history.filter(row => row.action === 'TRANSFER_FUND');
+  const match = (fund: FundPosition, id?: string, isin?: string) => {
+    const key = typeof isin === 'string' ? isin.trim().toUpperCase() : '';
+    const fundIsin = fund.isin.trim().toUpperCase();
+    return (!!key && key === fundIsin) || (!!id && id === fund.id && (!key || key === fundIsin));
+  };
+  return funds.map(fund => fund.fiscalBasisReviewRequired || transfers.some(row =>
+    match(fund, row.sourceId, row.sourceIsin) ||
+    match(fund, row.targetAssetId, row.targetIsin ?? row.targetTicker))
+    ? { ...fund, fiscalBasisReviewRequired: true as const } : fund);
 }
 
 export interface StagedCapitalPlan {
@@ -73,7 +95,7 @@ export function valueFundFromNav(
   const entryPoint = valid.find(p => p.date >= position.acquisitionDate) ?? valid.filter(p => p.date <= position.acquisitionDate).at(-1) ?? null;
   const entryNav = entryPoint?.nav ?? null;
   const explicitUnits = position.units != null && Number.isFinite(position.units) && position.units > 0 ? position.units : null;
-  const inferredUnits = !explicitUnits && entryNav && position.investedEur > 0 ? position.investedEur / entryNav : null;
+  const inferredUnits = !position.fiscalBasisReviewRequired && !explicitUnits && entryNav && position.investedEur > 0 ? position.investedEur / entryNav : null;
   const unitsUsed = explicitUnits ?? inferredUnits;
   if (!latest || !unitsUsed) {
     return { currentValueEur: null, gainEur: null, gainPct: null, entryNav, latestNav: latest, inferredUnits, unitsUsed: null, precision: 'UNAVAILABLE' };
@@ -94,13 +116,16 @@ export function valueFundFromNav(
 
 export function assessFundTaxReview(position: FundPosition): FundTaxReview {
   const current = position.currentValueEur;
-  const gain = current != null && Number.isFinite(current) ? current - position.investedEur : null;
+  const gain = !position.fiscalBasisReviewRequired && current != null && Number.isFinite(current)
+    ? current - position.investedEur : null;
   return {
     unrealizedGainEur: gain,
-    redemptionCreatesTaxEvent: gain != null && Math.abs(gain) > 1e-9,
+    redemptionCreatesTaxEvent: position.fiscalBasisReviewRequired === true || (gain != null && Math.abs(gain) > 1e-9),
     transferDefersTax: position.transferable,
     preferredExitRoute: position.transferable ? 'TRANSFER_IF_ELIGIBLE' : 'NO_EXIT_RECOMMENDATION',
-    note: position.transferable
+    note: position.fiscalBasisReviewRequired
+      ? 'Base fiscal pendiente de reconciliar con el justificante del broker: los importes y fechas de entrada registrados no acreditan el coste fiscal de los lotes. Un traspaso elegible conserva su valor y fecha de adquisición fiscales.'
+      : position.transferable
       ? 'Antes de reembolsar, comparar un traspaso elegible: difiere la tributación y conserva valor/fecha fiscal de adquisición. La fiscalidad no convierte por sí sola una mala inversión en MANTENER.'
       : 'No se ha confirmado diferimiento fiscal por traspaso para esta posición.'
   };

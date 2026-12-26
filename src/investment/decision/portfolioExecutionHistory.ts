@@ -1,5 +1,17 @@
 import type { PortfolioExecutionLine } from './portfolioExecutionPlan';
 
+/** Snapshot of *recorded* origin values before an actual transfer.
+ * These are not verified fiscal lots or a FIFO allocation. */
+export interface RecordedFundTransferOrigin {
+  fundId: string;
+  isin: string;
+  recordedCostEur: number;
+  recordedEntryDate: string | null;
+  recordedCurrentValueEur: number | null;
+  recordedUnits: number | null;
+  fiscalBasisReviewRequired: boolean;
+}
+
 const STORAGE_KEY = 'custodia_portfolio_execution_history_v1';
 const CASH_FLOW_STORAGE_KEY = 'custodia_portfolio_cash_flow_history_v1';
 
@@ -18,6 +30,7 @@ export interface PortfolioExecutionHistoryEntry {
   amountEur: number | null;
   shares: number | null;
   feeEur: number;
+  recordedFundTransferOrigin?: RecordedFundTransferOrigin;
 }
 
 export type PortfolioCashFlowKind = 'BASELINE' | 'CONTRIBUTION' | 'WITHDRAWAL';
@@ -28,6 +41,19 @@ export interface PortfolioCashFlowHistoryEntry {
   amountEur: number;
   kind: PortfolioCashFlowKind;
   label: string;
+}
+
+function normalizedOrigin(value: any): RecordedFundTransferOrigin | undefined {
+  if (!value || typeof value.fundId !== 'string' || typeof value.isin !== 'string' ||
+      typeof value.recordedCostEur !== 'number' || !Number.isFinite(value.recordedCostEur) || value.recordedCostEur < 0) return undefined;
+  const nonnegative = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : null;
+  return {
+    fundId: value.fundId, isin: value.isin, recordedCostEur: value.recordedCostEur,
+    recordedEntryDate: typeof value.recordedEntryDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.recordedEntryDate) ? value.recordedEntryDate : null,
+    recordedCurrentValueEur: nonnegative(value.recordedCurrentValueEur),
+    recordedUnits: nonnegative(value.recordedUnits),
+    fiscalBasisReviewRequired: value.fiscalBasisReviewRequired === true
+  };
 }
 
 function normalize(entry: any): PortfolioExecutionHistoryEntry | null {
@@ -46,7 +72,8 @@ function normalize(entry: any): PortfolioExecutionHistoryEntry | null {
     category: String(entry.category ?? 'UNKNOWN'),
     amountEur: entry.amountEur == null ? null : Math.max(0, Number(entry.amountEur) || 0),
     shares: entry.shares == null ? null : Number(entry.shares),
-    feeEur: Math.max(0, Number(entry.feeEur) || 0)
+    feeEur: Math.max(0, Number(entry.feeEur) || 0),
+    ...(entry.action === 'TRANSFER_FUND' && normalizedOrigin(entry.recordedFundTransferOrigin) ? { recordedFundTransferOrigin: normalizedOrigin(entry.recordedFundTransferOrigin) } : {})
   };
 }
 
@@ -74,7 +101,7 @@ export class PortfolioExecutionHistoryService {
     } catch { return []; }
   }
 
-  static record(line: PortfolioExecutionLine, appliedAt: string): PortfolioExecutionHistoryEntry {
+  static record(line: PortfolioExecutionLine, appliedAt: string, origin?: RecordedFundTransferOrigin): PortfolioExecutionHistoryEntry {
     const entry: PortfolioExecutionHistoryEntry = {
       id: `${line.id}_${appliedAt}`,
       appliedAt,
@@ -89,7 +116,8 @@ export class PortfolioExecutionHistoryService {
       category: line.category,
       amountEur: line.amountEur == null ? null : Math.max(0, Number(line.amountEur) || 0),
       shares: line.shares == null ? null : Number(line.shares),
-      feeEur: Math.max(0, Number(line.estimatedFeeEur ?? 0))
+      feeEur: Math.max(0, Number(line.estimatedFeeEur ?? 0)),
+      ...(line.action === 'TRANSFER_FUND' && normalizedOrigin(origin) ? { recordedFundTransferOrigin: normalizedOrigin(origin) } : {})
     };
     if (typeof window !== 'undefined') {
       const rows = this.load();

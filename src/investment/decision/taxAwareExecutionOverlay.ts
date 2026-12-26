@@ -4,7 +4,7 @@ import type { PortfolioDecisionResult } from './portfolioDecisionEngine';
 import type { PortfolioExecutionPlan } from './portfolioExecutionPlan';
 import {
   assessTaxAwareRotation,
-  estimateFundRealizedGain,
+  estimateFundPositionRealizedGain,
   SpanishTaxSettingsService,
   TaxLotLedgerService,
   type SpanishTaxSettings
@@ -50,7 +50,7 @@ export function applyTaxAwareExecutionOverlay(input: {
     if (line.action === 'TRANSFER_FUND') {
       return {
         ...line,
-        taxNote: 'Fiscalidad España: traspaso tratado como diferido si se cumplen los requisitos legales/operativos; coste fiscal inmediato estimado 0 €. Mantiene valor y fecha fiscal de adquisición.'
+        taxNote: 'Fiscalidad España: traspaso tratado como diferido si se cumplen los requisitos legales/operativos; coste fiscal inmediato estimado 0 €. La normativa conserva valor y fecha fiscal de adquisición; verificar los lotes del broker, no el importe o fecha de entrada de Custodia.'
       };
     }
     if (!['SELL_ETF', 'REDEEM_FUND'].includes(line.action)) return line;
@@ -79,9 +79,10 @@ export function applyTaxAwareExecutionOverlay(input: {
       const healthValue = fund ? input.currentValueByKey?.[fund.id] ?? input.currentValueByKey?.[fund.isin.toUpperCase()] : null;
       const currentValue = healthValue ?? fund?.currentValueEur ?? null;
       if (fund) {
-        const gain = estimateFundRealizedGain(currentValue, fund.investedEur, notional);
+        const gain = estimateFundPositionRealizedGain(fund, currentValue, notional);
         realizedGain = gain == null ? null : Math.max(0, gain);
-        precision = gain == null ? 'valor actual insuficiente para estimar plusvalía' : 'coste registrado prorrateado sobre el reembolso';
+        precision = fund.fiscalBasisReviewRequired ? 'base fiscal pendiente de reconciliar con el broker tras traspaso'
+          : gain == null ? 'valor actual insuficiente para estimar plusvalía' : 'coste registrado prorrateado sobre el reembolso';
       }
     }
 
@@ -95,7 +96,7 @@ export function applyTaxAwareExecutionOverlay(input: {
       horizonYears: input.horizonYears,
       settings
     });
-    const taxSummary = `Fiscalidad España: plusvalía realizada estimada ${realizedGain == null ? 'N/D' : `${realizedGain.toFixed(2)} €`} · reserva IRPF ${assessment.tax.estimatedTaxEur.toFixed(2)} € (${assessment.tax.method})${precision ? ` · ${precision}` : ''}. ${assessment.reason}`;
+    const taxSummary = `Fiscalidad España: plusvalía realizada estimada ${realizedGain == null ? 'N/D' : `${realizedGain.toFixed(2)} €`} · reserva IRPF ${assessment.tax.method === 'UNKNOWN_COST_BASIS' ? 'N/D' : `${assessment.tax.estimatedTaxEur.toFixed(2)} €`} (${assessment.tax.method})${precision ? ` · ${precision}` : ''}. ${assessment.reason}`;
 
     // A structural EXIT is a risk action and taxes must not trap the portfolio in a broken position.
     // A partial REDUCE/rotation, however, must demonstrate that its expected advantage pays for tax + costs.

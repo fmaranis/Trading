@@ -1,5 +1,5 @@
 import { findFundExecutionSource, type FundPosition } from './fundPortfolio';
-import { PortfolioExecutionHistoryService } from './portfolioExecutionHistory';
+import { PortfolioExecutionHistoryService, type RecordedFundTransferOrigin } from './portfolioExecutionHistory';
 import type { PortfolioExecutionLine } from './portfolioExecutionPlan';
 import { TaxLotLedgerService } from './spanishTaxModel';
 import { UserPortfolioService, type UserHolding, type UserPortfolioState } from './userPortfolio';
@@ -12,6 +12,7 @@ export interface PortfolioStateExecutionReceipt {
   liquidityBeforeEur: number;
   liquidityAfterEur: number;
   portfolio: UserPortfolioState;
+  recordedFundTransferOrigin?: RecordedFundTransferOrigin;
 }
 
 function liquidity(state: UserPortfolioState): number {
@@ -84,7 +85,7 @@ function fundCategory(category: string): FundPosition['category'] {
   return 'OTHER';
 }
 
-function addFundPosition(funds: FundPosition[], line: PortfolioExecutionLine, amountEur: number): FundPosition[] {
+function addFundPosition(funds: FundPosition[], line: PortfolioExecutionLine, amountEur: number, fiscalReview = false): FundPosition[] {
   const isin = String(line.targetIsin ?? line.targetTicker ?? '').trim().toUpperCase();
   const id = line.targetAssetId ?? (isin ? `fund_${isin}` : `fund_exec_${Date.now()}`);
   const addedUnitsRaw = line.shares == null ? null : Number(line.shares);
@@ -94,6 +95,7 @@ function addFundPosition(funds: FundPosition[], line: PortfolioExecutionLine, am
     return funds.map(fund => fund.id === existing.id ? {
       ...fund,
       investedEur: fund.investedEur + amountEur,
+      ...(fiscalReview ? { fiscalBasisReviewRequired: true as const } : {}),
       currentValueEur: (fund.currentValueEur ?? fund.investedEur) + amountEur,
       units: fund.units != null && addedUnits != null ? fund.units + addedUnits : null
     } : fund);
@@ -104,6 +106,7 @@ function addFundPosition(funds: FundPosition[], line: PortfolioExecutionLine, am
     name: line.targetName ?? line.targetTicker ?? 'Fondo ejecutado',
     category: fundCategory(line.category),
     investedEur: amountEur,
+    ...(fiscalReview ? { fiscalBasisReviewRequired: true as const } : {}),
     acquisitionDate: new Date().toISOString().slice(0, 10),
     currentValueEur: amountEur,
     units: addedUnits,
@@ -112,7 +115,7 @@ function addFundPosition(funds: FundPosition[], line: PortfolioExecutionLine, am
   }];
 }
 
-function reduceFundPosition(funds: FundPosition[], line: PortfolioExecutionLine, requestedAmountEur: number): { funds: FundPosition[]; amountEur: number } {
+function reduceFundPosition(funds: FundPosition[], line: PortfolioExecutionLine, requestedAmountEur: number, fiscalReview = false): { funds: FundPosition[]; amountEur: number; source: FundPosition } {
   const source = findFundExecutionSource(funds, line.sourceId, line.sourceIsin);
   if (!source) throw new Error('No se encuentra el fondo origen en la cartera actual.');
   const currentValue = Math.max(0, source.currentValueEur ?? source.investedEur);
@@ -128,11 +131,12 @@ function reduceFundPosition(funds: FundPosition[], line: PortfolioExecutionLine,
     .map(fund => fund.id === source.id ? {
       ...fund,
       investedEur: Math.max(0, fund.investedEur * ratio),
+      ...(fiscalReview ? { fiscalBasisReviewRequired: true as const } : {}),
       currentValueEur: remainingValue,
       units: fund.units == null ? null : Math.max(0, fund.units * ratio)
     } : fund)
     .filter(fund => fund.id !== source.id || (fund.currentValueEur ?? fund.investedEur) > 0.01);
-  return { funds: nextFunds, amountEur: amount };
+  return { funds: nextFunds, amountEur: amount, source };
 }
 
 export function applyPortfolioExecutionLine(portfolio: UserPortfolioState, line: PortfolioExecutionLine): PortfolioStateExecutionReceipt {
@@ -159,6 +163,7 @@ export function applyPortfolioExecutionLine(portfolio: UserPortfolioState, line:
     }
   };
   let description = '';
+  let recordedFundTransferOrigin: RecordedFundTransferOrigin | undefined;
 
   if (line.action === 'BUY_ETF') {
     const ticker = line.targetTicker;
@@ -194,9 +199,18 @@ export function applyPortfolioExecutionLine(portfolio: UserPortfolioState, line:
     description = `Reembolso aplicado: ${line.sourceLabel ?? line.sourceIsin ?? 'fondo'} -${reduced.amountEur.toFixed(2)} €; efectivo bruto actualizado. La estimación fiscal queda separada del saldo real.`;
   } else if (line.action === 'TRANSFER_FUND') {
     const requested = requirePositiveFiniteEur(line.amountEur, 'traspaso de fondo');
-    const reduced = reduceFundPosition(next.funds ?? [], line, requested);
-    next.funds = addFundPosition(reduced.funds, line, reduced.amountEur);
-    description = `Traspaso aplicado: ${reduced.amountEur.toFixed(2)} € de ${line.sourceLabel ?? 'fondo origen'} a ${line.targetName ?? 'fondo destino'}; la liquidez no cambia.`;
+    const reduced = reduceFundPosition(next.funds ?? [], line, requested, true);
+    // Keep actual market movement separate from unverified fiscal lots. Do
+    // not use a pro-rata cost or today's date as the fiscal acquisition basis.
+    next.funds = addFundPosition(reduced.funds, line, reduced.amountEur, true);
+    const origin = reduced.source;
+    recordedFundTransferOrigin = {
+      fundId: origin.id, isin: origin.isin, recordedCostEur: origin.investedEur,
+      recordedEntryDate: typeof origin.acquisitionDate === 'string' ? origin.acquisitionDate : null,
+      recordedCurrentValueEur: origin.currentValueEur ?? null, recordedUnits: origin.units ?? null,
+      fiscalBasisReviewRequired: origin.fiscalBasisReviewRequired === true
+    };
+    description = `Traspaso aplicado: ${reduced.amountEur.toFixed(2)} € de ${line.sourceLabel ?? 'fondo origen'} a ${line.targetName ?? 'fondo destino'}; la liquidez no cambia. Base fiscal pendiente de reconciliar con justificante del broker.`;
   } else {
     throw new Error('Acción de ejecución desconocida: operación no registrada.');
   }
@@ -209,7 +223,8 @@ export function applyPortfolioExecutionLine(portfolio: UserPortfolioState, line:
     description,
     liquidityBeforeEur,
     liquidityAfterEur: liquidity(next),
-    portfolio: next
+    portfolio: next,
+    ...(recordedFundTransferOrigin ? { recordedFundTransferOrigin } : {})
   };
 }
 
@@ -238,7 +253,7 @@ export class PortfolioStateExecutionService {
       if (ticker && sold > 0) TaxLotLedgerService.recordSell(ticker, beforeShares, sold);
     }
 
-    PortfolioExecutionHistoryService.record(line, receipt.appliedAt);
+    PortfolioExecutionHistoryService.record(line, receipt.appliedAt, receipt.recordedFundTransferOrigin);
     return { ...receipt, portfolio: saved, liquidityAfterEur: liquidity(saved) };
   }
 }

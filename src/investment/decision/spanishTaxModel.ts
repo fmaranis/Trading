@@ -1,3 +1,5 @@
+import type { FundPosition } from './fundPortfolio';
+
 export interface SpanishTaxSettings {
   priorSavingsTaxableBaseEur: number;
   contextConfirmed: boolean;
@@ -208,6 +210,13 @@ export function estimateFundRealizedGain(currentValueEur: number | null, investe
   const amount = Math.max(0, Math.min(currentValueEur, redemptionAmountEur));
   const costPortion = Math.max(0, investedEur) * (amount / currentValueEur);
   return amount - costPortion;
+}
+
+/** The existing pro-rata estimate is not a verified FIFO calculation.
+ * After transfer, abstain until fiscal lots are reconciled. */
+export function estimateFundPositionRealizedGain(fund: FundPosition, currentValueEur: number | null, redemptionAmountEur: number): number | null {
+  if (fund.fiscalBasisReviewRequired) return null;
+  return estimateFundRealizedGain(currentValueEur, fund.investedEur, redemptionAmountEur);
 }
 
 export function assessTaxAwareRotation(input: {

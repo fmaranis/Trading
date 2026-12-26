@@ -1,8 +1,10 @@
 import type { BrokerExecutionProfile } from './brokerExecution';
 import { MYINVESTOR_BROKER_PROFILE } from './brokerExecution';
+import { PortfolioExecutionHistoryService } from './portfolioExecutionHistory';
 import {
   USER_REAL_FUND_POSITIONS,
   USER_REAL_STAGED_CAPITAL_PLAN,
+  markFundFiscalReviewFromTransfers,
   type FundPosition,
   type StagedCapitalPlan
 } from './fundPortfolio';
@@ -87,6 +89,7 @@ function normalizeFund(f: any): FundPosition | null {
     currentValueEur: f.currentValueEur == null || f.currentValueEur === '' ? null : Math.max(0, Number(f.currentValueEur) || 0),
     units: f.units == null || f.units === '' ? null : Math.max(0, Number(f.units) || 0),
     transferable: Boolean(f.transferable),
+    ...(f.fiscalBasisReviewRequired === true ? { fiscalBasisReviewRequired: true as const } : {}),
     broker: typeof f.broker === 'string' ? f.broker : undefined
   };
 }
@@ -173,6 +176,8 @@ export class UserPortfolioService {
       const legacyFunds = legacyFundsText ? JSON.parse(legacyFundsText) : null;
       const legacyPlan = legacyPlanText ? JSON.parse(legacyPlanText) : null;
       const state = migrateUserPortfolioState(raw, legacyFunds, legacyPlan);
+      // Do not infer historic fiscal lots from earlier app transfer entries.
+      state.funds = markFundFiscalReviewFromTransfers(state.funds ?? [], PortfolioExecutionHistoryService.load());
 
       if (Number(raw?.portfolioDataVersion) < CURRENT_PORTFOLIO_DATA_VERSION || raw?.portfolioDataVersion == null) {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -191,7 +196,9 @@ export class UserPortfolioService {
     const state: UserPortfolioState = {
       cashEur: Math.max(0, Number(input.cashEur) || 0),
       holdings: input.holdings.map(normalizeHolding).filter(Boolean) as UserHolding[],
-      funds: (input.funds ?? []).map(normalizeFund).filter(Boolean) as FundPosition[],
+      funds: markFundFiscalReviewFromTransfers(
+        (input.funds ?? []).map(normalizeFund).filter(Boolean) as FundPosition[],
+        PortfolioExecutionHistoryService.load()),
       stagedCapitalPlan: normalizePlan(input.stagedCapitalPlan ?? { availableEur: 0, horizonMonths: 12, preferredMode: 'MONTHLY' }),
       portfolioDataVersion: CURRENT_PORTFOLIO_DATA_VERSION,
       updatedAt: new Date().toISOString()

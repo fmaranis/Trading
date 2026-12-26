@@ -89,7 +89,8 @@ export const UserPortfolioPanel: React.FC<Props> = ({ scan, portfolioDecision, p
 
   const investedEur = listedHoldingsValue + fundRegisteredValue;
   const fundRecordedCostEur = funds.reduce((sum, fund) => sum + fund.investedEur, 0);
-  const fundUnrealizedDifferenceEur = missingFundValuations === 0 ? fundRegisteredValue - fundRecordedCostEur : null;
+  const fundFiscalReviewCount = funds.filter(fund => fund.fiscalBasisReviewRequired).length;
+  const fundUnrealizedDifferenceEur = missingFundValuations === 0 && fundFiscalReviewCount === 0 ? fundRegisteredValue - fundRecordedCostEur : null;
   const liquidityEur = Math.max(0, cash) + Math.max(0, plan.availableEur);
   const totalEur = investedEur + liquidityEur;
   const monthly = monthlyStagedAmount(plan);
@@ -132,8 +133,9 @@ export const UserPortfolioPanel: React.FC<Props> = ({ scan, portfolioDecision, p
       <div className="rounded-xl border border-violet-500/25 bg-violet-500/5 p-4"><div className="text-[10px] uppercase text-violet-300">Capital total controlado</div><div className="mt-1 font-mono text-xl font-black text-violet-100">{missingValuations > 0 ? `≥ ${totalEur.toFixed(2)} €` : `${totalEur.toFixed(2)} €`}</div><div className="mt-1 text-[10px] text-slate-500">Valor de mercado conocido + liquidez. No usa coste inicial para rellenar huecos.</div></div>
     </div>
 
-    {funds.length > 0 && <div className="mt-3 text-xs text-slate-300">Fondos registrados: coste de adquisición {fundRecordedCostEur.toFixed(2)} € · valor actual {missingFundValuations === 0 ? `${fundRegisteredValue.toFixed(2)} €` : 'N/D'} · diferencia no realizada {fundUnrealizedDifferenceEur == null ? 'N/D' : `${fundUnrealizedDifferenceEur >= 0 ? '+' : ''}${fundUnrealizedDifferenceEur.toFixed(2)} €`}. El capital pendiente de invertir no es beneficio ni está incluido en el coste de estos fondos.</div>}
+    {funds.length > 0 && <div className="mt-3 text-xs text-slate-300">Fondos registrados: {fundFiscalReviewCount > 0 ? 'importe de entrada registrado (no fiscal)' : 'coste de adquisición'} {fundRecordedCostEur.toFixed(2)} € · valor actual {missingFundValuations === 0 ? `${fundRegisteredValue.toFixed(2)} €` : 'N/D'} · diferencia no realizada {fundUnrealizedDifferenceEur == null ? 'N/D' : `${fundUnrealizedDifferenceEur >= 0 ? '+' : ''}${fundUnrealizedDifferenceEur.toFixed(2)} €`}. El capital pendiente de invertir no es beneficio ni está incluido en el coste de estos fondos.</div>}
 
+    {fundFiscalReviewCount > 0 && <div role="status" className="mt-2 text-[10px] text-amber-200">{fundFiscalReviewCount} fondo(s) con base fiscal pendiente de reconciliar tras traspaso. La plusvalía fiscal y la reserva de IRPF no pueden estimarse sin los lotes confirmados por el broker.</div>}
     {missingValuations > 0 && <div className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-[10px] text-amber-100">Hay {missingValuations} posición(es) sin valoración REAL actual. Hasta resolverlas, el total se muestra como mínimo conocido y el motor no debe fingir que su valor coincide con lo invertido originalmente.</div>}
 
     <PortfolioEvolutionChart scan={scan} funds={funds} holdings={holdings} cashEur={cash} pendingCapitalEur={plan.availableEur} currentInvestedEur={missingValuations === 0 ? investedEur : null} revision={savedRevision}/>
@@ -144,12 +146,12 @@ export const UserPortfolioPanel: React.FC<Props> = ({ scan, portfolioDecision, p
         {funds.map(fund => {
           const health = positionHealth?.byKey[fund.id] ?? positionHealth?.byKey[fund.isin.toUpperCase()];
           const value = fundMarketValues[fund.id] ?? health?.currentValueEur ?? fund.currentValueEur ?? null;
-          const gain = value == null ? null : value - fund.investedEur;
+          const gain = value == null || fund.fiscalBasisReviewRequired ? null : value - fund.investedEur;
           const inspectKey = fund.isin.trim().toUpperCase();
           return <button type="button" key={fund.id} disabled={!onInspectAsset || !inspectKey} onClick={() => inspectKey && onInspectAsset?.(inspectKey)} className="touch-target rounded-lg border border-slate-800 bg-slate-900/60 p-3 text-left text-xs transition hover:border-cyan-500/40 hover:bg-slate-900 disabled:cursor-default disabled:hover:border-slate-800">
             <div className="flex items-start justify-between gap-2"><div className="min-w-0"><b className="block truncate">{fund.name}</b><div className="font-mono text-[9px] text-cyan-300">ISIN {fund.isin || fund.id}</div></div><div className="text-right"><b className="font-mono">{money(value)}</b><div className={`text-[9px] ${gain == null ? 'text-slate-600' : gain >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>{gain == null ? 'variación N/D' : `${gain >= 0 ? '+' : ''}${gain.toFixed(2)} € desde compra`}</div></div></div>
             <div className="mt-2 flex flex-wrap items-center gap-2"><span className={`rounded-full border px-2 py-1 text-[9px] font-black ${healthClass(health?.action)}`}>{healthLabel(health?.action)}</span>{health?.consensusScore != null && <span className="text-[9px] text-slate-500">consenso {health.consensusScore >= 0 ? '+' : ''}{health.consensusScore}</span>}</div>
-            <div className="mt-2 text-[9px] text-slate-500">Coste aportado {fund.investedEur.toFixed(2)} € · compra {fund.acquisitionDate}</div>
+            <div className="mt-2 text-[9px] text-slate-500">{fund.fiscalBasisReviewRequired ? 'Importe de entrada registrado' : 'Coste aportado'} {fund.investedEur.toFixed(2)} € · {fund.fiscalBasisReviewRequired ? 'fecha de registro, no fiscal' : 'compra'} {fund.acquisitionDate}</div>
             <div className="mt-1 text-[9px] text-slate-400">{fund.units != null ? `${fund.units} participaciones registradas` : 'Participaciones no registradas'} · {fund.broker ?? 'broker N/D'}</div>
             {health?.reason && <div className="mt-1 text-[9px] text-slate-400">{health.reason}</div>}
             {onInspectAsset && inspectKey && <div className="mt-3 flex items-center gap-1 text-[9px] font-bold text-cyan-300"><BarChart3 className="h-3.5 w-3.5"/>Abrir gráfica, señales y ficha</div>}

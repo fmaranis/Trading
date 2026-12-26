@@ -5,7 +5,7 @@ import type { PortfolioPositionHealthResult, PortfolioPositionHealthSnapshot } f
 import { strategicCoreBlocksTacticalRotation } from './strategicCorePolicy';
 import {
   assessTaxAwareRotation,
-  estimateFundRealizedGain,
+  estimateFundPositionRealizedGain,
   SpanishTaxSettingsService,
   TaxLotLedgerService,
   type SpanishTaxSettings,
@@ -131,7 +131,7 @@ export class PortfolioRotationReviewEngine {
     let feesEur = 0;
 
     if (sourceFund) {
-      realizedGainEur = taxDeferredTransfer ? 0 : estimateFundRealizedGain(currentValue, sourceFund.investedEur, amountEur);
+      realizedGainEur = taxDeferredTransfer ? 0 : estimateFundPositionRealizedGain(sourceFund, currentValue, amountEur);
       if (!targetIsFund) feesEur += brokerCommission(amountEur);
     } else if (sourceHolding) {
       const unitValue = sourceHolding.shares > 0 ? currentValue / sourceHolding.shares : null;
