@@ -27,18 +27,11 @@ export function matchingFundHealth(fund: FundPosition, health: PortfolioPosition
 function moneyOrNull(value: number | null | undefined): number | null {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
 }
-/** An identity-matched health quote may value current explicit units, not an old amount. */
-export function presentedFundValue(fund: FundPosition, quote: PresentedFundQuote | undefined, health: PortfolioPositionHealthResult | null): number | null {
+/** Only independently currency-checked live presentation quotes enter the
+ * visible market aggregate. Health and recorded amounts stay separate:
+ * the canonical engine has its own legacy assumptions and is not changed. */
+export function presentedFundValue(fund: FundPosition, quote: PresentedFundQuote | undefined, _health: PortfolioPositionHealthResult | null): number | null {
   if (!validFundIsin(normalizeFundIsin(fund.isin))) return null;
-  if (quote?.key === fundValuationKey(fund)) {
-    const current = moneyOrNull(quote.value);
-    if (current != null) return current;
-  }
-  const snapshot = matchingFundHealth(fund, health);
-  const nav = snapshot?.currentUnitPrice;
-  if (snapshot?.currency === 'EUR' && typeof nav === 'number' && Number.isFinite(nav) && nav > 0
-    && typeof fund.units === 'number' && Number.isFinite(fund.units) && fund.units > 0) {
-    return moneyOrNull(nav * fund.units);
-  }
-  return moneyOrNull(fund.currentValueEur);
+  if (quote?.key === fundValuationKey(fund)) return moneyOrNull(quote.value);
+  return null;
 }

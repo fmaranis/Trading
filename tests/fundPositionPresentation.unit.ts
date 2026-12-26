@@ -11,10 +11,10 @@ let count=0;function eq<T>(a:T,b:T,msg:string){assert.equal(a,b,msg);count++;}
 eq(validFundIsin(base.isin),true,'valid');eq(validFundIsin('IE00'),false,'invalid');eq(normalizeFundIsin(' ie00b03hd191 '),base.isin,'normalize');
 const live={key:fundValuationKey(base),value:1234};
 eq(presentedFundValue(base,live,health()),1234,'matching live quote takes precedence');
-eq(presentedFundValue(base,{...live,value:null},health()),1200,'reprice explicit shares from same health unit quote');
+eq(presentedFundValue(base,{...live,value:null},health()),null,'legacy health currency is not verified for market presentation');
 eq(presentedFundValue(base,{...live,value:0},health()),0,'explicit zero valid');
-eq(presentedFundValue(base,{...live,value:NaN},health()),1200,'invalid live value rejected');
-eq(presentedFundValue(base,undefined,health({currentValueEur:999999})),1200,'not stale aggregate');
+eq(presentedFundValue(base,{...live,value:NaN},health()),null,'invalid live value cannot use unverified fallback');
+eq(presentedFundValue(base,undefined,health({currentValueEur:999999})),null,'not stale aggregate or unverified health unit price');
 const changed=editFundPresentation(base,{isin:'IE00B5456744'});
 eq(changed.currentValueEur,null,'edit ISIN clears stored value');eq(changed.units,10,'edit does not change quantity');
 eq(presentedFundValue(changed,live,health()),null,'all stale identities rejected');
@@ -22,10 +22,10 @@ eq(matchingFundHealth(changed,health()),undefined,'old health blocked');
 for(const edit of [{units:5},{investedEur:2000},{acquisitionDate:'2026-02-01'},{broker:'OTHER'},{fiscalBasisReviewRequired:true as const}]){
  const x=editFundPresentation(base,edit);eq(x.currentValueEur,null,'edit clears old amount');eq(fundValuationKey(x)===live.key,false,'different valuation key');
 }
-const smaller=editFundPresentation(base,{units:5});eq(presentedFundValue(smaller,live,health()),600,'reprice smaller units');
+const smaller=editFundPresentation(base,{units:5});eq(presentedFundValue(smaller,live,health()),null,'smaller units require a direct verified quote');
 eq(presentedFundValue(smaller,live,null),null,'no old value or unit quote');
 eq(presentedFundValue(editFundPresentation(base,{units:null}),live,health()),null,'do not infer units from old aggregate');
-eq(presentedFundValue({...base,units:null},undefined,health()),1000,'unchanged recorded amount allowed');
+eq(presentedFundValue({...base,units:null},undefined,health()),null,'recorded amount stays separate, not a market valuation');
 eq(presentedFundValue(smaller,live,health({key:'b'})),null,'other holding of same ISIN rejected');
 eq(presentedFundValue(smaller,live,health({currency:'USD'})),null,'no conversion from non-EUR');
 eq(presentedFundValue(smaller,live,health({currency:null})),null,'unknown currency rejected');

@@ -22,10 +22,10 @@ function check(ok:boolean,label:string){if(!ok)throw Error(label);checks++}
 const text=()=>document.getElementById('root')!.textContent??'';
 const total=()=>[...document.querySelectorAll('div')].find(x=>x.textContent==='Valor de mercado invertido')?.parentElement?.textContent??'';
 async function change(input:HTMLInputElement,value:string){await act(async()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));});}
-async function settle(isin:string,nav:number){await act(async()=>{for(const r of pending.filter(r=>r.isin===isin))r.resolve({provider:'eodhd',isin,symbol:'SYNTH',currency:'EUR',points:[{date:'2026-01-03',nav}],latestDate:'2026-12-24',latestNav:nav,fetchedAt:'2026-12-24T00:00:00Z',cached:false});});}
+async function settle(isin:string,nav:number){await act(async()=>{for(const r of pending.filter(r=>r.isin===isin))r.resolve({provider:'yahoo_finance_fund_alias',currencyEvidence:'PROVIDER_METADATA',isin,symbol:'SYNTH',currency:'EUR',points:[{date:'2026-01-03',nav}],latestDate:'2026-12-24',latestNav:nav,fetchedAt:'2026-12-24T00:00:00Z',cached:false});});}
 async function run(){
  await act(async()=>root.render(<UserPortfolioPanel scan={scan} portfolioDecision={decision} positionHealth={health}/>));
- check(total().includes('1000.00 €')&&!total().includes('9999'),'initial health repriced from units not stale aggregate');
+ check(total().includes('≥ 0.00 €')&&!total().includes('9999')&&text().includes('Valor registrado 1000.00 € (no confirmado a mercado)')&&text().includes('La señal del motor no acredita una valoración actual en EUR.'),'legacy health and recorded amount not silently confirmed');
  const input=document.querySelector('input[placeholder=ISIN]') as HTMLInputElement;
  check(!!input,'ISIN field present');await change(input,B);
  check(total().includes('≥ 0.00 €')&&text().includes('sin valoración REAL actual'),'edit ISIN invalidates old quote and registered value');

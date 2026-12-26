@@ -14,7 +14,7 @@ const root=createRoot(document.getElementById('root')!);
 const display=(fund:FundPosition)=>act(async()=>{root.render(<FundMarketDataCard fund={fund} onChange={()=>{}} onRemove={()=>{}} onMarketValue={v=>received.push(v)}/>);});
 function check(ok:boolean,label:string){if(!ok)throw Error(label);checks++;}
 function reply(r:Req,nav:number,isin=r.isin,currency='EUR'){
- return act(async()=>r.resolve({provider:'eodhd',isin,symbol:'SYNTH-'+isin,currency,points:[{date:'2026-01-03',nav}],latestDate:'2026-12-24',latestNav:nav,fetchedAt:'2026-12-24T00:00:00Z',cached:false}));
+ return act(async()=>r.resolve({provider:'yahoo_finance_fund_alias',currencyEvidence:'PROVIDER_METADATA',isin,symbol:'SYNTH-'+isin,currency,points:[{date:'2026-01-03',nav}],latestDate:'2026-12-24',latestNav:nav,fetchedAt:'2026-12-24T00:00:00Z',cached:false}));
 }
 const body=()=>document.getElementById('root')!.textContent??'';
 const last=()=>received.at(-1);
@@ -29,11 +29,15 @@ async function run(){
  check(body().includes('210.0000 €')&&last()===2100&&!body().includes('STALE A ERROR'),'late rejection cannot clear valid B');
  await refresh();check(pending.length===5&&last()===null,'refresh invalidates old quote');
  await reply(pending[4],333,base.isin);check(last()===null&&!body().includes('333.0000 €'),'wrong response identity rejected');
- await refresh();await reply(pending[5],99,B,'USD');check(last()===null&&!body().includes('99.0000 €'),'wrong currency rejected');
+ await refresh();await reply(pending[5],99,B,'USD');check(last()===null&&!body().includes('99.0000 €')&&body().includes('99.0000 · USD (sin valorar en EUR)'),'wrong currency rejected');
  await refresh();await reply(pending[6],220);check(last()===2200,'EUR refresh succeeds');
  await display({...base,isin:B,units:5});check(last()===1100&&pending.length===7,'same ISIN change in units revalues without request');
+ await refresh();await act(async()=>pending[7].resolve({provider:'eodhd',isin:B,symbol:B+'.EUFUND',currency:'EUR',points:[{date:'2026-01-03',nav:77}],latestDate:'2026-12-24',latestNav:77,fetchedAt:'synthetic',cached:false}));
+ check(last()===null&&!body().includes('77.0000 €')&&body().includes('77.0000 · divisa no confirmada (sin valorar en EUR)'),'legacy EUR fallback cannot value holding');
+ await refresh();await act(async()=>pending[8].resolve({provider:'yahoo_finance_fund_alias',isin:B,symbol:'SYNTH',currency:'EUR',currencyEvidence:'UNVERIFIED',points:[{date:'2026-01-03',nav:88}],latestDate:'2026-12-24',latestNav:88,fetchedAt:'synthetic',cached:false}));
+ check(last()===null&&!body().includes('88.0000 €')&&body().includes('88.0000 · divisa no confirmada (sin valorar en EUR)'),'Yahoo fallback cannot value holding');
  await refresh();await act(async()=>root.unmount());const count=received.length;
- await reply(pending[7],1000);check(received.length===count,'unmounted response cannot emit');
+ await reply(pending[9],1000);check(received.length===count,'unmounted response cannot emit');
  const message='BROWSER_PASS '+checks+' assertions';document.getElementById('out')!.textContent=message;await fetch('/result',{method:'POST',body:message});
 }
 run().catch(async e=>{const message='BROWSER_FAIL '+String(e?.stack||e);document.getElementById('out')!.textContent=message;await fetch('/result',{method:'POST',body:message});});

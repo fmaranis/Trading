@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { RefreshCw, Trash2 } from 'lucide-react';
 import { FundFiscalEvidencePreview } from './FundFiscalEvidencePreview';
 import { fundValuationKey, normalizeFundIsin, validFundIsin } from './fundPositionPresentation';
-import { FundMarketDataService, type FundMarketDataResult } from '../investment/data/marketData/fundMarketData';
+import { FundMarketDataService, fundQuoteHasVerifiedEur, type FundMarketDataResult } from '../investment/data/marketData/fundMarketData';
 import { assessFundTaxReview, type FundPosition, valueFundFromNav } from '../investment/decision';
 
 interface Props {
@@ -39,8 +39,7 @@ export const FundMarketDataCard: React.FC<Props> = ({ fund, onChange, onRemove, 
       const result = await FundMarketDataService.history(isin, oneYearAgo());
       if (token !== request.current) return;
       if (normalizeFundIsin(result.isin ?? '') !== isin) throw new Error('ISIN de la cotización no coincide');
-      if (result.currency !== 'EUR') throw new Error('Divisa del VL distinta de EUR o no confirmada');
-      setQuote({ isin, market: result, loading: false, error: null });
+      setQuote({ isin, market: result, loading: false, error: fundQuoteHasVerifiedEur(result) ? null : 'Divisa del VL distinta de EUR o no confirmada por el proveedor' });
     } catch (e: any) {
       if (token !== request.current) return;
       setQuote({ isin, market: null, loading: false, error: e?.message || 'No se pudieron cargar los datos del fondo' });
@@ -52,7 +51,10 @@ export const FundMarketDataCard: React.FC<Props> = ({ fund, onChange, onRemove, 
     return () => { ++request.current; };
   }, [load]);
 
-  const valuation = useMemo(() => valueFundFromNav(fund, market?.points ?? [], market?.latestNav), [fund, market]);
+  const verifiedMarket = market && fundQuoteHasVerifiedEur(market) ? market : null;
+  const valuation = useMemo(() => valueFundFromNav(fund, verifiedMarket?.points ?? [], verifiedMarket?.latestNav), [fund, verifiedMarket]);
+  const rawNav = market && !verifiedMarket && typeof market.latestNav === 'number' && Number.isFinite(market.latestNav) && market.latestNav > 0 ? market.latestNav : null;
+  const rawCurrency = market?.provider === 'yahoo_finance_fund_alias' && market.currencyEvidence === 'PROVIDER_METADATA' && /^[A-Z]{3}$/.test(market.currency) ? market.currency : 'divisa no confirmada';
   useEffect(() => { onMarketValue(valuation.currentValueEur, valuationKey); }, [valuation.currentValueEur, valuationKey, onMarketValue]);
   const tax = assessFundTaxReview({ ...fund, currentValueEur: valuation.currentValueEur ?? fund.currentValueEur ?? null });
   const providerLabel = market?.provider === 'yahoo_finance_fund_alias' ? 'Yahoo Finance · fondo verificado' : market?.provider === 'eodhd' ? 'EODHD' : 'proveedor pendiente';
@@ -73,7 +75,7 @@ export const FundMarketDataCard: React.FC<Props> = ({ fund, onChange, onRemove, 
     </div>
 
     <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5 text-xs">
-      <div className="rounded-lg bg-slate-950 p-2"><div className="text-[9px] text-slate-500">Último VL disponible</div><b>{valuation.latestNav == null ? 'N/D' : `${valuation.latestNav.toFixed(4)} €`}</b><div className="text-[9px] text-slate-600">{market?.latestDate ?? '—'}</div></div>
+      <div className="rounded-lg bg-slate-950 p-2"><div className="text-[9px] text-slate-500">Último VL disponible</div><b>{valuation.latestNav == null ? rawNav == null ? 'N/D' : `${rawNav.toFixed(4)} · ${rawCurrency} (sin valorar en EUR)` : `${valuation.latestNav.toFixed(4)} €`}</b><div className="text-[9px] text-slate-600">{market?.latestDate ?? '—'}</div></div>
       <div className="rounded-lg bg-slate-950 p-2"><div className="text-[9px] text-slate-500">VL entrada usado</div><b>{valuation.entryNav == null ? 'N/D' : `${valuation.entryNav.toFixed(4)} €`}</b></div>
       <div className="rounded-lg bg-slate-950 p-2"><div className="text-[9px] text-slate-500">Valor posición</div><b>{valuation.currentValueEur == null ? 'N/D' : `${valuation.currentValueEur.toFixed(2)} €`}</b><div className="text-[9px] text-slate-600">{valuation.precision === 'EXACT_WITH_UNITS' ? 'exacto con participaciones' : valuation.precision === 'ESTIMATED_FROM_ENTRY_NAV' ? 'estimado desde VL de entrada' : 'sin valoración'}</div></div>
       <div className="rounded-lg bg-slate-950 p-2"><div className="text-[9px] text-slate-500">{fund.fiscalBasisReviewRequired ? 'Variación desde registro (no fiscal)' : 'Resultado desde entrada'}</div><b className={(valuation.gainEur ?? 0) >= 0 ? 'text-emerald-300' : 'text-amber-300'}>{valuation.gainEur == null ? 'N/D' : `${valuation.gainEur >= 0 ? '+' : ''}${valuation.gainEur.toFixed(2)} €`}</b><div className="text-[9px] text-slate-600">{valuation.gainPct == null ? '—' : `${valuation.gainPct >= 0 ? '+' : ''}${valuation.gainPct.toFixed(2)}%`}</div></div>

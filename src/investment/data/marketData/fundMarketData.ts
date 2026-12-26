@@ -8,6 +8,9 @@ export interface FundMarketDataResult {
   isin: string;
   symbol: string;
   currency: string;
+  /** Legacy currency is preserved for existing engine consumers. The
+   * presentation layer must not treat a default as verified metadata. */
+  currencyEvidence?: 'PROVIDER_METADATA' | 'UNVERIFIED';
   points: FundNavPoint[];
   latestDate: string | null;
   latestNav: number | null;
@@ -107,12 +110,20 @@ async function yahooAliasHistory(isin: string, symbol: string, from?: string, to
     isin,
     symbol,
     currency: payload?.metadata?.currency || 'EUR',
+    currencyEvidence: typeof payload?.metadata?.currency === 'string' && payload.metadata.currency.trim()
+      ? 'PROVIDER_METADATA' : 'UNVERIFIED',
     points,
     latestDate: latest.date,
     latestNav: latest.nav,
     fetchedAt: payload?.metadata?.fetchedAt || new Date().toISOString(),
     cached: Boolean(payload?.metadata?.cached)
   };
+}
+
+export function fundQuoteHasVerifiedEur(result: FundMarketDataResult): boolean {
+  return result.provider === 'yahoo_finance_fund_alias'
+    && result.currencyEvidence === 'PROVIDER_METADATA'
+    && typeof result.currency === 'string' && result.currency.trim().toUpperCase() === 'EUR';
 }
 
 export class FundMarketDataService {
@@ -130,7 +141,7 @@ export class FundMarketDataService {
     if (to) params.set('to', to);
     const response = await fetch(`${apiBase()}/api/eodhd/fund-history?${params.toString()}`);
     const payload = await response.json().catch(() => null);
-    if (response.ok) return payload as FundMarketDataResult;
+    if (response.ok) return { ...payload, currencyEvidence: 'UNVERIFIED' } as FundMarketDataResult;
 
     if (verifiedAlias) return yahooAliasHistory(normalizedIsin, verifiedAlias, from, to);
 
