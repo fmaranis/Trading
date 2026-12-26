@@ -8,7 +8,7 @@ import {
   TaxLotLedgerService,
   USER_REAL_FUND_POSITIONS
 } from '../investment/decision';
-import { FundMarketDataService } from '../investment/data/marketData/fundMarketData';
+import { FundMarketDataService, fundQuoteHasVerifiedEur } from '../investment/data/marketData/fundMarketData';
 import { HistoricalMarketDataService } from '../investment/data/marketData/historicalMarketDataService';
 
 type InstrumentType = 'FUND' | 'LISTED';
@@ -48,6 +48,17 @@ function seriesFromScan(descriptor: InstrumentDescriptor, scan: AssetUniverseSca
   if (!candidate) return null;
   const asset = scan.acceptedDataset.assets.find(row => row.assetId === candidate.asset.assetId);
   if (!asset) return null;
+  // The accepted dataset unconditionally labels its currency EUR. A fund's
+  // legacy scanner response does not preserve the provider currency evidence.
+  // Do not issue an additional provider request merely to repair that gap.
+  if (descriptor.type === 'FUND' || candidate.status !== 'ACCEPTED'
+      || candidate.response?.provenance.sourceType !== 'REAL'
+      || candidate.response.metadata.providerId !== 'yahoo_finance'
+      || candidate.response.metadata.currency?.trim().toUpperCase() !== 'EUR'
+      || candidate.response.metadata.symbol?.trim().toUpperCase() !== code
+      || asset.provenance.sourceType !== 'REAL') {
+    throw new Error('Serie del escáner sin evidencia suficiente de divisa EUR para el histórico.');
+  }
   const rows = asset.bars.filter(bar => isoDate(bar.timestamp) >= descriptor.startDate && Number.isFinite(bar.close) && bar.close > 0);
   if (!rows.length) return null;
   const prices = new Map(rows.map(bar => [isoDate(bar.timestamp), bar.close]));
@@ -59,15 +70,27 @@ async function loadSeries(descriptor: InstrumentDescriptor, scan: AssetUniverseS
   if (existing) return { series: existing, reused: true };
   if (descriptor.type === 'FUND') {
     const response = await FundMarketDataService.history(descriptor.code, descriptor.startDate, today());
-    const prices = new Map(response.points.map(point => [point.date, point.nav]));
+    if (response.isin.trim().toUpperCase() !== descriptor.code.trim().toUpperCase()
+        || !fundQuoteHasVerifiedEur(response)) {
+      throw new Error('VL sin evidencia suficiente de identidad y divisa EUR para el histórico.');
+    }
+    const prices = new Map(response.points.filter(point => Number.isFinite(point.nav) && point.nav > 0).map(point => [point.date, point.nav]));
+    if (!prices.size) throw new Error('Serie sin VL válido.');
     return { series: { descriptor, prices, dates: [...prices.keys()].sort() }, reused: false };
   }
   const response = await HistoricalMarketDataService.getHistoricalBars({ symbol: descriptor.code, startDate: descriptor.startDate, endDate: today(), timeframe: '1d', adjusted: true }, { forceRefresh: false, maxRetries: 1 });
-  const prices = new Map(response.bars.map(bar => [isoDate(bar.timestamp), bar.close]));
+  if (response.provenance.sourceType !== 'REAL'
+      || response.metadata.providerId !== 'yahoo_finance'
+      || response.metadata.currency?.trim().toUpperCase() !== 'EUR'
+      || response.metadata.symbol.trim().toUpperCase() !== descriptor.code.trim().toUpperCase()) {
+    throw new Error('Precio sin evidencia suficiente de identidad y divisa EUR para el histórico.');
+  }
+  const prices = new Map(response.bars.filter(bar => Number.isFinite(bar.close) && bar.close > 0).map(bar => [isoDate(bar.timestamp), bar.close]));
+  if (!prices.size) throw new Error('Serie sin precio válido.');
   return { series: { descriptor, prices, dates: [...prices.keys()].sort() }, reused: false };
 }
 
-async function reconstruct(funds: FundPosition[], holdings: UserHolding[], scan: AssetUniverseScanResult): Promise<EvolutionResult> {
+export async function reconstructPortfolioEvolution(funds: FundPosition[], holdings: UserHolding[], scan: AssetUniverseScanResult): Promise<EvolutionResult> {
   const history = PortfolioExecutionHistoryService.load();
   const descriptors = new Map<string, InstrumentDescriptor>();
   const warnings: string[] = [];
@@ -207,7 +230,14 @@ async function reconstruct(funds: FundPosition[], holdings: UserHolding[], scan:
     }
 
     let investedEur = 0;
-    for (const [key, quantity] of units) investedEur += quantity * (lastPrice.get(key) ?? 0);
+    for (const [key, quantity] of units) {
+      const price = lastPrice.get(key);
+      if (quantity > 0 && price == null) {
+        const warning = `${key}: faltan precios históricos para una posición abierta.`;
+        if (!warnings.includes(warning)) warnings.push(warning);
+      }
+      investedEur += quantity * (price ?? 0);
+    }
     const valueEur = investedEur + cashEur;
     points.push({
       date,
@@ -229,14 +259,15 @@ function EvolutionTooltip({ active, payload, label }: any) {
 }
 
 export const PortfolioEvolutionChart: React.FC<Props> = ({ scan, funds, holdings, cashEur, pendingCapitalEur, currentInvestedEur, revision = 0 }) => {
-  const [result, setResult] = useState<EvolutionResult | null>(null), [loading, setLoading] = useState(false), [error, setError] = useState<string | null>(null);
+  const [snapshot, setResult] = useState<{ value: EvolutionResult; funds: FundPosition[]; holdings: UserHolding[]; scan: AssetUniverseScanResult; revision: number } | null>(null), [loading, setLoading] = useState(false), [error, setError] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
-    setLoading(true); setError(null);
-    reconstruct(funds, holdings, scan).then(value => { if (active) setResult(value); }).catch((e: any) => { if (active) setError(e?.message || String(e)); }).finally(() => { if (active) setLoading(false); });
+    setLoading(true); setError(null); setResult(null);
+    reconstructPortfolioEvolution(funds, holdings, scan).then(value => { if (active) setResult({ value, funds, holdings, scan, revision }); }).catch((e: any) => { if (active) setError(e?.message || String(e)); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [funds, holdings, scan, revision]);
 
+  const result = snapshot?.funds === funds && snapshot.holdings === holdings && snapshot.scan === scan && snapshot.revision === revision ? snapshot.value : null;
   const last = result?.points.at(-1) ?? null;
   const registeredLiquidityEur = Math.max(0, cashEur) + Math.max(0, pendingCapitalEur);
   const cashReconciliationGapEur = last ? last.cashEur - registeredLiquidityEur : null;
@@ -248,7 +279,8 @@ export const PortfolioEvolutionChart: React.FC<Props> = ({ scan, funds, holdings
     && Math.abs(cashReconciliationGapEur) <= 1
     && Math.abs(investedReconciliationGapEur) <= 1
     && inferredContributionsEur < 0.005
-    && result?.inferredEvents === 0;
+    && result?.inferredEvents === 0
+    && result.warnings.length === 0;
   const gain = evidenceReconciled && last ? last.valueEur - last.contributedEur : null;
   const gainPct = evidenceReconciled && last && gain != null && last.contributedEur > 0 ? gain / last.contributedEur * 100 : null;
   const warnings = useMemo(() => result?.warnings ?? [], [result]);
@@ -256,10 +288,10 @@ export const PortfolioEvolutionChart: React.FC<Props> = ({ scan, funds, holdings
   return <div className="mt-4 rounded-xl border border-cyan-500/20 bg-slate-950/55 p-4">
     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between"><div><div className="flex items-center gap-2"><Activity className="h-4 w-4 text-cyan-300"/><b className="text-sm text-white">Evolución reconstruida de la cartera</b></div><div className="mt-1 text-[10px] text-slate-500">Reconstruye compras y flujos de efectivo fechados, sin crear aportaciones ni intereses bancarios supuestos. Solo muestra rentabilidad cuando el resultado concilia con el patrimonio actual.</div></div>{loading && <span className="text-[10px] text-cyan-300">Actualizando histórico…</span>}</div>
     {error && <div className="mt-3 rounded-lg border border-rose-500/20 bg-rose-500/5 p-3 text-[10px] text-rose-200">{error}</div>}
-    {last && !evidenceReconciled && <div role="alert" className="mt-3 rounded-lg border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-100">
+    {(last && !evidenceReconciled || result && !last) && <div role="alert" className="mt-3 rounded-lg border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-100">
       <b>HISTÓRICO NO CONCILIADO · rentabilidad N/D</b>
-      <p className="mt-2">Liquidez reconstruida: {last.cashEur.toFixed(2)} €; liquidez actual registrada: {registeredLiquidityEur.toFixed(2)} €; diferencia: {cashReconciliationGapEur?.toFixed(2) ?? 'N/D'} €. Inversión reconstruida: {last.investedEur.toFixed(2)} €; valor actual: {currentInvestedEur?.toFixed(2) ?? 'N/D'} €.</p>
-      {inferredContributionsEur >= 0.005 && <p className="mt-2">La reconstrucción necesitó {inferredContributionsEur.toFixed(2)} € de financiación inferida para compras anteriores. No es una aportación externa acreditada.</p>}
+      {last && result.warnings.length === 0 ? <p className="mt-2">Liquidez reconstruida: {last.cashEur.toFixed(2)} €; liquidez actual registrada: {registeredLiquidityEur.toFixed(2)} €; diferencia: {cashReconciliationGapEur?.toFixed(2) ?? 'N/D'} €. Inversión reconstruida: {last.investedEur.toFixed(2)} €; valor actual: {currentInvestedEur?.toFixed(2) ?? 'N/D'} €.</p> : <p className="mt-2">Faltan series o datos históricos de identidad/divisa comprobables. No se expresa un importe histórico incompleto en euros.</p>}
+      {result.warnings.length === 0 && inferredContributionsEur >= 0.005 && <p className="mt-2">La reconstrucción necesitó {inferredContributionsEur.toFixed(2)} € de financiación inferida para compras anteriores. No es una aportación externa acreditada.</p>}
       <p className="mt-2">El patrimonio actual se muestra arriba en Mi cartera real. No se publican aquí capital histórico, beneficio ni rentabilidad reconstruidos hasta conciliar fechas, movimientos y posiciones. No se modifica ninguna posición ni movimiento guardado.</p>
     </div>}
     {last && evidenceReconciled && <>
