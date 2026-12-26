@@ -1,9 +1,14 @@
-import express, { Request, Response } from 'express';
+import { timingSafeEqual } from 'node:crypto';
+import express, { Request, Response, type Router } from 'express';
 import { getAlertAutomationStatus, runDailyOpportunityCheck } from './alertAutomation';
 import { accountRouter } from './accountRoutes';
 import { researchValidationRouter } from './researchValidationRoutes';
 import { researchValidationRecoveryRouter } from './researchValidationRecoveryRoutes';
 import { assetDiscoveryRouter } from './assetDiscoveryRoutes';
+import { requireActiveAccount } from './authSecurity';
+import { firebaseAdminConfigured } from './firebaseAdmin';
+import { resolvePortfolioAlertUid } from './portfolioManagementAlerts';
+import { projectPortfolioAlertStatus, readPortfolioAlertStatus } from './portfolioAlertStatus';
 
 export const alertAutomationRouter = express.Router();
 
@@ -21,57 +26,105 @@ alertAutomationRouter.use('/research-validation', researchValidationRecoveryRout
 // the curated production catalogue. It only returns EUR instruments as usable.
 alertAutomationRouter.use('/asset-discovery', assetDiscoveryRouter);
 
-alertAutomationRouter.get('/status', async (_req: Request, res: Response): Promise<void> => {
-  try {
-    const status = await getAlertAutomationStatus();
-    const portfolio = status.state.lastPortfolioManagementSummary;
-    res.json({
-      enabled: status.enabled,
-      timezone: status.timezone,
-      runTimeLocal: status.runTimeLocal,
-      notificationChannelConfigured: status.notificationChannelConfigured,
-      telegramConfigured: status.telegramConfigured,
-      persistence: status.persistence,
-      actionableAlertCount: status.actionableAlertCount,
-      pendingNotificationEventCount: status.pendingNotificationEventCount,
-      pendingNotificationEventKeys: status.pendingNotificationEventKeys,
-      lastSuccessAt: status.state.lastSuccessAt,
-      lastMarketDate: status.state.lastMarketDate,
-      lastEvidenceState: status.state.lastEvidenceState,
-      lastNotificationAt: status.state.lastNotificationAt,
-      lastNotificationEventCount: status.state.lastNotificationEventCount,
-      lastNotificationEventKeys: status.state.lastNotificationEventKeys,
-      lastErrorPresent: Boolean(status.state.lastError),
-      lastAlertCount: status.state.lastAlerts.length,
-      portfolioManagement: {
-        lastCheckedAt: status.state.lastPortfolioManagementAt,
-        configured: portfolio?.configured ?? false,
-        evaluated: portfolio?.evaluated ?? false,
-        evaluatedPositions: portfolio?.evaluatedPositions ?? 0,
-        pendingEventCount: portfolio?.pendingEventCount ?? 0,
-        rotationStatus: portfolio?.rotationStatus ?? null,
-        notificationSent: portfolio?.notificationSent ?? false,
-        errorPresent: Boolean(portfolio?.error)
-      }
-    });
-  } catch (error: any) {
-    res.status(503).json({ ok: false, error: error?.message || String(error), persistence: 'UNAVAILABLE' });
-  }
-});
+type StatusDependencies = {
+  getAlertAutomationStatus: typeof getAlertAutomationStatus;
+  runDailyOpportunityCheck: typeof runDailyOpportunityCheck;
+  requireActiveAccount: typeof requireActiveAccount;
+  resolvePortfolioAlertUid: typeof resolvePortfolioAlertUid;
+  readPortfolioAlertStatus: typeof readPortfolioAlertStatus;
+};
 
-alertAutomationRouter.post('/run-now', async (req: Request, res: Response): Promise<void> => {
-  if (process.env.NODE_ENV === 'production') {
-    const expected = process.env.ALERT_ADMIN_TOKEN?.trim();
-    const supplied = String(req.header('x-alert-admin-token') ?? '').trim();
-    if (!expected || supplied !== expected) {
-      res.status(403).json({ ok: false, error: 'ALERT_ADMIN_AUTH_REQUIRED' });
+function schedulerTokenRequired(): boolean {
+  return process.env.NODE_ENV === 'production' || process.env.FIREBASE_AUTH_REQUIRED === 'true'
+    || firebaseAdminConfigured() || Boolean(process.env.ALERT_ADMIN_TOKEN?.trim())
+    || Boolean(process.env.TELEGRAM_BOT_TOKEN?.trim() || process.env.ALERT_WEBHOOK_URL?.trim());
+}
+
+function schedulerTokenMatches(expected: string, supplied: string): boolean {
+  const a = Buffer.from(expected), b = Buffer.from(supplied);
+  return a.length > 0 && a.length === b.length && timingSafeEqual(a, b);
+}
+
+export function mountAlertStatusRoutes(router: Router, {
+  getAlertAutomationStatus, runDailyOpportunityCheck, requireActiveAccount,
+  resolvePortfolioAlertUid, readPortfolioAlertStatus
+}: StatusDependencies): void {
+  router.get('/status', async (_req: Request, res: Response): Promise<void> => {
+    res.set('Cache-Control', 'no-store');
+    try {
+      const status = await getAlertAutomationStatus();
+      res.json({
+        enabled: status.enabled,
+        timezone: status.timezone,
+        runTimeLocal: status.runTimeLocal,
+        notificationChannelConfigured: status.notificationChannelConfigured,
+        telegramConfigured: status.telegramConfigured,
+        persistence: status.persistence,
+        actionableAlertCount: status.actionableAlertCount,
+        pendingNotificationEventCount: status.pendingNotificationEventCount,
+        pendingNotificationEventKeys: status.pendingNotificationEventKeys,
+        lastSuccessAt: status.state.lastSuccessAt,
+        lastMarketDate: status.state.lastMarketDate,
+        lastEvidenceState: status.state.lastEvidenceState,
+        lastNotificationAt: status.state.lastNotificationAt,
+        lastNotificationEventCount: status.state.lastNotificationEventCount,
+        lastNotificationEventKeys: status.state.lastNotificationEventKeys,
+        lastErrorPresent: Boolean(status.state.lastError),
+        lastAlertCount: status.state.lastAlerts.length
+      });
+    } catch {
+      res.status(503).json({ ok: false, error: 'ALERT_STATUS_UNAVAILABLE', persistence: 'UNAVAILABLE' });
+    }
+  });
+
+  router.get('/portfolio-status', async (req: Request, res: Response): Promise<void> => {
+    res.set('Cache-Control', 'private, no-store');
+    const account = await requireActiveAccount(req, res);
+    if (!account) return;
+    if (account.uid !== resolvePortfolioAlertUid()) {
+      res.status(403).json({ error: 'PORTFOLIO_ALERT_STATUS_NOT_AVAILABLE' });
       return;
     }
-  }
-  try {
-    const state = await runDailyOpportunityCheck();
-    res.json({ ok: true, state });
-  } catch (error: any) {
-    res.status(500).json({ ok: false, error: error?.message || String(error) });
-  }
+    try {
+      const raw = await readPortfolioAlertStatus(account.uid);
+      res.json(projectPortfolioAlertStatus(raw));
+    } catch {
+      res.status(503).json({ error: 'PORTFOLIO_ALERT_STATUS_UNAVAILABLE' });
+    }
+  });
+
+  router.post('/run-now', async (req: Request, res: Response): Promise<void> => {
+    res.set('Cache-Control', 'no-store');
+    if (schedulerTokenRequired()) {
+      const expected = process.env.ALERT_ADMIN_TOKEN?.trim() ?? '';
+      const supplied = String(req.header('x-alert-admin-token') ?? '').trim();
+      if (!schedulerTokenMatches(expected, supplied)) {
+        res.status(403).json({ ok: false, error: 'ALERT_ADMIN_AUTH_REQUIRED' });
+        return;
+      }
+    }
+    try {
+      const state = await runDailyOpportunityCheck();
+      // The scheduler credential authorizes a run, not access to account health.
+      res.json({ ok: true, state: {
+        lastAttemptAt: state.lastAttemptAt,
+        lastSuccessAt: state.lastSuccessAt,
+        lastRunLocalDate: state.lastRunLocalDate,
+        lastMarketDate: state.lastMarketDate,
+        lastEvidenceState: state.lastEvidenceState,
+        lastErrorPresent: Boolean(state.lastError),
+        lastAlertCount: state.lastAlerts.length,
+        lastNotificationAt: state.lastNotificationAt,
+        lastNotificationEventCount: state.lastNotificationEventCount,
+        lastNotificationEventKeys: state.lastNotificationEventKeys
+      } });
+    } catch {
+      res.status(500).json({ ok: false, error: 'ALERT_RUN_FAILED' });
+    }
+  });
+}
+
+mountAlertStatusRoutes(alertAutomationRouter, {
+  getAlertAutomationStatus, runDailyOpportunityCheck, requireActiveAccount,
+  resolvePortfolioAlertUid, readPortfolioAlertStatus
 });

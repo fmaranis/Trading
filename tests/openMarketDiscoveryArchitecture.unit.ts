@@ -30,7 +30,15 @@ assert.match(core, /minimumHistoryBars: 756/);
 assert.match(core, /minimumMedianDailyTurnoverEur: 250_000/);
 assert.match(scanner, /sourceType: 'REAL'/);
 assert.match(gate, /PortfolioCandidateGate/);
-assert.match(validationUi, /result\.version === 'OPEN_MARKET_DISCOVERY_V1'/);
+// The consumed discovery validation has an archived, read-only entry, not a live result card.
+const validationRoutes = source('server/researchValidationRoutes.ts');
+assert.match(validationRoutes, /archivedJob\(\s*'open-market-discovery-v1-validation',[\s\S]{0,600}'OPEN_MARKET_DISCOVERY_V1_LIVE_RESULT'\s*\)/);
+assert.match(validationRoutes, /return \{ id, name, description, marker, visibility: 'ARCHIVED', historyLabel, steps: \[\] \}/);
+assert.match(validationRoutes, /JOBS\.filter\(job => job\.visibility === 'ARCHIVED'\)\.map/);
+assert.match(validationRoutes, /job\.visibility === 'ARCHIVED'\) \{ res\.status\(409\)\.json\(\{ error: 'VALIDATION_ARCHIVED_READ_ONLY'/);
+assert.match(validationUi, /setHistory\(Array\.isArray\(payload\.history\) \? payload\.history : \[\]\)/);
+assert.match(validationUi, /history\.map\(item =>/);
+assert.match(validationUi, /\{item\.label\}/);
 assert.match(validationUi, /Histórico de investigación/);
 assert.doesNotMatch(validationUi, /Se muestra únicamente la validación Forward Risk vigente/);
 

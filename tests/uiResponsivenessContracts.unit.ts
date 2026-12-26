@@ -84,22 +84,31 @@ test('970 ranking candidates route back into the same analyzer instead of openin
 });
 
 test('971 portfolio surface starts from one action-first decision', () => {
-  assert.match(currentOpportunity, /Decisión de hoy/);
+  assert.match(currentOpportunity, /Decisión ejecutable de hoy/);
+  assert.match(currentOpportunity, /<h2[^>]*>\{headline\}<\/h2>/);
   assert.match(currentOpportunity, /HOY: INVERTIR/);
   assert.match(currentOpportunity, /HOY: NO MOVER DINERO/);
-  assert.match(currentOpportunity, /fundedAlerts/);
-  assert.match(currentOpportunity, /structuralSales/);
+  assert.match(currentOpportunity, /const pendingLines = executionPlan\.lines\.filter\(line => line\.status === 'PENDING'\)/);
+  assert.match(currentOpportunity, /const buyLines = pendingLines\.filter/);
+  assert.match(currentOpportunity, /const executableSales = portfolioDecision\.existingPositions[\s\S]*?positionLine\(sellLines, position\)/);
+  assert.match(currentOpportunity, /const sellLines = pendingLines\.filter/);
+  assert.match(currentOpportunity, /const transferLines = pendingLines\.filter/);
+  assert.match(currentOpportunity, /HOY: TRASPASAR/);
   assert.doesNotMatch(currentOpportunity, /Dónde pondría dinero hoy/);
 });
 
 test('972 unfunded opportunities are secondary rather than competing recommendations', () => {
-  assert.match(currentOpportunity, /Otras oportunidades válidas que hoy no reciben dinero/);
-  assert.match(currentOpportunity, /no tiene un importe pendiente ejecutable/);
+  assert.match(currentOpportunity, /unfundedAlerts\.length > 0 && <details/);
+  assert.match(currentOpportunity, /Otras oportunidades válidas que no reciben capital/);
+  assert.match(currentOpportunity, /const fundedAssetIds = new Set\(portfolioDecision\.contributions\.map/);
+  assert.match(currentOpportunity, /alerts\.filter\(alert => !fundedAssetIds\.has\(alert\.assetId\)\)/);
+  assert.match(currentOpportunity, /la decisión final no le asigna capital/);
 });
 
 test('973 duplicate execution plan is demoted inside explanation details', () => {
   assert.match(marketDashboard, /<CurrentOpportunityAlertsPanel[\s\S]*<details[\s\S]*PortfolioExecutionPlanPanel/);
-  assert.match(marketDashboard, /Son explicaciones de la decisión superior, no recomendaciones independientes/);
+  assert.match(marketDashboard, /Los ajustes de ejecución pueden aplazar una orden, pero no crean otra estrategia/);
+  assert.match(marketDashboard, /<PortfolioExecutionPlanPanel scan=\{scan\} executionPlan=\{executionPlan\}/);
 });
 
 test('974 data confidence is labelled as data quality and never presented as profit probability', () => {
@@ -111,14 +120,18 @@ test('974 data confidence is labelled as data quality and never presented as pro
 
 test('975 the recommendation itself opens the same integrated asset research surface', () => {
   assert.match(currentOpportunity, /onClick=\{\(\) => onInspectAsset\?\.\(inspectKey\)\}/);
-  assert.match(currentOpportunity, /Toca esta recomendación para abrir ficha, código\/ISIN, gráfica y señales/);
+  assert.match(currentOpportunity, /Abrir ficha, gráfica y señales/);
+  assert.match(currentOpportunity, /instrumentType === 'MUTUAL_FUND' \? \(isin \?\? contribution\.ticker\) : contribution\.ticker/);
   assert.match(decisionCenter, /setResearchSymbol\(clean\)/);
   assert.match(decisionCenter, /setWorkspace\('RESEARCH'\)/);
 });
 
 test('976 buy cards explain target, already-held value and remaining amount instead of recursive cash allocation', () => {
-  assert.match(currentOpportunity, /Pendiente para completar el objetivo/);
-  assert.match(currentOpportunity, /Objetivo total \{contribution\.targetAssetValueEur\.toFixed\(2\)\} € · ya en cartera/);
+  assert.match(currentOpportunity, /Orden ejecutable<\/div>[\s\S]{0,150}\(line\.amountEur \?\? 0\)\.toFixed\(2\)/);
+  assert.match(currentOpportunity, /Objetivo teórico del motor \{contribution\.amountEur\.toFixed\(2\)\}/);
+  assert.match(currentOpportunity, /contribution\.targetAssetValueEur != null && <span>Objetivo estratégico total: \{contribution\.targetAssetValueEur\.toFixed\(2\)\}/);
+  assert.match(currentOpportunity, /contribution\.currentAssetValueEur != null && <span>Ya en cartera: \{contribution\.currentAssetValueEur\.toFixed\(2\)\}/);
+  assert.match(currentOpportunity, /contribution\.executableTargetAssetValueEur != null && <span>Objetivo autorizado hoy por el motor: \{contribution\.executableTargetAssetValueEur\.toFixed\(2\)\}/);
 });
 
 test('977 historical validation accepts any past date and can follow decisions every session', () => {
@@ -146,10 +159,15 @@ test('979 definitive replay visibly integrates equity, operations, fees, taxes a
 
 test('980 real portfolio evolution is integrated inside Mi cartera real rather than a new workspace', () => {
   assert.match(userPortfolio, /<PortfolioEvolutionChart/);
-  assert.match(portfolioEvolution, /Evolución real registrada/);
+  assert.match(portfolioEvolution, /Evolución reconstruida de la cartera/);
+  assert.match(portfolioEvolution, /last && evidenceReconciled &&/);
   assert.match(portfolioEvolution, /PortfolioExecutionHistoryService\.load\(\)/);
-  assert.match(portfolioEvolution, /Liquidez actual sin fecha histórica/);
-  assert.equal((decisionCenter.match(/type Workspace = 'PORTFOLIO' \| 'RESEARCH'/g) ?? []).length, 1);
+  assert.match(portfolioEvolution, /HISTÓRICO NO CONCILIADO · rentabilidad N\/D/);
+  assert.match(portfolioEvolution, /inferredContributionsEur < 0\.005/);
+  assert.match(portfolioEvolution, /Math\.abs\(cashReconciliationGapEur\) <= 1/);
+  assert.match(portfolioEvolution, /Math\.abs\(investedReconciliationGapEur\) <= 1/);
+  assert.equal((decisionCenter.match(/type Workspace = 'HOME' \| 'PORTFOLIO' \| 'RESEARCH' \| 'REPLAY'/g) ?? []).length, 1);
+  assert.match(decisionCenter, /const isDecisionWorkspace = workspace === 'HOME' \|\| workspace === 'PORTFOLIO'/);
 });
 
 test('981 unified progressive historical audit exposes selectable assets, initial-signal hold comparison, position excursions and tax netting', () => {
@@ -171,8 +189,8 @@ test('981 unified progressive historical audit exposes selectable assets, initia
   assert.match(historicalProgressive, /ASSET_COLORS/);
   assert.match(historicalProgressive, /function buildExactInitialHold/);
   assert.match(historicalProgressive, /operation\.signalDate === firstSignalDate/);
-  assert.match(historicalProgressive, /Resumen final del periodo · Motor vs mantener cohorte inicial/);
-  assert.match(historicalProgressive, /Diferencia total vs mantener cohorte inicial/);
+  assert.match(historicalProgressive, /Resumen final del periodo · Motor vs mantener cartera inicial/);
+  assert.match(historicalProgressive, /Diferencia total vs mantener cartera inicial/);
   assert.match(historicalProgressive, /no equivale por sí sola a “alpha por mover”/);
   assert.doesNotMatch(historicalProgressive, /Valor aportado por mover la cartera/);
   assert.match(historicalProgressive, /function buildPositionSummaries/);
@@ -207,9 +225,13 @@ test('982 historical audit can be exported and re-imported as a complete version
 });
 
 test('983 historical audit can be saved into project files for later GitHub synchronization and direct review', () => {
-  assert.match(historicalAuditJsonControls, /Guardar prueba en proyecto/);
+  assert.match(historicalAuditJsonControls, /Guardar \+ publicar para ChatGPT/);
+  assert.match(historicalAuditJsonControls, /onClick=\{\(\) => void saveToProject\(\)\}/);
   assert.match(historicalAuditJsonControls, /\/api\/validation\/historical-audit\/save/);
-  assert.match(historicalAuditJsonControls, /validation-runs\/latest\.json/);
+  assert.match(historicalAuditJsonControls, /latest-chatgpt\.json y latest-chatgpt-full\.json/);
+  assert.match(historicalAuditJsonControls, /body\.latestPath/);
+  assert.match(server, /path\.resolve\(root, 'latest\.json'\)/);
+  assert.match(server, /validation-runs\/latest-chatgpt-full\.json/);
   assert.match(server, /app\.post\('\/api\/validation\/historical-audit\/save'/);
   assert.match(server, /validation-runs/);
   assert.match(server, /latest\.json/);

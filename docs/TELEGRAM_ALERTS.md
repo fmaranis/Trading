@@ -49,3 +49,6 @@ Keep the full URL server-side because it contains the relay token.
 ## Delivery semantics
 
 Telegram delivery returns success only when Telegram Bot API responds successfully. Existing alert dedupe marks events delivered only after the webhook/relay responds successfully, so failed Telegram delivery remains retryable on a later execution.
+
+### Privacy boundary of scheduler diagnostics
+The public GET /api/alerts/status provides market/scheduler health only. POST /api/alerts/run-now accepts the scheduler token in production, authentication-required development, and development with configured Firebase/notification credentials; its response acknowledges market execution only, not private account data. GET /api/alerts/portfolio-status requires an active Firebase account matching the configured portfolio-alert UID exactly, even for admins. It reads only that account's private automation history; it reports the last recorded attempt/evaluation, not necessarily today's execution. No UID, action keys, position identifiers or raw error text are returned. The old global portfolio-management fields are cleared on the next scheduler write. Do not treat detected events as unsent events.

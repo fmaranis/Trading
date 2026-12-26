@@ -1,0 +1,149 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import express from 'express';
+import type { AddressInfo } from 'node:net';
+import { alertAutomationRouter, mountAlertStatusRoutes } from '../server/alertAutomationRoutes';
+import { requireActiveAccount, type VerifiedAccount } from '../server/authSecurity';
+import { projectPortfolioAlertStatus, readPortfolioAlertStatus } from '../server/portfolioAlertStatus';
+import { resolvePortfolioAlertUid } from '../server/portfolioManagementAlerts';
+import type { AlertAutomationState } from '../server/alertAutomation';
+
+const oldTime = '2026-12-24T11:00:00.000Z';
+const newTime = '2026-12-25T11:00:00.000Z';
+const marketOnly = {
+  lastAttemptAt: newTime, lastSuccessAt: newTime, lastRunLocalDate: '2026-12-25',
+  lastMarketDate: '2026-12-24', lastError: 'raw secret error',
+  lastAlerts: [], lastDecision: { sensitive: 'private-original' }, lastEvidenceState: 'PRIMARY_ONLY',
+  lastNotificationAt: newTime, lastNotificationEventCount: 1, lastNotificationEventKeys: ['MARKET:GOOD_ENTRY'],
+  lastNotifiedActionableLevels: {}, lastPortfolioManagementAt: oldTime,
+  lastPortfolioManagementSummary: { evaluatedPositions: 12345, error: 'former-owner-private' }
+} as unknown as AlertAutomationState;
+const rawOwner = {
+  updatedAt: newTime, lastEvaluationAt: oldTime, lastMarketDate: '2026-12-24',
+  lastEvaluatedPositionCount: 7, lastPendingEventCount: 2, lastNotificationAt: oldTime,
+  lastError: 'private error text', lastNotificationFailed: true,
+  lastDeliveredActions: { 'private-position': 'EXIT' }, uid: 'owner'
+};
+const rawOther = { ...rawOwner, lastEvaluatedPositionCount: 42, uid: 'other' };
+let readUids: string[] = [];
+let configuredUid: string | null = 'owner';
+let readsFail = false, marketFails = false, runFails = false, runs = 0;
+const router = express.Router();
+mountAlertStatusRoutes(router, {
+  getAlertAutomationStatus: async () => {
+    if (marketFails) throw new Error('market-error-with-private-data');
+    return { enabled: true, timezone: 'Europe/Madrid', runTimeLocal: '22:30',
+      telegramConfigured: true, webhookConfigured: false, notificationChannelConfigured: true,
+      persistence: 'FIRESTORE', actionableAlertCount: 1, pendingNotificationEventCount: 1,
+      pendingNotificationEventKeys: ['MARKET:GOOD_ENTRY'], state: marketOnly };
+  },
+  runDailyOpportunityCheck: async () => {
+    runs++;
+    if (runFails) throw new Error('scheduler-private-error');
+    return marketOnly;
+  },
+  requireActiveAccount: async (req, res) => {
+    // Missing header exercises the actual production auth helper (no external service).
+    if (!req.header('authorization')) return requireActiveAccount(req, res);
+    // Verified identities/claims are injected for HTTP contract testing, no actual Firebase.
+    const token = req.header('authorization')!.replace('Bearer ', '');
+    if (token === 'invalid' || token === 'revoked') { res.status(401).json({error:'INVALID_OR_REVOKED_AUTH_TOKEN'}); return null; }
+    if (token === 'inactive') { res.status(403).json({error:'ACCOUNT_ACCESS_PENDING_OR_REVOKED'}); return null; }
+    return { uid: token, isAdmin: token === 'admin', accessGranted: true } as VerifiedAccount;
+  },
+  resolvePortfolioAlertUid: () => configuredUid,
+  readPortfolioAlertStatus: async uid => {
+    readUids.push(uid);
+    if (readsFail) throw new Error('private-error-detail');
+    return uid === 'owner' ? rawOwner : uid === 'other' ? rawOther : null;
+  }
+});
+const app = express(); app.use('/api/alerts', router); app.use('/actual', alertAutomationRouter);
+const server = app.listen(0, '127.0.0.1');
+await new Promise<void>((resolve, reject) => { server.once('listening', resolve); server.once('error', reject); });
+const root = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+async function call(path: string, token?: string, method='GET', adminToken?:string) {
+  const headers: Record<string,string> = {};
+  if (token) headers.Authorization = 'Bearer ' + token;
+  if (adminToken) headers['x-alert-admin-token'] = adminToken;
+  const r = await fetch(root + path,{ method, headers });
+  const body = await r.json();
+  return {status:r.status,body,cache:r.headers.get('cache-control')};
+}
+let cases=0;
+function pass(){cases++;}
+const envKeys=['NODE_ENV','FIREBASE_AUTH_REQUIRED','ALERT_ADMIN_TOKEN','ALERT_PORTFOLIO_UID','FIREBASE_BOOTSTRAP_ADMIN_UIDS'];
+const before=Object.fromEntries(envKeys.map(k=>[k,process.env[k]]));
+try {
+  const p=await call('/api/alerts/status');
+  assert.equal(p.status,200); assert.equal(p.body.persistence,'FIRESTORE'); assert.equal(p.body.telegramConfigured,true);
+  assert.deepEqual(p.body.lastNotificationEventKeys,['MARKET:GOOD_ENTRY']); assert.equal(p.body.lastAlertCount,0);
+  assert.equal(p.cache,'no-store'); assert.doesNotMatch(JSON.stringify(p.body),/portfolioManagement|12345|private|raw secret/); pass();
+
+  const noAuth=await call('/actual/portfolio-status'); assert.equal(noAuth.status,401); assert.equal(noAuth.cache,'private, no-store'); pass();
+  for(const [token,expected] of [[undefined,401],['invalid',401],['revoked',401],['inactive',403],['other',403],['admin',403],['Owner',403]] as const) {
+    const r=await call('/api/alerts/portfolio-status?uid=owner',token);
+    assert.equal(r.status,expected); assert.equal(r.cache,'private, no-store'); assert.doesNotMatch(JSON.stringify(r.body),/former-owner|private-position|evaluatedPositions/); pass();
+  }
+  assert.deepEqual(readUids,[]); pass();
+  const o=await call('/api/alerts/portfolio-status?uid=other','owner');
+  assert.equal(o.status,200); assert.equal(o.cache,'private, no-store'); assert.deepEqual(readUids,['owner']);
+  assert.deepEqual(o.body,{lastCheckedAt:newTime,lastEvaluatedAt:oldTime,lastMarketDate:'2026-12-24',evaluatedPositions:7,detectedEvents:2,lastNotificationAt:oldTime,notificationFailed:true,errorPresent:true});
+  assert.doesNotMatch(JSON.stringify(o.body),/private-position|private error text|owner|former-owner|lastDeliveredActions/); pass();
+
+  configuredUid='other';
+  const former=await call('/api/alerts/portfolio-status','owner'); assert.equal(former.status,403); assert.deepEqual(readUids,['owner']); pass();
+  const other=await call('/api/alerts/portfolio-status','other'); assert.equal(other.body.evaluatedPositions,42); assert.deepEqual(readUids,['owner','other']); pass();
+  configuredUid='empty';
+  const empty=await call('/api/alerts/portfolio-status','empty'); assert.equal(empty.status,200);
+  assert.deepEqual(empty.body,{lastCheckedAt:null,lastEvaluatedAt:null,lastMarketDate:null,evaluatedPositions:null,detectedEvents:null,lastNotificationAt:null,notificationFailed:null,errorPresent:false});
+  assert.deepEqual(readUids,['owner','other','empty']); pass();
+  configuredUid=null;
+  assert.equal((await call('/api/alerts/portfolio-status','admin')).status,403); assert.equal(readUids.length,3); pass();
+
+  configuredUid='owner'; readsFail=true;
+  const badRead=await call('/api/alerts/portfolio-status','owner');
+  assert.equal(badRead.status,503); assert.deepEqual(badRead.body,{error:'PORTFOLIO_ALERT_STATUS_UNAVAILABLE'}); pass();
+  marketFails=true;
+  const badMarket=await call('/api/alerts/status');
+  assert.equal(badMarket.status,503); assert.equal(badMarket.body.error,'ALERT_STATUS_UNAVAILABLE'); pass();
+
+  // Test protected dev server as well as production, always mock execution.
+  process.env.NODE_ENV='development'; process.env.FIREBASE_AUTH_REQUIRED='true'; delete process.env.ALERT_ADMIN_TOKEN;
+  assert.equal((await call('/api/alerts/run-now',undefined,'POST','guess')).status,403); assert.equal(runs,0); pass();
+  process.env.ALERT_ADMIN_TOKEN='test-token';
+  for(const token of [undefined,'bad','test-tokeN']) {
+    assert.equal((await call('/api/alerts/run-now',undefined,'POST',token)).status,403); assert.equal(runs,0); pass();
+  }
+  process.env.NODE_ENV='production'; delete process.env.FIREBASE_AUTH_REQUIRED;
+  assert.equal((await call('/api/alerts/run-now',undefined,'POST','bad')).status,403); assert.equal(runs,0); pass();
+  const ok=await call('/api/alerts/run-now',undefined,'POST','test-token'); assert.equal(ok.status,200); assert.equal(runs,1); assert.equal(ok.body.state.lastMarketDate,'2026-12-24');
+  assert.doesNotMatch(JSON.stringify(ok.body),/portfolioManagement|12345|private|raw secret|lastDecision/); pass();
+  runFails=true;
+  const fail=await call('/api/alerts/run-now',undefined,'POST','test-token'); assert.equal(fail.status,500);
+  assert.deepEqual(fail.body,{ok:false,error:'ALERT_RUN_FAILED'}); pass();
+
+  const legacy=projectPortfolioAlertStatus({updatedAt:oldTime,lastEvaluatedPositionCount:3,lastPendingEventCount:0});
+  assert.equal(legacy.lastEvaluatedAt,oldTime); assert.equal(legacy.evaluatedPositions,3); assert.equal(legacy.detectedEvents,0); pass();
+  const legacyError=projectPortfolioAlertStatus({updatedAt:newTime,lastEvaluatedPositionCount:3,lastError:'x'});
+  assert.equal(legacyError.lastEvaluatedAt,null); assert.equal(legacyError.evaluatedPositions,null); assert.equal(legacyError.errorPresent,true); pass();
+  const corrupt=projectPortfolioAlertStatus({updatedAt:'private-string',lastEvaluationAt:'invalid',lastMarketDate:'secret', lastEvaluatedPositionCount:'7',lastPendingEventCount:-1});
+  assert.equal(corrupt.lastCheckedAt,null); assert.equal(corrupt.lastMarketDate,null); assert.equal(corrupt.evaluatedPositions,null); pass();
+
+  delete process.env.ALERT_PORTFOLIO_UID; process.env.FIREBASE_BOOTSTRAP_ADMIN_UIDS='one, two';
+  assert.equal(resolvePortfolioAlertUid(),null); process.env.FIREBASE_BOOTSTRAP_ADMIN_UIDS=' one '; assert.equal(resolvePortfolioAlertUid(),'one');
+  process.env.ALERT_PORTFOLIO_UID=' exact '; assert.equal(resolvePortfolioAlertUid(),'exact'); pass();
+  await assert.rejects(() => readPortfolioAlertStatus('other'), /PORTFOLIO_ALERT_STATUS_NOT_AVAILABLE/); pass();
+  const ui=readFileSync('src/components/AlertAutomationStatusPanel.tsx','utf8');
+  assert.match(ui,/accountFetch<PrivateAlertStatus>\(user, '\/api\/alerts\/portfolio-status', \{ cache: 'no-store' \}\)/);
+  assert.match(ui,/generation === request && auth\.currentUser\?\.uid === user\.uid/);
+  assert.match(ui,/setPortfolioStatus\(null\)/);
+  const persistence=readFileSync('server/alertAutomation.ts','utf8');
+  assert.doesNotMatch(persistence,/lastPortfolioManagementSummary: portfolioManagementSummary|parsed\?\.lastPortfolioManagementSummary/);
+  const ownerReader=readFileSync('server/portfolioAlertStatus.ts','utf8');
+  assert.match(ownerReader,/users\/\$\{uid\}\/private\/portfolioAlertAutomation/); pass();
+  console.log(`Portfolio alert privacy: ${cases} cases PASS (HTTP, no account cross-read, no raw error or global private state, no external calls).`);
+} finally {
+  for(const [key,value] of Object.entries(before)) { if(value===undefined) delete process.env[key]; else process.env[key]=value; }
+  await new Promise<void>((resolve,reject)=>server.close(err=>err?reject(err):resolve()));
+}

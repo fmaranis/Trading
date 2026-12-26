@@ -1,14 +1,10 @@
 import type { AssetUniverseScanResult } from '../src/investment/decision/assetUniverseScanner';
 import {
-  assessDeteriorationStreak,
-  classifyPositionHealth,
-  isDiversifiedCoreCategory,
   PortfolioPositionHealthService,
-  type PortfolioPositionHealthResult,
-  type PositionHealthContext
+  type PortfolioPositionHealthResult
 } from '../src/investment/decision/portfolioPositionHealth';
 import { applyStrategicCoreShortTermProtection } from '../src/investment/decision/strategicCorePolicy';
-import { StrategyConsensusEngine } from '../src/investment/decision/strategyConsensusEngine';
+import { PortfolioCandidateGate } from '../src/investment/decision/portfolioCandidateGate';
 import { migrateUserPortfolioState, type UserPortfolioState } from '../src/investment/decision/userPortfolio';
 import type { PortfolioExecutionHistoryEntry } from '../src/investment/decision/portfolioExecutionHistory';
 import type { TrackedTaxLot } from '../src/investment/decision/spanishTaxModel';
@@ -49,7 +45,7 @@ function parseStoredJson<T>(values: Record<string, unknown>, key: string, fallba
   try { return JSON.parse(raw) as T; } catch { return fallback; }
 }
 
-function resolvePortfolioAlertUid(): string | null {
+export function resolvePortfolioAlertUid(): string | null {
   const explicit = process.env.ALERT_PORTFOLIO_UID?.trim();
   if (explicit) return explicit;
   const bootstrapUids = (process.env.FIREBASE_BOOTSTRAP_ADMIN_UIDS ?? '')
@@ -99,69 +95,6 @@ function candidateFor(scan: AssetUniverseScanResult, key: string) {
   );
 }
 
-function executionKeys(entry: PortfolioExecutionHistoryEntry): string[] {
-  return [entry.sourceId, entry.sourceIsin, entry.targetAssetId, entry.targetTicker, entry.targetIsin]
-    .map(value => String(value ?? '').trim().toUpperCase())
-    .filter(Boolean);
-}
-
-function latestEpisodeDate(
-  history: PortfolioExecutionHistoryEntry[],
-  keys: Array<string | null | undefined>,
-  actions: PortfolioExecutionHistoryEntry['action'][]
-): string | null {
-  const wanted = new Set(keys.map(value => String(value ?? '').trim().toUpperCase()).filter(Boolean));
-  if (!wanted.size) return null;
-  return history
-    .filter(entry => actions.includes(entry.action) && executionKeys(entry).some(key => wanted.has(key)))
-    .map(entry => entry.appliedAt.slice(0, 10))
-    .filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date))
-    .sort()
-    .at(-1) ?? null;
-}
-
-function laterDate(a: string | null | undefined, b: string | null | undefined): string | null {
-  return [a, b]
-    .filter((value): value is string => Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value)))
-    .sort()
-    .at(-1) ?? null;
-}
-
-function barDate(timestamp: string): string { return timestamp.slice(0, 10); }
-
-function pathContext(input: {
-  bars: Array<{ timestamp: string; close: number }>;
-  acquisitionDate: string | null;
-  investedEur: number | null;
-  units: number | null;
-  category: any;
-  tickerOrAssetId: string;
-  deteriorationStreakSessions: number;
-  momentum20Pct: number | null | undefined;
-}): PositionHealthContext {
-  const base: PositionHealthContext = {
-    category: input.category ?? 'UNKNOWN',
-    isDiversifiedCore: isDiversifiedCoreCategory(input.category, input.tickerOrAssetId),
-    deteriorationStreakSessions: input.deteriorationStreakSessions,
-    momentum20Pct: input.momentum20Pct ?? null,
-    currentReturnPct: null,
-    mfePct: null,
-    givebackFromMfePctPoints: null
-  };
-  if (!input.acquisitionDate || !(input.investedEur != null && input.investedEur > 0) || !(input.units != null && input.units > 0)) return base;
-  const held = input.bars.filter(bar => barDate(bar.timestamp) >= input.acquisitionDate! && Number.isFinite(bar.close) && bar.close > 0);
-  if (!held.length) return base;
-  const returns = held.map(bar => (bar.close * input.units! / input.investedEur! - 1) * 100);
-  const currentReturnPct = returns.at(-1) ?? null;
-  const mfePct = returns.length ? Math.max(...returns, 0) : null;
-  return {
-    ...base,
-    currentReturnPct,
-    mfePct,
-    givebackFromMfePctPoints: currentReturnPct == null || mfePct == null ? null : Math.max(0, mfePct - currentReturnPct)
-  };
-}
-
 function rebuildByKey(result: PortfolioPositionHealthResult): void {
   const byKey: PortfolioPositionHealthResult['byKey'] = {};
   for (const position of result.positions) {
@@ -186,83 +119,14 @@ async function evaluateWithPrivateContext(input: {
   executionHistory: PortfolioExecutionHistoryEntry[];
   taxLots: Record<string, TrackedTaxLot[]>;
 }): Promise<PortfolioPositionHealthResult> {
-  const result = await PortfolioPositionHealthService.evaluate(input.portfolio, input.scan, input.cashBenchmarkAnnualPct);
-  result.warnings = result.warnings.filter(warning => !warning.startsWith('POSITION_COST_BASIS_INCOMPLETE:'));
-
-  for (const holding of input.portfolio.holdings) {
-    const candidate = candidateFor(input.scan, holding.ticker);
-    if (candidate?.status !== 'ACCEPTED') continue;
-    const snapshot = result.positions.find(position => position.key === holding.ticker.toUpperCase() || position.tickerOrIsin.toUpperCase() === holding.ticker.toUpperCase());
-    if (!snapshot) continue;
-
-    const assessment = StrategyConsensusEngine.assess(input.scan, candidate.asset.assetId, input.cashBenchmarkAnnualPct);
-    const lots = input.taxLots[holding.ticker.toUpperCase()] ?? [];
-    const trackedShares = lots.reduce((sum, lot) => sum + lot.shares, 0);
-    const investedEur = lots.reduce((sum, lot) => sum + lot.acquisitionCostEur, 0);
-    const basisComplete = holding.shares > 0
-      && Math.abs(trackedShares - holding.shares) <= Math.max(1e-7, holding.shares * 1e-7)
-      && investedEur > 0;
-    if (!basisComplete) result.warnings.push(`POSITION_COST_BASIS_INCOMPLETE:${holding.ticker.toUpperCase()}:tracked=${trackedShares.toFixed(6)}:portfolio=${holding.shares.toFixed(6)}`);
-    const latestLotDate = lots.map(lot => lot.acquisitionDate).filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date)).sort().at(-1) ?? null;
-    const latestExecutionDate = latestEpisodeDate(input.executionHistory, [candidate.asset.assetId, candidate.asset.ticker, candidate.asset.isin], ['BUY_ETF', 'SELL_ETF']);
-    const series = input.scan.acceptedDataset.assets.find(asset => asset.assetId === candidate.asset.assetId);
-    const context = pathContext({
-      bars: series?.bars ?? [],
-      acquisitionDate: basisComplete ? laterDate(latestLotDate, latestExecutionDate) : null,
-      investedEur: basisComplete ? investedEur : null,
-      units: basisComplete ? holding.shares : null,
-      category: candidate.asset.category,
-      tickerOrAssetId: candidate.asset.assetId,
-      deteriorationStreakSessions: assessDeteriorationStreak(input.scan, candidate.asset.assetId, input.cashBenchmarkAnnualPct),
-      momentum20Pct: candidate.momentum20Pct
-    });
-    const classification = classifyPositionHealth(assessment, snapshot.excessVsCashPctPoints, context);
-    Object.assign(snapshot, classification, {
-      category: context.category ?? null,
-      isDiversifiedCore: context.isDiversifiedCore ?? null,
-      currentReturnPct: context.currentReturnPct ?? null,
-      mfePct: context.mfePct ?? null,
-      givebackFromMfePctPoints: context.givebackFromMfePctPoints ?? null,
-      deteriorationStreakSessions: context.deteriorationStreakSessions ?? null,
-      momentum20Pct: context.momentum20Pct ?? assessment?.momentum20Pct ?? null
-    });
-  }
-
-  for (const fund of input.portfolio.funds ?? []) {
-    const candidate = candidateFor(input.scan, fund.isin) ?? candidateFor(input.scan, fund.id);
-    if (candidate?.status !== 'ACCEPTED') continue;
-    const snapshot = result.positions.find(position => position.key === fund.id || position.tickerOrIsin.toUpperCase() === fund.isin.toUpperCase());
-    if (!snapshot) continue;
-
-    const assessment = StrategyConsensusEngine.assess(input.scan, candidate.asset.assetId, input.cashBenchmarkAnnualPct);
-    const latestExecutionDate = latestEpisodeDate(
-      input.executionHistory,
-      [fund.id, fund.isin, candidate.asset.assetId, candidate.asset.ticker, candidate.asset.isin],
-      ['SUBSCRIBE_FUND', 'REDEEM_FUND', 'TRANSFER_FUND']
-    );
-    const series = input.scan.acceptedDataset.assets.find(asset => asset.assetId === candidate.asset.assetId);
-    const context = pathContext({
-      bars: series?.bars ?? [],
-      acquisitionDate: laterDate(fund.acquisitionDate, latestExecutionDate),
-      investedEur: fund.investedEur,
-      units: fund.units,
-      category: candidate.asset.category,
-      tickerOrAssetId: candidate.asset.assetId,
-      deteriorationStreakSessions: assessDeteriorationStreak(input.scan, candidate.asset.assetId, input.cashBenchmarkAnnualPct),
-      momentum20Pct: candidate.momentum20Pct
-    });
-    const classification = classifyPositionHealth(assessment, snapshot.excessVsCashPctPoints, context);
-    Object.assign(snapshot, classification, {
-      category: context.category ?? null,
-      isDiversifiedCore: context.isDiversifiedCore ?? null,
-      currentReturnPct: context.currentReturnPct ?? null,
-      mfePct: context.mfePct ?? null,
-      givebackFromMfePctPoints: context.givebackFromMfePctPoints ?? null,
-      deteriorationStreakSessions: context.deteriorationStreakSessions ?? null,
-      momentum20Pct: context.momentum20Pct ?? assessment?.momentum20Pct ?? null
-    });
-  }
-
+  // Identical health service and classification used by interactive Custodia.
+  // Inject the authenticated user's lots/history once rather than recomputing
+  // positions with a second implementation (which lost listed-equity identity).
+  const gatedScan = PortfolioCandidateGate.apply(input.scan, input.cashBenchmarkAnnualPct, 12).scan;
+  const result = await PortfolioPositionHealthService.evaluate(input.portfolio, gatedScan, input.cashBenchmarkAnnualPct, {
+    executionHistory: input.executionHistory,
+    taxLotsByTicker: input.taxLots
+  });
   applyStrategicCoreAlertProtection(result, input.scan);
   return result;
 }
@@ -301,16 +165,20 @@ export async function runPortfolioManagementAlerts(input: {
 
   const { auth, db } = firebaseAdminServices();
   const stateRef = db.doc(`users/${uid}/private/portfolioAlertAutomation`);
+  async function recordUnavailable(reason: string): Promise<PortfolioManagementAlertSummary> {
+    await stateRef.set({ lastError: reason, updatedAt: new Date().toISOString(), lastMarketDate: input.marketDate }, { merge: true }).catch(() => undefined);
+    return { configured: true, evaluated: false, evaluatedPositions: 0, pendingEventCount: 0, rotationStatus: null, notificationSent: false, error: reason };
+  }
   try {
     const user = await auth.getUser(uid);
     const active = !user.disabled && (user.customClaims?.accessGranted === true || user.customClaims?.isAdmin === true);
     if (!active) return { configured: true, evaluated: false, evaluatedPositions: 0, pendingEventCount: 0, rotationStatus: null, notificationSent: false, error: 'PORTFOLIO_ALERT_ACCOUNT_NOT_ACTIVE' };
 
     const privateSnapshot = await db.doc(`users/${uid}/private/state`).get();
-    if (!privateSnapshot.exists) return { configured: true, evaluated: false, evaluatedPositions: 0, pendingEventCount: 0, rotationStatus: null, notificationSent: false, error: 'PORTFOLIO_PRIVATE_STATE_NOT_FOUND' };
+    if (!privateSnapshot.exists) return recordUnavailable('PORTFOLIO_PRIVATE_STATE_NOT_FOUND');
     const values = (privateSnapshot.data()?.values ?? {}) as Record<string, unknown>;
     const rawPortfolio = parseStoredJson<any>(values, 'custodia_user_portfolio_v1', null);
-    if (!rawPortfolio) return { configured: true, evaluated: false, evaluatedPositions: 0, pendingEventCount: 0, rotationStatus: null, notificationSent: false, error: 'PORTFOLIO_STATE_NOT_FOUND' };
+    if (!rawPortfolio) return recordUnavailable('PORTFOLIO_STATE_NOT_FOUND');
 
     const portfolio = migrateUserPortfolioState(rawPortfolio);
     const executionHistory = normalizeExecutionHistory(parseStoredJson<unknown>(values, 'custodia_portfolio_execution_history_v1', []));
@@ -360,8 +228,10 @@ export async function runPortfolioManagementAlerts(input: {
       lastMarketDate: input.marketDate,
       lastError: null,
       updatedAt: now,
+      lastEvaluationAt: now,
       lastEvaluatedPositionCount: health.positions.length,
       lastPendingEventCount: pendingEventCount,
+      lastNotificationFailed: pendingEventCount > 0 && !notificationSent,
       lastRotationStatus: null
     }, { merge: false });
 
@@ -374,10 +244,7 @@ export async function runPortfolioManagementAlerts(input: {
       notificationSent,
       error: null
     };
-  } catch (error: any) {
-    const message = error?.message || String(error);
-    const now = new Date().toISOString();
-    await stateRef.set({ lastError: message, updatedAt: now, lastMarketDate: input.marketDate }, { merge: true }).catch(() => undefined);
-    return { configured: true, evaluated: false, evaluatedPositions: 0, pendingEventCount: 0, rotationStatus: null, notificationSent: false, error: message };
+  } catch {
+    return recordUnavailable('PORTFOLIO_ALERT_EVALUATION_FAILED');
   }
 }

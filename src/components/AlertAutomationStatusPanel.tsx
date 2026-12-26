@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { BellRing, Clock3, ServerCog } from 'lucide-react';
+import { onAuthStateChanged } from 'firebase/auth';
+import { accountFetch } from '../auth/accountApi';
+import { loadFirebaseClientRuntime } from '../auth/firebaseClient';
 
 interface AlertAutomationStatus {
   enabled: boolean;
@@ -16,9 +19,22 @@ interface AlertAutomationStatus {
   lastAlertCount: number;
 }
 
+interface PrivateAlertStatus {
+  lastCheckedAt: string | null;
+  lastEvaluatedAt: string | null;
+  lastMarketDate: string | null;
+  evaluatedPositions: number | null;
+  detectedEvents: number | null;
+  lastNotificationAt: string | null;
+  notificationFailed: boolean | null;
+  errorPresent: boolean;
+}
+
 export const AlertAutomationStatusPanel: React.FC = () => {
   const [status, setStatus] = useState<AlertAutomationStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [portfolioStatus, setPortfolioStatus] = useState<PrivateAlertStatus | null>(null);
+  const [portfolioError, setPortfolioError] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -27,6 +43,30 @@ export const AlertAutomationStatusPanel: React.FC = () => {
       .then(data => { if (alive) setStatus(data); })
       .catch(err => { if (alive) setError(err?.message || String(err)); });
     return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    let generation = 0;
+    let unsubscribe: (() => void) | undefined;
+    loadFirebaseClientRuntime().then(({auth}) => {
+      if (!alive || !auth) return;
+      unsubscribe = onAuthStateChanged(auth, user => {
+        const request = ++generation;
+        setPortfolioStatus(null);
+        setPortfolioError(false);
+        if (!user) return;
+        accountFetch<PrivateAlertStatus>(user, '/api/alerts/portfolio-status', { cache: 'no-store' })
+          .then(data => {
+            if (alive && generation === request && auth.currentUser?.uid === user.uid) setPortfolioStatus(data);
+          })
+          .catch(err => {
+            if (!alive || generation !== request || auth.currentUser?.uid !== user.uid) return;
+            if (String(err?.message) !== 'PORTFOLIO_ALERT_STATUS_NOT_AVAILABLE') setPortfolioError(true);
+          });
+      });
+    }).catch(() => { /* The authenticated gate handles Firebase availability. */ });
+    return () => { alive = false; generation++; unsubscribe?.(); };
   }, []);
 
   return <section className="rounded-xl border border-sky-500/20 bg-sky-500/5 p-4">
@@ -45,7 +85,16 @@ export const AlertAutomationStatusPanel: React.FC = () => {
         <div className="rounded-lg bg-slate-950 p-3"><div className="text-slate-500">Último análisis</div><b>{status.lastAlertCount} entrada(s) válida(s)</b><div className={`text-[10px] ${status.lastErrorPresent ? 'text-rose-300' : 'text-slate-600'}`}>{status.lastErrorPresent ? 'error registrado en backend' : 'sin error registrado'}</div></div>
       </div>
       {status.lastNotificationEventKeys.length > 0 && <div className="mt-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2 font-mono text-[10px] text-emerald-200">Últimos eventos avisados: {status.lastNotificationEventKeys.join(' · ')}</div>}
-      <div className="mt-2 text-[10px] text-slate-600">La alarma de entrada es backend. REDUCE/EXIT depende de la cartera real y solo puede ser autónoma con la app cerrada cuando esa cartera se sincronice a almacenamiento persistente del despliegue.</div>
+      <div className="mt-2 text-[10px] text-slate-600">Las alertas del mercado y de salud de cartera son informativas, no son órdenes. El backend puede revisar ADD, WATCH, REDUCE y EXIT con la app cerrada si el usuario autorizado tiene la cartera sincronizada y Telegram configurado. Consulta siempre la decisión ejecutable de Inicio.</div>
     </>}
+    {portfolioError && <p className="mt-2 text-xs text-amber-300">No se pudo consultar el estado privado de seguimiento.</p>}
+    {portfolioStatus && <div className="mt-3 rounded-lg border border-sky-500/20 bg-slate-950 p-3 text-xs">
+      <b className="text-sky-200">Seguimiento de mi cartera</b>
+      <p className="mt-1 text-slate-400">{portfolioStatus.lastCheckedAt ? `Último registro: ${new Date(portfolioStatus.lastCheckedAt).toLocaleString('es-ES')}` : 'Sin registro de seguimiento para esta cuenta.'}</p>
+      {portfolioStatus.lastEvaluatedAt && <p className="mt-1 text-slate-400">Última evaluación registrada: {new Date(portfolioStatus.lastEvaluatedAt).toLocaleString('es-ES')} · {portfolioStatus.evaluatedPositions ?? '—'} posiciones · {portfolioStatus.detectedEvents ?? '—'} eventos detectados.</p>}
+      {portfolioStatus.lastNotificationAt && <p className="mt-1 text-slate-400">Último envío: {new Date(portfolioStatus.lastNotificationAt).toLocaleString('es-ES')}</p>}
+      {portfolioStatus.notificationFailed && <p className="mt-1 text-amber-300">No se confirmó el envío de eventos de la última evaluación.</p>}
+      {portfolioStatus.errorPresent && <p className="mt-1 text-amber-300">Error en el último intento registrado. No implica una evaluación nueva.</p>}
+    </div>}
   </section>;
 };

@@ -13,7 +13,7 @@ import {
 } from '../src/investment/decision';
 import { firebaseAdminConfigured, firebaseAdminServices } from './firebaseAdmin';
 import { notifyTelegramOpportunity, telegramNotificationConfigured } from './telegramNotifier';
-import { runPortfolioManagementAlerts, type PortfolioManagementAlertSummary } from './portfolioManagementAlerts';
+import { runPortfolioManagementAlerts } from './portfolioManagementAlerts';
 
 const STATE_DIR = path.join(process.cwd(), '.runtime');
 const STATE_FILE = path.join(STATE_DIR, 'alertAutomationState.json');
@@ -33,8 +33,9 @@ export interface AlertAutomationState {
   lastNotificationEventCount: number;
   lastNotificationEventKeys: string[];
   lastNotifiedActionableLevels: Record<string, NotifiedOpportunityLevel>;
-  lastPortfolioManagementAt: string | null;
-  lastPortfolioManagementSummary: PortfolioManagementAlertSummary | null;
+  // Legacy global fields are scrubbed; account-specific evidence lives only under users/{uid}.
+  lastPortfolioManagementAt: null;
+  lastPortfolioManagementSummary: null;
 }
 
 const EMPTY_STATE: AlertAutomationState = {
@@ -53,9 +54,8 @@ function normalizeState(parsed: any): AlertAutomationState {
     lastNotifiedActionableLevels: parsed?.lastNotifiedActionableLevels && typeof parsed.lastNotifiedActionableLevels === 'object'
       ? parsed.lastNotifiedActionableLevels
       : {},
-    lastPortfolioManagementSummary: parsed?.lastPortfolioManagementSummary && typeof parsed.lastPortfolioManagementSummary === 'object'
-      ? parsed.lastPortfolioManagementSummary
-      : null
+    lastPortfolioManagementAt: null,
+    lastPortfolioManagementSummary: null
   };
 }
 
@@ -100,7 +100,7 @@ async function saveState(state: AlertAutomationState): Promise<void> {
 }
 
 function isoDate(d: Date): string { return d.toISOString().slice(0, 10); }
-function sevenYearsAgo(): string { const d = new Date(); d.setUTCFullYear(d.getUTCFullYear() - 7); return isoDate(d); }
+function liveDecisionHistoryStart(): string { const d = new Date(); d.setUTCFullYear(d.getUTCFullYear() - 3); return isoDate(d); }
 function baseUrl(): string {
   const configured = process.env.ALERT_INTERNAL_BASE_URL?.trim() || process.env.APP_URL?.trim();
   return configured ? configured.replace(/\/$/, '') : 'http://127.0.0.1:3000';
@@ -182,12 +182,15 @@ export async function runDailyOpportunityCheck(): Promise<AlertAutomationState> 
     registry.setDefaultProvider('yahoo_finance');
     HistoricalMarketDataService.setRegistry(registry);
 
-    const scan = await AssetUniverseScanner.scan(EUR_PORTFOLIO_DISCOVERY_UNIVERSE, sevenYearsAgo(), isoDate(new Date()), {
+    const scan = await AssetUniverseScanner.scan(EUR_PORTFOLIO_DISCOVERY_UNIVERSE, liveDecisionHistoryStart(), isoDate(new Date()), {
       forceRefresh: true, concurrency: 3, maxSelected: 12, minimumBars: 252, maxDataAgeDays: 7
     });
-    const cashBenchmarkAnnualPct = Number(process.env.ALERT_CASH_BENCHMARK_PCT) || 2.5;
+    const rawCashBenchmark = process.env.ALERT_CASH_BENCHMARK_PCT?.trim();
+    const configuredCashBenchmark = rawCashBenchmark ? Number(rawCashBenchmark) : NaN;
+    const cashBenchmarkAnnualPct = Number.isFinite(configuredCashBenchmark)
+      ? Math.min(50, Math.max(0, configuredCashBenchmark)) : 2.5;
     const gate = PortfolioCandidateGate.apply(scan, cashBenchmarkAnnualPct, 12);
-    const alerts = CurrentOpportunityAlertEngine.evaluate(scan, cashBenchmarkAnnualPct);
+    const alerts = CurrentOpportunityAlertEngine.evaluate(gate.scan, cashBenchmarkAnnualPct);
     const actionable = alerts.filter(isActionable);
     const firstRealTelegramDelivery = telegramNotificationConfigured() && state.lastNotificationAt === null;
     const events = firstRealTelegramDelivery ? actionable : newOpportunityEvents(state.lastNotifiedActionableLevels, alerts);
@@ -222,19 +225,11 @@ export async function runDailyOpportunityCheck(): Promise<AlertAutomationState> 
     }
     const deliveredEvents = notificationSent ? events : [];
 
-    const portfolioManagementSummary = await runPortfolioManagementAlerts({
+    await runPortfolioManagementAlerts({
       scan,
       marketDate,
       defaultCashBenchmarkAnnualPct: cashBenchmarkAnnualPct
-    }).catch((error: any): PortfolioManagementAlertSummary => ({
-      configured: true,
-      evaluated: false,
-      evaluatedPositions: 0,
-      pendingEventCount: 0,
-      rotationStatus: null,
-      notificationSent: false,
-      error: error?.message || String(error)
-    }));
+    }).catch(() => undefined);
 
     const next: AlertAutomationState = {
       lastAttemptAt: state.lastAttemptAt, lastSuccessAt: new Date().toISOString(), lastRunLocalDate: localRunDate,
@@ -244,8 +239,8 @@ export async function runDailyOpportunityCheck(): Promise<AlertAutomationState> 
       lastNotificationEventCount: notificationSent ? events.length : 0,
       lastNotificationEventKeys: notificationSent ? events.map(alert => `${alert.assetId}:${alert.level}`) : [],
       lastNotifiedActionableLevels: nextNotifiedLevels(state.lastNotifiedActionableLevels, alerts, deliveredEvents),
-      lastPortfolioManagementAt: new Date().toISOString(),
-      lastPortfolioManagementSummary: portfolioManagementSummary
+      lastPortfolioManagementAt: null,
+      lastPortfolioManagementSummary: null
     };
     await saveState(next);
     return next;

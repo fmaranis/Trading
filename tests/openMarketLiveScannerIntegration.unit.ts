@@ -26,7 +26,8 @@ assert.match(scanner, /temporary Yahoo\/search failure must not disable/);
 assert.match(scanner, /dynamicCurrentMarket \? DYNAMIC_MARKET_SHORTLIST_TARGET/);
 assert.match(scanner, /dynamicMarketShortlist: dynamicCurrentMarket/);
 assert.match(scanner, /MARKET_SHORTLIST_LEGACY_SCORE_V1/);
-assert.match(scanner, /dynamicCurrentMarket\s*\? rankDynamicMarketShortlist\(candidates, requestedMax\)\s*:\s*chooseDiversifiedLegacy\(candidates, Math\.min\(requestedMax, 10\)\)/s);
+assert.match(scanner, /const eurCandidates = candidates\.filter\(row => row\.asset\.currency === 'EUR'\)/);
+assert.match(scanner, /dynamicCurrentMarket\s*\? rankDynamicMarketShortlist\(eurCandidates, requestedMax\)\s*:\s*chooseDiversifiedLegacy\(eurCandidates, Math\.min\(requestedMax, 10\)\)/s);
 assert.match(scanner, /function chooseDiversifiedLegacy/);
 assert.match(scanner, /usedCategories/);
 assert.match(gate, /OUTSIDE_DYNAMIC_MARKET_SHORTLIST/);
@@ -47,7 +48,7 @@ assert.match(route, /LOOKUP_MIN_RAW_CANDIDATES = 96/);
 assert.match(route, /LOOKUP_MAX_RAW_CANDIDATES = 192/);
 assert.match(route, /LOOKUP_PREFIXES = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'\.split\(''\)/);
 assert.match(route, /queryFamily: row\.mechanism === 'LOOKUP'/);
-assert.match(route, /category: isEquity \? 'EUROPE_EQUITY' : classified\.category/);
+assert.match(route, /category: isEquity \? \(currency === 'USD' \? row\.family\.category : 'EUROPE_EQUITY'\) : classified\.category/);
 assert.match(route, /historicalPointInTimeSafe: false/);
 
 // The merge preserves Yahoo's current quote type as transient classification so
@@ -81,6 +82,9 @@ assert.match(decision, /AssetUniverseScanner\.scan\(/);
 assert.match(decision, /EUR_PORTFOLIO_DISCOVERY_UNIVERSE/);
 assert.match(alerts, /AssetUniverseScanner\.scan\(EUR_PORTFOLIO_DISCOVERY_UNIVERSE/);
 assert.match(alerts, /PortfolioCandidateGate\.apply/);
+assert.match(alerts, /setUTCFullYear\(d\.getUTCFullYear\(\) - 3\)/);
+assert.match(decision, /setUTCFullYear\(d\.getUTCFullYear\(\) - 3\)/);
+assert.match(alerts, /CurrentOpportunityAlertEngine\.evaluate\(gate\.scan, cashBenchmarkAnnualPct\)/);
 
 // Historical replay remains isolated from current Yahoo discovery and the
 // scanner explicitly preserves its pre-existing diversified selection branch.

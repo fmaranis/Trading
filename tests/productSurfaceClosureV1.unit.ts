@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 let passed = 0;
 function read(path: string): string { return readFileSync(path, 'utf8'); }
@@ -260,7 +260,10 @@ check('1033 managed-user access revocation cannot silently no-op and propagates 
 });
 check('1034 backend portfolio alerts cannot create a parallel rotation recommendation', () => {
   assert.match(portfolioManagementAlerts, /PortfolioPositionHealthService/);
-  assert.match(portfolioManagementAlerts, /classifyPositionHealth/);
+  assert.match(portfolioManagementAlerts, /PortfolioPositionHealthService\.evaluate\(input\.portfolio, gatedScan, input\.cashBenchmarkAnnualPct, \{/);
+  assert.match(portfolioManagementAlerts, /executionHistory: input\.executionHistory/);
+  assert.match(portfolioManagementAlerts, /taxLotsByTicker: input\.taxLots/);
+  assert.doesNotMatch(portfolioManagementAlerts, /classifyPositionHealth\(|function pathContext\(/);
   assert.match(portfolioManagementAlerts, /action === 'ADD' \|\| action === 'WATCH' \|\| action === 'REDUCE' \|\| action === 'EXIT'/);
   assert.doesNotMatch(portfolioManagementAlerts, /PortfolioRotationReviewEngine|ROTATE_NOW|rotationEvent/);
   assert.doesNotMatch(telegramNotifier, /rotationEvent|• ROTAR/);
@@ -388,4 +391,26 @@ check('1043 replay worker declares its diagnostic version before execution and p
   assert.match(replayJsonControls, /researchPriceVolumeOutcomes \? \{ researchPriceVolumeOutcomes \}/);
 });
 
-console.log(`Product surface closure V1: ${passed}/43 invariants passed.`);
+check('1044 retired legacy UI cannot be reintroduced as source entry', () => {
+  const retired = [
+    'src/App.tsx',
+    'src/components/AlertsManager.tsx',
+    'src/components/ArchitectureViewer.tsx',
+    'src/components/EducationalHub.tsx',
+    'src/components/LegalTaxDisclaimerModal.tsx',
+    'src/components/MarketTracker.tsx',
+    'src/components/MyInvestorModal.tsx',
+    'src/components/Navbar.tsx',
+    'src/components/PaperTradingModal.tsx',
+    'src/components/RiskAnalysisCenter.tsx'
+  ];
+  for (const file of retired) assert.equal(existsSync(file), false, file);
+  const compatibilityEntry = read('src/main.tsx').replace(/^\s*\/\/.*$/gm, '').trim();
+  assert.equal(compatibilityEntry, "import './decisionMain';");
+  assert.match(decisionMain, /<SecureAppGate>/);
+  assert.match(read('src/portfolioMain.tsx'), /<SecureAppGate>/);
+  assert.match(read('portfolio.html'), /src\/portfolioMain\.tsx/);
+  assert.match(legacyHtml, /window\.location\.replace\('\/'\)/);
+});
+
+console.log(`Product surface closure V1: ${passed}/44 invariants passed.`);

@@ -374,3 +374,5 @@ Después, smoke sólo con una cuenta de prueba **normal, NO-ADMIN y NO-bootstrap
 10. la cartera del usuario principal debe permanecer intacta.
 
 No ejecutar replay largo ni Future Forward para validar Fase 2A.
+### Alert privacy
+Public scheduler health (/api/alerts/status) contains no private portfolio summary. A scheduler-admin token authorizes triggering the configured scheduler, not reading another account's holdings or summary. For private alert status, GET /api/alerts/portfolio-status requires the active signed-in user and exactly matches ALERT_PORTFOLIO_UID or the unique bootstrap UID fallback; reads users/{uid}/private/portfolioAlertAutomation only. Legacy global summary fields are cleared on the next write. No authentication bypass is available for this endpoint. Its last recorded attempt and last successful evaluation are distinct; absence of a private record means no recorded evidence, not zero positions.

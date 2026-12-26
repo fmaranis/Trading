@@ -9,7 +9,7 @@ import { isCurrentListedEquityAsset } from './openMarketDiscoveryV1';
 import { PortfolioExecutionHistoryService, type PortfolioExecutionHistoryEntry } from './portfolioExecutionHistory';
 import { isPortfolioEquityTicker } from './portfolioDiscoveryUniverse';
 import { SingleAssetResearchEngine } from './singleAssetResearch';
-import { TaxLotLedgerService } from './spanishTaxModel';
+import { TaxLotLedgerService, type TrackedTaxLot } from './spanishTaxModel';
 import { StrategyConsensusEngine, type StrategyConsensusAssessment } from './strategyConsensusEngine';
 import { classifyTrendProtectionV1, type TrendProtectionDecision } from './trendProtectionPolicy';
 import type { UserPortfolioState } from './userPortfolio';
@@ -325,7 +325,7 @@ function executionKeys(entry: PortfolioExecutionHistoryEntry): string[] {
 }
 
 function latestEpisodeDate(
-  history: PortfolioExecutionHistoryEntry[],
+  history: readonly PortfolioExecutionHistoryEntry[],
   keys: Array<string | null | undefined>,
   actions: PortfolioExecutionHistoryEntry['action'][]
 ): string | null {
@@ -354,10 +354,11 @@ function trackedListedPathContext(input: {
   isListedEquity?: boolean | null;
   deteriorationStreakSessions: number;
   momentum20Pct: number | null | undefined;
-  history: PortfolioExecutionHistoryEntry[];
+  history: readonly PortfolioExecutionHistoryEntry[];
+  taxLots?: readonly TrackedTaxLot[];
 }): { context: PositionHealthContext; basisComplete: boolean; trackedShares: number } {
   const series = input.scan.acceptedDataset.assets.find(asset => asset.assetId === input.assetId);
-  const lots = TaxLotLedgerService.lots(input.ticker);
+  const lots = input.taxLots ?? TaxLotLedgerService.lots(input.ticker);
   const trackedShares = lots.reduce((sum, lot) => sum + Math.max(0, lot.shares), 0);
   const investedEur = lots.reduce((sum, lot) => sum + Math.max(0, lot.acquisitionCostEur), 0);
   const basisComplete = input.shares > 0 && Math.abs(trackedShares - input.shares) <= Math.max(1e-7, input.shares * 1e-7) && investedEur > 0;
@@ -470,11 +471,19 @@ async function evaluateArbitrary(input: {
   });
 }
 
+/** Explicit per-account snapshot for server-side callers. No process-global browser state.
+ * Empty arrays/maps are intentional and must never fall back to another account.
+ */
+export interface PortfolioPositionPrivateContext {
+  executionHistory: readonly PortfolioExecutionHistoryEntry[];
+  taxLotsByTicker: Readonly<Record<string, readonly TrackedTaxLot[]>>;
+}
+
 export class PortfolioPositionHealthService {
-  static async evaluate(portfolio: UserPortfolioState, scan: AssetUniverseScanResult, cashBenchmarkAnnualPct: number): Promise<PortfolioPositionHealthResult> {
+  static async evaluate(portfolio: UserPortfolioState, scan: AssetUniverseScanResult, cashBenchmarkAnnualPct: number, privateContext?: PortfolioPositionPrivateContext): Promise<PortfolioPositionHealthResult> {
     const positions: PortfolioPositionHealthSnapshot[] = [];
     const warnings: string[] = [];
-    const executionHistory = PortfolioExecutionHistoryService.load();
+    const executionHistory = privateContext?.executionHistory ?? PortfolioExecutionHistoryService.load();
 
     for (const holding of portfolio.holdings) {
       const candidate = candidateFor(scan, holding.ticker);
@@ -492,7 +501,8 @@ export class PortfolioPositionHealthService {
           isListedEquity: isCurrentListedEquityAsset(candidate.asset),
           deteriorationStreakSessions,
           momentum20Pct: candidate.momentum20Pct,
-          history: executionHistory
+          history: executionHistory,
+          taxLots: privateContext ? (privateContext.taxLotsByTicker[candidate.asset.ticker.trim().toUpperCase()] ?? []) : undefined
         });
         if (!tracked.basisComplete) {
           warnings.push(`POSITION_COST_BASIS_INCOMPLETE:${holding.ticker.toUpperCase()}:tracked=${tracked.trackedShares.toFixed(6)}:portfolio=${holding.shares.toFixed(6)}`);
