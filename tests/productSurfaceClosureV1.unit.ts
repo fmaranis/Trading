@@ -404,7 +404,15 @@ check('1044 retired legacy UI cannot be reintroduced as source entry', () => {
     'src/components/PaperTradingModal.tsx',
     'src/components/RiskAnalysisCenter.tsx'
   ];
-  for (const file of retired) assert.equal(existsSync(file), false, file);
+  // Some hosted GitHub syncs overwrite added/modified paths but retain deleted
+  // files. An exact inert module is a temporary synchronization tombstone, not
+  // an accepted copy of the retired UI. Reject any other source, even unused.
+  const tombstone = '// CUSTODIA_RETIRED_SYNC_TOMBSTONE: intentionally inert; do not restore legacy UI.\nexport {};';
+  for (const file of retired) {
+    if (!existsSync(file)) continue;
+    assert.equal(read(file).replace(/\r\n/g, '\n').trim(), tombstone,
+      `${file}: stale legacy code remains; synchronize the inert tombstone from GitHub main`);
+  }
   const compatibilityEntry = read('src/main.tsx').replace(/^\s*\/\/.*$/gm, '').trim();
   assert.equal(compatibilityEntry, "import './decisionMain';");
   assert.match(decisionMain, /<SecureAppGate>/);
