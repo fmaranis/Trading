@@ -13,6 +13,7 @@ import {
   type UserPortfolioState
 } from '../investment/decision';
 import { FundMarketDataCard } from './FundMarketDataCard';
+import { editFundPresentation, fundValuationKey, matchingFundHealth, presentedFundValue, type PresentedFundQuote } from './fundPositionPresentation';
 import { PortfolioEvolutionChart } from './PortfolioEvolutionChart';
 
 interface Props {
@@ -50,7 +51,8 @@ export const UserPortfolioPanel: React.FC<Props> = ({ scan, portfolioDecision, p
   const [holdings, setHoldings] = useState<UserHolding[]>(initial.holdings);
   const [funds, setFunds] = useState<FundPosition[]>(initial.funds ?? []);
   const [plan, setPlan] = useState<StagedCapitalPlan>(initial.stagedCapitalPlan ?? blankPlan());
-  const [fundMarketValues, setFundMarketValues] = useState<Record<string, number | null>>({});
+  const [fundMarketValues, setFundMarketValues] = useState<Record<string, PresentedFundQuote>>({});
+  const [savedFundKeys,setSavedFundKeys] = useState(() => new Map((initial.funds ?? []).map(f=>[f.id,fundValuationKey(f)])));
   const [savedRevision, setSavedRevision] = useState(0);
   const [portfolioUpdatedAt, setPortfolioUpdatedAt] = useState(initial.updatedAt);
 
@@ -60,6 +62,7 @@ export const UserPortfolioPanel: React.FC<Props> = ({ scan, portfolioDecision, p
     setFunds(next.funds ?? []);
     setPlan(next.stagedCapitalPlan ?? blankPlan());
     setFundMarketValues({});
+    setSavedFundKeys(new Map((next.funds ?? []).map(f=>[f.id,fundValuationKey(f)])));
     setPortfolioUpdatedAt(next.updatedAt);
     setSavedRevision(v => v + 1);
   };
@@ -81,7 +84,7 @@ export const UserPortfolioPanel: React.FC<Props> = ({ scan, portfolioDecision, p
 
   const fundValuations = useMemo(() => funds.map(f => ({
     id: f.id,
-    value: fundMarketValues[f.id] ?? positionHealth?.byKey[f.id]?.currentValueEur ?? positionHealth?.byKey[f.isin.toUpperCase()]?.currentValueEur ?? f.currentValueEur ?? null
+    value: presentedFundValue(f, fundMarketValues[f.id], positionHealth)
   })), [funds, fundMarketValues, positionHealth]);
   const fundRegisteredValue = fundValuations.reduce((sum, row) => sum + (row.value ?? 0), 0);
   const missingFundValuations = fundValuations.filter(row => row.value == null).length;
@@ -96,11 +99,11 @@ export const UserPortfolioPanel: React.FC<Props> = ({ scan, portfolioDecision, p
   const monthly = monthlyStagedAmount(plan);
 
   const updateHolding = (index: number, patch: Partial<UserHolding>) => setHoldings(prev => prev.map((h, i) => i === index ? { ...h, ...patch } : h));
-  const updateFund = (id: string, patch: Partial<FundPosition>) => setFunds(prev => prev.map(f => f.id === id ? { ...f, ...patch } : f));
+  const updateFund = (id: string, patch: Partial<FundPosition>) => setFunds(prev => prev.map(f => f.id === id ? editFundPresentation(f, patch) : f));
   const addHolding = () => setHoldings(prev => [...prev, { ticker: knownTickers.find(t => !prev.some(h => h.ticker === t)) ?? '', shares: 1 }]);
   const addFund = () => setFunds(prev => [...prev, { id: `manual_${Date.now()}`, isin: '', name: 'Nuevo fondo', category: 'OTHER', investedEur: 0, acquisitionDate: new Date().toISOString().slice(0, 10), currentValueEur: null, units: null, transferable: false, broker: 'MyInvestor' }]);
   const removeHolding = (index: number) => setHoldings(prev => prev.filter((_, i) => i !== index));
-  const removeFund = (id: string) => setFunds(prev => prev.filter(f => f.id !== id));
+  const removeFund = (id: string) => { setFunds(prev => prev.filter(f => f.id !== id)); setFundMarketValues(prev=>{const next={...prev};delete next[id];return next;}); };
   const save = () => {
     const previous = UserPortfolioService.load();
     const previousLiquidity = Math.max(0, previous.cashEur) + Math.max(0, previous.stagedCapitalPlan?.availableEur ?? 0);
@@ -144,8 +147,8 @@ export const UserPortfolioPanel: React.FC<Props> = ({ scan, portfolioDecision, p
       <div className="flex items-center justify-between gap-3"><div><b className="text-sm">Posiciones actuales</b><div className="text-[10px] text-slate-500">Valor actual, coste de entrada y salud son conceptos separados.</div></div><span className="text-[10px] text-slate-500">{funds.length + holdings.length} posiciones</span></div>
       <div className="mt-3 grid gap-2 md:grid-cols-2">
         {funds.map(fund => {
-          const health = positionHealth?.byKey[fund.id] ?? positionHealth?.byKey[fund.isin.toUpperCase()];
-          const value = fundMarketValues[fund.id] ?? health?.currentValueEur ?? fund.currentValueEur ?? null;
+          const health = savedFundKeys.get(fund.id) === fundValuationKey(fund) ? matchingFundHealth(fund, positionHealth) : undefined;
+          const value = presentedFundValue(fund, fundMarketValues[fund.id], positionHealth);
           const gain = value == null || fund.fiscalBasisReviewRequired ? null : value - fund.investedEur;
           const inspectKey = fund.isin.trim().toUpperCase();
           return <button type="button" key={fund.id} disabled={!onInspectAsset || !inspectKey} onClick={() => inspectKey && onInspectAsset?.(inspectKey)} className="touch-target rounded-lg border border-slate-800 bg-slate-900/60 p-3 text-left text-xs transition hover:border-cyan-500/40 hover:bg-slate-900 disabled:cursor-default disabled:hover:border-slate-800">
@@ -184,7 +187,7 @@ export const UserPortfolioPanel: React.FC<Props> = ({ scan, portfolioDecision, p
             <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-3 text-[10px] text-slate-500">Cada cuenta empieza vacía. No existe una cartera personal embebida en el código ni un botón que restaure posiciones de otro usuario.</div>
           </div>
           <div className="space-y-3">
-            <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-3"><div className="flex items-center justify-between"><div><b className="text-sm">Fondos</b><div className="text-[10px] text-slate-500">Edita únicamente los datos de esta cuenta.</div></div><button type="button" onClick={addFund} className="touch-target flex items-center gap-1 rounded-lg border border-dashed border-slate-700 px-2 py-1 text-[10px] text-slate-400"><Plus className="h-3 w-3"/>Fondo</button></div><div className="mt-2 space-y-3">{funds.length === 0 && <div className="rounded-lg border border-dashed border-slate-800 p-3 text-xs text-slate-600">Sin fondos registrados.</div>}{funds.map(f => <FundMarketDataCard key={f.id} fund={f} onChange={patch=>updateFund(f.id,patch)} onRemove={()=>removeFund(f.id)} onMarketValue={value=>setFundMarketValues(prev=>prev[f.id]===value?prev:{...prev,[f.id]:value})}/>)}</div></div>
+            <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-3"><div className="flex items-center justify-between"><div><b className="text-sm">Fondos</b><div className="text-[10px] text-slate-500">Edita únicamente los datos de esta cuenta.</div></div><button type="button" onClick={addFund} className="touch-target flex items-center gap-1 rounded-lg border border-dashed border-slate-700 px-2 py-1 text-[10px] text-slate-400"><Plus className="h-3 w-3"/>Fondo</button></div><div className="mt-2 space-y-3">{funds.length === 0 && <div className="rounded-lg border border-dashed border-slate-800 p-3 text-xs text-slate-600">Sin fondos registrados.</div>}{funds.map(f => <FundMarketDataCard key={f.id} fund={f} onChange={patch=>updateFund(f.id,patch)} onRemove={()=>removeFund(f.id)} onMarketValue={(value,key)=>setFundMarketValues(prev=>prev[f.id]?.key===key&&prev[f.id]?.value===value?prev:{...prev,[f.id]:{key,value}})}/>)}</div></div>
             <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-3"><div className="flex items-center justify-between"><div><b className="text-sm">Activos cotizados</b><div className="text-[10px] text-slate-500">Ticker libre; el datalist sólo ayuda, no limita.</div></div><button type="button" onClick={addHolding} className="touch-target flex items-center gap-1 rounded-lg border border-dashed border-slate-700 px-2 py-1 text-[10px] text-slate-400"><Plus className="h-3 w-3"/>Activo</button></div><datalist id="portfolio-known-tickers">{knownTickers.map(t => <option key={t} value={t}/>)}</datalist><div className="mt-2 space-y-2">{holdings.length === 0 && <div className="rounded-lg border border-dashed border-slate-800 p-3 text-xs text-slate-600">Sin activos cotizados registrados.</div>}{holdings.map((holding, index) => <div key={`${index}_${holding.ticker}`} className="grid grid-cols-[1fr_110px_44px] gap-2"><input list="portfolio-known-tickers" value={holding.ticker} onChange={e => updateHolding(index, { ticker: e.target.value.toUpperCase() })} placeholder="Ticker libre…" className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 font-mono text-xs"/><input type="number" min="0" step="1" value={holding.shares} onChange={e => updateHolding(index, { shares: Math.max(0, Number(e.target.value) || 0) })} className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-right font-mono text-xs" title="Títulos"/><button type="button" onClick={() => removeHolding(index)} className="touch-target rounded-lg border border-slate-700 text-slate-400 hover:text-rose-300" aria-label={`Eliminar ${holding.ticker || 'activo'}`}><Trash2 className="mx-auto h-3.5 w-3.5"/></button></div>)}</div></div>
           </div>
         </div>

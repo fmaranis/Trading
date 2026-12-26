@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshCw, Trash2 } from 'lucide-react';
 import { FundFiscalEvidencePreview } from './FundFiscalEvidencePreview';
+import { fundValuationKey, normalizeFundIsin, validFundIsin } from './fundPositionPresentation';
 import { FundMarketDataService, type FundMarketDataResult } from '../investment/data/marketData/fundMarketData';
 import { assessFundTaxReview, type FundPosition, valueFundFromNav } from '../investment/decision';
 
@@ -8,7 +9,7 @@ interface Props {
   fund: FundPosition;
   onChange: (patch: Partial<FundPosition>) => void;
   onRemove: () => void;
-  onMarketValue: (value: number | null) => void;
+  onMarketValue: (value: number | null, valuationKey: string) => void;
 }
 
 function oneYearAgo(): string {
@@ -18,27 +19,41 @@ function oneYearAgo(): string {
 }
 
 export const FundMarketDataCard: React.FC<Props> = ({ fund, onChange, onRemove, onMarketValue }) => {
-  const [market, setMarket] = useState<FundMarketDataResult | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const isin = normalizeFundIsin(fund.isin);
+  const valuationKey = fundValuationKey(fund);
+  const request = useRef(0);
+  const [quote, setQuote] = useState<{ isin: string; market: FundMarketDataResult | null; loading: boolean; error: string | null } | null>(null);
+  // Bind the visible result during render, not only after effects run.
+  const active = quote?.isin === isin ? quote : null;
+  const market = active?.market ?? null;
+  const loading = active?.loading ?? validFundIsin(isin);
+  const error = active?.error ?? (!validFundIsin(isin) && isin ? 'ISIN no válido' : null);
 
-  const load = async () => {
-    if (!/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(fund.isin)) {
-      setMarket(null); setError(fund.isin ? 'ISIN no válido' : null); onMarketValue(null); return;
+  const load = useCallback(async () => {
+    const token = ++request.current;
+    if (!validFundIsin(isin)) {
+      setQuote({ isin, market: null, loading: false, error: isin ? 'ISIN no válido' : null }); return;
     }
-    setLoading(true); setError(null);
+    setQuote({ isin, market: null, loading: true, error: null });
     try {
-      const result = await FundMarketDataService.history(fund.isin, oneYearAgo());
-      setMarket(result);
+      const result = await FundMarketDataService.history(isin, oneYearAgo());
+      if (token !== request.current) return;
+      if (normalizeFundIsin(result.isin ?? '') !== isin) throw new Error('ISIN de la cotización no coincide');
+      if (result.currency !== 'EUR') throw new Error('Divisa del VL distinta de EUR o no confirmada');
+      setQuote({ isin, market: result, loading: false, error: null });
     } catch (e: any) {
-      setMarket(null); setError(e?.message || 'No se pudieron cargar los datos del fondo'); onMarketValue(null);
-    } finally { setLoading(false); }
-  };
+      if (token !== request.current) return;
+      setQuote({ isin, market: null, loading: false, error: e?.message || 'No se pudieron cargar los datos del fondo' });
+    }
+  }, [isin]);
 
-  useEffect(() => { void load(); }, [fund.isin]);
+  useEffect(() => {
+    void load();
+    return () => { ++request.current; };
+  }, [load]);
 
   const valuation = useMemo(() => valueFundFromNav(fund, market?.points ?? [], market?.latestNav), [fund, market]);
-  useEffect(() => { onMarketValue(valuation.currentValueEur); }, [valuation.currentValueEur]);
+  useEffect(() => { onMarketValue(valuation.currentValueEur, valuationKey); }, [valuation.currentValueEur, valuationKey, onMarketValue]);
   const tax = assessFundTaxReview({ ...fund, currentValueEur: valuation.currentValueEur ?? fund.currentValueEur ?? null });
   const providerLabel = market?.provider === 'yahoo_finance_fund_alias' ? 'Yahoo Finance · fondo verificado' : market?.provider === 'eodhd' ? 'EODHD' : 'proveedor pendiente';
 
@@ -66,7 +81,7 @@ export const FundMarketDataCard: React.FC<Props> = ({ fund, onChange, onRemove, 
     </div>
 
     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950 p-2 text-[10px] text-slate-500">
-      <div>{loading ? 'Actualizando VL REAL…' : error ? `Mercado: ${error}` : `${providerLabel} · ${market?.symbol ?? fund.isin} · valoración REAL disponible para la cartera`}</div>
+      <div>{loading ? 'Actualizando VL REAL…' : error ? `Mercado: ${error}` : market && valuation.currentValueEur != null ? `${providerLabel} · ${market.symbol} · valoración REAL disponible para la cartera` : 'Sin valoración REAL confirmada'}</div>
       <button onClick={()=>void load()} disabled={loading} className="flex items-center gap-1 rounded border border-slate-700 px-2 py-1 hover:text-slate-300"><RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`}/>Actualizar</button>
     </div>
     {fund.fiscalBasisReviewRequired && <div className="mt-2 text-[10px] text-amber-200">Base fiscal pendiente de reconciliar con justificante del broker. El importe y la fecha registrados no sustituyen los lotes fiscales. {fund.units == null ? 'Introduce las participaciones reales; no se infieren del coste y fecha tras un traspaso.' : 'Las participaciones permiten valorar el fondo, no calcular por sí solas su base fiscal.'}</div>}
