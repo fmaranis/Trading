@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {runCoreOracleResearch,ORACLE_RESEARCH_FORMAT} from '../src/investment/research/coreOracleResearch';
+import {buildCoreOracleChart} from '../src/investment/research/coreOracleChart';
+const dates=['2025-01-02','2025-01-03','2025-01-06','2025-01-07'];
+const input={format:ORACLE_RESEARCH_FORMAT,series:['IE00B03HD191','IE00B5456744'].map((isin,k)=>({isin,currency:'EUR',sourceLabel:'synthetic',sourceSha256:String(k).repeat(64),observations:dates.map((date,i)=>({date,nav:String((k?[100,100,100,110]:[100,110,100,100])[i])}))}))};
+const request={start:dates[0],end:dates[3],asOf:dates[3],capitalEur:'10000',scenario:{minimumHold:1,delay:1,maxSwitches:1,costBps:10},effortEurPerSwitch:10000};
+const r=runCoreOracleResearch(input,request),before=JSON.stringify(r),c=buildCoreOracleChart(r)!;
+assert.ok(c);assert.equal(JSON.stringify(r),before);assert.deepEqual(c.dates,dates);
+assert.equal(c.points.length,4);assert.deepEqual(c.points.find(x=>x.key==='capital')!.values,[10000,11000,10989,12087.9]);assert.deepEqual(c.points.find(x=>x.key==='effort')!.values,[10000,10000,10000,11000]);
+assert.equal(c.bands[0].cash.length,1);assert.equal(c.bands[0].cash[0].width,3*(c.x(1)-c.x(0)));assert.equal(c.bands[0].fees[0].feeEur,'11.00');
+assert.equal(c.bands[1].cash.length,0);assert.equal(c.bands[1].fees.length,0);
+for(const v of c.points)assert.ok(!/NaN|Infinity/.test(v.path));
+const bad=structuredClone(r);bad.effortTrace.rows[0].to='2025-02-01';assert.equal(buildCoreOracleChart(bad),null);
+const huge=structuredClone(r);huge.ideal.days[0].capitalEur='1e9999';assert.equal(buildCoreOracleChart(huge),null);
+const flat=structuredClone(input);flat.series.forEach(s=>s.observations.forEach(x=>x.nav='100'));assert.ok(buildCoreOracleChart(runCoreOracleResearch(flat,request)));
+console.log('NAV49 chart PASS: dates, cash geometry, fees, balances, malformed and flat charts');

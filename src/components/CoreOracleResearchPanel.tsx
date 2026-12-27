@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import { ORACLE_RESEARCH_FORMAT, oracleCatalogue, ORACLE_LIMITS, ORACLE_MAX_EFFORT_EUR, ORACLE_SENSITIVITY_LIMITS, type OracleImportedDataset, type OracleRequest, type runCoreOracleResearch } from '../investment/research/coreOracleResearch';
 
+import {CoreOraclePathChart} from './CoreOraclePathChart';
 type Result=ReturnType<typeof runCoreOracleResearch>;
 const today=()=>new Date().toISOString().slice(0,10);
 const fmt=(x:string)=>Number.isFinite(Number(x))?Number(x).toLocaleString('es-ES',{maximumFractionDigits:2,minimumFractionDigits:2}):x;
@@ -83,6 +84,7 @@ export function CoreOracleResearchPanel(){
     {error&&<p role="alert" className="mt-2 text-xs text-rose-300">{error}</p>}
     {result&&<div className="mt-4">
       <div className="grid gap-3 sm:grid-cols-2">{metrics('Ideal por intervalo VL común, siempre invertido',result.ideal.finalEur,result.ideal.returnPct,result.ideal.switches,result.ideal.maxDrawdownPct,'Sin costes ni demoras; conoce cada ganador. Entre empates exactos, el mínimo de cambios.')}{metrics('Restringido por permanencia y traspaso',result.constrained.finalEur,result.constrained.returnPct,result.constrained.switches,result.constrained.maxDrawdownPct,`${result.constrained.cashIntervals} intervalos en efectivo sin remuneración. Puede superar al ideal invertido por conocer las caídas futuras.`)}</div>
+      <CoreOraclePathChart result={result}/>
       <p className="mt-3 text-xs text-slate-300">Mejor fondo mantenido ex post: {fmt(result.comparisons.bestHoldEur)} € · Reparto igual inicial: {fmt(result.comparisons.equalInitialHoldEur)} € · oráculo con efectivo libre (inalcanzable): {fmt(result.comparisons.freeCashOracleEur)} €.</p>
       <p className="mt-2 text-xs text-slate-400">{result.commonLabels} fechas VL comunes · {result.excludedUnionLabels.length} etiquetas no comunes descartadas · {result.ideal.tieIntervals} empates. No son fechas de publicación ni ejecución.</p>
       <details className="mt-3 text-xs text-slate-300"><summary className="cursor-pointer">Comparadores de mantenimiento individual</summary><ul className="mt-2">{result.comparisons.holds.map(h=><li key={h.isin}>{h.isin} · {fmt(h.finalEur)} € ({fmt(h.returnPct)} %)</li>)}</ul></details>
