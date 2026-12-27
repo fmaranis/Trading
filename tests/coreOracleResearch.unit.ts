@@ -20,6 +20,12 @@ function exhaustive(data:number[][],h:number,d:number,b:number,c:number):number{
 for(const h of [1,2,3])for(const d of [0,1,2])for(const b of [0,1,2])for(const c of [0,10]){
  const r=runCoreOracleResearch(dataset,{...request,scenario:{minimumHold:h,delay:d,maxSwitches:b,costBps:c}});
  ck(Math.abs(Number(r.constrained.finalEur)-10000*exhaustive(prices,h,d,b,c))<=0.005001,'independent exhaustive optimum');
+ for(const f of r.frontier){
+  ck(Math.abs(Number(f.finalEur)-10000*exhaustive(prices,h,d,f.budget,c))<=0.005001,'independent frontier optimum');
+  ck(f.switches<=f.budget&&f.cashIntervals===f.switches*d,'frontier feasible');
+  ck(Math.abs(+f.finalEur + +f.shortfallToSelectedEur - +r.constrained.finalEur)<=0.011,'frontier shortfall');
+  if(f.budget>0)ck(Math.abs(+f.finalEur - +r.frontier[f.budget-1].finalEur - Number(f.marginalEur))<=0.011,'frontier marginal');
+ }
  ck(r.constrained.switches<=b&&r.constrained.cashIntervals===d*r.constrained.switches,'switch/cash budget');
  ck(r.constrained.holdingIntervals.slice(0,-1).every(x=>x>=h),'minimum hold completed before exit');
  ck(!r.tradeAuthorized&&!r.causalPrediction&&!r.brokerHistoricalAvailabilityVerified&&!r.fiscalityIncluded,'research-only status');
@@ -28,8 +34,31 @@ const clean=runCoreOracleResearch(dataset,request);
 ck(clean.ideal.days[0].chosen===A&&clean.ideal.days[1].chosen===B,'winner in each common interval');
 ck(clean.coverage.catalogueCount===8&&clean.coverage.missingCatalogue.length===6,'coverage shown explicitly');
 ck(Number(clean.comparisons.bestHoldEur)<=Number(clean.constrained.finalEur),'buy and hold remains feasible');
+// Independent arithmetic prior-label check, including no-lookahead and
+// identical denominator for the hindsight majority baseline.
+const pN=80,dates=Array.from({length:pN+1},(_,i)=>new Date(Date.UTC(2025,0,1+i)).toISOString().slice(0,10));
+const pv=[Array.from({length:pN+1},(_,i)=>100+i+(i%7)*3),Array.from({length:pN+1},(_,i)=>103+i+(i%11)*2)];
+const pd={format:ORACLE_RESEARCH_FORMAT,series:[A,B].map((isin,k)=>({isin,currency:'EUR',sourceLabel:'synthetic pattern test',sourceSha256:String(k).repeat(64),observations:dates.map((date,i)=>({date,nav:String(pv[k][i])}))}))};
+const pr=runCoreOracleResearch(pd,{...request,start:dates[0],end:dates.at(-1)!,asOf:dates.at(-1)!,scenario:{...request.scenario,maxSwitches:0}});
+const factor=(k:number,t:number)=>pv[k][t+1]/pv[k][t];
+const select=(a:number,b:number,low=false)=>Math.abs(a-b)<1e-14?-1:(low?a<b:a>b)?0:1;
+for(const m of pr.patterns.metrics){
+ let eligible=0,hits=0,targetTies=0,predictorTies=0;const counts=[0,0];
+ for(let t=m.lookback;t<pN;t++){
+  const target=select(factor(0,t),factor(1,t));
+  if(target<0){targetTies++;continue}
+  let scores:number[];
+  if(m.name==='Menor varianza 20')scores=pv.map((_,k)=>{const a=Array.from({length:20},(_,i)=>factor(k,t-20+i));const avg=a.reduce((s,x)=>s+x,0)/20;return a.reduce((s,x)=>s+(x-avg)**2,0)});
+  else scores=pv.map(p=>p[t]/p[t-m.lookback]);
+  const pred=select(scores[0],scores[1],m.name==='Menor varianza 20');
+  if(pred<0){predictorTies++;continue}
+  eligible++;hits+=Number(pred===target);counts[target]++;
+ }
+ ck(m.eligible===eligible&&m.hits===hits&&m.targetTies===targetTies&&m.predictorTies===predictorTies&&m.majorityHits===Math.max(...counts),'independent prior-label metrics '+m.name);
+}
 const tie=structuredClone(dataset);tie.series[1].observations=tie.series[0].observations.map(x=>({...x}));const tr=runCoreOracleResearch(tie,request);
 ck(tr.ideal.tieIntervals===6&&tr.ideal.switches===0,'exact ties, deterministic lexical selection');
+ck(tr.patterns.metrics.every(m=>m.eligible===0&&m.hits===0),'all ties not predictive evidence');
 const gap=structuredClone(dataset);gap.series[1].observations.splice(2,1);const gr=runCoreOracleResearch(gap,request);
 ck(gr.excludedUnionLabels.length===1&&gr.excludedUnionLabels[0]===ds[2]&&gr.intervals===5,'common labels only; no fill');
 function rejects(fn:()=>unknown){assert.throws(fn);checks++}

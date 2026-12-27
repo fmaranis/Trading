@@ -94,15 +94,17 @@ function constrained(prices:Rat[][], scenario:OracleScenario) {
     }
     table.push(layer);
   }
-  let k=0;for(let j=1;j<M;j++)if(betterEntry(table[B][j][0],table[B][k][0]))k=j;
-  const initial=k, optimum=table[B][k][0];let t=0,b=B;
-  const events:Array<{exit:number;entry:number;destination:number}>=[];
-  while(b>0){
-    const next=table[b][k][t].next;if(!next)break;
-    events.push(next);t=next.entry;k=next.destination;b--;
-  }
-  if(events.length!==optimum.changes)throw new Error('Error interno de reconstrucción');
-  return {initial,events,optimum:optimum.value};
+  return table.map((_,budget)=>{
+    let k=0;for(let j=1;j<M;j++)if(betterEntry(table[budget][j][0],table[budget][k][0]))k=j;
+    const initial=k,optimum=table[budget][k][0];let t=0,b=budget;
+    const events:Array<{exit:number;entry:number;destination:number}>=[];
+    while(b>0){
+      const next=table[b][k][t].next;if(!next)break;
+      events.push(next);t=next.entry;k=next.destination;b--;
+    }
+    if(events.length!==optimum.changes)throw new Error('Error interno de reconstrucción');
+    return {initial,events,optimum:optimum.value};
+  });
 }
 function evaluatePath(v:Rat[][],initial:number,events:Array<{exit:number;entry:number;destination:number}>,s:OracleScenario) {
   const N=v[0].length-1;let capital=one,peak=one,dd=one,t=0,k=initial,cashIntervals=0;
@@ -117,6 +119,36 @@ function evaluatePath(v:Rat[][],initial:number,events:Array<{exit:number;entry:n
     }
   }
   return {capital,dd,cashIntervals,holdIntervals};
+}
+// Each predictor uses only VL labels up to the start of the target
+// interval. These are descriptive associations, not point-in-time signals.
+function previousLabelPatterns(v:Rat[][],isins:string[],winners:string[][]) {
+  const N=winners.length;
+  const factors=v.map(p=>p.slice(1).map((q,i)=>div(q,p[i])));
+  const choose=(scores:Rat[],low=false)=>{
+    let best=scores[0];for(const q of scores)if(low?cmp(q,best)<0:cmp(q,best)>0)best=q;
+    return scores.flatMap((q,k)=>cmp(q,best)===0?[isins[k]]:[]);
+  };
+  const measure=(name:string,lookback:number,predict:(t:number)=>string[])=>{
+    let eligible=0,hits=0,predictorTies=0,targetTies=0;
+    const counts=new Map(isins.map(i=>[i,0]));
+    for(let t=lookback;t<N;t++){
+      const target=winners[t],pred=predict(t);
+      if(target.length!==1){targetTies++;continue;}
+      if(pred.length!==1){predictorTies++;continue;}
+      eligible++;hits+=pred[0]===target[0]?1:0;counts.set(target[0],counts.get(target[0])!+1);
+    }
+    const majorityHits=Math.max(...counts.values());
+    return {name,lookback,eligible,hits,predictorTies,targetTies,majorityHits};
+  };
+  const metrics=[measure('Ganador anterior',1,t=>winners[t-1]),...[1,5,20,60].map(h=>measure('Momentum '+h,h,t=>choose(v.map(p=>div(p[t],p[t-h])))))];
+  metrics.push(measure('Menor varianza 20',20,t=>choose(factors.map(f=>{
+    // 20 * sum(x²) - sum(x)²; common positive divisor omitted.
+    const window=f.slice(t-20,t),sum=window.reduce(add,rat(0n)),sq=window.map(x=>mul(x,x)).reduce(add,rat(0n));
+    return add(mul(rat(20n),sq),rat(-sum.n*sum.n,sum.d*sum.d));
+  }),true)));
+  const winnerCounts=isins.map(isin=>({isin,uniqueWins:winners.filter(w=>w.length===1&&w[0]===isin).length,tiedWins:winners.filter(w=>w.length>1&&w.includes(isin)).length}));
+  return {scope:'DESCRIPTIVE_PREVIOUS_LABELS_NOT_PUBLICATION_TIME' as const,metrics,winnerCounts,totalIntervals:N};
 }
 export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
   const asOf=date(request.asOf),start=date(request.start),end=date(request.end);
@@ -142,10 +174,16 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
   }
   const holds=v.map(p=>div(p[N],p[0]));let bestHold=holds[0];for(const q of holds)if(cmp(q,bestHold)>0)bestHold=q;
   const equalHold=div(holds.reduce(add,rat(0n)),rat(BigInt(holds.length)));
-  const opt=constrained(v,s),path=evaluatePath(v,opt.initial,opt.events,s);
+  const opts=constrained(v,s),opt=opts[s.maxSwitches],path=evaluatePath(v,opt.initial,opt.events,s);
   if(cmp(path.capital,opt.optimum)!==0||cmp(opt.optimum,freeCash)>0||cmp(opt.optimum,bestHold)<0)throw new Error('Control interno del óptimo no superado');
   const euro=(q:Rat)=>decimal(mul(capital,q),2);
+  const frontier=opts.map((o,budget)=>{
+    const p=evaluatePath(v,o.initial,o.events,s);
+    if(cmp(p.capital,o.optimum)!==0||cmp(o.optimum,bestHold)<0||cmp(o.optimum,freeCash)>0||o.events.length>budget||(budget>0&&cmp(o.optimum,opts[budget-1].optimum)<0))throw new Error('Frontera inconsistente');
+    return {budget,switches:o.events.length,cashIntervals:p.cashIntervals,holdingIntervals:p.holdIntervals,finalEur:euro(o.optimum),returnPct:decimal(pct(o.optimum)),marginalEur:budget===0?null:euro(add(o.optimum,rat(-opts[budget-1].optimum.n,opts[budget-1].optimum.d))),shortfallToSelectedEur:euro(add(opt.optimum,rat(-o.optimum.n,o.optimum.d)))};
+  });
   return {
+    patterns:previousLabelPatterns(v,isins,days.map(d=>d.winners)),frontier,
     scope:'RETROSPECTIVE_RESEARCH_ONLY' as const, declaredSourceOnly:true, brokerHistoricalAvailabilityVerified:false, tradeAuthorized:false, causalPrediction:false, fiscalityIncluded:false,
     start,end,intervals:N,commonLabels:labels.length,excludedUnionLabels:union.filter(d=>!labels.includes(d)),
     coverage:{catalogueCount:oracleCatalogue.length,included:isins.map((isin,k)=>({isin,name:funds[k].name,sourceLabel:funds[k].sourceLabel,declaredSourceSha256:funds[k].sourceSha256,missingUnionLabels:union.filter(d=>!funds[k].values.has(d)).length})),missingCatalogue:oracleCatalogue.filter(x=>!isins.includes(x.isin))},
