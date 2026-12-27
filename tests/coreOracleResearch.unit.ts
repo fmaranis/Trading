@@ -115,3 +115,29 @@ mx(nonMatrix.intervals===133&&nonMatrix.sensitivity===null,'single calculation r
 const zero=runCoreOracleResearch(pd,{...md,sensitivity:true,scenario:{...md.scenario,maxSwitches:0}});
 mx(zero.sensitivity!.every(row=>row.frontier.length===1&&row.frontier[0].finalEur===zero.comparisons.bestHoldEur&&row.gainOverBestHoldEur==='0.00'),'zero switches remains buy and hold');
 console.log('coreOracleResearch matrix PASS',mc,'assertions, all twenty scenarios, strict limits');
+
+// Manual effort is an equivalent terminal penalty, not a transfer fee.
+// Independent integer-cent ranking and irregular calendar reconstruction.
+let ec=0;
+const irregular=structuredClone(dataset);
+const irregularDates=['2025-01-03','2025-01-06','2025-01-07','2025-01-10','2025-01-13','2025-01-14','2025-01-20'];
+irregular.series.forEach(s=>s.observations.forEach((v,i)=>{v.date=irregularDates[i]}));
+const ir={...request,start:irregularDates[0],end:irregularDates.at(-1)!,asOf:irregularDates.at(-1)!,scenario:{minimumHold:1,delay:1,maxSwitches:3,costBps:10}};
+for(const effort of [0,10,25,50,100,10000]){
+ const r=runCoreOracleResearch(irregular,{...ir,effortEurPerSwitch:effort,sensitivity:true});
+ for(const row of [{delay:ir.scenario.delay,frontier:r.frontier,effortTradeoff:r.effortTradeoff},...r.sensitivity!]){
+  const days=(a:number,b:number)=>(new Date(irregularDates[b]).getTime()-new Date(irregularDates[a]).getTime())/86400000;
+  for(const f of row.frontier){
+   let t=0,cash=0;const holds=[];
+   for(const [i,n] of f.holdingIntervals.entries()){
+    holds.push(days(t,t+n));t+=n;if(i<f.switches){cash+=days(t,t+row.delay);t+=row.delay;}
+   }
+   assert.deepEqual(f.completedHoldingCalendarDays,holds.slice(0,-1));assert.equal(f.finalHoldingCalendarDays,holds.at(-1));assert.equal(f.cashCalendarDays,cash);assert.equal(t,6);ec+=4;
+  }
+  const score=(f:typeof row.frontier[number])=>Math.round(Number(f.finalEur)*100)-100*effort*f.switches;
+  const ranking=[...row.frontier].sort((a,b)=>score(b)-score(a)||a.switches-b.switches||a.budget-b.budget);
+  assert.equal(row.effortTradeoff.budget,ranking[0].budget);assert.equal(row.effortTradeoff.scoreEur,(score(ranking[0])/100).toFixed(2));assert.equal(row.effortTradeoff.terminalShortfallEur,((Math.round(Number(row.frontier.at(-1)!.finalEur)*100)-Math.round(Number(ranking[0].finalEur)*100))/100).toFixed(2));ec+=3;
+ }
+}
+for(const effort of [-1,0.5,NaN,Infinity,10001,'10',null]){assert.throws(()=>runCoreOracleResearch(irregular,{...ir,effortEurPerSwitch:effort as number}),/Esfuerzo por cambio/);ec++;}
+console.log('coreOracleResearch effort PASS',ec,'independent calendar and ranking assertions');

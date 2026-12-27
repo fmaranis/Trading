@@ -41,7 +41,8 @@ const integer = (v: unknown,min:number,max:number,name:string):number => { if (t
 export interface OracleImportedSeries { isin:string; currency:'EUR'; sourceLabel:string; sourceSha256:string; observations:Array<{date:string;nav:string}>; }
 export interface OracleImportedDataset { format:typeof ORACLE_RESEARCH_FORMAT; series:OracleImportedSeries[]; }
 export interface OracleScenario { minimumHold:number; delay:number; maxSwitches:number; costBps:number; }
-export interface OracleRequest { start:string; end:string; asOf:string; capitalEur:string; scenario:OracleScenario; sensitivity?:boolean; }
+export interface OracleRequest { start:string; end:string; asOf:string; capitalEur:string; scenario:OracleScenario; sensitivity?:boolean; effortEurPerSwitch?:number; }
+export const ORACLE_MAX_EFFORT_EUR = 10000;
 export const ORACLE_SENSITIVITY_LIMITS = { maxIntervals:132, maxFunds:4, maxSwitches:8, holds:[5,10,20,40,60], delays:[1,3,5,8] } as const;
 
 function parse(input: unknown, asOf:string) {
@@ -156,6 +157,7 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
   if(start>=end||end>asOf)throw new Error('Periodo inválido');
   const capital=positiveNav(request.capitalEur),s=request.scenario;
   integer(s.minimumHold,1,ORACLE_LIMITS.maxMinimumHold,'Permanencia');integer(s.delay,0,ORACLE_LIMITS.maxDelay,'Demora');integer(s.maxSwitches,0,ORACLE_LIMITS.maxSwitches,'Cambios');integer(s.costBps,0,ORACLE_LIMITS.maxCostBps,'Coste');
+  const effort=integer(request.effortEurPerSwitch===undefined?0:request.effortEurPerSwitch,0,ORACLE_MAX_EFFORT_EUR,'Esfuerzo por cambio');
   const parsed=parse(input,asOf),isins=[...parsed.keys()].sort(),funds=isins.map(k=>parsed.get(k)!);
   const union=[...new Set(funds.flatMap(f=>[...f.values.keys()].filter(d=>d>=start&&d<=end)))].sort();
   const labels=union.filter(d=>funds.every(f=>f.values.has(d)));
@@ -180,20 +182,35 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
   const opts=constrained(v,s),opt=opts[s.maxSwitches],path=evaluatePath(v,opt.initial,opt.events,s);
   if(cmp(path.capital,opt.optimum)!==0||cmp(opt.optimum,freeCash)>0||cmp(opt.optimum,bestHold)<0)throw new Error('Control interno del óptimo no superado');
   const euro=(q:Rat)=>decimal(mul(capital,q),2);
+  const elapsedDays=(a:number,b:number)=>(Date.parse(labels[b]+'T00:00:00Z')-Date.parse(labels[a]+'T00:00:00Z'))/86400000;
   const makeFrontier=(options:ReturnType<typeof constrained>,scenario:OracleScenario)=>options.map((o,budget)=>{
     const p=evaluatePath(v,o.initial,o.events,scenario),maximum=options[scenario.maxSwitches].optimum;
     if(cmp(p.capital,o.optimum)!==0||cmp(o.optimum,bestHold)<0||cmp(o.optimum,freeCash)>0||o.events.length>budget||(budget>0&&cmp(o.optimum,options[budget-1].optimum)<0)||p.holdIntervals.reduce((sum,n)=>sum+n,0)+p.cashIntervals!==N||p.cashIntervals!==o.events.length*scenario.delay)throw new Error('Frontera inconsistente');
-    return {budget,switches:o.events.length,cashIntervals:p.cashIntervals,holdingIntervals:p.holdIntervals,finalEur:euro(o.optimum),returnPct:decimal(pct(o.optimum)),marginalEur:budget===0?null:euro(add(o.optimum,rat(-options[budget-1].optimum.n,options[budget-1].optimum.d))),shortfallToSelectedEur:euro(add(maximum,rat(-o.optimum.n,o.optimum.d)))};
+    let previousEntry=0,cashCalendarDays=0;
+    const completedHoldingCalendarDays=o.events.map(e=>{
+      const days=elapsedDays(previousEntry,e.exit);cashCalendarDays+=elapsedDays(e.exit,e.entry);previousEntry=e.entry;return days;
+    });
+    const finalHoldingCalendarDays=elapsedDays(previousEntry,N);
+    if(completedHoldingCalendarDays.reduce((sum,n)=>sum+n,0)+finalHoldingCalendarDays+cashCalendarDays!==elapsedDays(0,N))throw new Error('Calendario de ruta inconsistente');
+    return {budget,switches:o.events.length,cashIntervals:p.cashIntervals,holdingIntervals:p.holdIntervals,cashCalendarDays,completedHoldingCalendarDays,finalHoldingCalendarDays,finalEur:euro(o.optimum),returnPct:decimal(pct(o.optimum)),marginalEur:budget===0?null:euro(add(o.optimum,rat(-options[budget-1].optimum.n,options[budget-1].optimum.d))),shortfallToSelectedEur:euro(add(maximum,rat(-o.optimum.n,o.optimum.d)))};
   });
-  const frontier=makeFrontier(opts,s);
+  // Terminal-equivalent personal effort, NOT money removed during a transfer.
+  // Compare rounded terminal cents (the precision actually displayed).
+  const selectEffort=(points:ReturnType<typeof makeFrontier>)=>{
+    const cents=(x:string)=>BigInt(x.replace('.',''));
+    const score=(p:typeof points[number])=>cents(p.finalEur)-BigInt(effort)*100n*BigInt(p.switches);
+    const chosen=points.reduce((best,p)=>score(p)>score(best)||(score(p)===score(best)&&(p.switches<best.switches||(p.switches===best.switches&&p.budget<best.budget)))?p:best);
+    return {...chosen,effortEurPerSwitch:effort,scoreEur:decimal(rat(score(chosen),100n),2),terminalShortfallEur:decimal(rat(cents(points.at(-1)!.finalEur)-cents(chosen.finalEur),100n),2)};
+  };
+  const frontier=makeFrontier(opts,s),effortTradeoff=selectEffort(frontier);
   const sensitivity=request.sensitivity?ORACLE_SENSITIVITY_LIMITS.holds.flatMap(minimumHold=>ORACLE_SENSITIVITY_LIMITS.delays.map(delay=>{
     const scenario={...s,minimumHold,delay};
     const options=minimumHold===s.minimumHold&&delay===s.delay?opts:constrained(v,scenario);
     const points=makeFrontier(options,scenario),best=options[s.maxSwitches];
-    return {minimumHold,delay,maxSwitches:s.maxSwitches,costBps:s.costBps,frontier:points,gainOverBestHoldEur:euro(add(best.optimum,rat(-bestHold.n,bestHold.d)))};
+    return {minimumHold,delay,maxSwitches:s.maxSwitches,costBps:s.costBps,frontier:points,effortTradeoff:selectEffort(points),gainOverBestHoldEur:euro(add(best.optimum,rat(-bestHold.n,bestHold.d)))};
   })):null;
   return {
-    patterns:previousLabelPatterns(v,isins,days.map(d=>d.winners)),frontier,sensitivity,
+    patterns:previousLabelPatterns(v,isins,days.map(d=>d.winners)),frontier,effortTradeoff,sensitivity,
     scope:'RETROSPECTIVE_RESEARCH_ONLY' as const, declaredSourceOnly:true, brokerHistoricalAvailabilityVerified:false, tradeAuthorized:false, causalPrediction:false, fiscalityIncluded:false,
     start,end,intervals:N,commonLabels:labels.length,excludedUnionLabels:union.filter(d=>!labels.includes(d)),
     coverage:{catalogueCount:oracleCatalogue.length,included:isins.map((isin,k)=>({isin,name:funds[k].name,sourceLabel:funds[k].sourceLabel,declaredSourceSha256:funds[k].sourceSha256,missingUnionLabels:union.filter(d=>!funds[k].values.has(d)).length})),missingCatalogue:oracleCatalogue.filter(x=>!isins.includes(x.isin))},
