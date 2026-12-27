@@ -2,7 +2,7 @@ import type { PriceBar } from '../backtesting/types';
 import { HistoricalMarketDataService } from '../data/marketData/historicalMarketDataService';
 import { FundMarketDataService, fundQuoteHasVerifiedEur } from '../data/marketData/fundMarketData';
 import type { AssetUniverseCategory } from './assetUniverse';
-import type { AssetUniverseScanResult } from './assetUniverseScanner';
+import type { AssetScanCandidate, AssetUniverseScanResult } from './assetUniverseScanner';
 import { assessAgainstCashBenchmark } from './cashBenchmark';
 import { isDynamicDiscoveredEquityIdentity } from './dynamicPortfolioDiscovery';
 import { isCurrentListedEquityAsset } from './openMarketDiscoveryV1';
@@ -37,6 +37,8 @@ export interface PortfolioPositionHealthSnapshot {
   currency: string | null;
   /** Explicit current direct NAV evidence; scanner and research unchanged. */
   fundQuoteCurrencyStatus?: 'VERIFIED_EUR' | 'UNVERIFIED';
+  /** A record ID alone must never identify the instrument in an accepted scan. */
+  fundQuoteIdentityStatus?: 'UNVERIFIED';
   currentUnitPrice: number | null;
   currentValueEur: number | null;
   consensusScore: number | null;
@@ -229,6 +231,52 @@ export function classifyPositionHealth(
 function candidateFor(scan: AssetUniverseScanResult, key: string) {
   const normalized = key.toUpperCase();
   return scan.candidates.find(c => c.asset.assetId === key || c.asset.ticker.toUpperCase() === normalized || c.asset.isin?.toUpperCase() === normalized);
+}
+
+function normalizedIdentifier(value: string | undefined): string {
+  return typeof value === 'string' ? value.trim().toUpperCase() : '';
+}
+
+/** A fund record ID may survive an ISIN edit. Match the instrument, not the
+ * mutable record, and fail closed on conflicting accepted evidence rather
+ * than request another provider merely because an old scan is present. */
+export function resolveFundScanCandidate(scan: AssetUniverseScanResult, id: string, isin: string): {
+  candidate?: AssetScanCandidate;
+  rejectedIdentity: boolean;
+} {
+  const expected = normalizedIdentifier(isin);
+  const claimsInstrument = (c: AssetScanCandidate) =>
+    normalizedIdentifier(c.asset.isin) === expected || normalizedIdentifier(c.asset.ticker) === expected;
+  const exact = (c: AssetScanCandidate) => {
+    const declared = normalizedIdentifier(c.asset.isin);
+    const ticker = normalizedIdentifier(c.asset.ticker);
+    return looksLikeIsin(expected)
+      && (c.asset.instrumentType === 'MUTUAL_FUND'
+        || (c.asset.instrumentType == null && c.asset.marketDataProvider === 'EODHD_FUND'))
+      && (declared || ticker) === expected
+      && (!looksLikeIsin(ticker) || ticker === expected);
+  };
+  const accepted = scan.candidates.filter(c => c.status === 'ACCEPTED' && exact(c));
+  if (accepted.length === 1) {
+    const candidate = accepted[0];
+    const series = scan.acceptedDataset.assets.filter(a => a.assetId === candidate.asset.assetId);
+    // An assessment looks up series by asset ID; the series must also agree
+    // with the exact catalogue ticker, with no duplicate ID to resolve.
+    if (series.length === 1
+      && normalizedIdentifier(series[0].ticker) === normalizedIdentifier(candidate.asset.ticker)
+      && scan.candidates.filter(c => c.asset.assetId === candidate.asset.assetId).length === 1) {
+      return { candidate, rejectedIdentity: false };
+    }
+    return { rejectedIdentity: true };
+  }
+  if (accepted.length > 1 || scan.candidates.some(c => c.status === 'ACCEPTED'
+    && (claimsInstrument(c) || c.asset.assetId === id || normalizedIdentifier(c.asset.assetId) === expected))) {
+    return { rejectedIdentity: true };
+  }
+  // An actually absent or rejected exact instrument retains the existing
+  // direct lookup path. A rejected row cannot supply a price or assessment.
+  const rejected = scan.candidates.filter(exact);
+  return { candidate: rejected.length === 1 ? rejected[0] : undefined, rejectedIdentity: false };
 }
 
 function prefixAssessment(scan: AssetUniverseScanResult, assetId: string, endIndex: number, cashBenchmarkAnnualPct: number): StrategyConsensusAssessment | null {
@@ -551,7 +599,18 @@ export class PortfolioPositionHealthService {
     }
 
     for (const fund of portfolio.funds ?? []) {
-      const candidate = candidateFor(scan, fund.isin) ?? candidateFor(scan, fund.id);
+      const { candidate, rejectedIdentity } = resolveFundScanCandidate(scan, fund.id, fund.isin);
+      if (rejectedIdentity) {
+        positions.push({
+          key: fund.id, label: fund.name, tickerOrIsin: fund.isin,
+          action: 'DATA_MISSING', reason: 'La identidad del fondo no coincide de forma inequívoca con el histórico disponible. Actualiza el mercado antes de evaluar esta posición.',
+          source: 'UNIVERSE_SCAN', currency: null, fundQuoteIdentityStatus: 'UNVERIFIED',
+          currentUnitPrice: null, currentValueEur: null, consensusScore: null, favorableVotes: null,
+          unfavorableVotes: null, structuralDowntrend: null, excessVsCashPctPoints: null, suggestedReductionPct: null
+        });
+        warnings.push(`FUND_SCAN_IDENTITY_UNVERIFIED:${fund.isin.toUpperCase()}`);
+        continue;
+      }
       if (candidate?.status === 'ACCEPTED') {
         const assessment = StrategyConsensusEngine.assess(scan, candidate.asset.assetId, cashBenchmarkAnnualPct);
         const nav = candidate.lastClose ?? null;

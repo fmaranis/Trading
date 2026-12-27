@@ -1,6 +1,7 @@
 import type { AssetUniverseScanResult } from '../src/investment/decision/assetUniverseScanner';
 import {
   PortfolioPositionHealthService,
+  resolveFundScanCandidate,
   type PortfolioPositionHealthResult
 } from '../src/investment/decision/portfolioPositionHealth';
 import { applyStrategicCoreShortTermProtection } from '../src/investment/decision/strategicCorePolicy';
@@ -113,9 +114,13 @@ function rebuildByKey(result: PortfolioPositionHealthResult): void {
   result.byKey = byKey;
 }
 
-function applyStrategicCoreAlertProtection(result: PortfolioPositionHealthResult, scan: AssetUniverseScanResult): void {
+export function applyStrategicCoreAlertProtection(result: PortfolioPositionHealthResult, scan: AssetUniverseScanResult, portfolio: UserPortfolioState): void {
   result.positions = result.positions.map(position => {
-    const candidate = candidateFor(scan, position.key) ?? candidateFor(scan, position.tickerOrIsin);
+    const fund = (portfolio.funds ?? []).find(f => f.id === position.key
+      && f.isin.trim().toUpperCase() === position.tickerOrIsin.trim().toUpperCase());
+    const candidate = fund
+      ? resolveFundScanCandidate(scan, fund.id, fund.isin).candidate
+      : candidateFor(scan, position.key) ?? candidateFor(scan, position.tickerOrIsin);
     return applyStrategicCoreShortTermProtection(candidate?.asset.assetId ?? null, position);
   });
   rebuildByKey(result);
@@ -136,7 +141,7 @@ async function evaluateWithPrivateContext(input: {
     executionHistory: input.executionHistory,
     taxLotsByTicker: input.taxLots
   });
-  applyStrategicCoreAlertProtection(result, input.scan);
+  applyStrategicCoreAlertProtection(result, input.scan, input.portfolio);
   return result;
 }
 
