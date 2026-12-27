@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { editFundPresentation, fundValuationKey, matchingFundHealth, presentedFundValue, normalizeFundIsin, validFundIsin } from '../src/components/fundPositionPresentation';
+import { editFundPresentation, fundValuationKey, matchingFundHealth, presentedFundValue, normalizeFundIsin, validFundIsin, fundPresentationQuality, presentedFundQuoteQuality, marketSubtotalLabel } from '../src/components/fundPositionPresentation';
 import type { FundPosition } from '../src/investment/decision/fundPortfolio';
 import type { PortfolioPositionHealthResult, PortfolioPositionHealthSnapshot } from '../src/investment/decision/portfolioPositionHealth';
 const base: FundPosition={id:'a',isin:'IE00B03HD191',name:'Synthetic',category:'OTHER',investedEur:1000,acquisitionDate:'2026-01-03',units:10,broker:'SYNTH',transferable:true,currentValueEur:1000};
@@ -36,4 +36,19 @@ eq(editFundPresentation(base,{name:'Rename'}).currentValueEur,1000,'name irrelev
 eq(editFundPresentation(base,{isin:' ie00b03hd191 '}).currentValueEur,1000,'normalization same identity');
 eq(editFundPresentation(base,{units:10}).currentValueEur,1000,'no-op edit retains value');
 eq(editFundPresentation({...base,fiscalBasisReviewRequired:true},{isin:changed.isin}).fiscalBasisReviewRequired,true,'fiscal marker retained');
+eq(fundPresentationQuality(1234,true,'EXACT_WITH_UNITS'),'REGISTERED_UNITS','registered units and established identity');
+eq(fundPresentationQuality(1234,false,'EXACT_WITH_UNITS'),'UNVERIFIED_IDENTITY','units do not prove alias identity');
+eq(fundPresentationQuality(1234,true,'ESTIMATED_FROM_ENTRY_NAV'),'ESTIMATED_UNITS','identity does not prove holdings');
+eq(fundPresentationQuality(1234,false,'ESTIMATED_FROM_ENTRY_NAV'),'UNVERIFIED_IDENTITY_ESTIMATED_UNITS','both uncertain');
+eq(fundPresentationQuality(null,true,'EXACT_WITH_UNITS'),'UNAVAILABLE','null not quality confirmed');
+eq(fundPresentationQuality(Infinity,true,'EXACT_WITH_UNITS'),'UNAVAILABLE','nonfinite not quality confirmed');
+eq(presentedFundQuoteQuality(base,live),'UNCLASSIFIED','legacy quote cannot prove precision');
+eq(presentedFundQuoteQuality(base,{...live,quality:'REGISTERED_UNITS'}),'REGISTERED_UNITS','same record and units');
+eq(presentedFundQuoteQuality(smaller,{...live,quality:'REGISTERED_UNITS'}),'UNAVAILABLE','stale quality cannot carry across amount edit');
+eq(presentedFundQuoteQuality({...base,units:null},{key:fundValuationKey({...base,units:null}),value:1234,quality:'REGISTERED_UNITS'}),'UNCLASSIFIED','no units means cannot claim registered');
+eq(presentedFundQuoteQuality(base,{...live,quality:'UNAVAILABLE'}),'UNCLASSIFIED','non-null legacy value stays provisional');
+eq(marketSubtotalLabel(1234,0,0),'1234.00 €','complete known');
+eq(marketSubtotalLabel(1234,1,0),'≥ 1234.00 €','known partial lower bound');
+eq(marketSubtotalLabel(1234,0,1),'≈ 1234.00 €','provisional complete');
+eq(marketSubtotalLabel(1234,1,1),'≈ 1234.00 € (parcial)','provisional partial not lower bound');
 console.log('PASS '+count+' synthetic presentation checks, no product policy changes');

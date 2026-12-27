@@ -288,7 +288,7 @@ check('1035 unverified historical financing cannot appear as real portfolio perf
   // Current fund market value and current liquidity must both match the reconstructed endpoint.
   assert.match(portfolioEvolution, /last\.investedEur - currentInvestedEur/);
   assert.match(portfolioEvolution, /Math\.abs\(investedReconciliationGapEur\) <= 1/);
-  assert.match(userPortfolioPanel, /currentInvestedEur=\{missingValuations === 0 \? investedEur : null\}/);
+  assert.match(userPortfolioPanel, /currentInvestedEur=\{missingValuations === 0 && provisionalFundValuations === 0 \? investedEur : null\}/);
   // Cost basis for existing funds must not be confused with cash awaiting investment.
   assert.match(userPortfolioPanel, /fundRecordedCostEur = funds\.reduce/);
   assert.match(userPortfolioPanel, /fundUnrealizedDifferenceEur/);
