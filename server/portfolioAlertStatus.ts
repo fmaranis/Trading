@@ -12,6 +12,25 @@ function count(value: unknown): number | null {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
+type PrivateAttemptIssue = 'PORTFOLIO_SYNC_REQUIRED' | 'PORTFOLIO_STATE_INVALID'
+  | 'MARKET_DATA_UNAVAILABLE' | 'HEALTH_INCOMPLETE' | 'EVALUATION_FAILED' | 'UNKNOWN';
+
+/** Only the existing literal, coarse writer's reasons are classified. Never
+ * carry arbitrary error strings, prefixes, objects or identifiers to the UI. */
+function classifyPrivateAttemptIssue(value: unknown): PrivateAttemptIssue | null {
+  if (!value) return null;
+  switch (value) {
+    case 'PORTFOLIO_PRIVATE_STATE_NOT_FOUND':
+    case 'PORTFOLIO_STATE_NOT_FOUND':
+    case 'PORTFOLIO_STATE_NEEDS_SYNC': return 'PORTFOLIO_SYNC_REQUIRED';
+    case 'PORTFOLIO_STATE_INVALID': return 'PORTFOLIO_STATE_INVALID';
+    case 'PORTFOLIO_MARKET_EVIDENCE_UNAVAILABLE': return 'MARKET_DATA_UNAVAILABLE';
+    case 'PORTFOLIO_HEALTH_COVERAGE_INCOMPLETE': return 'HEALTH_INCOMPLETE';
+    case 'PORTFOLIO_ALERT_EVALUATION_FAILED': return 'EVALUATION_FAILED';
+    default: return 'UNKNOWN';
+  }
+}
+
 /** Only an already authenticated, exact configured account may call this reader. */
 export async function readPortfolioAlertStatus(uid: string): Promise<unknown> {
   if (uid !== resolvePortfolioAlertUid()) throw new Error('PORTFOLIO_ALERT_STATUS_NOT_AVAILABLE');
@@ -56,6 +75,7 @@ export function projectPortfolioAlertStatus(raw: unknown) {
     lastNotificationAt: timestamp(state.lastNotificationAt),
     notificationFailed: failed,
     errorPresent,
+    lastAttemptIssue: classifyPrivateAttemptIssue(state.lastError),
     summaryLocalDate: marketDate(state.summaryLocalDate),
     summaryConfirmedLocalDate: marketDate(state.lastCompletedSummaryLocalDate),
     summaryConfirmedAt: timestamp(state.lastSummaryConfirmedAt),

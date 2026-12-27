@@ -33,11 +33,24 @@ interface PrivateAlertStatus {
   lastNotificationAt: string | null;
   notificationFailed: boolean | null;
   errorPresent: boolean;
+  lastAttemptIssue?: 'PORTFOLIO_SYNC_REQUIRED' | 'PORTFOLIO_STATE_INVALID' | 'MARKET_DATA_UNAVAILABLE' | 'HEALTH_INCOMPLETE' | 'EVALUATION_FAILED' | 'UNKNOWN' | null;
   summaryLocalDate: string | null;
   summaryConfirmedLocalDate: string | null;
   summaryConfirmedAt: string | null;
   summaryPendingPositions: number | null;
   unavailableNoticeLocalDate: string | null;
+}
+
+function privateAttemptMessage(reason: PrivateAlertStatus['lastAttemptIssue']): string {
+  // Defensive display allowlist also handles older or incompatible server responses.
+  switch (reason) {
+    case 'PORTFOLIO_SYNC_REQUIRED': return 'No hay una cartera sincronizada en el formato vigente. Abre Mi cartera con esta cuenta y comprueba su sincronización.';
+    case 'PORTFOLIO_STATE_INVALID': return 'La cartera sincronizada no se pudo validar. Revisa los datos en Mi cartera sin borrar ni sustituir posiciones automáticamente.';
+    case 'MARKET_DATA_UNAVAILABLE': return 'No hubo evidencia de mercado verificable en ese intento; no se evaluó la cartera.';
+    case 'HEALTH_INCOMPLETE': return 'No se pudo completar la evaluación de todas las posiciones de la cartera.';
+    case 'EVALUATION_FAILED': return 'La evaluación privada no pudo completarse.';
+    default: return 'Motivo no acreditado por esta versión o por el registro disponible.';
+  }
 }
 
 export const AlertAutomationStatusPanel: React.FC = () => {
@@ -118,7 +131,7 @@ export const AlertAutomationStatusPanel: React.FC = () => {
       {portfolioStatus.unavailableNoticeLocalDate && <p className="mt-1 text-amber-300">Último aviso de evaluación no disponible: {portfolioStatus.unavailableNoticeLocalDate}.</p>}
       {portfolioStatus.lastNotificationAt && <p className="mt-1 text-slate-400">Último envío: {new Date(portfolioStatus.lastNotificationAt).toLocaleString('es-ES')}</p>}
       {portfolioStatus.notificationFailed && <p className="mt-1 text-amber-300">Quedaron uno o más avisos de la última evaluación sin confirmación de envío.</p>}
-      {portfolioStatus.errorPresent && <p className="mt-1 text-amber-300">Error en el último intento registrado. No implica una evaluación nueva.</p>}
+      {portfolioStatus.errorPresent && <div className="mt-1 text-amber-300"><p>Error en el último intento registrado. No implica una evaluación nueva.</p><p>{privateAttemptMessage(portfolioStatus.lastAttemptIssue)}</p></div>}
     </div>}
   </section>;
 };
