@@ -6,6 +6,7 @@ import { alertAutomationRouter, mountAlertStatusRoutes } from '../server/alertAu
 import { requireActiveAccount, type VerifiedAccount } from '../server/authSecurity';
 import { projectPortfolioAlertStatus, readPortfolioAlertStatus } from '../server/portfolioAlertStatus';
 import { resolvePortfolioAlertUid } from '../server/portfolioManagementAlerts';
+import { telegramPrivatePortfolioConfigured } from '../server/telegramNotifier';
 import type { AlertAutomationState } from '../server/alertAutomation';
 
 const oldTime = '2026-12-24T11:00:00.000Z';
@@ -27,6 +28,7 @@ const rawOwner = {
 const rawOther = { ...rawOwner, lastEvaluatedPositionCount: 42, uid: 'other' };
 let readUids: string[] = [];
 let configuredUid: string | null = 'owner';
+let configChecks = 0, privateChannelConfigured = true;
 let readsFail = false, marketFails = false, runFails = false, runs = 0;
 const router = express.Router();
 mountAlertStatusRoutes(router, {
@@ -52,6 +54,7 @@ mountAlertStatusRoutes(router, {
     return { uid: token, isAdmin: token === 'admin', accessGranted: true } as VerifiedAccount;
   },
   resolvePortfolioAlertUid: () => configuredUid,
+  privateTelegramConfigured: () => { configChecks++; return privateChannelConfigured; },
   readPortfolioAlertStatus: async uid => {
     readUids.push(uid);
     if (readsFail) throw new Error('private-error-detail');
@@ -72,7 +75,7 @@ async function call(path: string, token?: string, method='GET', adminToken?:stri
 }
 let cases=0;
 function pass(){cases++;}
-const envKeys=['NODE_ENV','FIREBASE_AUTH_REQUIRED','ALERT_ADMIN_TOKEN','ALERT_PORTFOLIO_UID','FIREBASE_BOOTSTRAP_ADMIN_UIDS'];
+const envKeys=['NODE_ENV','FIREBASE_AUTH_REQUIRED','ALERT_ADMIN_TOKEN','ALERT_PORTFOLIO_UID','FIREBASE_BOOTSTRAP_ADMIN_UIDS','TELEGRAM_CHAT_ID','TELEGRAM_BOT_TOKEN','ALERT_WEBHOOK_URL'];
 const before=Object.fromEntries(envKeys.map(k=>[k,process.env[k]]));
 try {
   const p=await call('/api/alerts/status');
@@ -85,21 +88,22 @@ try {
     const r=await call('/api/alerts/portfolio-status?uid=owner',token);
     assert.equal(r.status,expected); assert.equal(r.cache,'private, no-store'); assert.doesNotMatch(JSON.stringify(r.body),/former-owner|private-position|evaluatedPositions/); pass();
   }
-  assert.deepEqual(readUids,[]); pass();
+  assert.deepEqual(readUids,[]); assert.equal(configChecks,0); assert.equal(Object.hasOwn(p.body,'directTelegramPrivateConfigured'),false); pass();
   const o=await call('/api/alerts/portfolio-status?uid=other','owner');
   assert.equal(o.status,200); assert.equal(o.cache,'private, no-store'); assert.deepEqual(readUids,['owner']);
-  assert.deepEqual(o.body,{lastCheckedAt:newTime,lastEvaluatedAt:oldTime,lastMarketDate:'2026-12-24',lastEvaluationMarketDate:'2026-12-23',evaluatedPositions:7,detectedEvents:2,confirmedEvents:1,unconfirmedEvents:1,lastNotificationAt:oldTime,notificationFailed:true,errorPresent:true,summaryLocalDate:null,summaryConfirmedLocalDate:null,summaryConfirmedAt:null,summaryPendingPositions:null,unavailableNoticeLocalDate:null});
+  assert.equal(o.body.directTelegramPrivateConfigured,true);
+  assert.deepEqual(o.body,{lastCheckedAt:newTime,lastEvaluatedAt:oldTime,lastMarketDate:'2026-12-24',lastEvaluationMarketDate:'2026-12-23',evaluatedPositions:7,detectedEvents:2,confirmedEvents:1,unconfirmedEvents:1,lastNotificationAt:oldTime,notificationFailed:true,errorPresent:true,summaryLocalDate:null,summaryConfirmedLocalDate:null,summaryConfirmedAt:null,summaryPendingPositions:null,unavailableNoticeLocalDate:null,directTelegramPrivateConfigured:true});
   assert.doesNotMatch(JSON.stringify(o.body),/private-position|PRIVATE_ASSET_IDENTIFIER|private error text|owner|former-owner|lastDeliveredActions|lastDeliveredIdentifiers/); pass();
 
   configuredUid='other';
   const former=await call('/api/alerts/portfolio-status','owner'); assert.equal(former.status,403); assert.deepEqual(readUids,['owner']); pass();
   const other=await call('/api/alerts/portfolio-status','other'); assert.equal(other.body.evaluatedPositions,42); assert.deepEqual(readUids,['owner','other']); pass();
-  configuredUid='empty';
+  configuredUid='empty'; privateChannelConfigured=false;
   const empty=await call('/api/alerts/portfolio-status','empty'); assert.equal(empty.status,200);
-  assert.deepEqual(empty.body,{lastCheckedAt:null,lastEvaluatedAt:null,lastMarketDate:null,lastEvaluationMarketDate:null,evaluatedPositions:null,detectedEvents:null,confirmedEvents:null,unconfirmedEvents:null,lastNotificationAt:null,notificationFailed:null,errorPresent:false,summaryLocalDate:null,summaryConfirmedLocalDate:null,summaryConfirmedAt:null,summaryPendingPositions:null,unavailableNoticeLocalDate:null});
-  assert.deepEqual(readUids,['owner','other','empty']); pass();
+  assert.deepEqual(empty.body,{lastCheckedAt:null,lastEvaluatedAt:null,lastMarketDate:null,lastEvaluationMarketDate:null,evaluatedPositions:null,detectedEvents:null,confirmedEvents:null,unconfirmedEvents:null,lastNotificationAt:null,notificationFailed:null,errorPresent:false,summaryLocalDate:null,summaryConfirmedLocalDate:null,summaryConfirmedAt:null,summaryPendingPositions:null,unavailableNoticeLocalDate:null,directTelegramPrivateConfigured:false});
+  assert.deepEqual(readUids,['owner','other','empty']); assert.equal(configChecks,3); pass();
   configuredUid=null;
-  assert.equal((await call('/api/alerts/portfolio-status','admin')).status,403); assert.equal(readUids.length,3); pass();
+  assert.equal((await call('/api/alerts/portfolio-status','admin')).status,403); assert.equal(readUids.length,3); assert.equal(configChecks,3); pass();
 
   configuredUid='owner'; readsFail=true;
   const badRead=await call('/api/alerts/portfolio-status','owner');
@@ -118,7 +122,7 @@ try {
   process.env.NODE_ENV='production'; delete process.env.FIREBASE_AUTH_REQUIRED;
   assert.equal((await call('/api/alerts/run-now',undefined,'POST','bad')).status,403); assert.equal(runs,0); pass();
   const ok=await call('/api/alerts/run-now',undefined,'POST','test-token'); assert.equal(ok.status,200); assert.equal(runs,1); assert.equal(ok.body.state.lastMarketDate,'2026-12-24');
-  assert.doesNotMatch(JSON.stringify(ok.body),/portfolioManagement|12345|private|raw secret|lastDecision/); pass();
+  assert.doesNotMatch(JSON.stringify(ok.body),/portfolioManagement|12345|private|raw secret|lastDecision/); assert.equal(Object.hasOwn(ok.body.state,'directTelegramPrivateConfigured'),false); assert.equal(configChecks,3); pass();
   runFails=true;
   const fail=await call('/api/alerts/run-now',undefined,'POST','test-token'); assert.equal(fail.status,500);
   assert.deepEqual(fail.body,{ok:false,error:'ALERT_RUN_FAILED'}); pass();
@@ -145,12 +149,21 @@ try {
   assert.equal(resolvePortfolioAlertUid(),null); process.env.FIREBASE_BOOTSTRAP_ADMIN_UIDS=' one '; assert.equal(resolvePortfolioAlertUid(),'one');
   process.env.ALERT_PORTFOLIO_UID=' exact '; assert.equal(resolvePortfolioAlertUid(),'exact'); pass();
   await assert.rejects(() => readPortfolioAlertStatus('other'), /PORTFOLIO_ALERT_STATUS_NOT_AVAILABLE/); pass();
+  process.env.ALERT_WEBHOOK_URL='https://invalid.example/never-called'; delete process.env.TELEGRAM_BOT_TOKEN; delete process.env.TELEGRAM_CHAT_ID;
+  assert.equal(telegramPrivatePortfolioConfigured(),false); pass();
+  process.env.TELEGRAM_BOT_TOKEN='synthetic-inert';
+  for(const [chatId,expected] of [['-100123',false],['@group',false],['0',false],['123',true],[' 123 ',true]] as const) {
+    process.env.TELEGRAM_CHAT_ID=chatId; assert.equal(telegramPrivatePortfolioConfigured(),expected); pass();
+  }
   const ui=readFileSync('src/components/AlertAutomationStatusPanel.tsx','utf8');
   assert.match(ui,/accountFetch<PrivateAlertStatus>\(user, '\/api\/alerts\/portfolio-status', \{ cache: 'no-store' \}\)/);
   assert.match(ui,/generation === request && auth\.currentUser\?\.uid === user\.uid/);
   assert.match(ui,/setPortfolioStatus\(null\)/);
   assert.match(ui,/status\.pendingNotificationEventCount > 0/);
   assert.match(ui,/sin confirmación de envío/);
+  assert.match(ui,/directTelegramPrivateConfigured === false/);
+  assert.match(ui,/directTelegramPrivateConfigured === true/);
+  assert.match(ui,/directTelegramPrivateConfigured === undefined/);
   const persistence=readFileSync('server/alertAutomation.ts','utf8');
   assert.doesNotMatch(persistence,/lastPortfolioManagementSummary: portfolioManagementSummary|parsed\?\.lastPortfolioManagementSummary/);
   const ownerReader=readFileSync('server/portfolioAlertStatus.ts','utf8');

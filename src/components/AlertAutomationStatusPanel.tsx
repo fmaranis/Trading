@@ -21,6 +21,7 @@ interface AlertAutomationStatus {
 }
 
 interface PrivateAlertStatus {
+  directTelegramPrivateConfigured?: boolean;
   lastCheckedAt: string | null;
   lastEvaluatedAt: string | null;
   lastMarketDate: string | null;
@@ -104,6 +105,9 @@ export const AlertAutomationStatusPanel: React.FC = () => {
     {portfolioError && <p className="mt-2 text-xs text-amber-300">No se pudo consultar el estado privado de seguimiento.</p>}
     {portfolioStatus && <div className="mt-3 rounded-lg border border-sky-500/20 bg-slate-950 p-3 text-xs">
       <b className="text-sky-200">Seguimiento de mi cartera</b>
+      {portfolioStatus.directTelegramPrivateConfigured === false && <p className="mt-1 text-amber-300">Canal directo privado de Telegram sin configurar. Las oportunidades pueden llegar por otro canal, pero el resumen de cartera no se puede enviar.</p>}
+      {portfolioStatus.directTelegramPrivateConfigured === true && <p className="mt-1 text-slate-400">Configuración del canal directo privado presente. No acredita conexión ni entrega; comprueba el recibo del resumen.</p>}
+      {portfolioStatus.directTelegramPrivateConfigured === undefined && <p className="mt-1 text-slate-400">Configuración del canal privado no acreditada por esta versión del servidor.</p>}
       <p className="mt-1 text-slate-400">{portfolioStatus.lastCheckedAt ? `Último registro: ${new Date(portfolioStatus.lastCheckedAt).toLocaleString('es-ES')}` : 'Sin registro de seguimiento para esta cuenta.'}</p>
       {portfolioStatus.lastEvaluatedAt && <p className="mt-1 text-slate-400">Última evaluación registrada: {new Date(portfolioStatus.lastEvaluatedAt).toLocaleString('es-ES')} · {portfolioStatus.evaluatedPositions ?? '—'} posiciones · {portfolioStatus.detectedEvents ?? '—'} eventos detectados.</p>}
       {portfolioStatus.lastMarketDate && <p className="mt-1 text-slate-400">Mercado del último intento: {portfolioStatus.lastMarketDate}.</p>}

@@ -9,6 +9,7 @@ import { requireActiveAccount } from './authSecurity';
 import { firebaseAdminConfigured } from './firebaseAdmin';
 import { resolvePortfolioAlertUid } from './portfolioManagementAlerts';
 import { projectPortfolioAlertStatus, readPortfolioAlertStatus } from './portfolioAlertStatus';
+import { telegramPrivatePortfolioConfigured } from './telegramNotifier';
 
 export const alertAutomationRouter = express.Router();
 
@@ -32,6 +33,7 @@ type StatusDependencies = {
   requireActiveAccount: typeof requireActiveAccount;
   resolvePortfolioAlertUid: typeof resolvePortfolioAlertUid;
   readPortfolioAlertStatus: typeof readPortfolioAlertStatus;
+  privateTelegramConfigured: typeof telegramPrivatePortfolioConfigured;
 };
 
 function schedulerTokenRequired(): boolean {
@@ -47,7 +49,7 @@ function schedulerTokenMatches(expected: string, supplied: string): boolean {
 
 export function mountAlertStatusRoutes(router: Router, {
   getAlertAutomationStatus, runDailyOpportunityCheck, requireActiveAccount,
-  resolvePortfolioAlertUid, readPortfolioAlertStatus
+  resolvePortfolioAlertUid, readPortfolioAlertStatus, privateTelegramConfigured
 }: StatusDependencies): void {
   router.get('/status', async (_req: Request, res: Response): Promise<void> => {
     res.set('Cache-Control', 'no-store');
@@ -87,7 +89,7 @@ export function mountAlertStatusRoutes(router: Router, {
     }
     try {
       const raw = await readPortfolioAlertStatus(account.uid);
-      res.json(projectPortfolioAlertStatus(raw));
+      res.json({ ...projectPortfolioAlertStatus(raw), directTelegramPrivateConfigured: privateTelegramConfigured() });
     } catch {
       res.status(503).json({ error: 'PORTFOLIO_ALERT_STATUS_UNAVAILABLE' });
     }
@@ -126,5 +128,5 @@ export function mountAlertStatusRoutes(router: Router, {
 
 mountAlertStatusRoutes(alertAutomationRouter, {
   getAlertAutomationStatus, runDailyOpportunityCheck, requireActiveAccount,
-  resolvePortfolioAlertUid, readPortfolioAlertStatus
+  resolvePortfolioAlertUid, readPortfolioAlertStatus, privateTelegramConfigured: telegramPrivatePortfolioConfigured
 });
