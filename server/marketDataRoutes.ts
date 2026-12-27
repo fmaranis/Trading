@@ -1,5 +1,6 @@
 import express, { Request, Response } from 'express';
 import { calculateDatasetFingerprint } from '../src/investment/data/marketData/fingerprint';
+import { FUND_ALIAS_IDENTITY_CONTRADICTION, knownFundAliasConflict } from '../src/investment/data/marketData/fundMarketData';
 
 /**
  * TECHNICAL NOTICE:
@@ -16,6 +17,7 @@ interface YahooChartResult {
         symbol?: string;
         exchangeName?: string;
         instrumentType?: string;
+        isin?: string;
         firstTradeDate?: number;
         regularMarketTime?: number;
         gmtoffset?: number;
@@ -39,6 +41,7 @@ interface YahooChartResult {
 
 interface YahooSearchQuote {
   symbol?: string;
+  isin?: string;
   shortname?: string;
   longname?: string;
   quoteType?: string;
@@ -58,6 +61,7 @@ interface ResolvedYahooSymbol {
   confidence: 'HIGH' | 'MEDIUM';
   source: 'YAHOO_EXACT_ISIN_SEARCH';
   resolvedAt: string;
+  providerIsin?: string;
 }
 
 const ISIN_PATTERN = /^[A-Z]{2}[A-Z0-9]{10}$/;
@@ -126,10 +130,18 @@ marketDataRouter.get('/resolve-symbol', async (req: Request, res: Response): Pro
     }
 
     const payload = await upstreamRes.json() as YahooSearchResult;
-    const compatible = (payload.quotes ?? [])
+    const ranked = (payload.quotes ?? [])
       .filter(q => Boolean(q.symbol) && Number.isFinite(candidateScore(q)))
       .map(q => ({ q, score: candidateScore(q) }))
       .sort((a, b) => b.score - a.score);
+    const compatible = ranked.filter(({ q }) =>
+      !knownFundAliasConflict(raw, String(q.symbol))
+      && (q.isin == null || q.isin === '' || (typeof q.isin === 'string' && (!q.isin.trim() || q.isin.trim().toUpperCase() === raw))));
+
+    if (ranked.length && !compatible.length) {
+      res.status(409).json({ code: FUND_ALIAS_IDENTITY_CONTRADICTION, error: 'El alias devuelto por Yahoo contradice la identidad del fondo solicitado.' });
+      return;
+    }
 
     if (!compatible.length) {
       res.status(404).json({ error: `Yahoo no devolvió una equivalencia fiable para ${raw}.` });
@@ -159,6 +171,7 @@ marketDataRouter.get('/resolve-symbol', async (req: Request, res: Response): Pro
       exchange: candidate.exchDisp || candidate.exchange,
       confidence: quoteType === 'MUTUALFUND' && symbol.toUpperCase().startsWith('0P') ? 'HIGH' : 'MEDIUM',
       source: 'YAHOO_EXACT_ISIN_SEARCH',
+      providerIsin: typeof candidate.isin === 'string' && candidate.isin.trim().toUpperCase() === raw ? raw : undefined,
       resolvedAt: new Date().toISOString()
     };
     isinResolutionCache.set(raw, resolved);
@@ -256,6 +269,9 @@ marketDataRouter.get('/history', async (req: Request, res: Response): Promise<vo
         adjustmentMethod: isAdjusted ? 'PROVIDER_ADJCLOSE_RATIO' : 'NONE',
         datasetFingerprint,
         currency: result.meta?.currency || undefined,
+        providerSymbol: result.meta?.symbol || undefined,
+        providerIsin: result.meta?.isin || undefined,
+        instrumentType: result.meta?.instrumentType || undefined,
         exchange: result.meta?.exchangeName || undefined,
         fetchedAt: new Date().toISOString(), cached: false
       }

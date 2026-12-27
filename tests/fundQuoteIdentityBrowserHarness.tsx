@@ -23,6 +23,7 @@ async function run(){
  await display(base);check(pending.length===1,'first request');
  await display({...base,isin:B});check(pending.length===2,'second request same mount');
  await reply(pending[1],200);check(body().includes('200.0000 €')&&last()===2000,'B quote rendered');
+  check(body().includes('alias de búsqueda sin ISIN acreditado')&&body().includes('valoración provisional')&&!body().includes('fondo verificado'),'unproven alias is visible as provisional, not verified');
  await reply(pending[0],100);check(body().includes('200.0000 €')&&last()===2000&&!body().includes('100.0000 €'),'late A cannot overwrite B');
  await display({...base,isin:base.isin});check(!body().includes('200.0000 €')&&last()===null,'changing ISIN clears previous valuation before response');
  await display({...base,isin:B});await reply(pending[3],210);await act(async()=>pending[2].reject(Error('STALE A ERROR')));
@@ -36,8 +37,14 @@ async function run(){
  check(last()===null&&!body().includes('77.0000 €')&&body().includes('77.0000 · divisa no confirmada (sin valorar en EUR)'),'legacy EUR fallback cannot value holding');
  await refresh();await act(async()=>pending[8].resolve({provider:'yahoo_finance_fund_alias',isin:B,symbol:'SYNTH',currency:'EUR',currencyEvidence:'UNVERIFIED',points:[{date:'2026-01-03',nav:88}],latestDate:'2026-12-24',latestNav:88,fetchedAt:'synthetic',cached:false}));
  check(last()===null&&!body().includes('88.0000 €')&&body().includes('88.0000 · divisa no confirmada (sin valorar en EUR)'),'Yahoo fallback cannot value holding');
- await refresh();await act(async()=>root.unmount());const count=received.length;
- await reply(pending[9],1000);check(received.length===count,'unmounted response cannot emit');
+  await display(base);
+  await act(async()=>pending[9].resolve({provider:'yahoo_finance_fund_alias',isin:base.isin,symbol:'0P00000WLG.F',currency:'EUR',currencyEvidence:'PROVIDER_METADATA',aliasIdentityEvidence:'CURATED',points:[{date:'2026-01-03',nav:111}],latestDate:'2026-12-24',latestNav:111,fetchedAt:'synthetic',cached:false}));
+  check(last()===1110&&body().includes('identidad del alias acreditada')&&body().includes('valoración REAL disponible'),'curated alias is not downgraded');
+  await display({...base,isin:B});
+  await act(async()=>pending[10].resolve({provider:'yahoo_finance_fund_alias',isin:B,symbol:'0P00000WLG.F',currency:'EUR',currencyEvidence:'PROVIDER_METADATA',aliasIdentityEvidence:'CURATED',points:[{date:'2026-01-03',nav:555}],latestDate:'2026-12-24',latestNav:555,fetchedAt:'synthetic',cached:false}));
+  check(last()===null&&!body().includes('555.0000')&&body().includes('contradice el ISIN'),'contradictory alias cannot emit or display a wrong NAV even through mocked service');
+  await refresh();await act(async()=>root.unmount());const count=received.length;
+  await reply(pending[11],1000);check(received.length===count,'unmounted response cannot emit');
  const message='BROWSER_PASS '+checks+' assertions';document.getElementById('out')!.textContent=message;await fetch('/result',{method:'POST',body:message});
 }
 run().catch(async e=>{const message='BROWSER_FAIL '+String(e?.stack||e);document.getElementById('out')!.textContent=message;await fetch('/result',{method:'POST',body:message});});

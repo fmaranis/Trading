@@ -1,6 +1,6 @@
 import type { PriceBar } from '../backtesting/types';
 import { HistoricalMarketDataService } from '../data/marketData/historicalMarketDataService';
-import { FundMarketDataService, fundQuoteHasVerifiedEur } from '../data/marketData/fundMarketData';
+import { FundAliasIdentityError, FundMarketDataService, fundQuoteHasVerifiedEur } from '../data/marketData/fundMarketData';
 import type { AssetUniverseCategory } from './assetUniverse';
 import type { AssetScanCandidate, AssetUniverseScanResult } from './assetUniverseScanner';
 import { assessAgainstCashBenchmark } from './cashBenchmark';
@@ -652,6 +652,17 @@ export class PortfolioPositionHealthService {
         positions.push(monitored);
         if (monitored.fundQuoteCurrencyStatus === 'UNVERIFIED') warnings.push(`FUND_CURRENCY_UNVERIFIED:${fund.isin.toUpperCase()}`);
       } catch (error: any) {
+        if (error instanceof FundAliasIdentityError) {
+          positions.push({
+            key: fund.id, label: fund.name, tickerOrIsin: fund.isin,
+            action: 'DATA_MISSING', reason: error.message,
+            source: 'ARBITRARY_REAL_SERIES', currency: null, fundQuoteIdentityStatus: 'UNVERIFIED',
+            currentUnitPrice: null, currentValueEur: null, consensusScore: null, favorableVotes: null,
+            unfavorableVotes: null, structuralDowntrend: null, excessVsCashPctPoints: null, suggestedReductionPct: null
+          });
+          warnings.push(`FUND_ALIAS_IDENTITY_UNVERIFIED:${fund.isin.toUpperCase()}`);
+          continue;
+        }
         positions.push({ key: fund.id, label: fund.name, tickerOrIsin: fund.isin, action: 'DATA_MISSING', reason: error?.message || String(error), source: 'ARBITRARY_REAL_SERIES', currency: null, currentUnitPrice: null, currentValueEur: fund.currentValueEur ?? null, consensusScore: null, favorableVotes: null, unfavorableVotes: null, structuralDowntrend: null, excessVsCashPctPoints: null, suggestedReductionPct: null });
       }
     }

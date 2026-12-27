@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { RefreshCw, Trash2 } from 'lucide-react';
 import { FundFiscalEvidencePreview } from './FundFiscalEvidencePreview';
 import { fundValuationKey, normalizeFundIsin, validFundIsin } from './fundPositionPresentation';
-import { FundMarketDataService, fundQuoteHasVerifiedEur, type FundMarketDataResult } from '../investment/data/marketData/fundMarketData';
+import { FundAliasIdentityError, FundMarketDataService, fundAliasIdentityEstablished, fundQuoteHasVerifiedEur, knownFundAliasConflict, type FundMarketDataResult } from '../investment/data/marketData/fundMarketData';
 import { assessFundTaxReview, type FundPosition, valueFundFromNav } from '../investment/decision';
 
 interface Props {
@@ -39,6 +39,7 @@ export const FundMarketDataCard: React.FC<Props> = ({ fund, onChange, onRemove, 
       const result = await FundMarketDataService.history(isin, oneYearAgo());
       if (token !== request.current) return;
       if (normalizeFundIsin(result.isin ?? '') !== isin) throw new Error('ISIN de la cotización no coincide');
+      if (result.provider === 'yahoo_finance_fund_alias' && knownFundAliasConflict(isin, result.symbol)) throw new FundAliasIdentityError();
       setQuote({ isin, market: result, loading: false, error: fundQuoteHasVerifiedEur(result) ? null : 'Divisa del VL distinta de EUR o no confirmada por el proveedor' });
     } catch (e: any) {
       if (token !== request.current) return;
@@ -57,7 +58,10 @@ export const FundMarketDataCard: React.FC<Props> = ({ fund, onChange, onRemove, 
   const rawCurrency = market?.provider === 'yahoo_finance_fund_alias' && market.currencyEvidence === 'PROVIDER_METADATA' && /^[A-Z]{3}$/.test(market.currency) ? market.currency : 'divisa no confirmada';
   useEffect(() => { onMarketValue(valuation.currentValueEur, valuationKey); }, [valuation.currentValueEur, valuationKey, onMarketValue]);
   const tax = assessFundTaxReview({ ...fund, currentValueEur: valuation.currentValueEur ?? fund.currentValueEur ?? null });
-  const providerLabel = market?.provider === 'yahoo_finance_fund_alias' ? 'Yahoo Finance · fondo verificado' : market?.provider === 'eodhd' ? 'EODHD' : 'proveedor pendiente';
+  const aliasUnverified = market?.provider === 'yahoo_finance_fund_alias' && !fundAliasIdentityEstablished(market);
+  const providerLabel = market?.provider === 'yahoo_finance_fund_alias'
+    ? (aliasUnverified ? 'Yahoo Finance · alias de búsqueda sin ISIN acreditado' : 'Yahoo Finance · identidad del alias acreditada')
+    : market?.provider === 'eodhd' ? 'EODHD' : 'proveedor pendiente';
 
   return <div className="rounded-xl border border-slate-800 bg-slate-950/55 p-3">
     <div className="grid gap-2 lg:grid-cols-[1.4fr_0.75fr_0.75fr_0.75fr_36px]">
@@ -77,13 +81,13 @@ export const FundMarketDataCard: React.FC<Props> = ({ fund, onChange, onRemove, 
     <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5 text-xs">
       <div className="rounded-lg bg-slate-950 p-2"><div className="text-[9px] text-slate-500">Último VL disponible</div><b>{valuation.latestNav == null ? rawNav == null ? 'N/D' : `${rawNav.toFixed(4)} · ${rawCurrency} (sin valorar en EUR)` : `${valuation.latestNav.toFixed(4)} €`}</b><div className="text-[9px] text-slate-600">{market?.latestDate ?? '—'}</div></div>
       <div className="rounded-lg bg-slate-950 p-2"><div className="text-[9px] text-slate-500">VL entrada usado</div><b>{valuation.entryNav == null ? 'N/D' : `${valuation.entryNav.toFixed(4)} €`}</b></div>
-      <div className="rounded-lg bg-slate-950 p-2"><div className="text-[9px] text-slate-500">Valor posición</div><b>{valuation.currentValueEur == null ? 'N/D' : `${valuation.currentValueEur.toFixed(2)} €`}</b><div className="text-[9px] text-slate-600">{valuation.precision === 'EXACT_WITH_UNITS' ? 'exacto con participaciones' : valuation.precision === 'ESTIMATED_FROM_ENTRY_NAV' ? 'estimado desde VL de entrada' : 'sin valoración'}</div></div>
+      <div className="rounded-lg bg-slate-950 p-2"><div className="text-[9px] text-slate-500">Valor posición</div><b>{valuation.currentValueEur == null ? 'N/D' : `${valuation.currentValueEur.toFixed(2)} €`}</b><div className="text-[9px] text-slate-600">{valuation.currentValueEur != null && aliasUnverified ? 'provisional · identidad pendiente' : valuation.precision === 'EXACT_WITH_UNITS' ? 'exacto con participaciones' : valuation.precision === 'ESTIMATED_FROM_ENTRY_NAV' ? 'estimado desde VL de entrada' : 'sin valoración'}</div></div>
       <div className="rounded-lg bg-slate-950 p-2"><div className="text-[9px] text-slate-500">{fund.fiscalBasisReviewRequired ? 'Variación desde registro (no fiscal)' : 'Resultado desde entrada'}</div><b className={(valuation.gainEur ?? 0) >= 0 ? 'text-emerald-300' : 'text-amber-300'}>{valuation.gainEur == null ? 'N/D' : `${valuation.gainEur >= 0 ? '+' : ''}${valuation.gainEur.toFixed(2)} €`}</b><div className="text-[9px] text-slate-600">{valuation.gainPct == null ? '—' : `${valuation.gainPct >= 0 ? '+' : ''}${valuation.gainPct.toFixed(2)}%`}</div></div>
       <div className="rounded-lg bg-slate-950 p-2"><div className="text-[9px] text-slate-500">Fiscalidad salida</div><b className="text-cyan-300">{fund.transferable ? 'TRASPASO primero' : 'Revisar'}</b><div className="text-[9px] text-slate-600">{tax.transferDefersTax ? 'diferimiento si el traspaso es elegible' : 'sin diferimiento confirmado'}</div></div>
     </div>
 
     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950 p-2 text-[10px] text-slate-500">
-      <div>{loading ? 'Actualizando VL REAL…' : error ? `Mercado: ${error}` : market && valuation.currentValueEur != null ? `${providerLabel} · ${market.symbol} · valoración REAL disponible para la cartera` : 'Sin valoración REAL confirmada'}</div>
+      <div>{loading ? 'Actualizando VL REAL…' : error ? `Mercado: ${error}` : market && valuation.currentValueEur != null ? `${providerLabel} · ${market.symbol} · ${aliasUnverified ? 'valoración provisional' : 'valoración REAL disponible para la cartera'}` : 'Sin valoración REAL confirmada'}</div>
       <button onClick={()=>void load()} disabled={loading} className="flex items-center gap-1 rounded border border-slate-700 px-2 py-1 hover:text-slate-300"><RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`}/>Actualizar</button>
     </div>
     {fund.fiscalBasisReviewRequired && <div className="mt-2 text-[10px] text-amber-200">Base fiscal pendiente de reconciliar con justificante del broker. El importe y la fecha registrados no sustituyen los lotes fiscales. {fund.units == null ? 'Introduce las participaciones reales; no se infieren del coste y fecha tras un traspaso.' : 'Las participaciones permiten valorar el fondo, no calcular por sí solas su base fiscal.'}</div>}

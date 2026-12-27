@@ -12,7 +12,8 @@ export function portfolioForLiveValuation(portfolio: UserPortfolioState, health:
     if (snapshot?.key !== fund.id || snapshot.tickerOrIsin.trim().toUpperCase() !== fund.isin.trim().toUpperCase()
       || snapshot.action !== 'DATA_MISSING') return fund;
     const rejectedCurrency = snapshot.source === 'ARBITRARY_REAL_SERIES' && snapshot.fundQuoteCurrencyStatus === 'UNVERIFIED';
-    const rejectedIdentity = snapshot.source === 'UNIVERSE_SCAN' && snapshot.fundQuoteIdentityStatus === 'UNVERIFIED';
+    const rejectedIdentity = (snapshot.source === 'UNIVERSE_SCAN' || snapshot.source === 'ARBITRARY_REAL_SERIES')
+      && snapshot.fundQuoteIdentityStatus === 'UNVERIFIED';
     if (!rejectedCurrency && !rejectedIdentity) return fund;
     changed = true;
     return { ...fund, currentValueEur: undefined };
