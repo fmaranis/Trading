@@ -9,6 +9,7 @@ import { PortfolioCandidateGate } from '../src/investment/decision/portfolioCand
 import { migrateUserPortfolioState, type UserPortfolioState } from '../src/investment/decision/userPortfolio';
 import type { PortfolioExecutionHistoryEntry } from '../src/investment/decision/portfolioExecutionHistory';
 import type { TrackedTaxLot } from '../src/investment/decision/spanishTaxModel';
+import { portfolioAlertEvidenceDate } from './portfolioAlertEvidenceDate';
 import { firebaseAdminConfigured, firebaseAdminServices } from './firebaseAdmin';
 import { notifyTelegramPortfolioManagement, notifyTelegramPortfolioDaily, telegramPrivatePortfolioConfigured, portfolioDailyRowKey, managementEventKey, alertAssetIdentity, type PortfolioDailyRow, type ManagementEvent, type TelegramDeliveryReceipt } from './telegramNotifier';
 
@@ -150,7 +151,7 @@ function isManagementAction(action: string): action is ManagementAction {
 }
 
 type ManagementPosition = Pick<PortfolioPositionHealthResult['positions'][number],
-  'key' | 'label' | 'tickerOrIsin' | 'action' | 'reason' | 'suggestedReductionPct'>;
+  'key' | 'label' | 'tickerOrIsin' | 'action' | 'reason' | 'suggestedReductionPct'> & { historicalLabelDate?: string | null };
 
 export function planManagementEvents(positions: ManagementPosition[], previous: Record<string, ManagementAction>) {
   const events = new Map<string, ManagementEvent>();
@@ -162,7 +163,7 @@ export function planManagementEvents(positions: ManagementPosition[], previous: 
     if (before && before.action !== position.action) throw new Error('PORTFOLIO_ALERT_POSITION_ACTION_CONFLICT');
     if (!before) events.set(key, {
       key, label: position.label, tickerOrIsin: position.tickerOrIsin, action: position.action,
-      reason: position.reason, suggestedReductionPct: position.suggestedReductionPct
+      reason: position.reason, suggestedReductionPct: position.suggestedReductionPct, historicalLabelDate: position.historicalLabelDate ?? null
     });
   }
   const currentActions = Object.fromEntries([...events].map(([key, event]) => [key, event.action]));
@@ -239,7 +240,7 @@ export function portfolioDailyRows(positions: ManagementPosition[]): PortfolioDa
     if (!key || !(isManagementAction(position.action) || position.action === 'HOLD' || position.action === 'DATA_MISSING')) throw new Error('PORTFOLIO_DAILY_IDENTITY_OR_ACTION_INVALID');
     const before = rows.get(key);
     if(before) throw new Error('PORTFOLIO_DAILY_ACTION_CONFLICT');
-    if(!before) rows.set(key, {key,label:position.label,tickerOrIsin:position.tickerOrIsin,action:position.action,reason:position.reason,suggestedReductionPct:position.suggestedReductionPct});
+    if(!before) rows.set(key, {key,label:position.label,tickerOrIsin:position.tickerOrIsin,action:position.action,reason:position.reason,suggestedReductionPct:position.suggestedReductionPct,historicalLabelDate:position.historicalLabelDate??null});
   }
   return rows.size ? [...rows.values()] : [{key:'EMPTY',label:'',tickerOrIsin:'',action:'EMPTY',reason:'',suggestedReductionPct:null}];
 }
@@ -337,9 +338,10 @@ export async function runPortfolioManagementAlerts(input: {
     const previousActions = Object.fromEntries(Object.entries(previous.lastDeliveredActions)
       .filter(([key]) => expectedIdentities.has(key) && Object.hasOwn(previous.lastDeliveredIdentifiers,key)
         && previous.lastDeliveredIdentifiers[key] === expectedIdentities.get(key)));
-    const { currentActions, actionEvents, unavailableKeys } = planManagementEvents(health.positions, previousActions);
+    const datedPositions = health.positions.map(p => ({ ...p, historicalLabelDate: portfolioAlertEvidenceDate(input.scan!, p, input.marketDate!) }));
+    const { currentActions, actionEvents, unavailableKeys } = planManagementEvents(datedPositions, previousActions);
     const pendingEventCount = actionEvents.length;
-    const dailyRows = portfolioDailyRows(health.positions);
+    const dailyRows = portfolioDailyRows(datedPositions);
     let summaryDelivered = new Set(previous.summaryLocalDate === day ? previous.summaryDeliveredKeys : []);
     let summaryCompleteDate = previous.lastCompletedSummaryLocalDate;
     let summaryConfirmedAt = previous.lastSummaryConfirmedAt;

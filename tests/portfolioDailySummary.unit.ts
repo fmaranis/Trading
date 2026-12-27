@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import {portfolioAlertEvidenceDate} from '../server/portfolioAlertEvidenceDate';
 import { runPortfolioManagementAlerts, portfolioDailyRows } from '../server/portfolioManagementAlerts';
-import { formatTelegramPortfolioDailyMessages, notifyTelegramPortfolioDaily, notifyTelegramPortfolioManagement, portfolioDailyRowKey, managementEventKey, TELEGRAM_TEXT_LIMIT, type PortfolioDailyRow, type ManagementEvent, type TelegramDeliveryReceipt } from '../server/telegramNotifier';
+import { formatTelegramManagementMessages, formatTelegramPortfolioDailyMessages, notifyTelegramPortfolioDaily, notifyTelegramPortfolioManagement, portfolioDailyRowKey, managementEventKey, TELEGRAM_TEXT_LIMIT, type PortfolioDailyRow, type ManagementEvent, type TelegramDeliveryReceipt } from '../server/telegramNotifier';
 import type { PortfolioPositionHealthResult } from '../src/investment/decision/portfolioPositionHealth';
 import type { AssetUniverseScanResult } from '../src/investment/decision/assetUniverseScanner';
 
@@ -130,6 +131,44 @@ await run();check(deliveries.length===8,'empty snapshot not duplicated');
 reset();syncFunds([oldFund],['HOLD']);await run();syncFunds([newFund],['HOLD']);await run();
 check(deliveries.length===2&&deliveries[1].rows[0].tickerOrIsin===newFund.isin,'edited ISIN HOLD requires own supplement');
 check(formatTelegramPortfolioDailyMessages({...dailyInput,supplementary:true})[0].text.includes('AMPLIACIÓN DEL RESUMEN'),'supplement header identifies partial snapshot');
+
+// A scanner's global reference date is not the date of each position.
+reset();positions=[{...position('A','HOLD'),source:'UNIVERSE_SCAN',currentUnitPrice:100},{...position('B','WATCH'),source:'ARBITRARY_REAL_SERIES',currentUnitPrice:80}];
+const dateScan={candidates:[{asset:{assetId:'asset-A',ticker:'A',instrumentType:'ETF'},status:'ACCEPTED',bars:1,asOfDate:'2026-12-23',lastClose:100}],acceptedDataset:{assets:[{assetId:'asset-A',ticker:'A',provenance:{sourceType:'REAL'},bars:[{timestamp:'2026-12-23T00:00:00.000Z',close:100}]}]}} as unknown as AssetUniverseScanResult;
+await runPortfolioManagementAlerts({scan:dateScan,marketDate:'2026-12-24',defaultCashBenchmarkAnnualPct:2.5},deps);
+const dated=deliveries[0].rows as PortfolioDailyRow[];
+const datedText=formatTelegramPortfolioDailyMessages({...dailyInput,rows:dated,totalPositions:2}).map(b=>b.text).join('\n');
+check(datedText.includes('Histórico hasta: 2026-12-23')&&datedText.includes('Fecha de histórico: no acreditada'),'daily digest exposes per-position evidence label, not a global date assumption');
+check(dated[0].historicalLabelDate==='2026-12-23'&&dated[1].historicalLabelDate===null,'only exact scanner position label carried');
+positions[0]={...positions[0],action:'EXIT'};await runPortfolioManagementAlerts({scan:dateScan,marketDate:'2026-12-24',defaultCashBenchmarkAnnualPct:2.5},deps);
+const datedChanges=deliveries[1].rows as ManagementEvent[];
+check(deliveries[1].kind==='changes'&&formatTelegramManagementMessages({marketDate:'2026-12-24',actionEvents:datedChanges})[0].text.includes('Histórico hasta: 2026-12-23'),'same label carried by actual management event');
+const keysBefore=managementEventKey(datedChanges[0]),keysAfter=managementEventKey({...datedChanges[0],historicalLabelDate:'2026-12-24'});
+check(keysBefore===keysAfter,'date does not change management episode identity');
+check(portfolioDailyRowKey(dated[0])===portfolioDailyRowKey({...dated[0],historicalLabelDate:'2026-12-24'}),'date does not force duplicate daily notification');
+const correct=positions[0];
+function rejectDate(label:string,mutate:(s:any,p:any)=>void,date='2026-12-24'){
+ const s=structuredClone(dateScan),p=structuredClone(correct);mutate(s,p);check(portfolioAlertEvidenceDate(s,p,date)===null,label);
+}
+rejectDate('missing date',s=>{s.candidates[0].asOfDate=null});
+rejectDate('impossible date',s=>{s.candidates[0].asOfDate='2026-02-31';s.acceptedDataset.assets[0].bars[0].timestamp='2026-02-31T00:00:00.000Z'});
+rejectDate('data date after market reference',()=>{},'2026-12-22');
+rejectDate('different candidate close',s=>{s.candidates[0].lastClose=99});
+rejectDate('different health price',(_s,p)=>{p.currentUnitPrice=99});
+rejectDate('candidate duplicate',s=>{s.candidates.push(structuredClone(s.candidates[0]))});
+rejectDate('series duplicate',s=>{s.acceptedDataset.assets.push(structuredClone(s.acceptedDataset.assets[0]))});
+rejectDate('wrong ticker',s=>{s.acceptedDataset.assets[0].ticker='Z'});
+rejectDate('wrong provenance',s=>{s.acceptedDataset.assets[0].provenance.sourceType='SYNTHETIC'});
+rejectDate('wrong count',s=>{s.candidates[0].bars=2});
+rejectDate('out of order series',s=>{s.candidates[0].bars=2;s.acceptedDataset.assets[0].bars.unshift({timestamp:'2026-12-24T00:00:00.000Z',close:99})});
+rejectDate('malformed other candidate cannot block alert',s=>{s.candidates.unshift(null)});
+rejectDate('ambiguous unqualified timestamp',s=>{s.acceptedDataset.assets[0].bars[0].timestamp='2026-12-23 00:00:00'});
+rejectDate('not accepted',s=>{s.candidates[0].status='REJECTED'});
+rejectDate('missing position',(_s,p)=>{p.action='DATA_MISSING'});
+rejectDate('direct fallback no label available',(_s,p)=>{p.source='ARBITRARY_REAL_SERIES'});
+rejectDate('fund alias not exact ISIN',s=>{s.candidates[0].asset.instrumentType='MUTUAL_FUND';s.candidates[0].asset.isin='IE00B03HD191'});
+const injected=formatTelegramPortfolioDailyMessages({...dailyInput,rows:[{...dated[0],historicalLabelDate:'PRIVATE_TOKEN'}],totalPositions:1})[0].text;
+check(injected.includes('Fecha de histórico: no acreditada')&&!injected.includes('PRIVATE_TOKEN'),'formatter refuses arbitrary dates');
 
 const env={token:process.env.TELEGRAM_BOT_TOKEN,chat:process.env.TELEGRAM_CHAT_ID,fetch:globalThis.fetch};
 let sends=0;

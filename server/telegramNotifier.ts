@@ -1,3 +1,4 @@
+import {validHistoricalLabelDate} from './portfolioAlertEvidenceDate';
 import type { CurrentOpportunityAlert } from '../src/investment/decision';
 
 export function telegramNotificationConfigured(): boolean {
@@ -61,7 +62,7 @@ export function opportunityEventKey(event: CurrentOpportunityAlert): string {
 }
 export type ManagementEvent = {
   key: string; label: string; tickerOrIsin: string; action: 'ADD' | 'WATCH' | 'REDUCE' | 'EXIT';
-  reason: string; suggestedReductionPct: number | null;
+  reason: string; suggestedReductionPct: number | null; historicalLabelDate?: string | null;
 };
 export const alertAssetIdentity = (tickerOrIsin: string): string => tickerOrIsin.trim().toUpperCase();
 export function managementEventKey(event: ManagementEvent): string {
@@ -116,6 +117,7 @@ export function formatTelegramOpportunityMessages(input: {
   ]);
 }
 
+const historyLabel=(date:unknown)=>validHistoricalLabelDate(date)?'Histórico hasta: '+date:'Fecha de histórico: no acreditada';
 const MANAGEMENT_LABEL: Record<ManagementEvent['action'], string> = {
   ADD: 'SEÑAL DE REFUERZO', WATCH: 'VIGILAR', REDUCE: 'SEÑAL DE REDUCCIÓN', EXIT: 'SEÑAL DE SALIDA'
 };
@@ -125,17 +127,17 @@ export function formatTelegramManagementMessages(input: {
   return makeBatches(input.actionEvents, managementEventKey, event => {
     const pct = event.action === 'REDUCE' && Number.isFinite(event.suggestedReductionPct) && event.suggestedReductionPct != null
       ? ` (referencia de salud: ${event.suggestedReductionPct.toFixed(0)}%)` : '';
-    return `• ${MANAGEMENT_LABEL[event.action]}${pct} · ${bounded(event.label, 240)} (${bounded(event.tickerOrIsin, 100)})\n  ${bounded(event.reason, 500)}`;
+    return `• ${MANAGEMENT_LABEL[event.action]}${pct} · ${bounded(event.label, 240)} (${bounded(event.tickerOrIsin, 100)})\n  ${historyLabel(event.historicalLabelDate)}\n  ${bounded(event.reason, 500)}`;
   }, (rows, batch, total) => [
     'CUSTODIA · SALUD DE CARTERA (NO ORDEN)',
-    `Mercado: ${bounded(input.marketDate, 60)}`, `Cambios nuevos: ${rows.length} · Lote ${batch}/${total}`
+    `Referencia de mercado: ${bounded(input.marketDate, 60)}`, `Cambios nuevos: ${rows.length} · Lote ${batch}/${total}`, 'Las fechas son etiquetas de histórico, no publicación ni ejecución.'
   ]);
 }
 
 export type PortfolioDailyRow = {
   key: string; label: string; tickerOrIsin: string;
   action: ManagementEvent['action'] | 'HOLD' | 'DATA_MISSING' | 'EMPTY' | 'UNAVAILABLE';
-  reason: string; suggestedReductionPct: number | null;
+  reason: string; suggestedReductionPct: number | null; historicalLabelDate?: string | null;
 };
 export function portfolioDailyRowKey(row: PortfolioDailyRow): string {
   return JSON.stringify([row.key, alertAssetIdentity(row.tickerOrIsin), row.action]);
@@ -151,12 +153,12 @@ export function formatTelegramPortfolioDailyMessages(input: {
       ? ` (referencia de salud: ${row.suggestedReductionPct.toFixed(0)}%)` : '';
     // DATA_MISSING may contain raw provider exception text. Do not send it.
     const reason = row.action === 'DATA_MISSING' ? 'No hay evidencia suficiente para emitir una señal sobre esta posición.' : bounded(row.reason, 500);
-    return `• ${DAILY_LABEL[row.action]}${pct} · ${bounded(row.label, 240)} (${bounded(row.tickerOrIsin, 100)})\n  ${reason}`;
+    return `• ${DAILY_LABEL[row.action]}${pct} · ${bounded(row.label, 240)} (${bounded(row.tickerOrIsin, 100)})\n  ${historyLabel(row.historicalLabelDate)}\n  ${reason}`;
   }, (_rows, batch, total) => [
     input.supplementary ? 'CUSTODIA · AMPLIACIÓN DEL RESUMEN DE MI CARTERA (NO ORDEN)' : 'CUSTODIA · RESUMEN DIARIO DE MI CARTERA (NO ORDEN)',
     `Revisión: ${bounded(input.localDate, 60)} · Referencia de mercado: ${bounded(input.marketDate, 60)}`,
     input.rows.some(row => row.action === 'UNAVAILABLE') ? 'Evaluación no disponible' : `Posiciones registradas: ${input.totalPositions} · Lote ${batch}/${total}`,
-    'Salud por posición, no plan de ejecución. Los datos pueden tener fechas distintas; consulta Inicio para decisiones e importes.'
+    'Salud por posición, no plan de ejecución. Las fechas son etiquetas de histórico, no publicación ni ejecución; consulta Inicio para decisiones e importes.'
   ]);
 }
 
