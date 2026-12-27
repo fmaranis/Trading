@@ -3,21 +3,23 @@ import type {PortfolioPositionHealthSnapshot} from '../src/investment/decision/p
 
 /** A label of the selected history, not a publication time or an issuer NAV
  * certification. Do not repair scanner provenance or change a health action. */
-export function validHistoricalLabelDate(value:unknown):value is string {
-  return typeof value==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-    Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value;
-}
+import {validHistoricalLabelDate,historyBarLabel as barLabel} from '../src/investment/decision/positionHistoryEvidence';
+export {validHistoricalLabelDate} from '../src/investment/decision/positionHistoryEvidence';
 const identity=(s:unknown)=>typeof s==='string'?s.trim().toUpperCase():'';
-function barLabel(timestamp:unknown):string|null {
-  if(typeof timestamp!=='string'||!/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z)?$/.test(timestamp)||!Number.isFinite(Date.parse(timestamp)))return null;
-  const date=timestamp.slice(0,10);
-  return validHistoricalLabelDate(date)&&new Date(timestamp).toISOString().slice(0,10)===date?date:null;
-}
 export function portfolioAlertEvidenceDate(scan:AssetUniverseScanResult,position:PortfolioPositionHealthSnapshot,referenceDate:string):string|null {
   try {
-  if(position.source!=='UNIVERSE_SCAN'||position.action==='DATA_MISSING'||!validHistoricalLabelDate(referenceDate)||
+  if(position.action==='DATA_MISSING'||!validHistoricalLabelDate(referenceDate)||
     typeof position.currentUnitPrice!=='number'||!Number.isFinite(position.currentUnitPrice)||position.currentUnitPrice<=0)return null;
   const key=identity(position.tickerOrIsin);
+  if(position.source==='ARBITRARY_REAL_SERIES'){
+    const evidence=position.directHistoricalEvidence;
+    return key && evidence && identity(evidence.identifier)===key && evidence.lastClose===position.currentUnitPrice
+      && validHistoricalLabelDate(evidence.historicalLabelDate) && evidence.historicalLabelDate<=referenceDate
+      && ((evidence.source==='REAL_LISTED_SERIES' && !/^[A-Z]{2}[A-Z0-9]{10}$/.test(key))
+        || (evidence.source==='VERIFIED_FUND_ALIAS' && /^[A-Z]{2}[A-Z0-9]{10}$/.test(key) && position.fundQuoteCurrencyStatus==='VERIFIED_EUR'))
+      ? evidence.historicalLabelDate : null;
+  }
+  if(position.source!=='UNIVERSE_SCAN')return null;
   if(!key||!Array.isArray(scan?.candidates)||!Array.isArray(scan?.acceptedDataset?.assets))return null;
   const candidates=scan.candidates.filter(c=>c.status==='ACCEPTED'&&(identity(c.asset?.isin)===key||identity(c.asset?.ticker)===key));
   if(candidates.length!==1)return null;

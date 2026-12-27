@@ -1,4 +1,5 @@
 import type { PriceBar } from '../backtesting/types';
+import { fundDirectHistoryEvidence, listedDirectHistoryEvidence, type DirectPositionHistoryEvidence } from './positionHistoryEvidence';
 import { HistoricalMarketDataService } from '../data/marketData/historicalMarketDataService';
 import { FundAliasIdentityError, FundMarketDataService, fundQuoteHasVerifiedEur } from '../data/marketData/fundMarketData';
 import type { AssetUniverseCategory } from './assetUniverse';
@@ -39,6 +40,8 @@ export interface PortfolioPositionHealthSnapshot {
   fundQuoteCurrencyStatus?: 'VERIFIED_EUR' | 'UNVERIFIED';
   /** A record ID alone must never identify the instrument in an accepted scan. */
   fundQuoteIdentityStatus?: 'UNVERIFIED';
+  /** Optional exact historical label for direct fallback; never a decision input. */
+  directHistoricalEvidence?: DirectPositionHistoryEvidence;
   currentUnitPrice: number | null;
   currentValueEur: number | null;
   consensusScore: number | null;
@@ -484,7 +487,7 @@ function assessmentSnapshot(input: {
   };
 }
 
-async function arbitraryBars(symbol: string): Promise<{ bars: PriceBar[]; currency: string | null; currentPrice: number | null; fundQuoteCurrencyStatus?: 'VERIFIED_EUR' | 'UNVERIFIED' }> {
+async function arbitraryBars(symbol: string): Promise<{ bars: PriceBar[]; currency: string | null; currentPrice: number | null; directHistoricalEvidence?: DirectPositionHistoryEvidence; fundQuoteCurrencyStatus?: 'VERIFIED_EUR' | 'UNVERIFIED' }> {
   const endDate = isoDate(new Date());
   if (looksLikeIsin(symbol)) {
     const fund = await FundMarketDataService.history(symbol, twoYearsAgo(), endDate);
@@ -494,10 +497,14 @@ async function arbitraryBars(symbol: string): Promise<{ bars: PriceBar[]; curren
       && typeof fund.isin === 'string' && fund.isin.trim().toUpperCase() === symbol.trim().toUpperCase()
       && last != null && Number.isFinite(last.nav) && last.nav > 0
       && fund.latestDate === last.date && fund.latestNav === last.nav;
-    return { bars, currency: verified ? 'EUR' : null, currentPrice: fund.latestNav, fundQuoteCurrencyStatus: verified ? 'VERIFIED_EUR' : 'UNVERIFIED' };
+    const directHistoricalEvidence = verified ? fundDirectHistoryEvidence(symbol,fund,endDate) : null;
+    return { bars, currency: verified ? 'EUR' : null, currentPrice: fund.latestNav, fundQuoteCurrencyStatus: verified ? 'VERIFIED_EUR' : 'UNVERIFIED',
+      ...(directHistoricalEvidence ? {directHistoricalEvidence} : {}) };
   }
   const response = await HistoricalMarketDataService.getHistoricalBars({ symbol, startDate: twoYearsAgo(), endDate, timeframe: '1d', adjusted: true }, { forceRefresh: false, maxRetries: 1 });
-  return { bars: response.bars, currency: response.metadata.currency ?? null, currentPrice: response.bars.at(-1)?.close ?? null };
+  const directHistoricalEvidence = listedDirectHistoryEvidence(symbol,response,endDate);
+  return { bars: response.bars, currency: response.metadata.currency ?? null, currentPrice: response.bars.at(-1)?.close ?? null,
+    ...(directHistoricalEvidence ? {directHistoricalEvidence} : {}) };
 }
 
 function fundCurrencyMissing(input: { key: string; label: string; symbol: string; source: PortfolioPositionHealthSnapshot['source'] }): PortfolioPositionHealthSnapshot {
@@ -535,7 +542,12 @@ async function evaluateArbitrary(input: {
     momentum120Pct: research.currentAssessment?.momentum120Pct,
     cashBenchmarkAnnualPct: input.cashBenchmarkAnnualPct
   });
-  return data.fundQuoteCurrencyStatus ? { ...snapshot, fundQuoteCurrencyStatus: data.fundQuoteCurrencyStatus } : snapshot;
+  const evidence = data.directHistoricalEvidence;
+  // The actual assessment must refer to the same last bar as the source.
+  // Never synthesize a label from the scanner's global market date.
+  const label = evidence && snapshot.action!=='DATA_MISSING' && research.currentAssessment?.asOfDate===evidence.historicalLabelDate
+    && research.endDate===evidence.historicalLabelDate && snapshot.currentUnitPrice===evidence.lastClose ? {directHistoricalEvidence:evidence} : {};
+  return { ...snapshot, ...label, ...(data.fundQuoteCurrencyStatus ? {fundQuoteCurrencyStatus:data.fundQuoteCurrencyStatus} : {}) };
 }
 
 /** Explicit per-account snapshot for server-side callers. No process-global browser state.
