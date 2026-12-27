@@ -174,3 +174,25 @@ for(let sample=0;sample<120;sample++){
   assert.equal(r.ideal.days.at(-1)?.capitalEur,r.ideal.finalEur);assert.equal(r.ideal.days.reduce((s,x)=>s+x.calendarDays,0),7);count46+=2;
 }
 console.log('NAV46 exact tie path and interval evidence PASS',count46+8,'checks; 120 independent exhaustive paths');
+
+// NAV48: independently follow the selected transfer dates and fund NAVs.
+// Fees at exit, no growth while cash is in transit, immediate switch if delay=0.
+let nav48=0;
+for(const d of [0,1,2])for(const c of [0,10,100])for(const b of [0,1,2])for(const effort of [0,50,10000]){
+ const r=runCoreOracleResearch(dataset,{...request,scenario:{minimumHold:1,delay:d,maxSwitches:b,costBps:c},effortEurPerSwitch:effort});
+ for(const [trace,expected,cashCount,switchCount] of [[r.constrainedTrace,r.constrained.finalEur,r.constrained.cashIntervals,r.constrained.switches],[r.effortTrace,r.effortTradeoff.finalEur,r.effortTradeoff.cashIntervals,r.effortTradeoff.switches]] as const){
+  let balance=10000,fees=0,cash=0,changes=0,current=trace.initialIsin,remaining=0;
+  assert.equal(trace.rows.length,ds.length-1);nav48++;
+  for(const [i,row] of trace.rows.entries()){
+   assert.equal(row.from,ds[i]);assert.equal(row.to,ds[i+1]);assert.ok(Math.abs(+row.openingEur-balance)<=.005001);nav48+=3;
+   if(row.transferTo){assert.equal(remaining,0);assert.notEqual(current,row.transferTo);changes++;current=row.transferTo;remaining=d;const fee=balance*c/10000;fees+=fee;balance-=fee;assert.ok(Math.abs(+row.feeEur-fee)<=.005001);nav48+=3;}
+   else{assert.equal(row.feeEur,'0.00');nav48++;}
+   if(remaining>0){assert.equal(row.fundIsin,null);assert.equal(row.intervalReturnPct,'0.00000000');remaining--;cash++;nav48+=2;}
+   else{assert.equal(row.fundIsin,current);const k=current===A?0:1;const factor=prices[k][i+1]/prices[k][i];balance*=factor;assert.ok(Math.abs(+row.intervalReturnPct-(factor-1)*100)<.000001);nav48+=2;}
+   assert.ok(Math.abs(+row.closingEur-balance)<=.005001);
+   const k=trace.bestHoldIsin===A?0:1;assert.ok(Math.abs(+row.bestHoldEur-10000*prices[k][i+1]/prices[k][0])<=.005001);nav48+=2;
+  }
+  assert.equal(trace.finalEur,expected);assert.equal(trace.rows.at(-1)?.closingEur,expected);assert.equal(cash,cashCount);assert.equal(changes,switchCount);assert.ok(Math.abs(+trace.totalFeesEur-fees)<=.005001);nav48+=5;
+ }
+}
+console.log('NAV48 trace PASS',nav48,'independent per-interval and fee checks');

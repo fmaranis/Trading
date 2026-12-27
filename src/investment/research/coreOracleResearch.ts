@@ -227,6 +227,32 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
     return {...chosen,effortEurPerSwitch:effort,scoreEur:decimal(rat(score(chosen),100n),2),terminalShortfallEur:decimal(rat(cents(points.at(-1)!.finalEur)-cents(chosen.finalEur),100n),2)};
   };
   const frontier=makeFrontier(opts,s),effortTradeoff=selectEffort(frontier);
+  // Audit the chosen paths at every common label, without changing the DP or
+  // treating a cash interval as a fund return. Fee is applied at the exit label.
+  const bestHoldIndex=holds.findIndex(q=>cmp(q,bestHold)===0);
+  const trace=(o:typeof opt)=>{
+    let wealth=one,fees=rat(0n),k=o.initial,eventIndex=0,entryLabel=0,cashUntil=0,observedCash=0;
+    const rows=[];
+    for(let i=0;i<N;i++){
+      const before=wealth;
+      const event=o.events[eventIndex];let fee=rat(0n),transferTo:string|null=null;
+      if(event?.exit===i){
+        if(i<cashUntil||i-entryLabel<s.minimumHold||event.destination===k||event.entry-i!==s.delay)throw new Error('Traza de traspaso inconsistente');
+        fee=mul(wealth,rat(BigInt(s.costBps),10000n));fees=add(fees,fee);
+        wealth=mul(wealth,rat(BigInt(10000-s.costBps),10000n));
+        transferTo=isins[event.destination];k=event.destination;entryLabel=event.entry;cashUntil=event.entry;eventIndex++;
+      }
+      const inCash=i<cashUntil;
+      if(inCash)observedCash++;
+      const factor=inCash?one:div(v[k][i+1],v[k][i]);
+      wealth=mul(wealth,factor);
+      rows.push({from:labels[i],to:labels[i+1],calendarDays:elapsedDays(i,i+1),fundIsin:inCash?null:isins[k],transferTo,openingEur:euro(before),feeEur:euro(fee),intervalReturnPct:decimal(pct(factor)),closingEur:euro(wealth),bestHoldEur:euro(div(v[bestHoldIndex][i+1],v[bestHoldIndex][0]))});
+    }
+    const reviewed=evaluatePath(v,o.initial,o.events,s);
+    if(cmp(wealth,o.optimum)!==0||eventIndex!==o.events.length||observedCash!==reviewed.cashIntervals)throw new Error('Traza no coincide con el óptimo');
+    return {initialIsin:isins[o.initial],bestHoldIsin:isins[bestHoldIndex],totalFeesEur:euro(fees),finalEur:euro(wealth),rows};
+  };
+  const constrainedTrace=trace(opt),effortTrace=trace(opts[effortTradeoff.budget]);
   const sensitivity=request.sensitivity?ORACLE_SENSITIVITY_LIMITS.holds.flatMap(minimumHold=>ORACLE_SENSITIVITY_LIMITS.delays.map(delay=>{
     const scenario={...s,minimumHold,delay};
     const options=minimumHold===s.minimumHold&&delay===s.delay?opts:constrained(v,scenario);
@@ -234,7 +260,7 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
     return {minimumHold,delay,maxSwitches:s.maxSwitches,costBps:s.costBps,frontier:points,effortTradeoff:selectEffort(points),gainOverBestHoldEur:euro(add(best.optimum,rat(-bestHold.n,bestHold.d)))};
   })):null;
   return {
-    patterns:previousLabelPatterns(v,isins,days.map(d=>d.winners)),frontier,effortTradeoff,sensitivity,
+    patterns:previousLabelPatterns(v,isins,days.map(d=>d.winners)),frontier,effortTradeoff,sensitivity,constrainedTrace,effortTrace,
     scope:'RETROSPECTIVE_RESEARCH_ONLY' as const, declaredSourceOnly:true, brokerHistoricalAvailabilityVerified:false, tradeAuthorized:false, causalPrediction:false, fiscalityIncluded:false,
     start,end,intervals:N,commonLabels:labels.length,excludedUnionLabels:union.filter(d=>!labels.includes(d)),
     coverage:{catalogueCount:oracleCatalogue.length,included:isins.map((isin,k)=>({isin,name:funds[k].name,sourceLabel:funds[k].sourceLabel,declaredSourceSha256:funds[k].sourceSha256,missingUnionLabels:union.filter(d=>!funds[k].values.has(d)).length})),missingCatalogue:oracleCatalogue.filter(x=>!isins.includes(x.isin))},
