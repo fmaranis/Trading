@@ -142,7 +142,7 @@ export function portfolioDailyRowKey(row: PortfolioDailyRow): string {
 }
 const DAILY_LABEL = { ...MANAGEMENT_LABEL, HOLD: 'MANTENER', DATA_MISSING: 'SIN DATOS SUFICIENTES' } as const;
 export function formatTelegramPortfolioDailyMessages(input: {
-  localDate: string; marketDate: string; rows: PortfolioDailyRow[]; totalPositions: number;
+  localDate: string; marketDate: string; rows: PortfolioDailyRow[]; totalPositions: number; supplementary?: boolean;
 }): TelegramEventBatch[] {
   return makeBatches(input.rows, portfolioDailyRowKey, row => {
     if (row.action === 'EMPTY') return 'No hay posiciones de inversión registradas en la cartera sincronizada.';
@@ -153,7 +153,7 @@ export function formatTelegramPortfolioDailyMessages(input: {
     const reason = row.action === 'DATA_MISSING' ? 'No hay evidencia suficiente para emitir una señal sobre esta posición.' : bounded(row.reason, 500);
     return `• ${DAILY_LABEL[row.action]}${pct} · ${bounded(row.label, 240)} (${bounded(row.tickerOrIsin, 100)})\n  ${reason}`;
   }, (_rows, batch, total) => [
-    'CUSTODIA · RESUMEN DIARIO DE MI CARTERA (NO ORDEN)',
+    input.supplementary ? 'CUSTODIA · AMPLIACIÓN DEL RESUMEN DE MI CARTERA (NO ORDEN)' : 'CUSTODIA · RESUMEN DIARIO DE MI CARTERA (NO ORDEN)',
     `Revisión: ${bounded(input.localDate, 60)} · Referencia de mercado: ${bounded(input.marketDate, 60)}`,
     input.rows.some(row => row.action === 'UNAVAILABLE') ? 'Evaluación no disponible' : `Posiciones registradas: ${input.totalPositions} · Lote ${batch}/${total}`,
     'Salud por posición, no plan de ejecución. Los datos pueden tener fechas distintas; consulta Inicio para decisiones e importes.'

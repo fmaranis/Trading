@@ -99,6 +99,25 @@ check(deliveries[0].rows.length===2&&Object.keys(store.lastDeliveredIdentifiers)
 reset();syncFunds([oldFund],['WATCH']);await run();
 positions[0]={...positions[0],tickerOrIsin:'  '+oldFund.isin.toLowerCase()+'  '};await run();
 check(deliveries.length===1,'normalization does not cause a duplicate alert');
+// A newly added position has never appeared in the already-confirmed daily snapshot.
+reset();positions=[position('A','HOLD')];await run();
+positions.push(position('NEW','HOLD'));await run();
+check(store.lastEvaluatedPositionCount===2,'second evaluation saw the new position');
+check(deliveries.length===2&&deliveries[1].rows.some(r=>r.key==='NEW'),'same-day new HOLD position must not be silently omitted');
+check(store.lastSummaryPendingCount===0&&deliveries[1].rows.length===1,'only new position included');
+await run();check(deliveries.length===2,'new HOLD not duplicated');
+positions.push(position('MISSING','DATA_MISSING'));uncertainKeys.add(portfolioDailyRowKey(positions[2] as unknown as PortfolioDailyRow));await run();
+check(store.lastSummaryPendingCount===1&&deliveries.length===3&&deliveries[2].rows.length===1,'uncertain supplement stays pending without fallback');
+uncertainKeys.clear();await run();check(store.lastSummaryPendingCount===0&&deliveries.length===4&&deliveries[3].rows[0].key==='MISSING','next evaluation retries only missing supplement');
+positions[0]=position('A','EXIT');await run();positions[0]=position('A','HOLD');await run();
+check(deliveries.length===5&&deliveries[4].kind==='changes','existing identity action changes preserve original summary coverage');
+positions.push(position('NEWEXIT','EXIT'));await run();check(deliveries.length===6&&deliveries[5].kind==='changes'&&store.lastSummaryPendingCount===0,'new management identity confirmed only once');
+positions=[];await run();check(deliveries.length===7&&deliveries[6].rows[0].action==='EMPTY','new empty snapshot explicit');
+await run();check(deliveries.length===7,'empty snapshot not duplicated');
+reset();syncFunds([oldFund],['HOLD']);await run();syncFunds([newFund],['HOLD']);await run();
+check(deliveries.length===2&&deliveries[1].rows[0].tickerOrIsin===newFund.isin,'edited ISIN HOLD requires own supplement');
+check(formatTelegramPortfolioDailyMessages({...dailyInput,supplementary:true})[0].text.includes('AMPLIACIÓN DEL RESUMEN'),'supplement header identifies partial snapshot');
+
 const env={token:process.env.TELEGRAM_BOT_TOKEN,chat:process.env.TELEGRAM_CHAT_ID,fetch:globalThis.fetch};
 let sends=0;
 try{

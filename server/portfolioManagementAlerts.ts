@@ -212,6 +212,19 @@ function normalizeAlertState(raw: unknown): PortfolioAlertState {
   };
 }
 
+// A daily row's exact action is needed while assembling the first summary.
+// Once complete, its instrument identity proves that position was already included
+// that day, even if a later evaluation changes its action.
+function dailyRowIdentity(key: string): string | null {
+  try {
+    const row: unknown = JSON.parse(key);
+    if (!Array.isArray(row) || row.length !== 3 || typeof row[0] !== 'string'
+      || typeof row[1] !== 'string' || typeof row[2] !== 'string'
+      || !(isManagementAction(row[2]) || ['HOLD','DATA_MISSING','EMPTY'].includes(row[2]))) return null;
+    return JSON.stringify([row[0], row[1]]);
+  } catch { return null; }
+}
+
 const noReceipt = (): TelegramDeliveryReceipt => ({ deliveredKeys: [], retryableKeys: [], uncertainKeys: [] });
 
 function localDate(now: Date): string {
@@ -356,14 +369,39 @@ export async function runPortfolioManagementAlerts(input: {
         else if (uncertain.has(key)) receipt.uncertainKeys.push(managementEventKey(event));
         else receipt.retryableKeys.push(managementEventKey(event));
       }
-    } else if (pendingEventCount > 0) {
-      receipt = await deps.notifyManagement({ marketDate: input.marketDate, actionEvents }).catch(() => ({
+    } else {
+      const covered = new Set([...summaryDelivered].map(dailyRowIdentity).filter(Boolean));
+      // A new/edited HOLD or DATA_MISSING position has no management event.
+      // It must not be omitted just because an earlier snapshot was complete.
+      const changing = new Set(actionEvents.map(event => dailyRowIdentity(portfolioDailyRowKey(event))));
+      const supplementary = dailyRows.filter(row => !changing.has(dailyRowIdentity(portfolioDailyRowKey(row)))
+        && !covered.has(dailyRowIdentity(portfolioDailyRowKey(row))));
+      if (supplementary.length) {
+        const extra = await deps.notifyDaily({localDate:day,marketDate:input.marketDate,rows:supplementary,totalPositions:health.positions.length,supplementary:true}).catch(() => noReceipt());
+        const delivered = new Set(extra.deliveredKeys), uncertain = new Set(extra.uncertainKeys);
+        for (const row of supplementary) {
+          const key = portfolioDailyRowKey(row);
+          if (delivered.has(key) && !uncertain.has(key)) summaryDelivered.add(key);
+        }
+      }
+      if (pendingEventCount > 0) receipt = await deps.notifyManagement({ marketDate: input.marketDate, actionEvents }).catch(() => ({
         deliveredKeys: [], retryableKeys: [], uncertainKeys: actionEvents.map(managementEventKey)
       }));
+      // A separately confirmed management change also proves the new identity
+      // was included in today's notifications; never use an uncertain receipt.
+      for (const event of actionEvents) {
+        const key = managementEventKey(event);
+        if (receipt.deliveredKeys.includes(key) && !receipt.uncertainKeys.includes(key)) summaryDelivered.add(portfolioDailyRowKey(event));
+      }
+      const included = new Set([...summaryDelivered].map(dailyRowIdentity).filter(Boolean));
+      summaryPendingCount = dailyRows.filter(row => !included.has(dailyRowIdentity(portfolioDailyRowKey(row)))).length;
     }
-    // Bound the stored keys to the latest daily snapshot; positions removed
-    // during the same day's retry do not become orphaned notifications.
-    summaryDelivered = new Set(dailyRows.map(portfolioDailyRowKey).filter(key => summaryDelivered.has(key)));
+    // Preserve identity evidence through action changes after a complete summary.
+    // During an incomplete first summary, require exact current rows as before.
+    const currentIdentities = new Set(dailyRows.map(row => dailyRowIdentity(portfolioDailyRowKey(row))));
+    const currentDailyKeys = new Set(dailyRows.map(portfolioDailyRowKey));
+    summaryDelivered = new Set([...summaryDelivered].filter(key => summaryCompleteDate === day
+      ? currentIdentities.has(dailyRowIdentity(key)) : currentDailyKeys.has(key)));
     const deliveredActions = nextManagementActions(previousActions, currentActions, actionEvents, receipt, unavailableKeys);
     const deliveredCount = actionEvents.filter(event => deliveredActions[event.key] === event.action).length;
     const notificationSent = pendingEventCount > 0 && deliveredCount === pendingEventCount;
