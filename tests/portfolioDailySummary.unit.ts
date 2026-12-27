@@ -41,9 +41,9 @@ await run();check(deliveries.length===1,'same day unchanged no duplicate');
 positions[1]=position('B','EXIT');await run();
 check(deliveries.length===2&&deliveries[1].kind==='changes'&&deliveries[1].rows.length===1&&deliveries[1].rows[0].action==='EXIT','same-day genuinely changed position alerts');
 positions[1]=position('B','DATA_MISSING');await run();positions[1]=position('B','EXIT');await run();
-check(deliveries.length===2,'missing data not mistaken for resolved episode');
+check(deliveries.length===4&&deliveries[2].kind==='daily'&&deliveries[2].rows[0].action==='DATA_MISSING'&&deliveries[3].kind==='daily'&&deliveries[3].rows[0].action==='EXIT'&&store.lastDeliveredActions.B==='EXIT','missing and recovery are daily updates, not duplicate management episode');
 date=new Date('2026-12-27T00:01:00+01:00');await run();
-check(deliveries.length===3&&deliveries[2].kind==='daily'&&store.lastCompletedSummaryLocalDate==='2026-12-27','Madrid date advances despite same market date');
+check(deliveries.length===5&&deliveries[4].kind==='daily'&&store.lastCompletedSummaryLocalDate==='2026-12-27','Madrid date advances despite same market date');
 
 reset();uncertainKeys.add(portfolioDailyRowKey(rows[3]));failKeys.add(portfolioDailyRowKey(rows[0]));await run();
 check(store.lastCompletedSummaryLocalDate===null&&store.lastSummaryPendingCount===2&&store.lastConfirmedEventCount===3,'partial daily receipt not complete, no duplicate fallback');
@@ -99,6 +99,19 @@ check(deliveries[0].rows.length===2&&Object.keys(store.lastDeliveredIdentifiers)
 reset();syncFunds([oldFund],['WATCH']);await run();
 positions[0]={...positions[0],tickerOrIsin:'  '+oldFund.isin.toLowerCase()+'  '};await run();
 check(deliveries.length===1,'normalization does not cause a duplicate alert');
+// A completed daily summary cannot silently continue to report MANTENER after data disappears.
+reset();positions=[position('A','HOLD')];await run();
+positions[0]=position('A','DATA_MISSING');await run();
+check(deliveries.length===2&&deliveries[1].kind==='daily'&&deliveries[1].rows[0].action==='DATA_MISSING','same-day HOLD to missing data must be reported');
+await run();check(deliveries.length===2,'unchanged missing not repeatedly sent');
+positions[0]=position('A','HOLD');uncertainKeys.add(portfolioDailyRowKey(positions[0] as unknown as PortfolioDailyRow));await run();
+check(store.lastSummaryPendingCount===1&&deliveries.length===3&&JSON.parse(store.summaryDeliveredKeys[0])[2]==='DATA_MISSING','uncertain recovery does not confirm new health');
+uncertainKeys.clear();await run();check(deliveries.length===4&&store.lastSummaryPendingCount===0&&JSON.parse(store.summaryDeliveredKeys[0])[2]==='HOLD','confirmed recovery replaces earlier receipt');
+await run();check(deliveries.length===4,'confirmed recovery not duplicated');
+positions[0]=position('A','DATA_MISSING');await run();check(deliveries.length===5&&store.lastSummaryPendingCount===0,'new outage after confirmed recovery sends again');
+reset();positions=[position('A','HOLD')];await run();store.summaryDeliveredKeys.push(portfolioDailyRowKey(position('A','DATA_MISSING') as unknown as PortfolioDailyRow));await run();check(deliveries.length===2&&store.summaryDeliveredKeys.length===1,'ambiguous legacy multiple daily receipts refreshed once');
+await run();check(deliveries.length===2,'legacy refresh does not repeat');
+
 // A newly added position has never appeared in the already-confirmed daily snapshot.
 reset();positions=[position('A','HOLD')];await run();
 positions.push(position('NEW','HOLD'));await run();
@@ -110,10 +123,10 @@ positions.push(position('MISSING','DATA_MISSING'));uncertainKeys.add(portfolioDa
 check(store.lastSummaryPendingCount===1&&deliveries.length===3&&deliveries[2].rows.length===1,'uncertain supplement stays pending without fallback');
 uncertainKeys.clear();await run();check(store.lastSummaryPendingCount===0&&deliveries.length===4&&deliveries[3].rows[0].key==='MISSING','next evaluation retries only missing supplement');
 positions[0]=position('A','EXIT');await run();positions[0]=position('A','HOLD');await run();
-check(deliveries.length===5&&deliveries[4].kind==='changes','existing identity action changes preserve original summary coverage');
-positions.push(position('NEWEXIT','EXIT'));await run();check(deliveries.length===6&&deliveries[5].kind==='changes'&&store.lastSummaryPendingCount===0,'new management identity confirmed only once');
-positions=[];await run();check(deliveries.length===7&&deliveries[6].rows[0].action==='EMPTY','new empty snapshot explicit');
-await run();check(deliveries.length===7,'empty snapshot not duplicated');
+check(deliveries.length===6&&deliveries[4].kind==='changes'&&deliveries[5].kind==='daily'&&deliveries[5].rows[0].action==='HOLD','management change and return to HOLD both communicated');
+positions.push(position('NEWEXIT','EXIT'));await run();check(deliveries.length===7&&deliveries[6].kind==='changes'&&store.lastSummaryPendingCount===0,'new management identity confirmed only once');
+positions=[];await run();check(deliveries.length===8&&deliveries[7].rows[0].action==='EMPTY','new empty snapshot explicit');
+await run();check(deliveries.length===8,'empty snapshot not duplicated');
 reset();syncFunds([oldFund],['HOLD']);await run();syncFunds([newFund],['HOLD']);await run();
 check(deliveries.length===2&&deliveries[1].rows[0].tickerOrIsin===newFund.isin,'edited ISIN HOLD requires own supplement');
 check(formatTelegramPortfolioDailyMessages({...dailyInput,supplementary:true})[0].text.includes('AMPLIACIÓN DEL RESUMEN'),'supplement header identifies partial snapshot');

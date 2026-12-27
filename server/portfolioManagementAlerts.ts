@@ -370,18 +370,37 @@ export async function runPortfolioManagementAlerts(input: {
         else receipt.retryableKeys.push(managementEventKey(event));
       }
     } else {
-      const covered = new Set([...summaryDelivered].map(dailyRowIdentity).filter(Boolean));
-      // A new/edited HOLD or DATA_MISSING position has no management event.
-      // It must not be omitted just because an earlier snapshot was complete.
+      // A receipt for an earlier action on the same position is not proof
+      // that the new health status was communicated. Keep only the latest
+      // confirmed daily row per identity; legacy multi-action sets cannot
+      // establish which was last, so refresh that status once.
+      const keysByIdentity = new Map<string, string[]>();
+      for (const key of summaryDelivered) {
+        const identity = dailyRowIdentity(key);
+        if (identity) keysByIdentity.set(identity, [...(keysByIdentity.get(identity) ?? []), key]);
+      }
+      const exactCurrentReceipt = (key: string) => {
+        const identity = dailyRowIdentity(key);
+        const keys = identity ? keysByIdentity.get(identity) : undefined;
+        return keys?.length === 1 && keys[0] === key;
+      };
+      const confirmCurrentRow = (key: string) => {
+        const identity = dailyRowIdentity(key);
+        for (const previousKey of summaryDelivered)
+          if (dailyRowIdentity(previousKey) === identity) summaryDelivered.delete(previousKey);
+        summaryDelivered.add(key);
+      };
+      // Management changes use their existing dedicated event. Any other
+      // changed health state is a non-order supplementary daily status.
       const changing = new Set(actionEvents.map(event => dailyRowIdentity(portfolioDailyRowKey(event))));
       const supplementary = dailyRows.filter(row => !changing.has(dailyRowIdentity(portfolioDailyRowKey(row)))
-        && !covered.has(dailyRowIdentity(portfolioDailyRowKey(row))));
+        && !exactCurrentReceipt(portfolioDailyRowKey(row)));
       if (supplementary.length) {
         const extra = await deps.notifyDaily({localDate:day,marketDate:input.marketDate,rows:supplementary,totalPositions:health.positions.length,supplementary:true}).catch(() => noReceipt());
         const delivered = new Set(extra.deliveredKeys), uncertain = new Set(extra.uncertainKeys);
         for (const row of supplementary) {
           const key = portfolioDailyRowKey(row);
-          if (delivered.has(key) && !uncertain.has(key)) summaryDelivered.add(key);
+          if (delivered.has(key) && !uncertain.has(key)) confirmCurrentRow(key);
         }
       }
       if (pendingEventCount > 0) receipt = await deps.notifyManagement({ marketDate: input.marketDate, actionEvents }).catch(() => ({
@@ -391,10 +410,13 @@ export async function runPortfolioManagementAlerts(input: {
       // was included in today's notifications; never use an uncertain receipt.
       for (const event of actionEvents) {
         const key = managementEventKey(event);
-        if (receipt.deliveredKeys.includes(key) && !receipt.uncertainKeys.includes(key)) summaryDelivered.add(portfolioDailyRowKey(event));
+        if (receipt.deliveredKeys.includes(key) && !receipt.uncertainKeys.includes(key)) confirmCurrentRow(portfolioDailyRowKey(event));
       }
-      const included = new Set([...summaryDelivered].map(dailyRowIdentity).filter(Boolean));
-      summaryPendingCount = dailyRows.filter(row => !included.has(dailyRowIdentity(portfolioDailyRowKey(row)))).length;
+      summaryPendingCount = dailyRows.filter(row => {
+        const key = portfolioDailyRowKey(row), identity = dailyRowIdentity(key);
+        const keys = [...summaryDelivered].filter(previousKey => dailyRowIdentity(previousKey) === identity);
+        return keys.length !== 1 || keys[0] !== key;
+      }).length;
     }
     // Preserve identity evidence through action changes after a complete summary.
     // During an incomplete first summary, require exact current rows as before.
