@@ -83,6 +83,21 @@ try {
   assert.deepEqual(p.body.lastNotificationEventKeys,['MARKET:GOOD_ENTRY']); assert.equal(p.body.lastAlertCount,0);
   assert.equal(p.cache,'no-store'); assert.doesNotMatch(JSON.stringify(p.body),/portfolioManagement|12345|private|raw secret/); pass();
 
+  assert.equal(p.body.lastAttemptAt,newTime); assert.equal(p.body.lastRunLocalDate,'2026-12-25'); assert.equal(p.body.lastAttemptOutcome,'FAILED'); pass();
+  const priorMarket={...marketOnly};
+  try {
+    for(const [patch,expected] of [
+      [{lastAttemptAt:newTime,lastSuccessAt:oldTime,lastError:null},'NO_COMPLETION_RECORDED'],
+      [{lastAttemptAt:newTime,lastSuccessAt:newTime,lastError:null},'SUCCEEDED'],
+      [{lastAttemptAt:'private-timestamp',lastSuccessAt:oldTime,lastRunLocalDate:'private-jornada',lastError:'private-detail'},'NOT_CONFIRMED']
+    ] as const) {
+      Object.assign(marketOnly,patch);
+      const r=await call('/api/alerts/status');
+      assert.equal(r.status,200);assert.equal(r.body.lastAttemptOutcome,expected);
+      if(expected==='NOT_CONFIRMED'){assert.equal(r.body.lastAttemptAt,null);assert.equal(r.body.lastRunLocalDate,null);}
+      assert.doesNotMatch(JSON.stringify(r.body),/private-timestamp|private-jornada|private-detail/);pass();
+    }
+  } finally {Object.assign(marketOnly,priorMarket);}
   const noAuth=await call('/actual/portfolio-status'); assert.equal(noAuth.status,401); assert.equal(noAuth.cache,'private, no-store'); pass();
   for(const [token,expected] of [[undefined,401],['invalid',401],['revoked',401],['inactive',403],['other',403],['admin',403],['Owner',403]] as const) {
     const r=await call('/api/alerts/portfolio-status?uid=owner',token);

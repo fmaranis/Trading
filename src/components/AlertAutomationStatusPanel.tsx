@@ -10,6 +10,9 @@ interface AlertAutomationStatus {
   runTimeLocal: string;
   notificationChannelConfigured: boolean;
   lastSuccessAt: string | null;
+  lastAttemptAt?: string | null;
+  lastRunLocalDate?: string | null;
+  lastAttemptOutcome?: 'NOT_CONFIRMED' | 'FAILED' | 'SUCCEEDED' | 'NO_COMPLETION_RECORDED';
   lastMarketDate: string | null;
   lastEvidenceState: string | null;
   lastNotificationAt: string | null;
@@ -118,6 +121,11 @@ export const AlertAutomationStatusPanel: React.FC = () => {
 
     {error && <div className="mt-3 text-xs text-amber-300">No se pudo leer el estado del scheduler: {error}</div>}
     {status && <>
+      <div className="mt-3 rounded-lg bg-slate-950 p-3 text-xs">
+        <b>Último intento general:</b> {status.lastAttemptAt ? new Date(status.lastAttemptAt).toLocaleString('es-ES', {timeZone:'Europe/Madrid'}) : 'sin fecha acreditada'}
+        {status.lastRunLocalDate && <span className="text-slate-400"> · jornada {status.lastRunLocalDate} (Madrid)</span>}
+        <p className={status.lastAttemptOutcome === 'FAILED' || status.lastAttemptOutcome === 'NO_COMPLETION_RECORDED' ? 'text-amber-300' : 'text-slate-400'}>{status.lastAttemptOutcome === 'FAILED' ? 'Intento fallido; el último mercado exitoso puede ser de una ejecución anterior.' : status.lastAttemptOutcome === 'NO_COMPLETION_RECORDED' ? 'Sin cierre registrado; no acredita que el análisis continúe ejecutándose.' : status.lastAttemptOutcome === 'SUCCEEDED' ? 'Análisis general completado; no acredita recepción del resumen privado.' : 'Resultado del último intento no acreditado por esta versión.'}</p>
+      </div>
       <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-5 text-xs">
         <div className="rounded-lg bg-slate-950 p-3"><Clock3 className="mb-1 h-3.5 w-3.5 text-sky-300"/><div className="text-slate-500">Comprobación</div><b>{status.runTimeLocal}</b><div className="text-[10px] text-slate-600">{status.timezone}</div></div>
         <div className="rounded-lg bg-slate-950 p-3"><div className="text-slate-500">Último mercado</div><b>{status.lastMarketDate ?? '—'}</b><div className="text-[10px] text-slate-600">{status.lastSuccessAt ? new Date(status.lastSuccessAt).toLocaleString('es-ES') : 'sin ejecución'}</div></div>

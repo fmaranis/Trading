@@ -8,6 +8,7 @@ import { assetDiscoveryRouter } from './assetDiscoveryRoutes';
 import { requireActiveAccount } from './authSecurity';
 import { firebaseAdminConfigured } from './firebaseAdmin';
 import { resolvePortfolioAlertUid } from './portfolioManagementAlerts';
+import { projectAlertAttempt } from './alertAttemptStatus';
 import { projectPortfolioAlertStatus, readPortfolioAlertStatus } from './portfolioAlertStatus';
 import { telegramPrivatePortfolioConfigured } from './telegramNotifier';
 
@@ -65,6 +66,7 @@ export function mountAlertStatusRoutes(router: Router, {
         actionableAlertCount: status.actionableAlertCount,
         pendingNotificationEventCount: status.pendingNotificationEventCount,
         pendingNotificationEventKeys: status.pendingNotificationEventKeys,
+        ...projectAlertAttempt(status.state),
         lastSuccessAt: status.state.lastSuccessAt,
         lastMarketDate: status.state.lastMarketDate,
         lastEvidenceState: status.state.lastEvidenceState,
