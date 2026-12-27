@@ -64,6 +64,26 @@ function parse(input: unknown, asOf:string) {
   }
   return series;
 }
+/** Read-only coverage preflight, using the same exact parser as the worker.
+ * These are observed input labels, NOT expected market days, publication
+ * times, or verified broker access. Do not silently fill or trim gaps. */
+export function inspectCoreOracleCoverage(input:unknown,asOf:string){
+  const parsed=parse(input,date(asOf));
+  const funds=[...parsed.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([isin,f])=>({isin,name:f.name,dates:[...f.values.keys()]}));
+  const union=[...new Set(funds.flatMap(f=>f.dates))].sort();
+  const sets=funds.map(f=>new Set(f.dates));
+  const commonLabels=union.filter(d=>sets.every(s=>s.has(d)));
+  return {funds,commonLabels,unionLabels:union};
+}
+export function coreOracleCoverageWindow(coverage:ReturnType<typeof inspectCoreOracleCoverage>,start:string,end:string){
+  if(!start||!end||start>=end)return null;
+  try{date(start);date(end);}catch{return null;}
+  const labels=coverage.commonLabels.filter(d=>d>=start&&d<=end),union=coverage.unionLabels.filter(d=>d>=start&&d<=end);
+  const gaps=labels.slice(1).map((d,i)=>(Date.parse(d+'T00:00:00Z')-Date.parse(labels[i]+'T00:00:00Z'))/86400000);
+  return {commonLabels:labels.length,intervals:Math.max(0,labels.length-1),unionLabels:union.length,excludedUnionLabels:union.length-labels.length,
+    exactEndpoints:labels.length>=2&&labels[0]===start&&labels.at(-1)===end,longestCalendarGap:gaps.length?Math.max(...gaps):null,
+    funds:coverage.funds.map(f=>({isin:f.isin,name:f.name,first:f.dates[0],last:f.dates.at(-1)!,labelsInWindow:f.dates.filter(d=>d>=start&&d<=end).length,missingUnionLabels:union.length-f.dates.filter(d=>d>=start&&d<=end).length}))};
+}
 type Entry = { value:Rat; changes:number; next?:{exit:number;entry:number;destination:number} };
 type Exit = { score:Rat; changes:number; exit:number; entry:number; destination:number };
 const betterEntry=(a:Entry,b:Entry):boolean=>cmp(a.value,b.value)>0||(cmp(a.value,b.value)===0&&a.changes<b.changes);

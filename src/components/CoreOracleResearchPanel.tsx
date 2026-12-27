@@ -1,5 +1,5 @@
-import React,{useEffect,useRef,useState} from 'react';
-import { ORACLE_RESEARCH_FORMAT, oracleCatalogue, ORACLE_LIMITS, ORACLE_MAX_EFFORT_EUR, ORACLE_SENSITIVITY_LIMITS, type OracleImportedDataset, type OracleRequest, type runCoreOracleResearch } from '../investment/research/coreOracleResearch';
+import React,{useEffect,useMemo,useRef,useState} from 'react';
+import { ORACLE_RESEARCH_FORMAT, oracleCatalogue, ORACLE_LIMITS, ORACLE_MAX_EFFORT_EUR, ORACLE_SENSITIVITY_LIMITS, inspectCoreOracleCoverage, coreOracleCoverageWindow, type OracleImportedDataset, type OracleRequest, type runCoreOracleResearch } from '../investment/research/coreOracleResearch';
 
 import {CoreOraclePathChart} from './CoreOraclePathChart';
 import {CoreIssuerCalendar2027} from './CoreIssuerCalendar2027';
@@ -28,6 +28,7 @@ export async function readCoreOracleCsvFiles(files:File[]):Promise<OracleImporte
 }
 export function CoreOracleResearchPanel(){
   const [dataset,setDataset]=useState<OracleImportedDataset|null>(null);
+  const [coverage,setCoverage]=useState<ReturnType<typeof inspectCoreOracleCoverage>|null>(null);
   const [start,setStart]=useState(''),[end,setEnd]=useState(''),[capital,setCapital]=useState('10000');
   const [hold,setHold]=useState('20'),[delay,setDelay]=useState('3'),[budget,setBudget]=useState('4'),[cost,setCost]=useState('10');
   const [sensitivity,setSensitivity]=useState(false);
@@ -38,18 +39,19 @@ export function CoreOracleResearchPanel(){
   useEffect(()=>()=>{generation.current++;worker.current?.terminate();worker.current=null;},[]);
   const change=(setter:(v:string)=>void)=>(value:string)=>{invalidate();setter(value);};
   async function loadFiles(files:File[]){
-    invalidate();const gen=generation.current;setDataset(null);setStart('');setEnd('');setBusy(true);
+    invalidate();const gen=generation.current;setDataset(null);setCoverage(null);setStart('');setEnd('');setBusy(true);
     try {
       const loaded=await readCoreOracleCsvFiles(files);if(gen!==generation.current)return;
-      const sets=loaded.series.map(s=>new Set(s.observations.map(o=>o.date)));
-      const common=[...sets[0]].filter(d=>sets.every(s=>s.has(d))).sort();
+      const evidence=inspectCoreOracleCoverage(loaded,today()),common=evidence.commonLabels;
       if(common.length<2)throw new Error('No hay dos fechas VL comunes');
-      setDataset(loaded);setStart(common[Math.max(0,common.length-128)]);setEnd(common.at(-1)!);
+      setDataset(loaded);setCoverage(evidence);setStart(common[Math.max(0,common.length-128)]);setEnd(common.at(-1)!);
     }catch(e){if(gen===generation.current)setError(e instanceof Error?e.message:'No se pudo leer el CSV');}
     finally{if(gen===generation.current)setBusy(false);}
   }
+  const window=useMemo(()=>coverage?coreOracleCoverageWindow(coverage,start,end):null,[coverage,start,end]);
   function calculate(){
     if(!dataset||busy)return;
+    if(!window?.exactEndpoints){setError('N/D: ambas fechas deben ser VL comunes exactos');return;}
     invalidate();const gen=generation.current;setBusy(true);
     if(![hold,delay,budget,cost,effort].every(v=>/^\d+$/.test(v))){setError('Introduce números enteros en los controles de escenario');setBusy(false);return;}
     const request:OracleRequest={start,end,asOf:today(),capitalEur:capital,scenario:{minimumHold:Number(hold),delay:Number(delay),maxSwitches:Number(budget),costBps:Number(cost)},sensitivity,effortEurPerSwitch:Number(effort)};
@@ -81,6 +83,11 @@ export function CoreOracleResearchPanel(){
       {num('Esfuerzo manual equivalente €/cambio',effort,change(setEffort),0,ORACLE_MAX_EFFORT_EUR)}
     </div>
     <label className="mt-3 flex items-start gap-2 text-xs text-slate-300"><input aria-label="Calcular matriz de permanencias y plazos" type="checkbox" checked={sensitivity} onChange={e=>{invalidate();setSensitivity(e.target.checked);}}/><span>Calcular también la matriz de permanencias (5, 10, 20, 40 y 60) y plazos (1, 3, 5 y 8 intervalos comunes). Mismos costes y presupuesto máximo. Máximo {ORACLE_SENSITIVITY_LIMITS.maxIntervals} intervalos, {ORACLE_SENSITIVITY_LIMITS.maxFunds} fondos y {ORACLE_SENSITIVITY_LIMITS.maxSwitches} cambios; sin recortes automáticos.</span></label>
+    {coverage&&<details open className="mt-3 rounded-lg border border-slate-700 p-3 text-xs text-slate-300" aria-label="Cobertura real del CSV declarado"><summary className="cursor-pointer font-bold">Comprobar cobertura antes de calcular</summary>
+      <p className="mt-2">{coverage.commonLabels.length} VL comunes en los archivos · {coverage.unionLabels.length} etiquetas distintas observadas. No se conoce si faltan sesiones a todos los fondos ni cuándo se publicaron los VL.</p>
+      {window&&<><p className="mt-2">Ventana: {window.commonLabels} VL comunes · {window.intervals} intervalos · {window.excludedUnionLabels} etiquetas observadas que no comparten todos · intervalo natural máximo {window.longestCalendarGap??'N/D'} días.</p>{!window.exactEndpoints&&<p role="status" className="mt-2 text-amber-200">N/D: ambas fechas deben ser VL comunes exactos. No se extrapola ni se recorta la ventana.</p>}
+        <div className="mt-2 overflow-x-auto"><table className="w-full text-left"><thead><tr>{['ISIN','Primer VL','Último VL','Etiquetas en ventana','Ausentes de la unión'].map(h=><th key={h} className="p-1">{h}</th>)}</tr></thead><tbody>{window.funds.map(f=><tr key={f.isin}>{[f.isin,f.first,f.last,f.labelsInWindow,f.missingUnionLabels].map((x,i)=><td key={i} className="border-t border-slate-700 p-1">{x}</td>)}</tr>)}</tbody></table></div></>}
+    </details>}
     <CoreIssuerCalendar2027 isins={dataset?.series.map(s=>s.isin)??[]} hold={hold} delay={delay}/>
     <button type="button" disabled={!dataset||busy||!start||!end} onClick={calculate} className="mt-3 rounded-lg border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-xs font-bold text-violet-200 disabled:opacity-40">{busy?'Calculando / leyendo…':'Comparar ambos caminos'}</button>
     {error&&<p role="alert" className="mt-2 text-xs text-rose-300">{error}</p>}
