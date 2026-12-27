@@ -112,5 +112,6 @@ jobs:
           npx --no-install tsx tests/portfolioPositionHealth.unit.ts
           npx --no-install tsx tests/fundScanIdentity.unit.ts
           npx --no-install tsx tests/fundAliasIdentity.unit.ts
+          npx --no-install tsx tests/alertPrivateStreamIsolation.unit.ts
           npx --no-install tsx tests/privateUserSecurity.unit.ts
           npx --no-install tsx tests/decisionArchitectureParity.unit.ts

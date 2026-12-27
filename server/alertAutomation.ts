@@ -224,7 +224,7 @@ async function runDailyOpportunityCheckOnce(): Promise<AlertAutomationState> {
   state.lastRunLocalDate = localRunDate;
   state.lastError = null;
   await saveState(state);
-  let marketEvidenceAvailable = false;
+  let privateInput: Parameters<typeof runPortfolioManagementAlerts>[0] = { scan: null, marketDate: null, defaultCashBenchmarkAnnualPct: 2.5 };
   try {
     const registry = new MarketDataProviderRegistry();
     registry.register(new RealMarketDataProvider(`${baseUrl()}/api/market-data/history`));
@@ -245,11 +245,14 @@ async function runDailyOpportunityCheckOnce(): Promise<AlertAutomationState> {
     const acceptedCandidates = scan.candidates.filter(c => c.status === 'ACCEPTED' && validMarketDate(c.asOfDate));
     const marketDate = acceptedCandidates.map(c => c.asOfDate!).sort().at(-1);
     if (!marketDate) throw new Error('ALERT_MARKET_EVIDENCE_UNAVAILABLE');
-    marketEvidenceAvailable = true;
     const rawCashBenchmark = process.env.ALERT_CASH_BENCHMARK_PCT?.trim();
     const configuredCashBenchmark = rawCashBenchmark ? Number(rawCashBenchmark) : NaN;
     const cashBenchmarkAnnualPct = Number.isFinite(configuredCashBenchmark)
       ? Math.min(50, Math.max(0, configuredCashBenchmark)) : 2.5;
+    // Retain the same verified scan and market date before the public
+    // opportunities branch. Its later failure must not discard the private
+    // portfolio's independent evaluation attempt.
+    privateInput = { scan, marketDate, defaultCashBenchmarkAnnualPct: cashBenchmarkAnnualPct };
     const gate = PortfolioCandidateGate.apply(scan, cashBenchmarkAnnualPct, 12);
     const alerts = CurrentOpportunityAlertEngine.evaluate(gate.scan, cashBenchmarkAnnualPct);
     // Absence from the evaluated surface is not a confirmed end to an
@@ -313,19 +316,18 @@ async function runDailyOpportunityCheckOnce(): Promise<AlertAutomationState> {
     // is a separate protected informational stream. A process crash between
     // transport acceptance and persistence is still not exactly-once.
     await saveState(next);
-    await runPortfolioManagementAlerts({
-      scan, marketDate, defaultCashBenchmarkAnnualPct: cashBenchmarkAnnualPct
-    }).catch(() => undefined);
     return next;
   } catch (error: any) {
     const failed = { ...state, lastRunLocalDate: localRunDate, lastError: error?.message || String(error) };
     await saveState(failed);
-    if (!marketEvidenceAvailable) {
-      // The private stream may report an unavailable evaluation, not invent
-      // market dates/holdings. Its own exact-account/private-channel gate applies.
-      await runPortfolioManagementAlerts({scan:null, marketDate:null, defaultCashBenchmarkAnnualPct:2.5}).catch(() => undefined);
-    }
     throw error;
+  } finally {
+    // One protected portfolio attempt per started market run, even if an
+    // opportunities evaluation or its persistence fails after a valid scan.
+    // Without verified market evidence pass nulls: private notices must not
+    // fabricate a date or inspect holdings on a total market failure. The
+    // existing UID, account, channel and receipt checks remain authoritative.
+    await runPortfolioManagementAlerts(privateInput).catch(() => undefined);
   }
 }
 
