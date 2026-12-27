@@ -1,0 +1,156 @@
+/** Descriptive research only. This module has no network, portfolio, persistence,
+ * signal, or order dependencies. Imported NAV metadata is user-declared, NOT
+ * broker confirmation or proof of information available before a trade. */
+import { EUR_ASSET_UNIVERSE } from '../decision/assetUniverse';
+
+const BROAD = new Set(['GLOBAL_EQUITY', 'US_EQUITY', 'EUROPE_EQUITY', 'JAPAN_EQUITY', 'EMERGING_EQUITY']);
+export const oracleCatalogue = EUR_ASSET_UNIVERSE.filter(x => x.instrumentType === 'MUTUAL_FUND' && x.currency === 'EUR' && BROAD.has(x.category) && x.isin)
+  .map(x => ({ isin: x.isin!, name: x.name, category: x.category }));
+const allowed = new Set(oracleCatalogue.map(x => x.isin));
+export const ORACLE_RESEARCH_FORMAT = 'CUSTODIA_CORE_NAV_RESEARCH_V1';
+export const ORACLE_LIMITS = { maxSourceRowsPerFund: 10000, maxSelectedIntervals: 260, maxSwitches: 20, maxMinimumHold: 260, maxDelay: 30, maxCostBps: 1000 } as const;
+
+type Rat = { n: bigint; d: bigint };
+const gcd = (a: bigint, b: bigint): bigint => { a = a < 0n ? -a : a; while (b) { const t = a % b; a = b; b = t; } return a; };
+const rat = (n: bigint, d = 1n): Rat => { if (d <= 0n) throw new Error('Divisor inválido'); const g = gcd(n, d); return { n: n / g, d: d / g }; };
+const one = rat(1n);
+const mul = (a: Rat, b: Rat): Rat => { const g1 = gcd(a.n, b.d), g2 = gcd(b.n, a.d); return rat(a.n / g1 * (b.n / g2), a.d / g2 * (b.d / g1)); };
+const div = (a: Rat, b: Rat): Rat => mul(a, rat(b.d, b.n));
+const add = (a: Rat,b: Rat): Rat => rat(a.n*b.d+b.n*a.d,a.d*b.d);
+const cmp = (a: Rat,b: Rat): number => { const k = a.n*b.d-b.n*a.d; return k > 0n ? 1 : k < 0n ? -1 : 0; };
+const pct = (a: Rat): Rat => rat((a.n-a.d)*100n,a.d);
+const decimal = (x: Rat, places = 8): string => {
+  const scale = 10n ** BigInt(places), neg = x.n < 0n, a = neg ? -x.n : x.n;
+  const rounded = (2n*a*scale+x.d)/(2n*x.d), s = rounded.toString().padStart(places+1,'0');
+  return (neg && rounded !== 0n ? '-' : '') + (places ? s.slice(0,-places)+'.'+s.slice(-places) : s);
+};
+function date(value: unknown): string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error('Fecha VL inválida');
+  const dt = new Date(value+'T00:00:00Z');
+  if (!Number.isFinite(dt.getTime()) || dt.toISOString().slice(0,10) !== value) throw new Error('Fecha VL inválida');
+  return value;
+}
+function positiveNav(value: unknown): Rat {
+  if (typeof value !== 'string' || !/^\d{1,12}(?:\.\d{1,12})?$/.test(value)) throw new Error('VL debe ser decimal positivo en texto, sin redondeo implícito');
+  const [whole, fraction=''] = value.split('.'); const v = rat(BigInt(whole+fraction),10n**BigInt(fraction.length));
+  if (v.n <= 0n) throw new Error('VL no positivo'); return v;
+}
+const record = (v: unknown): Record<string,unknown> => { if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('Registro inválido'); return v as Record<string,unknown>; };
+const exactKeys = (r: Record<string,unknown>,keys:string[]) => { if (Object.keys(r).some(k=>!keys.includes(k)) || keys.some(k=>!Object.hasOwn(r,k))) throw new Error('Campos no reconocidos o ausentes'); };
+const integer = (v: unknown,min:number,max:number,name:string):number => { if (typeof v !== 'number' || !Number.isSafeInteger(v) || v<min || v>max) throw new Error(name+' fuera de límites'); return v; };
+export interface OracleImportedSeries { isin:string; currency:'EUR'; sourceLabel:string; sourceSha256:string; observations:Array<{date:string;nav:string}>; }
+export interface OracleImportedDataset { format:typeof ORACLE_RESEARCH_FORMAT; series:OracleImportedSeries[]; }
+export interface OracleScenario { minimumHold:number; delay:number; maxSwitches:number; costBps:number; }
+export interface OracleRequest { start:string; end:string; asOf:string; capitalEur:string; scenario:OracleScenario; }
+
+function parse(input: unknown, asOf:string) {
+  const root=record(input); exactKeys(root,['format','series']);
+  if(root.format!==ORACLE_RESEARCH_FORMAT || !Array.isArray(root.series) || root.series.length<2 || root.series.length>allowed.size) throw new Error('Se requieren de dos a ocho series del catálogo core, formato V1');
+  const series=new Map<string,{name:string;sourceLabel:string;sourceSha256:string;values:Map<string,Rat>}>();
+  for (const raw of root.series) {
+    const s=record(raw);exactKeys(s,['isin','currency','sourceLabel','sourceSha256','observations']);
+    if(typeof s.isin!=='string'||!allowed.has(s.isin)||series.has(s.isin)||s.currency!=='EUR')throw new Error('ISIN duplicado, no core del catálogo o divisa declarada no EUR');
+    if(typeof s.sourceLabel!=='string'||!s.sourceLabel.trim()||s.sourceLabel.length>200||typeof s.sourceSha256!=='string'||!/^([a-f0-9]{64})$/.test(s.sourceSha256)) throw new Error('Origen declarado y SHA-256 requeridos (no constituyen verificación del origen)');
+    if(!Array.isArray(s.observations)||s.observations.length<2||s.observations.length>ORACLE_LIMITS.maxSourceRowsPerFund)throw new Error('Cobertura o presupuesto de VL inválido');
+    const values=new Map<string,Rat>();let previous='';
+    for(const obs of s.observations){
+      const o=record(obs);exactKeys(o,['date','nav']);const d=date(o.date);
+      if(d<=previous||d>asOf)throw new Error('VL duplicado, desordenado o futuro');
+      values.set(d,positiveNav(o.nav));previous=d;
+    }
+    series.set(s.isin,{name:oracleCatalogue.find(x=>x.isin===s.isin)!.name,sourceLabel:s.sourceLabel,sourceSha256:s.sourceSha256,values});
+  }
+  return series;
+}
+type Entry = { value:Rat; changes:number; next?:{exit:number;entry:number;destination:number} };
+type Exit = { score:Rat; changes:number; exit:number; entry:number; destination:number };
+const betterEntry=(a:Entry,b:Entry):boolean=>cmp(a.value,b.value)>0||(cmp(a.value,b.value)===0&&a.changes<b.changes);
+const betterExit=(x:Exit,y:Exit):boolean=>cmp(x.score,y.score)>0||(cmp(x.score,y.score)===0&&(x.changes<y.changes||(x.changes===y.changes&&(x.exit<y.exit||(x.exit===y.exit&&x.destination<y.destination)))));
+
+function constrained(prices:Rat[][], scenario:OracleScenario) {
+  const M=prices.length, N=prices[0].length-1, h=scenario.minimumHold, d=scenario.delay, B=scenario.maxSwitches;
+  const charge=rat(BigInt(10000-scenario.costBps),10000n);
+  // Best terminal wealth conditional on entry at label t, fund k, and
+  // remaining switch budget b. Exact suffix maxima over exit labels u.
+  const table:Entry[][][]=[prices.map(v=>v.map(p=>({value:div(v[N],p),changes:0})))];
+  for(let b=1;b<=B;b++){
+    const prev=table[b-1], layer:Entry[][]=[];
+    for(let k=0;k<M;k++){
+      const v=prices[k],suffix:Array<Exit|undefined>=new Array(N+1);
+      for(let u=N-1;u>=0;u--){
+        let best=suffix[u+1];const e=u+d;
+        if(e<N)for(let j=0;j<M;j++)if(j!==k){
+          const q=prev[j][e];const item={score:mul(mul(v[u],charge),q.value),changes:1+q.changes,exit:u,entry:e,destination:j};
+          if(!best||betterExit(item,best))best=item;
+        }
+        suffix[u]=best;
+      }
+      layer.push(v.map((p,t)=>{
+        const hold={value:div(v[N],p),changes:0};const x=suffix[Math.min(N,t+h)];
+        if(!x)return hold;
+        const change:Entry={value:div(x.score,p),changes:x.changes,next:{exit:x.exit,entry:x.entry,destination:x.destination}};
+        return betterEntry(change,hold)?change:hold;
+      }));
+    }
+    table.push(layer);
+  }
+  let k=0;for(let j=1;j<M;j++)if(betterEntry(table[B][j][0],table[B][k][0]))k=j;
+  const initial=k, optimum=table[B][k][0];let t=0,b=B;
+  const events:Array<{exit:number;entry:number;destination:number}>=[];
+  while(b>0){
+    const next=table[b][k][t].next;if(!next)break;
+    events.push(next);t=next.entry;k=next.destination;b--;
+  }
+  if(events.length!==optimum.changes)throw new Error('Error interno de reconstrucción');
+  return {initial,events,optimum:optimum.value};
+}
+function evaluatePath(v:Rat[][],initial:number,events:Array<{exit:number;entry:number;destination:number}>,s:OracleScenario) {
+  const N=v[0].length-1;let capital=one,peak=one,dd=one,t=0,k=initial,cashIntervals=0;
+  let holdIntervals:number[]=[];const track=(q:Rat)=>{if(cmp(q,peak)>0)peak=q;const rel=div(q,peak);if(cmp(rel,dd)<0)dd=rel;};
+  for(const item of [...events,{exit:N,entry:N,destination:-1}]){
+    if(item.exit<t||item.entry<item.exit||item.exit>N||item.entry>N)throw new Error('Ruta inválida');
+    for(let i=t;i<item.exit;i++){capital=mul(capital,div(v[k][i+1],v[k][i]));track(capital);}
+    holdIntervals.push(item.exit-t);
+    if(item.destination!==-1){
+      if(item.exit-t<s.minimumHold||item.entry-item.exit!==s.delay||item.destination===k)throw new Error('Ruta incumple restricciones');
+      capital=mul(capital,rat(BigInt(10000-s.costBps),10000n));track(capital);cashIntervals+=item.entry-item.exit;t=item.entry;k=item.destination;
+    }
+  }
+  return {capital,dd,cashIntervals,holdIntervals};
+}
+export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
+  const asOf=date(request.asOf),start=date(request.start),end=date(request.end);
+  if(start>=end||end>asOf)throw new Error('Periodo inválido');
+  const capital=positiveNav(request.capitalEur),s=request.scenario;
+  integer(s.minimumHold,1,ORACLE_LIMITS.maxMinimumHold,'Permanencia');integer(s.delay,0,ORACLE_LIMITS.maxDelay,'Demora');integer(s.maxSwitches,0,ORACLE_LIMITS.maxSwitches,'Cambios');integer(s.costBps,0,ORACLE_LIMITS.maxCostBps,'Coste');
+  const parsed=parse(input,asOf),isins=[...parsed.keys()].sort(),funds=isins.map(k=>parsed.get(k)!);
+  const union=[...new Set(funds.flatMap(f=>[...f.values.keys()].filter(d=>d>=start&&d<=end)))].sort();
+  const labels=union.filter(d=>funds.every(f=>f.values.has(d)));
+  if(labels[0]!==start||labels.at(-1)!==end)throw new Error('N/D: ambas fechas deben ser VL comunes exactos');
+  const N=labels.length-1;if(N>ORACLE_LIMITS.maxSelectedIntervals)throw new Error('Ventana superior a presupuesto de investigación: seleccione hasta 260 intervalos comunes');
+  const v=funds.map(f=>labels.map(d=>f.values.get(d)!));
+  let ideal=one,freeCash=one,peak=one,dd=one,allNegative=0,previous=-1,switches=0;
+  const days:Array<{from:string;to:string;winners:string[];chosen:string;allNegative:boolean}>=[];
+  for(let t=0;t<N;t++){
+    const factors=v.map(p=>div(p[t+1],p[t]));let best=factors[0];
+    for(const f of factors)if(cmp(f,best)>0)best=f;
+    const winners=factors.map((f,k)=>cmp(f,best)===0?k:-1).filter(k=>k>=0),selected=winners[0];
+    switches+=previous>=0&&previous!==selected?1:0;previous=selected;const loss=cmp(best,one)<0;allNegative+=loss?1:0;
+    ideal=mul(ideal,best);freeCash=mul(freeCash,loss?one:best);
+    if(cmp(ideal,peak)>0)peak=ideal;const rel=div(ideal,peak);if(cmp(rel,dd)<0)dd=rel;
+    days.push({from:labels[t],to:labels[t+1],winners:winners.map(k=>isins[k]),chosen:isins[selected],allNegative:loss});
+  }
+  const holds=v.map(p=>div(p[N],p[0]));let bestHold=holds[0];for(const q of holds)if(cmp(q,bestHold)>0)bestHold=q;
+  const equalHold=div(holds.reduce(add,rat(0n)),rat(BigInt(holds.length)));
+  const opt=constrained(v,s),path=evaluatePath(v,opt.initial,opt.events,s);
+  if(cmp(path.capital,opt.optimum)!==0||cmp(opt.optimum,freeCash)>0||cmp(opt.optimum,bestHold)<0)throw new Error('Control interno del óptimo no superado');
+  const euro=(q:Rat)=>decimal(mul(capital,q),2);
+  return {
+    scope:'RETROSPECTIVE_RESEARCH_ONLY' as const, declaredSourceOnly:true, brokerHistoricalAvailabilityVerified:false, tradeAuthorized:false, causalPrediction:false, fiscalityIncluded:false,
+    start,end,intervals:N,commonLabels:labels.length,excludedUnionLabels:union.filter(d=>!labels.includes(d)),
+    coverage:{catalogueCount:oracleCatalogue.length,included:isins.map((isin,k)=>({isin,name:funds[k].name,sourceLabel:funds[k].sourceLabel,declaredSourceSha256:funds[k].sourceSha256,missingUnionLabels:union.filter(d=>!funds[k].values.has(d)).length})),missingCatalogue:oracleCatalogue.filter(x=>!isins.includes(x.isin))},
+    ideal:{finalEur:euro(ideal),returnPct:decimal(pct(ideal)),maxDrawdownPct:decimal(pct(dd)),switches,allNegativeIntervals:allNegative,tieIntervals:days.filter(d=>d.winners.length>1).length,days},
+    comparisons:{freeCashOracleEur:euro(freeCash),bestHoldEur:euro(bestHold),equalInitialHoldEur:euro(equalHold),holds:isins.map((isin,k)=>({isin,finalEur:euro(holds[k]),returnPct:decimal(pct(holds[k]))}))},
+    constrained:{scenario:{...s},finalEur:euro(opt.optimum),returnPct:decimal(pct(opt.optimum)),maxDrawdownPct:decimal(pct(path.dd)),switches:opt.events.length,cashIntervals:path.cashIntervals,holdingIntervals:path.holdIntervals,initial:isins[opt.initial],events:opt.events.map(e=>({exit:labels[e.exit],entry:labels[e.entry],destination:isins[e.destination]}))}
+  };
+}

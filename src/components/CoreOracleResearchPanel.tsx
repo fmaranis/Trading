@@ -1,0 +1,89 @@
+import React,{useEffect,useRef,useState} from 'react';
+import { ORACLE_RESEARCH_FORMAT, oracleCatalogue, ORACLE_LIMITS, type OracleImportedDataset, type OracleRequest, type runCoreOracleResearch } from '../investment/research/coreOracleResearch';
+
+type Result=ReturnType<typeof runCoreOracleResearch>;
+const today=()=>new Date().toISOString().slice(0,10);
+const fmt=(x:string)=>Number.isFinite(Number(x))?Number(x).toLocaleString('es-ES',{maximumFractionDigits:2,minimumFractionDigits:2}):x;
+const num=(name:string,value:string,set:(v:string)=>void,min:number,max:number)=><label className="text-xs text-slate-400">{name}<input aria-label={name} type="number" min={min} max={max} step="1" value={value} onChange={e=>set(e.target.value)} className="mt-1 w-full rounded border border-slate-700 bg-slate-950 p-2 text-white"/></label>;
+export async function readCoreOracleCsvFiles(files:File[]):Promise<OracleImportedDataset>{
+  if(files.length<2||files.length>oracleCatalogue.length||files.reduce((s,f)=>s+f.size,0)>5_000_000)throw new Error('Seleccione entre 2 y 8 CSV del catálogo (máximo 5 MB en total)');
+  const series:OracleImportedDataset['series']=[];
+  for(const file of files){
+    const isin=file.name.match(/^([A-Z0-9]{12})\.csv$/i)?.[1]?.toUpperCase();
+    if(!isin||!oracleCatalogue.some(f=>f.isin===isin)||series.some(f=>f.isin===isin))throw new Error('Nombre esperado ISIN.csv; no se admiten duplicados ni fondos fuera del core');
+    const bytes=await file.arrayBuffer(),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(x=>x.toString(16).padStart(2,'0')).join('');
+    const lines=new TextDecoder('utf-8',{fatal:true}).decode(bytes).replace(/^\uFEFF/,'').trimEnd().split(/\r?\n/);
+    const header=lines.shift();
+    if(header!=='date,nav_eur'||lines.length<2||lines.length>ORACLE_LIMITS.maxSourceRowsPerFund)throw new Error('CSV esperado: date,nav_eur; fechas ISO y VL decimales en EUR');
+    const observations=lines.map(line=>{
+      const match=line.match(/^(\d{4}-\d{2}-\d{2}),(\d{1,12}(?:\.\d{1,12})?)$/);
+      if(!match)throw new Error('Fila CSV inválida; no se adivina la divisa o el VL');
+      return {date:match[1],nav:match[2]};
+    });
+    series.push({isin,currency:'EUR',sourceLabel:file.name,sourceSha256:hash,observations});
+  }
+  return {format:ORACLE_RESEARCH_FORMAT,series};
+}
+export function CoreOracleResearchPanel(){
+  const [dataset,setDataset]=useState<OracleImportedDataset|null>(null);
+  const [start,setStart]=useState(''),[end,setEnd]=useState(''),[capital,setCapital]=useState('10000');
+  const [hold,setHold]=useState('20'),[delay,setDelay]=useState('3'),[budget,setBudget]=useState('4'),[cost,setCost]=useState('10');
+  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[result,setResult]=useState<Result|null>(null);
+  const worker=useRef<Worker|null>(null),generation=useRef(0);
+  function invalidate(){generation.current++;worker.current?.terminate();worker.current=null;setResult(null);setBusy(false);setError('');}
+  useEffect(()=>()=>{generation.current++;worker.current?.terminate();worker.current=null;},[]);
+  const change=(setter:(v:string)=>void)=>(value:string)=>{invalidate();setter(value);};
+  async function loadFiles(files:File[]){
+    invalidate();const gen=generation.current;setDataset(null);setStart('');setEnd('');setBusy(true);
+    try {
+      const loaded=await readCoreOracleCsvFiles(files);if(gen!==generation.current)return;
+      const sets=loaded.series.map(s=>new Set(s.observations.map(o=>o.date)));
+      const common=[...sets[0]].filter(d=>sets.every(s=>s.has(d))).sort();
+      if(common.length<2)throw new Error('No hay dos fechas VL comunes');
+      setDataset(loaded);setStart(common[Math.max(0,common.length-128)]);setEnd(common.at(-1)!);
+    }catch(e){if(gen===generation.current)setError(e instanceof Error?e.message:'No se pudo leer el CSV');}
+    finally{if(gen===generation.current)setBusy(false);}
+  }
+  function calculate(){
+    if(!dataset||busy)return;
+    invalidate();const gen=generation.current;setBusy(true);
+    if(![hold,delay,budget,cost].every(v=>/^\d+$/.test(v))){setError('Introduce números enteros en los cuatro controles de escenario');setBusy(false);return;}
+    const request:OracleRequest={start,end,asOf:today(),capitalEur:capital,scenario:{minimumHold:Number(hold),delay:Number(delay),maxSwitches:Number(budget),costBps:Number(cost)}};
+    try {
+      const w=new Worker(new URL('../workers/coreOracleResearch.worker.ts',import.meta.url),{type:'module'});worker.current=w;
+      const done=()=>{w.terminate();if(worker.current===w)worker.current=null;if(gen===generation.current)setBusy(false);};
+      w.onmessage=(event:MessageEvent<{ok:boolean;result?:Result;error?:string}>)=>{
+        if(gen===generation.current){if(event.data.ok&&event.data.result)setResult(event.data.result);else setError(event.data.error??'No se pudo calcular');}
+        done();
+      };
+      w.onerror=()=>{if(gen===generation.current)setError('No se pudo ejecutar el cálculo local');done();};w.postMessage({dataset,request});
+    }catch(e){setError(e instanceof Error?e.message:'No se pudo iniciar el cálculo');setBusy(false);}
+  }
+  const metrics=(heading:string,final:string,ret:string,switches:number,dd:string,extra?:string)=><div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3"><h4 className="text-xs font-bold text-slate-200">{heading}</h4><div className="mt-2 text-xl font-bold text-white">{fmt(final)} €</div><div className="text-xs text-slate-300">{fmt(ret)} % · {switches} cambios · DD {fmt(dd)} %</div>{extra&&<p className="mt-2 text-xs text-amber-200">{extra}</p>}</div>;
+  return <section className="mt-5 rounded-2xl border border-violet-500/30 bg-slate-900 p-4" aria-label="Camino óptimo retrospectivo">
+    <h3 className="text-sm font-bold text-white">Camino óptimo retrospectivo · investigación</h3>
+    <p className="mt-1 text-xs text-amber-200">Conoce el futuro: no reproduce órdenes ejecutables, no genera señales ni cambia el motor. Los plazos y costes son hipótesis, no condiciones del bróker. No incluye fiscalidad.</p>
+    <p className="mt-2 text-xs text-slate-400">Importa CSV locales del catálogo core con nombre ISIN.csv y cabecera date,nav_eur. Metadatos de origen y divisa declarados, no verificados por Custodia. No se suben ni se guardan.</p>
+    <input aria-label="Importar CSV de indexados core" type="file" accept=".csv,text/csv" multiple onChange={(e:React.ChangeEvent<HTMLInputElement>)=>{const files=Array.from(e.target.files??[]);e.target.value='';void loadFiles(files);}} className="mt-2 block w-full text-xs text-slate-300"/>
+    <div className="mt-2 text-xs text-slate-400">Cobertura declarada: {dataset?.series.length??0}/{oracleCatalogue.length} fondos del catálogo. Selección inicial: últimas 128 etiquetas comunes; puedes cambiar las fechas. Presupuesto de esta primera versión: 260 intervalos por cálculo.</div>
+    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <label className="text-xs text-slate-400">Desde<input aria-label="Desde VL común" type="date" value={start} onChange={e=>change(setStart)(e.target.value)} className="mt-1 w-full rounded border border-slate-700 bg-slate-950 p-2 text-white"/></label>
+      <label className="text-xs text-slate-400">Hasta<input aria-label="Hasta VL común" type="date" value={end} onChange={e=>change(setEnd)(e.target.value)} className="mt-1 w-full rounded border border-slate-700 bg-slate-950 p-2 text-white"/></label>
+      <label className="text-xs text-slate-400">Capital €<input aria-label="Capital de investigación" type="number" min="0.01" value={capital} onChange={e=>change(setCapital)(e.target.value)} className="mt-1 w-full rounded border border-slate-700 bg-slate-950 p-2 text-white"/></label>
+      {num('Permanencia mínima (intervalos)',hold,change(setHold),1,260)}
+      {num('Traspaso en efectivo (intervalos)',delay,change(setDelay),0,30)}
+      {num('Máximo de cambios en el periodo',budget,change(setBudget),0,20)}
+      {num('Coste total por cambio (pb)',cost,change(setCost),0,1000)}
+    </div>
+    <button type="button" disabled={!dataset||busy||!start||!end} onClick={calculate} className="mt-3 rounded-lg border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-xs font-bold text-violet-200 disabled:opacity-40">{busy?'Calculando / leyendo…':'Comparar ambos caminos'}</button>
+    {error&&<p role="alert" className="mt-2 text-xs text-rose-300">{error}</p>}
+    {result&&<div className="mt-4">
+      <div className="grid gap-3 sm:grid-cols-2">{metrics('Ideal diario, siempre invertido',result.ideal.finalEur,result.ideal.returnPct,result.ideal.switches,result.ideal.maxDrawdownPct,'Sin costes ni demoras; conoce cada ganador.')}{metrics('Restringido por permanencia y traspaso',result.constrained.finalEur,result.constrained.returnPct,result.constrained.switches,result.constrained.maxDrawdownPct,`${result.constrained.cashIntervals} intervalos en efectivo sin remuneración. Puede superar al ideal invertido por conocer las caídas futuras.`)}</div>
+      <p className="mt-3 text-xs text-slate-300">Mejor fondo mantenido ex post: {fmt(result.comparisons.bestHoldEur)} € · Reparto igual inicial: {fmt(result.comparisons.equalInitialHoldEur)} € · oráculo con efectivo libre (inalcanzable): {fmt(result.comparisons.freeCashOracleEur)} €.</p>
+      <p className="mt-2 text-xs text-slate-400">{result.commonLabels} fechas VL comunes · {result.excludedUnionLabels.length} etiquetas no comunes descartadas · {result.ideal.tieIntervals} empates. No son fechas de publicación ni ejecución.</p>
+      <details className="mt-3 text-xs text-slate-300"><summary className="cursor-pointer">Comparadores de mantenimiento individual</summary><ul className="mt-2">{result.comparisons.holds.map(h=><li key={h.isin}>{h.isin} · {fmt(h.finalEur)} € ({fmt(h.returnPct)} %)</li>)}</ul></details>
+      <details className="mt-3 text-xs text-slate-300"><summary className="cursor-pointer">Cambios hipotéticos y permanencias</summary><p className="mt-2">Fondo inicial: {result.constrained.initial}. Intervalos en cada fondo: {result.constrained.holdingIntervals.join(' / ')}</p><ul>{result.constrained.events.map((e,i)=><li key={i} className="mt-1">Salida VL {e.exit} → entrada VL {e.entry}: {e.destination}</li>)}</ul></details>
+      <details className="mt-3 text-xs text-slate-300"><summary className="cursor-pointer">Cobertura y ganadores diarios</summary><p className="mt-2">Faltan: {result.coverage.missingCatalogue.map(x=>x.isin).join(', ')||'ningún ISIN de la lista estática'}</p><ul>{result.coverage.included.map(x=><li key={x.isin}>{x.isin}: {x.sourceLabel}; {x.missingUnionLabels} etiquetas ausentes</li>)}</ul><div className="mt-2 max-h-56 overflow-y-auto">{result.ideal.days.map(d=><div key={d.to}>{d.from} → {d.to}: {d.winners.join(', ')}{d.allNegative?' (todos pierden)':''}</div>)}</div></details>
+    </div>}
+  </section>;
+}

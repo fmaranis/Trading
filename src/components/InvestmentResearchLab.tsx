@@ -11,6 +11,7 @@ import {
 import { SingleAssetResearchPanel } from './SingleAssetResearchPanel';
 import { HistoricalReplayProgressivePanel } from './HistoricalReplayProgressivePanel';
 import { HistoricalAuditJsonControls } from './HistoricalAuditJsonControls';
+import { CoreOracleResearchPanel } from './CoreOracleResearchPanel';
 
 interface Props { scan: AssetUniverseScanResult; decision: InvestmentDecisionResult; requestedSymbol?: string | null; view?: 'OPPORTUNITIES' | 'REPLAY'; }
 type RankingMode = 'OPPORTUNITY' | 'MOMENTUM' | 'SAFETY' | 'PUNISHED';
@@ -157,6 +158,6 @@ export const InvestmentResearchLab: React.FC<Props> = ({ scan, decision, request
       </div>
     </section>
 
-    <details hidden={view === 'OPPORTUNITIES'} open={view === 'REPLAY' ? true : undefined} className="rounded-2xl border border-indigo-500/20 bg-slate-900 p-4"><summary className="cursor-pointer list-none"><div className="font-bold text-white">Validación histórica auditada</div><div className="mt-1 text-[10px] text-slate-500">Una sola herramienta histórica: trayectoria, decisiones, operaciones, fiscalidad, comparación contra mantener y análisis por posición.</div></summary><div className="mt-4"><HistoricalAuditJsonControls onImported={() => setHistoricalReplayMountKey(value => value + 1)}/><HistoricalReplayProgressivePanel key={historicalReplayMountKey} capitalEur={decision.capitalEur} riskProfile={decision.riskProfile} horizonYears={decision.horizonYears}/></div></details>
+    <details hidden={view === 'OPPORTUNITIES'} open={view === 'REPLAY' ? true : undefined} className="rounded-2xl border border-indigo-500/20 bg-slate-900 p-4"><summary className="cursor-pointer list-none"><div className="font-bold text-white">Validación histórica auditada</div><div className="mt-1 text-[10px] text-slate-500">Una sola herramienta histórica: trayectoria, decisiones, operaciones, fiscalidad, comparación contra mantener y análisis por posición.</div></summary><div className="mt-4"><HistoricalAuditJsonControls onImported={() => setHistoricalReplayMountKey(value => value + 1)}/><HistoricalReplayProgressivePanel key={historicalReplayMountKey} capitalEur={decision.capitalEur} riskProfile={decision.riskProfile} horizonYears={decision.horizonYears}/>{view === 'REPLAY' && <CoreOracleResearchPanel/>}</div></details>
   </div>;
 };
