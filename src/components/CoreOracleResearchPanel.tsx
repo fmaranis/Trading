@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import { ORACLE_RESEARCH_FORMAT, oracleCatalogue, ORACLE_LIMITS, type OracleImportedDataset, type OracleRequest, type runCoreOracleResearch } from '../investment/research/coreOracleResearch';
+import { ORACLE_RESEARCH_FORMAT, oracleCatalogue, ORACLE_LIMITS, ORACLE_SENSITIVITY_LIMITS, type OracleImportedDataset, type OracleRequest, type runCoreOracleResearch } from '../investment/research/coreOracleResearch';
 
 type Result=ReturnType<typeof runCoreOracleResearch>;
 const today=()=>new Date().toISOString().slice(0,10);
@@ -28,6 +28,7 @@ export function CoreOracleResearchPanel(){
   const [dataset,setDataset]=useState<OracleImportedDataset|null>(null);
   const [start,setStart]=useState(''),[end,setEnd]=useState(''),[capital,setCapital]=useState('10000');
   const [hold,setHold]=useState('20'),[delay,setDelay]=useState('3'),[budget,setBudget]=useState('4'),[cost,setCost]=useState('10');
+  const [sensitivity,setSensitivity]=useState(false);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[result,setResult]=useState<Result|null>(null);
   const worker=useRef<Worker|null>(null),generation=useRef(0);
   function invalidate(){generation.current++;worker.current?.terminate();worker.current=null;setResult(null);setBusy(false);setError('');}
@@ -48,7 +49,7 @@ export function CoreOracleResearchPanel(){
     if(!dataset||busy)return;
     invalidate();const gen=generation.current;setBusy(true);
     if(![hold,delay,budget,cost].every(v=>/^\d+$/.test(v))){setError('Introduce números enteros en los cuatro controles de escenario');setBusy(false);return;}
-    const request:OracleRequest={start,end,asOf:today(),capitalEur:capital,scenario:{minimumHold:Number(hold),delay:Number(delay),maxSwitches:Number(budget),costBps:Number(cost)}};
+    const request:OracleRequest={start,end,asOf:today(),capitalEur:capital,scenario:{minimumHold:Number(hold),delay:Number(delay),maxSwitches:Number(budget),costBps:Number(cost)},sensitivity};
     try {
       const w=new Worker(new URL('../workers/coreOracleResearch.worker.ts',import.meta.url),{type:'module'});worker.current=w;
       const done=()=>{w.terminate();if(worker.current===w)worker.current=null;if(gen===generation.current)setBusy(false);};
@@ -75,6 +76,7 @@ export function CoreOracleResearchPanel(){
       {num('Máximo de cambios en el periodo',budget,change(setBudget),0,20)}
       {num('Coste total por cambio (pb)',cost,change(setCost),0,1000)}
     </div>
+    <label className="mt-3 flex items-start gap-2 text-xs text-slate-300"><input aria-label="Calcular matriz de permanencias y plazos" type="checkbox" checked={sensitivity} onChange={e=>{invalidate();setSensitivity(e.target.checked);}}/><span>Calcular también la matriz de permanencias (5, 10, 20, 40 y 60) y plazos (1, 3, 5 y 8 intervalos comunes). Mismos costes y presupuesto máximo. Máximo {ORACLE_SENSITIVITY_LIMITS.maxIntervals} intervalos, {ORACLE_SENSITIVITY_LIMITS.maxFunds} fondos y {ORACLE_SENSITIVITY_LIMITS.maxSwitches} cambios; sin recortes automáticos.</span></label>
     <button type="button" disabled={!dataset||busy||!start||!end} onClick={calculate} className="mt-3 rounded-lg border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-xs font-bold text-violet-200 disabled:opacity-40">{busy?'Calculando / leyendo…':'Comparar ambos caminos'}</button>
     {error&&<p role="alert" className="mt-2 text-xs text-rose-300">{error}</p>}
     {result&&<div className="mt-4">
@@ -87,6 +89,11 @@ export function CoreOracleResearchPanel(){
         <p className="mt-2">Misma permanencia, demora y coste elegidos. El presupuesto es un máximo, no una obligación. La permanencia mínima se exige antes de salir; el último tramo puede terminar antes al cerrar el periodo. Ganancia marginal y renuncia respecto al máximo elegido, todo retrospectivo; el coste manual no está monetizado salvo que se incluya en los pb.</p>
         <div className="mt-2 overflow-x-auto"><table className="w-full text-left"><thead><tr>{['Máx. cambios','Cambios reales del modelo','Intervalos fuera','Final €','+ € marginal','Renuncia €'].map(h=><th key={h} className="p-1">{h}</th>)}</tr></thead><tbody>{result.frontier.map(f=><tr key={f.budget}>{[f.budget,f.switches,f.cashIntervals,fmt(f.finalEur),f.marginalEur===null?'—':fmt(f.marginalEur),fmt(f.shortfallToSelectedEur)].map((x,i)=><td key={i} className="border-t border-slate-700 p-1">{x}</td>)}</tr>)}</tbody></table></div>
       </details>
+      {result.sensitivity&&<details open className="mt-3 text-xs text-slate-300" aria-label="Matriz retrospectiva de permanencias y plazos"><summary className="cursor-pointer">Matriz de permanencias y plazos (20 escenarios)</summary>
+        <p className="mt-2">Todos los escenarios usan los mismos VL, capital, coste {result.constrained.scenario.costBps} pb y hasta {result.constrained.scenario.maxSwitches} cambios. No son días hábiles contractuales ni una recomendación. + € vs mantener compara con el mejor fondo singular elegido ex post; el coste manual no está monetizado salvo que se incluya en los pb.</p>
+        <div className="mt-2 overflow-x-auto"><table className="w-full text-left"><thead><tr>{['Permanencia mín.','Plazo efectivo','Cambios efectivos','Intervalos fuera','Final €','+ € vs mantener','+ € último presupuesto'].map(h=><th key={h} className="p-1">{h}</th>)}</tr></thead><tbody>{result.sensitivity.map(row=>{const f=row.frontier.at(-1)!;return <tr key={row.minimumHold+'-'+row.delay}>{[row.minimumHold,row.delay,f.switches,f.cashIntervals,fmt(f.finalEur),fmt(row.gainOverBestHoldEur),f.marginalEur===null?'—':fmt(f.marginalEur)].map((x,i)=><td key={i} className="border-t border-slate-700 p-1">{x}</td>)}</tr>;})}</tbody></table></div>
+        <details className="mt-2"><summary className="cursor-pointer">Fronteras completas por escenario</summary>{result.sensitivity.map(row=><details key={row.minimumHold+'-'+row.delay} className="mt-2"><summary className="cursor-pointer">Permanencia {row.minimumHold} · plazo {row.delay}</summary><div className="overflow-x-auto"><table className="w-full text-left"><thead><tr>{['Máx. cambios','Cambios efectivos','Intervalos fuera','Final €','+ € marginal','Renuncia €'].map(h=><th key={h} className="p-1">{h}</th>)}</tr></thead><tbody>{row.frontier.map(f=><tr key={f.budget}>{[f.budget,f.switches,f.cashIntervals,fmt(f.finalEur),f.marginalEur===null?'—':fmt(f.marginalEur),fmt(f.shortfallToSelectedEur)].map((x,i)=><td key={i} className="border-t border-slate-700 p-1">{x}</td>)}</tr>)}</tbody></table></div></details>)}</details>
+      </details>}
       <details className="mt-3 text-xs text-slate-300"><summary className="cursor-pointer">Patrones previos de los ganadores (descriptivos)</summary>
         <p className="mt-2">Sólo etiquetas VL anteriores o iguales al inicio del intervalo; no se conoce su hora real de publicación. Sin entrenamiento ni prueba fuera de muestra. Empates excluidos; referencia mayoritaria calculada ex post sobre las mismas filas.</p>
         <div className="mt-2 overflow-x-auto"><table className="w-full text-left"><thead><tr>{['Indicador','Casos','Aciertos','Mayoría ex post','Empates destino / indicador'].map(h=><th key={h} className="p-1">{h}</th>)}</tr></thead><tbody>{result.patterns.metrics.map(m=><tr key={m.name}>{[m.name,m.eligible,m.eligible?m.hits+'/'+m.eligible:'N/D',m.eligible?m.majorityHits+'/'+m.eligible:'N/D',m.targetTies+' / '+m.predictorTies].map((x,i)=><td key={i} className="border-t border-slate-700 p-1">{x}</td>)}</tr>)}</tbody></table></div>

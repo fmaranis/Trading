@@ -82,3 +82,36 @@ rejects(()=>runCoreOracleResearch(dataset,{...request,scenario:{...request.scena
 rejects(()=>runCoreOracleResearch(dataset,{...request,scenario:{...request.scenario,maxSwitches:21}}));
 rejects(()=>runCoreOracleResearch(dataset,{...request,scenario:{...request.scenario,minimumHold:0}}));
 console.log('coreOracleResearch PASS',checks,'assertions, 54 exhaustive scenarios, no network/portfolio');
+
+// Optional matrix: same exact period/data/cost/maximum budget, 20 distinct
+// scenarios and complete budget frontiers, no truncation or policy authority.
+const md={...request,start:dates[0],end:dates[15],asOf:dates.at(-1)!,scenario:{minimumHold:5,delay:1,maxSwitches:2,costBps:10}};
+const matrix=runCoreOracleResearch(pd,{...md,sensitivity:true});
+let mc=0;
+function mx(b:boolean,label:string){assert.ok(b,label);mc++;}
+mx(matrix.sensitivity?.length===20,'20 predefined scenarios');
+mx(runCoreOracleResearch(pd,md).sensitivity===null,'matrix opt-in');
+const mprices=pv.map(p=>p.slice(0,16));
+for(const [i,row] of matrix.sensitivity!.entries()){
+ const h=[5,10,20,40,60][Math.floor(i/4)],d=[1,3,5,8][i%4];
+ mx(row.minimumHold===h&&row.delay===d&&row.costBps===10&&row.maxSwitches===2,'fixed ordered grid');
+ const single=runCoreOracleResearch(pd,{...md,scenario:{...md.scenario,minimumHold:h,delay:d}});
+ mx(JSON.stringify(row.frontier)===JSON.stringify(single.frontier),'identical standalone frontier');
+ for(const f of row.frontier){
+  mx(Math.abs(Number(f.finalEur)-10000*exhaustive(mprices,h,d,f.budget,10))<=0.005001,'independent matrix exhaustive');
+  mx(f.cashIntervals===f.switches*d&&f.holdingIntervals.reduce((sum,n)=>sum+n,0)+f.cashIntervals===15,'exact feasible timing');
+ }
+ mx(Math.abs(+row.frontier.at(-1)!.finalEur-Number(matrix.comparisons.bestHoldEur)-Number(row.gainOverBestHoldEur))<=0.011,'gain in euros vs best hold');
+}
+const moreDates=Array.from({length:134},(_,i)=>new Date(Date.UTC(2025,0,1+i)).toISOString().slice(0,10));
+const many={format:ORACLE_RESEARCH_FORMAT,series:oracleCatalogue.slice(0,5).map((f,k)=>({isin:f.isin,currency:'EUR',sourceLabel:'synthetic bounds',sourceSha256:String(k).repeat(64),observations:moreDates.map((date,i)=>({date,nav:String(100+i+k)}))}))};
+const mr={...request,start:moreDates[0],end:moreDates.at(-1)!,asOf:moreDates.at(-1)!,sensitivity:true};
+assert.throws(()=>runCoreOracleResearch({...many,series:many.series.slice(0,2)},mr),/Matriz: máximo 132/);mc++;
+assert.throws(()=>runCoreOracleResearch(many,{...mr,end:moreDates[132]}),/Matriz: máximo 132/);mc++;
+assert.throws(()=>runCoreOracleResearch({...many,series:many.series.slice(0,2)},{...mr,end:moreDates[132],scenario:{...mr.scenario,maxSwitches:9}}),/Matriz: máximo 132/);mc++;
+assert.throws(()=>runCoreOracleResearch(pd,{...md,sensitivity:'yes' as any}),/Control de sensibilidad inválido/);mc++;
+const nonMatrix=runCoreOracleResearch({...many,series:many.series.slice(0,2)},{...mr,sensitivity:false,scenario:{...mr.scenario,maxSwitches:0}});
+mx(nonMatrix.intervals===133&&nonMatrix.sensitivity===null,'single calculation retains normal budget');
+const zero=runCoreOracleResearch(pd,{...md,sensitivity:true,scenario:{...md.scenario,maxSwitches:0}});
+mx(zero.sensitivity!.every(row=>row.frontier.length===1&&row.frontier[0].finalEur===zero.comparisons.bestHoldEur&&row.gainOverBestHoldEur==='0.00'),'zero switches remains buy and hold');
+console.log('coreOracleResearch matrix PASS',mc,'assertions, all twenty scenarios, strict limits');
