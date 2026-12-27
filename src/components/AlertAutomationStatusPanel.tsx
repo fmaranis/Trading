@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { BellRing, Clock3, ServerCog } from 'lucide-react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { accountFetch } from '../auth/accountApi';
@@ -59,23 +59,34 @@ export const AlertAutomationStatusPanel: React.FC = () => {
   const [portfolioStatus, setPortfolioStatus] = useState<PrivateAlertStatus | null>(null);
   const [portfolioError, setPortfolioError] = useState(false);
   const [portfolioUnavailable, setPortfolioUnavailable] = useState(false);
+  const [refreshEpoch, setRefreshEpoch] = useState(0);
+  const currentEpoch = useRef(0);
+  const refreshStatus = () => {
+    const next = ++currentEpoch.current; // Invalidate both pending requests immediately.
+    setStatus(null); setError(null); setPortfolioStatus(null);
+    setPortfolioError(false); setPortfolioUnavailable(false);
+    setRefreshEpoch(next);
+  };
 
   useEffect(() => {
     let alive = true;
-    fetch('/api/alerts/status')
+    const requestEpoch = refreshEpoch;
+    fetch('/api/alerts/status', { cache: 'no-store' })
       .then(async r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-      .then(data => { if (alive) setStatus(data); })
-      .catch(err => { if (alive) setError(err?.message || String(err)); });
+      .then(data => { if (alive && currentEpoch.current === requestEpoch) setStatus(data); })
+      .catch(err => { if (alive && currentEpoch.current === requestEpoch) setError(err?.message || String(err)); });
     return () => { alive = false; };
-  }, []);
+  }, [refreshEpoch]);
 
   useEffect(() => {
     let alive = true;
+    const requestEpoch = refreshEpoch;
     let generation = 0;
     let unsubscribe: (() => void) | undefined;
     loadFirebaseClientRuntime().then(({auth}) => {
-      if (!alive || !auth) return;
+      if (!alive || currentEpoch.current !== requestEpoch || !auth) return;
       unsubscribe = onAuthStateChanged(auth, user => {
+        if (!alive || currentEpoch.current !== requestEpoch) return;
         const request = ++generation;
         setPortfolioStatus(null);
         setPortfolioError(false);
@@ -83,23 +94,27 @@ export const AlertAutomationStatusPanel: React.FC = () => {
         if (!user) return;
         accountFetch<PrivateAlertStatus>(user, '/api/alerts/portfolio-status', { cache: 'no-store' })
           .then(data => {
-            if (alive && generation === request && auth.currentUser?.uid === user.uid) setPortfolioStatus(data);
+            if (alive && currentEpoch.current === requestEpoch && generation === request && auth.currentUser?.uid === user.uid) setPortfolioStatus(data);
           })
           .catch(err => {
-            if (!alive || generation !== request || auth.currentUser?.uid !== user.uid) return;
+            if (!alive || currentEpoch.current !== requestEpoch || generation !== request || auth.currentUser?.uid !== user.uid) return;
             if (String(err?.message) === 'PORTFOLIO_ALERT_STATUS_NOT_AVAILABLE') setPortfolioUnavailable(true);
             else setPortfolioError(true);
           });
       });
     }).catch(() => { /* The authenticated gate handles Firebase availability. */ });
     return () => { alive = false; generation++; unsubscribe?.(); };
-  }, []);
+  }, [refreshEpoch]);
 
   return <section className="rounded-xl border border-sky-500/20 bg-sky-500/5 p-4">
     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
       <div><div className="flex items-center gap-2"><ServerCog className="h-4 w-4 text-sky-300"/><h3 className="font-bold">Alarmas autónomas</h3></div><p className="mt-1 text-[11px] text-slate-400">Comprobación diaria de oportunidades y resumen privado de cartera. Para oportunidades, solo avisa cuando aparece una BUENA OPORTUNIDAD nueva o una señal existente escala a ALTA CONVICCIÓN; una señal ya confirmada no se repite mientras siga vigente; los envíos no confirmados quedan pendientes.</p></div>
+      <div className="flex flex-wrap items-center gap-2">
+      <button type="button" onClick={refreshStatus} className="rounded-lg border border-sky-500/30 px-3 py-1 text-xs font-bold text-sky-200">Actualizar estado</button>
       {status && <span className={`rounded-lg border px-3 py-1 text-xs font-bold ${status.enabled ? 'border-emerald-500/30 text-emerald-300' : 'border-slate-700 text-slate-400'}`}>{status.enabled ? 'ACTIVADAS' : 'DESACTIVADAS'}</span>}
+      </div>
     </div>
+    <p className="mt-1 text-[10px] text-slate-400">Actualizar estado solo consulta los registros; no ejecuta análisis ni envía Telegram.</p>
 
     {error && <div className="mt-3 text-xs text-amber-300">No se pudo leer el estado del scheduler: {error}</div>}
     {status && <>
