@@ -22,7 +22,7 @@ const rawOwner = {
   updatedAt: newTime, lastEvaluationAt: oldTime, lastMarketDate: '2026-12-24',
   lastEvaluatedPositionCount: 7, lastPendingEventCount: 2, lastConfirmedEventCount: 1, lastEvaluationMarketDate: '2026-12-23', lastNotificationAt: oldTime,
   lastError: 'private error text', lastNotificationFailed: true,
-  lastDeliveredActions: { 'private-position': 'EXIT' }, uid: 'owner'
+  lastDeliveredActions: { 'private-position': 'EXIT' }, lastDeliveredIdentifiers: {'private-position':'PRIVATE_ASSET_IDENTIFIER'}, uid: 'owner'
 };
 const rawOther = { ...rawOwner, lastEvaluatedPositionCount: 42, uid: 'other' };
 let readUids: string[] = [];
@@ -89,7 +89,7 @@ try {
   const o=await call('/api/alerts/portfolio-status?uid=other','owner');
   assert.equal(o.status,200); assert.equal(o.cache,'private, no-store'); assert.deepEqual(readUids,['owner']);
   assert.deepEqual(o.body,{lastCheckedAt:newTime,lastEvaluatedAt:oldTime,lastMarketDate:'2026-12-24',lastEvaluationMarketDate:'2026-12-23',evaluatedPositions:7,detectedEvents:2,confirmedEvents:1,unconfirmedEvents:1,lastNotificationAt:oldTime,notificationFailed:true,errorPresent:true,summaryLocalDate:null,summaryConfirmedLocalDate:null,summaryConfirmedAt:null,summaryPendingPositions:null,unavailableNoticeLocalDate:null});
-  assert.doesNotMatch(JSON.stringify(o.body),/private-position|private error text|owner|former-owner|lastDeliveredActions/); pass();
+  assert.doesNotMatch(JSON.stringify(o.body),/private-position|PRIVATE_ASSET_IDENTIFIER|private error text|owner|former-owner|lastDeliveredActions|lastDeliveredIdentifiers/); pass();
 
   configuredUid='other';
   const former=await call('/api/alerts/portfolio-status','owner'); assert.equal(former.status,403); assert.deepEqual(readUids,['owner']); pass();

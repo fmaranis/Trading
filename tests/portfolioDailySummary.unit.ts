@@ -69,6 +69,36 @@ reset();evaluateFails=true;await run();check(deliveries[0].rows[0].action==='UNA
 reset();await run(true);check(deliveries[0].rows[0].action==='UNAVAILABLE'&&store.lastMarketDate===null&&store.lastError==='PORTFOLIO_MARKET_EVIDENCE_UNAVAILABLE'&&reads.every(path=>!path.endsWith('/state')),'total market outage gives generic private notice without reading positions or fabricating date');
 check(reads.every(path=>path.startsWith('users/owner/private/'))&&writes.every(path=>path==='users/owner/private/portfolioAlertAutomation'),'only exact user-private documents');
 
+
+// A reused holding record is not proof of receipt for the newly edited ISIN.
+const fund=(id:string,isin:string)=>({id,isin,name:'Fixture '+isin,category:'OTHER',investedEur:100,units:10,acquisitionDate:'2024-01-01',transferable:true});
+const oldFund=fund('fixture-fund','IE00B03HD191'),newFund=fund('fixture-fund','IE00B5456744'),other=fund('fixture-other','IE0004ZP1ND3');
+function syncFunds(funds:ReturnType<typeof fund>[], actions:PortfolioDailyRow['action'][]){
+ raw={portfolioDataVersion:2,holdings:[],funds,cashEur:0};
+ positions=funds.map((f,i)=>({...position(f.id,actions[i]),tickerOrIsin:f.isin,label:f.name}));
+}
+reset();syncFunds([oldFund],['WATCH']);await run();
+check(store.lastDeliveredIdentifiers[oldFund.id]===oldFund.isin,'receipt records exact instrument in private state');
+syncFunds([newFund],['WATCH']);await run();
+check(deliveries.length===2&&deliveries[1].kind==='changes'&&deliveries[1].rows[0].tickerOrIsin===newFund.isin&&store.lastDeliveredIdentifiers[newFund.id]===newFund.isin,'same action on edited ISIN requires its own confirmed change');
+await run();check(deliveries.length===2,'unchanged new ISIN not repeated');
+reset();syncFunds([oldFund,other],['WATCH','HOLD']);failKeys.add(portfolioDailyRowKey(positions[1] as unknown as PortfolioDailyRow));await run();
+check(store.lastSummaryPendingCount===1,'first partial summary');
+failKeys.clear();syncFunds([newFund,other],['WATCH','HOLD']);await run();
+check(deliveries[1].rows.map(r=>r.tickerOrIsin).join(',')===[newFund.isin,other.isin].join(',')&&store.lastCompletedSummaryLocalDate==='2026-12-26','partial summary never inherits receipt across instrument edit');
+reset();syncFunds([newFund],['WATCH']);positions[0]={...positions[0],tickerOrIsin:oldFund.isin};await run();
+check(deliveries[0].rows[0].action==='UNAVAILABLE'&&store.lastError==='PORTFOLIO_HEALTH_COVERAGE_INCOMPLETE','wrong instrument under matching record ID fails closed');
+reset();syncFunds([oldFund],['WATCH']);await run();delete store.lastDeliveredIdentifiers;
+syncFunds([newFund],['WATCH']);await run();
+check(deliveries.length===2&&store.lastDeliveredIdentifiers[newFund.id]===newFund.isin,'legacy instrument-less receipt cannot suppress edited fund');
+reset();syncFunds([oldFund,other],['WATCH','HOLD']);failKeys.add(portfolioDailyRowKey(positions[1] as unknown as PortfolioDailyRow));await run();
+store.summaryDeliveredKeys=[JSON.stringify([oldFund.id,'WATCH'])];failKeys.clear();syncFunds([newFund,other],['WATCH','HOLD']);await run();
+check(deliveries[1].rows.length===2&&deliveries[1].rows[0].tickerOrIsin===newFund.isin,'legacy partial daily key cannot stand in for proof');
+reset();syncFunds([oldFund,fund('fixture-second',oldFund.isin)],['WATCH','WATCH']);await run();
+check(deliveries[0].rows.length===2&&Object.keys(store.lastDeliveredIdentifiers).length===2,'two positions in same ISIN retain separate receipts');
+reset();syncFunds([oldFund],['WATCH']);await run();
+positions[0]={...positions[0],tickerOrIsin:'  '+oldFund.isin.toLowerCase()+'  '};await run();
+check(deliveries.length===1,'normalization does not cause a duplicate alert');
 const env={token:process.env.TELEGRAM_BOT_TOKEN,chat:process.env.TELEGRAM_CHAT_ID,fetch:globalThis.fetch};
 let sends=0;
 try{

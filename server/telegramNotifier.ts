@@ -63,8 +63,9 @@ export type ManagementEvent = {
   key: string; label: string; tickerOrIsin: string; action: 'ADD' | 'WATCH' | 'REDUCE' | 'EXIT';
   reason: string; suggestedReductionPct: number | null;
 };
+export const alertAssetIdentity = (tickerOrIsin: string): string => tickerOrIsin.trim().toUpperCase();
 export function managementEventKey(event: ManagementEvent): string {
-  return `${event.key}:${event.action}`;
+  return JSON.stringify([event.key, alertAssetIdentity(event.tickerOrIsin), event.action]);
 }
 
 function makeBatches<T>(events: T[], key: (event: T) => string, line: (event: T) => string,
@@ -137,7 +138,7 @@ export type PortfolioDailyRow = {
   reason: string; suggestedReductionPct: number | null;
 };
 export function portfolioDailyRowKey(row: PortfolioDailyRow): string {
-  return JSON.stringify([row.key, row.action]);
+  return JSON.stringify([row.key, alertAssetIdentity(row.tickerOrIsin), row.action]);
 }
 const DAILY_LABEL = { ...MANAGEMENT_LABEL, HOLD: 'MANTENER', DATA_MISSING: 'SIN DATOS SUFICIENTES' } as const;
 export function formatTelegramPortfolioDailyMessages(input: {

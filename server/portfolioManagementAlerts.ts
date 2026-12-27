@@ -9,12 +9,13 @@ import { migrateUserPortfolioState, type UserPortfolioState } from '../src/inves
 import type { PortfolioExecutionHistoryEntry } from '../src/investment/decision/portfolioExecutionHistory';
 import type { TrackedTaxLot } from '../src/investment/decision/spanishTaxModel';
 import { firebaseAdminConfigured, firebaseAdminServices } from './firebaseAdmin';
-import { notifyTelegramPortfolioManagement, notifyTelegramPortfolioDaily, telegramPrivatePortfolioConfigured, portfolioDailyRowKey, managementEventKey, type PortfolioDailyRow, type ManagementEvent, type TelegramDeliveryReceipt } from './telegramNotifier';
+import { notifyTelegramPortfolioManagement, notifyTelegramPortfolioDaily, telegramPrivatePortfolioConfigured, portfolioDailyRowKey, managementEventKey, alertAssetIdentity, type PortfolioDailyRow, type ManagementEvent, type TelegramDeliveryReceipt } from './telegramNotifier';
 
 type ManagementAction = 'ADD' | 'WATCH' | 'REDUCE' | 'EXIT';
 
 interface PortfolioAlertState {
   lastDeliveredActions: Record<string, ManagementAction>;
+  lastDeliveredIdentifiers: Record<string, string>;
   lastNotificationAt: string | null;
   lastMarketDate: string | null;
   lastError: string | null;
@@ -38,6 +39,7 @@ export interface PortfolioManagementAlertSummary {
 
 const EMPTY_ALERT_STATE: PortfolioAlertState = {
   lastDeliveredActions: {},
+  lastDeliveredIdentifiers: {},
   lastNotificationAt: null,
   lastMarketDate: null,
   lastError: null,
@@ -188,9 +190,11 @@ function normalizeAlertState(raw: unknown): PortfolioAlertState {
       if (typeof action === 'string' && isManagementAction(action)) actions[key] = action;
     }
   }
+  const identifiers = Object.fromEntries(Object.entries(value.lastDeliveredIdentifiers && typeof value.lastDeliveredIdentifiers === 'object' ? value.lastDeliveredIdentifiers : {}).filter(([key, ident]) => Object.hasOwn(actions,key) && typeof ident === 'string' && ident.trim()).map(([key,ident]) => [key,alertAssetIdentity(ident as string)]));
   return {
     ...EMPTY_ALERT_STATE,
     lastDeliveredActions: actions,
+    lastDeliveredIdentifiers: identifiers,
     lastNotificationAt: typeof value.lastNotificationAt === 'string' ? value.lastNotificationAt : null,
     lastMarketDate: typeof value.lastMarketDate === 'string' ? value.lastMarketDate : null,
     lastError: typeof value.lastError === 'string' ? value.lastError : null,
@@ -294,16 +298,28 @@ export async function runPortfolioManagementAlerts(input: {
     const taxLots = normalizeTaxLots(parseStoredJson<unknown>(values, 'custodia_spanish_tax_lots_v1', {}));
     const cashBenchmarkAnnualPct = parseCashBenchmark(values, input.defaultCashBenchmarkAnnualPct);
     const health = await deps.evaluate({ portfolio, scan: input.scan, cashBenchmarkAnnualPct, executionHistory, taxLots });
-    const expectedKeys = [...portfolio.holdings.map(h => h.ticker.toUpperCase()), ...(portfolio.funds ?? []).map(fund => fund.id)];
+    const expectedEntries: [string,string][] = [
+      ...portfolio.holdings.map(h => [h.ticker.toUpperCase(), alertAssetIdentity(h.ticker)] as [string,string]),
+      ...(portfolio.funds ?? []).map(fund => [fund.id, alertAssetIdentity(fund.isin)] as [string,string])
+    ];
+    const expectedIdentities = new Map(expectedEntries);
     const actualKeys = new Set(health.positions.map(position => position.key));
-    if (expectedKeys.length !== health.positions.length || actualKeys.size !== expectedKeys.length
-      || new Set(expectedKeys).size !== expectedKeys.length || !expectedKeys.every(key => actualKeys.has(key))) {
+    if (expectedEntries.length !== health.positions.length || actualKeys.size !== expectedEntries.length
+      || expectedIdentities.size !== expectedEntries.length || health.positions.some(position =>
+        !expectedIdentities.has(position.key) || expectedIdentities.get(position.key) !== alertAssetIdentity(position.tickerOrIsin)
+        || (!alertAssetIdentity(position.tickerOrIsin) && isManagementAction(position.action)))) {
       return recordUnavailable('PORTFOLIO_HEALTH_COVERAGE_INCOMPLETE');
     }
 
     const previousSnapshot = await stateRef.get();
     const previous = normalizeAlertState(previousSnapshot.exists ? previousSnapshot.data() : null);
-    const { currentActions, actionEvents, unavailableKeys } = planManagementEvents(health.positions, previous.lastDeliveredActions);
+    // A fund record keeps its ID when its ISIN changes. A receipt belongs to
+    // both the record and instrument, never to the reused record alone.
+    // Legacy receipts lack instrument evidence: do not infer new confirmations.
+    const previousActions = Object.fromEntries(Object.entries(previous.lastDeliveredActions)
+      .filter(([key]) => expectedIdentities.has(key) && Object.hasOwn(previous.lastDeliveredIdentifiers,key)
+        && previous.lastDeliveredIdentifiers[key] === expectedIdentities.get(key)));
+    const { currentActions, actionEvents, unavailableKeys } = planManagementEvents(health.positions, previousActions);
     const pendingEventCount = actionEvents.length;
     const dailyRows = portfolioDailyRows(health.positions);
     let summaryDelivered = new Set(previous.summaryLocalDate === day ? previous.summaryDeliveredKeys : []);
@@ -343,12 +359,13 @@ export async function runPortfolioManagementAlerts(input: {
     // Bound the stored keys to the latest daily snapshot; positions removed
     // during the same day's retry do not become orphaned notifications.
     summaryDelivered = new Set(dailyRows.map(portfolioDailyRowKey).filter(key => summaryDelivered.has(key)));
-    const deliveredActions = nextManagementActions(previous.lastDeliveredActions, currentActions, actionEvents, receipt, unavailableKeys);
+    const deliveredActions = nextManagementActions(previousActions, currentActions, actionEvents, receipt, unavailableKeys);
     const deliveredCount = actionEvents.filter(event => deliveredActions[event.key] === event.action).length;
     const notificationSent = pendingEventCount > 0 && deliveredCount === pendingEventCount;
     const now = deps.now().toISOString();
     await stateRef.set({
       lastDeliveredActions: deliveredActions,
+      lastDeliveredIdentifiers: Object.fromEntries(Object.keys(deliveredActions).map(key => [key, expectedIdentities.get(key)])),
       lastNotificationAt: deliveredCount > 0 ? now : previous.lastNotificationAt,
       lastMarketDate: input.marketDate,
       lastEvaluationMarketDate: input.marketDate,
