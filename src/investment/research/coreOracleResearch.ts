@@ -152,6 +152,26 @@ function previousLabelPatterns(v:Rat[][],isins:string[],winners:string[][]) {
   const winnerCounts=isins.map(isin=>({isin,uniqueWins:winners.filter(w=>w.length===1&&w[0]===isin).length,tiedWins:winners.filter(w=>w.length>1&&w.includes(isin)).length}));
   return {scope:'DESCRIPTIVE_PREVIOUS_LABELS_NOT_PUBLICATION_TIME' as const,metrics,winnerCounts,totalIntervals:N};
 }
+// Among exact maximum-return ties, choose a complete path with the fewest
+// switches. This is a retrospective tie convention, not a future signal.
+function minimumSwitchWinnerPath(winners:string[][],isins:string[]):string[]{
+  const n=winners.length,m=isins.length;
+  const suffix=Array.from({length:n},()=>Array<number>(m).fill(Infinity));
+  for(let t=n-1;t>=0;t--)for(let k=0;k<m;k++)if(winners[t].includes(isins[k])){
+    suffix[t][k]=t===n-1?0:Math.min(...suffix[t+1].map((x,j)=>x+Number(j!==k)));
+  }
+  const selected:string[]=[];let previous=-1;
+  for(let t=0;t<n;t++){
+    let best=-1,score=Infinity;
+    for(let k=0;k<m;k++){
+      const x=suffix[t][k]+Number(previous>=0&&previous!==k);
+      if(x<score){score=x;best=k;}
+    }
+    if(best<0||!Number.isFinite(score))throw new Error('Ruta ideal sin ganador');
+    selected.push(isins[best]);previous=best;
+  }
+  return selected;
+}
 export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
   const asOf=date(request.asOf),start=date(request.start),end=date(request.end);
   if(start>=end||end>asOf)throw new Error('Periodo inválido');
@@ -166,17 +186,21 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
   if(request.sensitivity!==undefined&&typeof request.sensitivity!=='boolean')throw new Error('Control de sensibilidad inválido');
   if(request.sensitivity&&(N>ORACLE_SENSITIVITY_LIMITS.maxIntervals||funds.length>ORACLE_SENSITIVITY_LIMITS.maxFunds||s.maxSwitches>ORACLE_SENSITIVITY_LIMITS.maxSwitches))throw new Error('Matriz: máximo 132 intervalos comunes, 4 fondos y 8 cambios; reduzca explícitamente la selección o desactive la matriz');
   const v=funds.map(f=>labels.map(d=>f.values.get(d)!));
-  let ideal=one,freeCash=one,peak=one,dd=one,allNegative=0,previous=-1,switches=0;
-  const days:Array<{from:string;to:string;winners:string[];chosen:string;allNegative:boolean}>=[];
+  let ideal=one,freeCash=one,peak=one,dd=one,allNegative=0;
+  const intervals:Array<{from:string;to:string;winners:string[];allNegative:boolean;calendarDays:number;excludedLabels:number;returnPct:string;capitalEur:string}>=[];
   for(let t=0;t<N;t++){
     const factors=v.map(p=>div(p[t+1],p[t]));let best=factors[0];
     for(const f of factors)if(cmp(f,best)>0)best=f;
-    const winners=factors.map((f,k)=>cmp(f,best)===0?k:-1).filter(k=>k>=0),selected=winners[0];
-    switches+=previous>=0&&previous!==selected?1:0;previous=selected;const loss=cmp(best,one)<0;allNegative+=loss?1:0;
+    const winners=factors.map((f,k)=>cmp(f,best)===0?k:-1).filter(k=>k>=0);
+    const loss=cmp(best,one)<0;allNegative+=loss?1:0;
     ideal=mul(ideal,best);freeCash=mul(freeCash,loss?one:best);
     if(cmp(ideal,peak)>0)peak=ideal;const rel=div(ideal,peak);if(cmp(rel,dd)<0)dd=rel;
-    days.push({from:labels[t],to:labels[t+1],winners:winners.map(k=>isins[k]),chosen:isins[selected],allNegative:loss});
+    const from=labels[t],to=labels[t+1];
+    intervals.push({from,to,winners:winners.map(k=>isins[k]),allNegative:loss,calendarDays:(Date.parse(to+'T00:00:00Z')-Date.parse(from+'T00:00:00Z'))/86400000,excludedLabels:union.filter(d=>d>from&&d<to).length,returnPct:decimal(pct(best)),capitalEur:decimal(mul(capital,ideal),2)});
   }
+  const chosen=minimumSwitchWinnerPath(intervals.map(x=>x.winners),isins);
+  const days=intervals.map((row,t)=>({...row,chosen:chosen[t]}));
+  const switches=chosen.reduce((n,k,t)=>n+Number(t>0&&k!==chosen[t-1]),0);
   const holds=v.map(p=>div(p[N],p[0]));let bestHold=holds[0];for(const q of holds)if(cmp(q,bestHold)>0)bestHold=q;
   const equalHold=div(holds.reduce(add,rat(0n)),rat(BigInt(holds.length)));
   const opts=constrained(v,s),opt=opts[s.maxSwitches],path=evaluatePath(v,opt.initial,opt.events,s);

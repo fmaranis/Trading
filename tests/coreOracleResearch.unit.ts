@@ -141,3 +141,36 @@ for(const effort of [0,10,25,50,100,10000]){
 }
 for(const effort of [-1,0.5,NaN,Infinity,10001,'10',null]){assert.throws(()=>runCoreOracleResearch(irregular,{...ir,effortEurPerSwitch:effort as number}),/Esfuerzo por cambio/);ec++;}
 console.log('coreOracleResearch effort PASS',ec,'independent calendar and ranking assertions');
+
+// NAV46: daily winners include exact ties. The ideal return is identical for
+// each tie choice; a reported switch count must not introduce unnecessary work.
+const tiedDates=ds.slice(0,4);
+const tiedPrices=[[100,100,100,100],[100,110,110,121]];
+const td={format:ORACLE_RESEARCH_FORMAT,series:[A,B].map((isin,k)=>({isin,currency:'EUR',sourceLabel:'synthetic NAV46',sourceSha256:String(k).repeat(64),observations:tiedDates.map((date,i)=>({date,nav:String(tiedPrices[k][i])}))}))};
+const tReq={...request,start:tiedDates[0],end:tiedDates.at(-1)!,asOf:tiedDates.at(-1)!};
+const nav46=runCoreOracleResearch(td,tReq);
+assert.equal(nav46.ideal.finalEur,'12100.00');
+assert.equal(nav46.ideal.switches,0,'equal-return tie must not manufacture two unnecessary switches');
+assert.deepEqual(nav46.ideal.days.map(x=>x.chosen),[B,B,B]);
+assert.deepEqual(nav46.ideal.days.map(x=>x.returnPct),['10.00000000','0.00000000','10.00000000']);
+assert.deepEqual(nav46.ideal.days.map(x=>x.capitalEur),['11000.00','11000.00','12100.00']);
+assert.equal(gr.ideal.days.reduce((n,x)=>n+x.excludedLabels,0),gr.excludedUnionLabels.length);
+assert.equal(gr.ideal.days.find(x=>x.excludedLabels===1)?.calendarDays,4);
+assert.equal(gr.ideal.days.at(-1)?.capitalEur,gr.ideal.finalEur);
+// Independent enumeration of all winning paths using only integer products;
+// no call to the production tie-selection implementation.
+const names=[A,B,oracleCatalogue.find(x=>x.isin!==A&&x.isin!==B)!.isin].sort();let seed=46,count46=0;
+for(let sample=0;sample<120;sample++){
+  const returns=names.map(()=>Array.from({length:5},()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return 1+((seed>>>16)%3);}));
+  const p=returns.map(row=>row.reduce((xs,x)=>[...xs,xs.at(-1)!*x],[100]));
+  const d=ds.slice(0,6);const input={format:ORACLE_RESEARCH_FORMAT,series:names.map((isin,k)=>({isin,currency:'EUR',sourceLabel:'synthetic enumeration',sourceSha256:String(k).repeat(64),observations:d.map((date,i)=>({date,nav:String(p[k][i])}))}))};
+  const r=runCoreOracleResearch(input,{...request,start:d[0],end:d.at(-1)!,asOf:d.at(-1)!,scenario:{...request.scenario,maxSwitches:0}});
+  let best=-1,min=Infinity;const all:string[][]=[];
+  function visit(path:number[],wealth:number,changes:number){
+    const t=path.length;if(t===5){if(wealth>best){best=wealth;min=changes;all.length=0;}if(wealth===best&&changes<min){min=changes;all.length=0;}if(wealth===best&&changes===min)all.push(path.map(k=>names[k]));return;}
+    for(let k=0;k<names.length;k++)visit([...path,k],wealth*returns[k][t],changes+Number(t>0&&path.at(-1)!==k));
+  }
+  visit([],1,0);assert.equal(Number(r.ideal.finalEur),10000*best);assert.equal(r.ideal.switches,min);assert.ok(all.some(x=>x.join('|')===r.ideal.days.map(y=>y.chosen).join('|')));count46+=3;
+  assert.equal(r.ideal.days.at(-1)?.capitalEur,r.ideal.finalEur);assert.equal(r.ideal.days.reduce((s,x)=>s+x.calendarDays,0),7);count46+=2;
+}
+console.log('NAV46 exact tie path and interval evidence PASS',count46+8,'checks; 120 independent exhaustive paths');
