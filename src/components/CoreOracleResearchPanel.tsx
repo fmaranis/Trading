@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import { ORACLE_RESEARCH_FORMAT, oracleCatalogue, ORACLE_LIMITS, ORACLE_MAX_EFFORT_EUR, ORACLE_SENSITIVITY_LIMITS, type OracleImportedDataset, type OracleRequest, type runCoreOracleResearch } from '../investment/research/coreOracleResearch';
 
 import {CoreOraclePathChart} from './CoreOraclePathChart';
+import {CoreIssuerCalendar2027} from './CoreIssuerCalendar2027';
 type Result=ReturnType<typeof runCoreOracleResearch>;
 const today=()=>new Date().toISOString().slice(0,10);
 const fmt=(x:string)=>Number.isFinite(Number(x))?Number(x).toLocaleString('es-ES',{maximumFractionDigits:2,minimumFractionDigits:2}):x;
@@ -80,6 +81,7 @@ export function CoreOracleResearchPanel(){
       {num('Esfuerzo manual equivalente €/cambio',effort,change(setEffort),0,ORACLE_MAX_EFFORT_EUR)}
     </div>
     <label className="mt-3 flex items-start gap-2 text-xs text-slate-300"><input aria-label="Calcular matriz de permanencias y plazos" type="checkbox" checked={sensitivity} onChange={e=>{invalidate();setSensitivity(e.target.checked);}}/><span>Calcular también la matriz de permanencias (5, 10, 20, 40 y 60) y plazos (1, 3, 5 y 8 intervalos comunes). Mismos costes y presupuesto máximo. Máximo {ORACLE_SENSITIVITY_LIMITS.maxIntervals} intervalos, {ORACLE_SENSITIVITY_LIMITS.maxFunds} fondos y {ORACLE_SENSITIVITY_LIMITS.maxSwitches} cambios; sin recortes automáticos.</span></label>
+    <CoreIssuerCalendar2027 isins={dataset?.series.map(s=>s.isin)??[]} hold={hold} delay={delay}/>
     <button type="button" disabled={!dataset||busy||!start||!end} onClick={calculate} className="mt-3 rounded-lg border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-xs font-bold text-violet-200 disabled:opacity-40">{busy?'Calculando / leyendo…':'Comparar ambos caminos'}</button>
     {error&&<p role="alert" className="mt-2 text-xs text-rose-300">{error}</p>}
     {result&&<div className="mt-4">
