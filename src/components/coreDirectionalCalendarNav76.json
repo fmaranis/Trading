@@ -1,0 +1,3367 @@
+{
+  "sourceSha256": "db78f6990914616758e569ba111a52953d08704cf95ecf5486d9040417dde340",
+  "year": 2027,
+  "scope": "HYPOTHETICAL_DIRECTIONAL_CALENDAR_NOT_BROKER",
+  "rows": [
+    {
+      "origin": "IE0007286036",
+      "destination": "IE0007987708",
+      "extraWeekday": 0,
+      "completed": 255,
+      "censored": 5,
+      "outCalendar": [
+        2,
+        2,
+        6
+      ],
+      "requestCalendar": [
+        3,
+        5,
+        11
+      ],
+      "example": {
+        "dest": "IE0007987708",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-03-26",
+        "origin": "IE0007286036",
+        "outCalendar": 6,
+        "outWeekdays": 4,
+        "req": "2027-03-22",
+        "requestCalendar": 8,
+        "sale": "2027-03-24"
+      }
+    },
+    {
+      "origin": "IE0007286036",
+      "destination": "IE0008248803",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        2,
+        2.0,
+        6
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        11
+      ],
+      "example": {
+        "dest": "IE0008248803",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-03-26",
+        "origin": "IE0007286036",
+        "outCalendar": 6,
+        "outWeekdays": 4,
+        "req": "2027-03-22",
+        "requestCalendar": 8,
+        "sale": "2027-03-24"
+      }
+    },
+    {
+      "origin": "IE0007286036",
+      "destination": "IE0031786696",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        12
+      ],
+      "example": {
+        "dest": "IE0031786696",
+        "destInstructionProxy": "2027-02-04",
+        "entry": "2027-02-10",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-02-04",
+        "origin": "IE0007286036",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-02-01",
+        "requestCalendar": 9,
+        "sale": "2027-02-02"
+      }
+    },
+    {
+      "origin": "IE0007286036",
+      "destination": "IE0032126645",
+      "extraWeekday": 0,
+      "completed": 255,
+      "censored": 5,
+      "outCalendar": [
+        2,
+        2,
+        7
+      ],
+      "requestCalendar": [
+        3,
+        5,
+        11
+      ],
+      "example": {
+        "dest": "IE0032126645",
+        "destInstructionProxy": "2027-12-23",
+        "entry": "2027-12-28",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-12-23",
+        "origin": "IE0007286036",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-12-20",
+        "requestCalendar": 8,
+        "sale": "2027-12-21"
+      }
+    },
+    {
+      "origin": "IE0007286036",
+      "destination": "IE00B03HD191",
+      "extraWeekday": 0,
+      "completed": 257,
+      "censored": 3,
+      "outCalendar": [
+        2,
+        2,
+        6
+      ],
+      "requestCalendar": [
+        3,
+        5,
+        11
+      ],
+      "example": {
+        "dest": "IE00B03HD191",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-03-26",
+        "origin": "IE0007286036",
+        "outCalendar": 6,
+        "outWeekdays": 4,
+        "req": "2027-03-22",
+        "requestCalendar": 8,
+        "sale": "2027-03-24"
+      }
+    },
+    {
+      "origin": "IE0007286036",
+      "destination": "IE00B5456744",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        12
+      ],
+      "example": {
+        "dest": "IE00B5456744",
+        "destInstructionProxy": "2027-12-22",
+        "entry": "2027-12-28",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-12-22",
+        "origin": "IE0007286036",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-12-17",
+        "requestCalendar": 11,
+        "sale": "2027-12-20"
+      }
+    },
+    {
+      "origin": "IE0007286036",
+      "destination": "IE00BKV0W243",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        12
+      ],
+      "example": {
+        "dest": "IE00BKV0W243",
+        "destInstructionProxy": "2027-02-04",
+        "entry": "2027-02-10",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-02-04",
+        "origin": "IE0007286036",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-02-01",
+        "requestCalendar": 9,
+        "sale": "2027-02-02"
+      }
+    },
+    {
+      "origin": "IE0007987708",
+      "destination": "IE0007286036",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        9
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        9
+      ],
+      "example": {
+        "dest": "IE0007286036",
+        "destInstructionProxy": "2027-04-29",
+        "entry": "2027-05-06",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-04-29",
+        "origin": "IE0007987708",
+        "outCalendar": 9,
+        "outWeekdays": 7,
+        "req": "2027-04-27",
+        "requestCalendar": 9,
+        "sale": "2027-04-27"
+      }
+    },
+    {
+      "origin": "IE0007987708",
+      "destination": "IE0008248803",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        2,
+        2.0,
+        6
+      ],
+      "requestCalendar": [
+        2,
+        2.0,
+        6
+      ],
+      "example": {
+        "dest": "IE0008248803",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-03-26",
+        "origin": "IE0007987708",
+        "outCalendar": 6,
+        "outWeekdays": 4,
+        "req": "2027-03-24",
+        "requestCalendar": 6,
+        "sale": "2027-03-24"
+      }
+    },
+    {
+      "origin": "IE0007987708",
+      "destination": "IE0031786696",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "example": {
+        "dest": "IE0031786696",
+        "destInstructionProxy": "2027-02-04",
+        "entry": "2027-02-10",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-02-04",
+        "origin": "IE0007987708",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-02-02",
+        "requestCalendar": 8,
+        "sale": "2027-02-02"
+      }
+    },
+    {
+      "origin": "IE0007987708",
+      "destination": "IE0032126645",
+      "extraWeekday": 0,
+      "completed": 257,
+      "censored": 3,
+      "outCalendar": [
+        2,
+        2,
+        7
+      ],
+      "requestCalendar": [
+        2,
+        2,
+        7
+      ],
+      "example": {
+        "dest": "IE0032126645",
+        "destInstructionProxy": "2027-12-23",
+        "entry": "2027-12-28",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-12-23",
+        "origin": "IE0007987708",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-12-21",
+        "requestCalendar": 7,
+        "sale": "2027-12-21"
+      }
+    },
+    {
+      "origin": "IE0007987708",
+      "destination": "IE00B03HD191",
+      "extraWeekday": 0,
+      "completed": 258,
+      "censored": 2,
+      "outCalendar": [
+        2,
+        2.0,
+        6
+      ],
+      "requestCalendar": [
+        2,
+        2.0,
+        6
+      ],
+      "example": {
+        "dest": "IE00B03HD191",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-03-26",
+        "origin": "IE0007987708",
+        "outCalendar": 6,
+        "outWeekdays": 4,
+        "req": "2027-03-24",
+        "requestCalendar": 6,
+        "sale": "2027-03-24"
+      }
+    },
+    {
+      "origin": "IE0007987708",
+      "destination": "IE00B5456744",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "example": {
+        "dest": "IE00B5456744",
+        "destInstructionProxy": "2027-12-22",
+        "entry": "2027-12-28",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-12-22",
+        "origin": "IE0007987708",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-12-20",
+        "requestCalendar": 8,
+        "sale": "2027-12-20"
+      }
+    },
+    {
+      "origin": "IE0007987708",
+      "destination": "IE00BKV0W243",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "example": {
+        "dest": "IE00BKV0W243",
+        "destInstructionProxy": "2027-02-04",
+        "entry": "2027-02-10",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-02-04",
+        "origin": "IE0007987708",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-02-02",
+        "requestCalendar": 8,
+        "sale": "2027-02-02"
+      }
+    },
+    {
+      "origin": "IE0008248803",
+      "destination": "IE0007286036",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        9
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        9
+      ],
+      "example": {
+        "dest": "IE0007286036",
+        "destInstructionProxy": "2027-04-29",
+        "entry": "2027-05-06",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-04-29",
+        "origin": "IE0008248803",
+        "outCalendar": 9,
+        "outWeekdays": 7,
+        "req": "2027-04-27",
+        "requestCalendar": 9,
+        "sale": "2027-04-27"
+      }
+    },
+    {
+      "origin": "IE0008248803",
+      "destination": "IE0007987708",
+      "extraWeekday": 0,
+      "completed": 257,
+      "censored": 3,
+      "outCalendar": [
+        2,
+        2,
+        6
+      ],
+      "requestCalendar": [
+        2,
+        2,
+        6
+      ],
+      "example": {
+        "dest": "IE0007987708",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-03-26",
+        "origin": "IE0008248803",
+        "outCalendar": 6,
+        "outWeekdays": 4,
+        "req": "2027-03-24",
+        "requestCalendar": 6,
+        "sale": "2027-03-24"
+      }
+    },
+    {
+      "origin": "IE0008248803",
+      "destination": "IE0031786696",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "example": {
+        "dest": "IE0031786696",
+        "destInstructionProxy": "2027-02-04",
+        "entry": "2027-02-10",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-02-04",
+        "origin": "IE0008248803",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-02-02",
+        "requestCalendar": 8,
+        "sale": "2027-02-02"
+      }
+    },
+    {
+      "origin": "IE0008248803",
+      "destination": "IE0032126645",
+      "extraWeekday": 0,
+      "completed": 257,
+      "censored": 3,
+      "outCalendar": [
+        2,
+        2,
+        7
+      ],
+      "requestCalendar": [
+        2,
+        2,
+        7
+      ],
+      "example": {
+        "dest": "IE0032126645",
+        "destInstructionProxy": "2027-12-23",
+        "entry": "2027-12-28",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-12-23",
+        "origin": "IE0008248803",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-12-21",
+        "requestCalendar": 7,
+        "sale": "2027-12-21"
+      }
+    },
+    {
+      "origin": "IE0008248803",
+      "destination": "IE00B03HD191",
+      "extraWeekday": 0,
+      "completed": 258,
+      "censored": 2,
+      "outCalendar": [
+        2,
+        2.0,
+        6
+      ],
+      "requestCalendar": [
+        2,
+        2.0,
+        6
+      ],
+      "example": {
+        "dest": "IE00B03HD191",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-03-26",
+        "origin": "IE0008248803",
+        "outCalendar": 6,
+        "outWeekdays": 4,
+        "req": "2027-03-24",
+        "requestCalendar": 6,
+        "sale": "2027-03-24"
+      }
+    },
+    {
+      "origin": "IE0008248803",
+      "destination": "IE00B5456744",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "example": {
+        "dest": "IE00B5456744",
+        "destInstructionProxy": "2027-12-22",
+        "entry": "2027-12-28",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-12-22",
+        "origin": "IE0008248803",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-12-20",
+        "requestCalendar": 8,
+        "sale": "2027-12-20"
+      }
+    },
+    {
+      "origin": "IE0008248803",
+      "destination": "IE00BKV0W243",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "example": {
+        "dest": "IE00BKV0W243",
+        "destInstructionProxy": "2027-02-04",
+        "entry": "2027-02-10",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-02-04",
+        "origin": "IE0008248803",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-02-02",
+        "requestCalendar": 8,
+        "sale": "2027-02-02"
+      }
+    },
+    {
+      "origin": "IE0031786696",
+      "destination": "IE0007286036",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        9
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "example": {
+        "dest": "IE0007286036",
+        "destInstructionProxy": "2027-04-29",
+        "entry": "2027-05-06",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-04-29",
+        "origin": "IE0031786696",
+        "outCalendar": 9,
+        "outWeekdays": 7,
+        "req": "2027-04-26",
+        "requestCalendar": 10,
+        "sale": "2027-04-27"
+      }
+    },
+    {
+      "origin": "IE0031786696",
+      "destination": "IE0007987708",
+      "extraWeekday": 0,
+      "completed": 255,
+      "censored": 5,
+      "outCalendar": [
+        2,
+        2,
+        6
+      ],
+      "requestCalendar": [
+        3,
+        5,
+        10
+      ],
+      "example": {
+        "dest": "IE0007987708",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-03-26",
+        "origin": "IE0031786696",
+        "outCalendar": 6,
+        "outWeekdays": 4,
+        "req": "2027-03-23",
+        "requestCalendar": 7,
+        "sale": "2027-03-24"
+      }
+    },
+    {
+      "origin": "IE0031786696",
+      "destination": "IE0008248803",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        2,
+        2.0,
+        6
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        10
+      ],
+      "example": {
+        "dest": "IE0008248803",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-03-26",
+        "origin": "IE0031786696",
+        "outCalendar": 6,
+        "outWeekdays": 4,
+        "req": "2027-03-23",
+        "requestCalendar": 7,
+        "sale": "2027-03-24"
+      }
+    },
+    {
+      "origin": "IE0031786696",
+      "destination": "IE0032126645",
+      "extraWeekday": 0,
+      "completed": 255,
+      "censored": 5,
+      "outCalendar": [
+        2,
+        2,
+        7
+      ],
+      "requestCalendar": [
+        3,
+        5,
+        11
+      ],
+      "example": {
+        "dest": "IE0032126645",
+        "destInstructionProxy": "2027-12-23",
+        "entry": "2027-12-28",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-12-23",
+        "origin": "IE0031786696",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-12-20",
+        "requestCalendar": 8,
+        "sale": "2027-12-21"
+      }
+    },
+    {
+      "origin": "IE0031786696",
+      "destination": "IE00B03HD191",
+      "extraWeekday": 0,
+      "completed": 257,
+      "censored": 3,
+      "outCalendar": [
+        2,
+        2,
+        6
+      ],
+      "requestCalendar": [
+        3,
+        5,
+        11
+      ],
+      "example": {
+        "dest": "IE00B03HD191",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-03-26",
+        "origin": "IE0031786696",
+        "outCalendar": 6,
+        "outWeekdays": 4,
+        "req": "2027-03-23",
+        "requestCalendar": 7,
+        "sale": "2027-03-24"
+      }
+    },
+    {
+      "origin": "IE0031786696",
+      "destination": "IE00B5456744",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        12
+      ],
+      "example": {
+        "dest": "IE00B5456744",
+        "destInstructionProxy": "2027-12-22",
+        "entry": "2027-12-28",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-12-22",
+        "origin": "IE0031786696",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-12-17",
+        "requestCalendar": 11,
+        "sale": "2027-12-20"
+      }
+    },
+    {
+      "origin": "IE0031786696",
+      "destination": "IE00BKV0W243",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "example": {
+        "dest": "IE00BKV0W243",
+        "destInstructionProxy": "2027-02-04",
+        "entry": "2027-02-10",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-02-04",
+        "origin": "IE0031786696",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-02-01",
+        "requestCalendar": 9,
+        "sale": "2027-02-02"
+      }
+    },
+    {
+      "origin": "IE0032126645",
+      "destination": "IE0007286036",
+      "extraWeekday": 0,
+      "completed": 253,
+      "censored": 7,
+      "outCalendar": [
+        3,
+        5,
+        9
+      ],
+      "requestCalendar": [
+        3,
+        5,
+        9
+      ],
+      "example": {
+        "dest": "IE0007286036",
+        "destInstructionProxy": "2027-04-29",
+        "entry": "2027-05-06",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-04-29",
+        "origin": "IE0032126645",
+        "outCalendar": 9,
+        "outWeekdays": 7,
+        "req": "2027-04-27",
+        "requestCalendar": 9,
+        "sale": "2027-04-27"
+      }
+    },
+    {
+      "origin": "IE0032126645",
+      "destination": "IE0007987708",
+      "extraWeekday": 0,
+      "completed": 257,
+      "censored": 3,
+      "outCalendar": [
+        2,
+        2,
+        6
+      ],
+      "requestCalendar": [
+        2,
+        2,
+        7
+      ],
+      "example": {
+        "dest": "IE0007987708",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-03-26",
+        "origin": "IE0032126645",
+        "outCalendar": 6,
+        "outWeekdays": 4,
+        "req": "2027-03-24",
+        "requestCalendar": 6,
+        "sale": "2027-03-24"
+      }
+    },
+    {
+      "origin": "IE0032126645",
+      "destination": "IE0008248803",
+      "extraWeekday": 0,
+      "completed": 253,
+      "censored": 7,
+      "outCalendar": [
+        2,
+        2,
+        6
+      ],
+      "requestCalendar": [
+        2,
+        2,
+        6
+      ],
+      "example": {
+        "dest": "IE0008248803",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-03-26",
+        "origin": "IE0032126645",
+        "outCalendar": 6,
+        "outWeekdays": 4,
+        "req": "2027-03-24",
+        "requestCalendar": 6,
+        "sale": "2027-03-24"
+      }
+    },
+    {
+      "origin": "IE0032126645",
+      "destination": "IE0031786696",
+      "extraWeekday": 0,
+      "completed": 253,
+      "censored": 7,
+      "outCalendar": [
+        3,
+        5,
+        8
+      ],
+      "requestCalendar": [
+        3,
+        5,
+        8
+      ],
+      "example": {
+        "dest": "IE0031786696",
+        "destInstructionProxy": "2027-02-04",
+        "entry": "2027-02-10",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-02-04",
+        "origin": "IE0032126645",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-02-02",
+        "requestCalendar": 8,
+        "sale": "2027-02-02"
+      }
+    },
+    {
+      "origin": "IE0032126645",
+      "destination": "IE00B03HD191",
+      "extraWeekday": 0,
+      "completed": 258,
+      "censored": 2,
+      "outCalendar": [
+        2,
+        2.0,
+        6
+      ],
+      "requestCalendar": [
+        2,
+        2.0,
+        7
+      ],
+      "example": {
+        "dest": "IE00B03HD191",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-03-26",
+        "origin": "IE0032126645",
+        "outCalendar": 6,
+        "outWeekdays": 4,
+        "req": "2027-03-24",
+        "requestCalendar": 6,
+        "sale": "2027-03-24"
+      }
+    },
+    {
+      "origin": "IE0032126645",
+      "destination": "IE00B5456744",
+      "extraWeekday": 0,
+      "completed": 253,
+      "censored": 7,
+      "outCalendar": [
+        3,
+        5,
+        8
+      ],
+      "requestCalendar": [
+        3,
+        5,
+        8
+      ],
+      "example": {
+        "dest": "IE00B5456744",
+        "destInstructionProxy": "2027-12-22",
+        "entry": "2027-12-28",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-12-22",
+        "origin": "IE0032126645",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-12-20",
+        "requestCalendar": 8,
+        "sale": "2027-12-20"
+      }
+    },
+    {
+      "origin": "IE0032126645",
+      "destination": "IE00BKV0W243",
+      "extraWeekday": 0,
+      "completed": 253,
+      "censored": 7,
+      "outCalendar": [
+        3,
+        5,
+        8
+      ],
+      "requestCalendar": [
+        3,
+        5,
+        8
+      ],
+      "example": {
+        "dest": "IE00BKV0W243",
+        "destInstructionProxy": "2027-02-04",
+        "entry": "2027-02-10",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-02-04",
+        "origin": "IE0032126645",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-02-02",
+        "requestCalendar": 8,
+        "sale": "2027-02-02"
+      }
+    },
+    {
+      "origin": "IE00B03HD191",
+      "destination": "IE0007286036",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        9
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        9
+      ],
+      "example": {
+        "dest": "IE0007286036",
+        "destInstructionProxy": "2027-04-29",
+        "entry": "2027-05-06",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-04-29",
+        "origin": "IE00B03HD191",
+        "outCalendar": 9,
+        "outWeekdays": 7,
+        "req": "2027-04-27",
+        "requestCalendar": 9,
+        "sale": "2027-04-27"
+      }
+    },
+    {
+      "origin": "IE00B03HD191",
+      "destination": "IE0007987708",
+      "extraWeekday": 0,
+      "completed": 257,
+      "censored": 3,
+      "outCalendar": [
+        2,
+        2,
+        6
+      ],
+      "requestCalendar": [
+        2,
+        2,
+        6
+      ],
+      "example": {
+        "dest": "IE0007987708",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-03-26",
+        "origin": "IE00B03HD191",
+        "outCalendar": 6,
+        "outWeekdays": 4,
+        "req": "2027-03-24",
+        "requestCalendar": 6,
+        "sale": "2027-03-24"
+      }
+    },
+    {
+      "origin": "IE00B03HD191",
+      "destination": "IE0008248803",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        2,
+        2.0,
+        6
+      ],
+      "requestCalendar": [
+        2,
+        2.0,
+        6
+      ],
+      "example": {
+        "dest": "IE0008248803",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-03-26",
+        "origin": "IE00B03HD191",
+        "outCalendar": 6,
+        "outWeekdays": 4,
+        "req": "2027-03-24",
+        "requestCalendar": 6,
+        "sale": "2027-03-24"
+      }
+    },
+    {
+      "origin": "IE00B03HD191",
+      "destination": "IE0031786696",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "example": {
+        "dest": "IE0031786696",
+        "destInstructionProxy": "2027-02-04",
+        "entry": "2027-02-10",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-02-04",
+        "origin": "IE00B03HD191",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-02-02",
+        "requestCalendar": 8,
+        "sale": "2027-02-02"
+      }
+    },
+    {
+      "origin": "IE00B03HD191",
+      "destination": "IE0032126645",
+      "extraWeekday": 0,
+      "completed": 257,
+      "censored": 3,
+      "outCalendar": [
+        2,
+        2,
+        7
+      ],
+      "requestCalendar": [
+        2,
+        2,
+        7
+      ],
+      "example": {
+        "dest": "IE0032126645",
+        "destInstructionProxy": "2027-12-23",
+        "entry": "2027-12-28",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-12-23",
+        "origin": "IE00B03HD191",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-12-21",
+        "requestCalendar": 7,
+        "sale": "2027-12-21"
+      }
+    },
+    {
+      "origin": "IE00B03HD191",
+      "destination": "IE00B5456744",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "example": {
+        "dest": "IE00B5456744",
+        "destInstructionProxy": "2027-12-22",
+        "entry": "2027-12-28",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-12-22",
+        "origin": "IE00B03HD191",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-12-20",
+        "requestCalendar": 8,
+        "sale": "2027-12-20"
+      }
+    },
+    {
+      "origin": "IE00B03HD191",
+      "destination": "IE00BKV0W243",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "example": {
+        "dest": "IE00BKV0W243",
+        "destInstructionProxy": "2027-02-04",
+        "entry": "2027-02-10",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-02-04",
+        "origin": "IE00B03HD191",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-02-02",
+        "requestCalendar": 8,
+        "sale": "2027-02-02"
+      }
+    },
+    {
+      "origin": "IE00B5456744",
+      "destination": "IE0007286036",
+      "extraWeekday": 0,
+      "completed": 252,
+      "censored": 8,
+      "outCalendar": [
+        3,
+        5.0,
+        9
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "example": {
+        "dest": "IE0007286036",
+        "destInstructionProxy": "2027-04-29",
+        "entry": "2027-05-06",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-04-29",
+        "origin": "IE00B5456744",
+        "outCalendar": 9,
+        "outWeekdays": 7,
+        "req": "2027-04-26",
+        "requestCalendar": 10,
+        "sale": "2027-04-27"
+      }
+    },
+    {
+      "origin": "IE00B5456744",
+      "destination": "IE0007987708",
+      "extraWeekday": 0,
+      "completed": 253,
+      "censored": 7,
+      "outCalendar": [
+        2,
+        2,
+        6
+      ],
+      "requestCalendar": [
+        3,
+        5,
+        8
+      ],
+      "example": {
+        "dest": "IE0007987708",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-03-26",
+        "origin": "IE00B5456744",
+        "outCalendar": 6,
+        "outWeekdays": 4,
+        "req": "2027-03-23",
+        "requestCalendar": 7,
+        "sale": "2027-03-24"
+      }
+    },
+    {
+      "origin": "IE00B5456744",
+      "destination": "IE0008248803",
+      "extraWeekday": 0,
+      "completed": 252,
+      "censored": 8,
+      "outCalendar": [
+        2,
+        2.0,
+        6
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        7
+      ],
+      "example": {
+        "dest": "IE0008248803",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-03-26",
+        "origin": "IE00B5456744",
+        "outCalendar": 6,
+        "outWeekdays": 4,
+        "req": "2027-03-23",
+        "requestCalendar": 7,
+        "sale": "2027-03-24"
+      }
+    },
+    {
+      "origin": "IE00B5456744",
+      "destination": "IE0031786696",
+      "extraWeekday": 0,
+      "completed": 252,
+      "censored": 8,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "example": {
+        "dest": "IE0031786696",
+        "destInstructionProxy": "2027-02-04",
+        "entry": "2027-02-10",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-02-04",
+        "origin": "IE00B5456744",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-02-01",
+        "requestCalendar": 9,
+        "sale": "2027-02-02"
+      }
+    },
+    {
+      "origin": "IE00B5456744",
+      "destination": "IE0032126645",
+      "extraWeekday": 0,
+      "completed": 253,
+      "censored": 7,
+      "outCalendar": [
+        2,
+        2,
+        7
+      ],
+      "requestCalendar": [
+        3,
+        5,
+        8
+      ],
+      "example": {
+        "dest": "IE0032126645",
+        "destInstructionProxy": "2027-12-23",
+        "entry": "2027-12-28",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-12-23",
+        "origin": "IE00B5456744",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-12-20",
+        "requestCalendar": 8,
+        "sale": "2027-12-21"
+      }
+    },
+    {
+      "origin": "IE00B5456744",
+      "destination": "IE00B03HD191",
+      "extraWeekday": 0,
+      "completed": 257,
+      "censored": 3,
+      "outCalendar": [
+        2,
+        2,
+        6
+      ],
+      "requestCalendar": [
+        3,
+        5,
+        8
+      ],
+      "example": {
+        "dest": "IE00B03HD191",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-03-26",
+        "origin": "IE00B5456744",
+        "outCalendar": 6,
+        "outWeekdays": 4,
+        "req": "2027-03-23",
+        "requestCalendar": 7,
+        "sale": "2027-03-24"
+      }
+    },
+    {
+      "origin": "IE00B5456744",
+      "destination": "IE00BKV0W243",
+      "extraWeekday": 0,
+      "completed": 252,
+      "censored": 8,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "example": {
+        "dest": "IE00BKV0W243",
+        "destInstructionProxy": "2027-02-04",
+        "entry": "2027-02-10",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-02-04",
+        "origin": "IE00B5456744",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-02-01",
+        "requestCalendar": 9,
+        "sale": "2027-02-02"
+      }
+    },
+    {
+      "origin": "IE00BKV0W243",
+      "destination": "IE0007286036",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        9
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "example": {
+        "dest": "IE0007286036",
+        "destInstructionProxy": "2027-04-29",
+        "entry": "2027-05-06",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-04-29",
+        "origin": "IE00BKV0W243",
+        "outCalendar": 9,
+        "outWeekdays": 7,
+        "req": "2027-04-26",
+        "requestCalendar": 10,
+        "sale": "2027-04-27"
+      }
+    },
+    {
+      "origin": "IE00BKV0W243",
+      "destination": "IE0007987708",
+      "extraWeekday": 0,
+      "completed": 255,
+      "censored": 5,
+      "outCalendar": [
+        2,
+        2,
+        6
+      ],
+      "requestCalendar": [
+        3,
+        5,
+        10
+      ],
+      "example": {
+        "dest": "IE0007987708",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-03-26",
+        "origin": "IE00BKV0W243",
+        "outCalendar": 6,
+        "outWeekdays": 4,
+        "req": "2027-03-23",
+        "requestCalendar": 7,
+        "sale": "2027-03-24"
+      }
+    },
+    {
+      "origin": "IE00BKV0W243",
+      "destination": "IE0008248803",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        2,
+        2.0,
+        6
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        10
+      ],
+      "example": {
+        "dest": "IE0008248803",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-03-26",
+        "origin": "IE00BKV0W243",
+        "outCalendar": 6,
+        "outWeekdays": 4,
+        "req": "2027-03-23",
+        "requestCalendar": 7,
+        "sale": "2027-03-24"
+      }
+    },
+    {
+      "origin": "IE00BKV0W243",
+      "destination": "IE0031786696",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "example": {
+        "dest": "IE0031786696",
+        "destInstructionProxy": "2027-02-04",
+        "entry": "2027-02-10",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-02-04",
+        "origin": "IE00BKV0W243",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-02-01",
+        "requestCalendar": 9,
+        "sale": "2027-02-02"
+      }
+    },
+    {
+      "origin": "IE00BKV0W243",
+      "destination": "IE0032126645",
+      "extraWeekday": 0,
+      "completed": 255,
+      "censored": 5,
+      "outCalendar": [
+        2,
+        2,
+        7
+      ],
+      "requestCalendar": [
+        3,
+        5,
+        11
+      ],
+      "example": {
+        "dest": "IE0032126645",
+        "destInstructionProxy": "2027-12-23",
+        "entry": "2027-12-28",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-12-23",
+        "origin": "IE00BKV0W243",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-12-20",
+        "requestCalendar": 8,
+        "sale": "2027-12-21"
+      }
+    },
+    {
+      "origin": "IE00BKV0W243",
+      "destination": "IE00B03HD191",
+      "extraWeekday": 0,
+      "completed": 257,
+      "censored": 3,
+      "outCalendar": [
+        2,
+        2,
+        6
+      ],
+      "requestCalendar": [
+        3,
+        5,
+        11
+      ],
+      "example": {
+        "dest": "IE00B03HD191",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-03-26",
+        "origin": "IE00BKV0W243",
+        "outCalendar": 6,
+        "outWeekdays": 4,
+        "req": "2027-03-23",
+        "requestCalendar": 7,
+        "sale": "2027-03-24"
+      }
+    },
+    {
+      "origin": "IE00BKV0W243",
+      "destination": "IE00B5456744",
+      "extraWeekday": 0,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        12
+      ],
+      "example": {
+        "dest": "IE00B5456744",
+        "destInstructionProxy": "2027-12-22",
+        "entry": "2027-12-28",
+        "extraWeekday": 0,
+        "fundingProxy": "2027-12-22",
+        "origin": "IE00BKV0W243",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-12-17",
+        "requestCalendar": 11,
+        "sale": "2027-12-20"
+      }
+    },
+    {
+      "origin": "IE0007286036",
+      "destination": "IE0007987708",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        7
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        12
+      ],
+      "example": {
+        "dest": "IE0007987708",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-03-25",
+        "origin": "IE0007286036",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-03-19",
+        "requestCalendar": 11,
+        "sale": "2027-03-23"
+      }
+    },
+    {
+      "origin": "IE0007286036",
+      "destination": "IE0008248803",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        7
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        12
+      ],
+      "example": {
+        "dest": "IE0008248803",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-03-25",
+        "origin": "IE0007286036",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-03-19",
+        "requestCalendar": 11,
+        "sale": "2027-03-23"
+      }
+    },
+    {
+      "origin": "IE0007286036",
+      "destination": "IE0031786696",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "requestCalendar": [
+        7,
+        7.0,
+        13
+      ],
+      "example": {
+        "dest": "IE0031786696",
+        "destInstructionProxy": "2027-09-15",
+        "entry": "2027-09-20",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-09-14",
+        "origin": "IE0007286036",
+        "outCalendar": 10,
+        "outWeekdays": 6,
+        "req": "2027-09-09",
+        "requestCalendar": 11,
+        "sale": "2027-09-10"
+      }
+    },
+    {
+      "origin": "IE0007286036",
+      "destination": "IE0032126645",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        12
+      ],
+      "example": {
+        "dest": "IE0032126645",
+        "destInstructionProxy": "2027-12-23",
+        "entry": "2027-12-28",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-12-22",
+        "origin": "IE0007286036",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-12-17",
+        "requestCalendar": 11,
+        "sale": "2027-12-20"
+      }
+    },
+    {
+      "origin": "IE0007286036",
+      "destination": "IE00B03HD191",
+      "extraWeekday": 1,
+      "completed": 255,
+      "censored": 5,
+      "outCalendar": [
+        3,
+        5,
+        7
+      ],
+      "requestCalendar": [
+        4,
+        6,
+        12
+      ],
+      "example": {
+        "dest": "IE00B03HD191",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-03-25",
+        "origin": "IE0007286036",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-03-19",
+        "requestCalendar": 11,
+        "sale": "2027-03-23"
+      }
+    },
+    {
+      "origin": "IE0007286036",
+      "destination": "IE00B5456744",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "requestCalendar": [
+        7,
+        7.0,
+        13
+      ],
+      "example": {
+        "dest": "IE00B5456744",
+        "destInstructionProxy": "2027-12-22",
+        "entry": "2027-12-28",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-12-21",
+        "origin": "IE0007286036",
+        "outCalendar": 11,
+        "outWeekdays": 7,
+        "req": "2027-12-16",
+        "requestCalendar": 12,
+        "sale": "2027-12-17"
+      }
+    },
+    {
+      "origin": "IE0007286036",
+      "destination": "IE00BKV0W243",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "requestCalendar": [
+        7,
+        7.0,
+        13
+      ],
+      "example": {
+        "dest": "IE00BKV0W243",
+        "destInstructionProxy": "2027-09-15",
+        "entry": "2027-09-20",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-09-14",
+        "origin": "IE0007286036",
+        "outCalendar": 10,
+        "outWeekdays": 6,
+        "req": "2027-09-09",
+        "requestCalendar": 11,
+        "sale": "2027-09-10"
+      }
+    },
+    {
+      "origin": "IE0007987708",
+      "destination": "IE0007286036",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "example": {
+        "dest": "IE0007286036",
+        "destInstructionProxy": "2027-04-29",
+        "entry": "2027-05-06",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-04-28",
+        "origin": "IE0007987708",
+        "outCalendar": 10,
+        "outWeekdays": 8,
+        "req": "2027-04-26",
+        "requestCalendar": 10,
+        "sale": "2027-04-26"
+      }
+    },
+    {
+      "origin": "IE0007987708",
+      "destination": "IE0008248803",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        7
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        7
+      ],
+      "example": {
+        "dest": "IE0008248803",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-03-25",
+        "origin": "IE0007987708",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-03-23",
+        "requestCalendar": 7,
+        "sale": "2027-03-23"
+      }
+    },
+    {
+      "origin": "IE0007987708",
+      "destination": "IE0031786696",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "example": {
+        "dest": "IE0031786696",
+        "destInstructionProxy": "2027-09-15",
+        "entry": "2027-09-20",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-09-14",
+        "origin": "IE0007987708",
+        "outCalendar": 10,
+        "outWeekdays": 6,
+        "req": "2027-09-10",
+        "requestCalendar": 10,
+        "sale": "2027-09-10"
+      }
+    },
+    {
+      "origin": "IE0007987708",
+      "destination": "IE0032126645",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "example": {
+        "dest": "IE0032126645",
+        "destInstructionProxy": "2027-12-23",
+        "entry": "2027-12-28",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-12-22",
+        "origin": "IE0007987708",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-12-20",
+        "requestCalendar": 8,
+        "sale": "2027-12-20"
+      }
+    },
+    {
+      "origin": "IE0007987708",
+      "destination": "IE00B03HD191",
+      "extraWeekday": 1,
+      "completed": 257,
+      "censored": 3,
+      "outCalendar": [
+        3,
+        5,
+        7
+      ],
+      "requestCalendar": [
+        3,
+        5,
+        7
+      ],
+      "example": {
+        "dest": "IE00B03HD191",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-03-25",
+        "origin": "IE0007987708",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-03-23",
+        "requestCalendar": 7,
+        "sale": "2027-03-23"
+      }
+    },
+    {
+      "origin": "IE0007987708",
+      "destination": "IE00B5456744",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "example": {
+        "dest": "IE00B5456744",
+        "destInstructionProxy": "2027-12-22",
+        "entry": "2027-12-28",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-12-21",
+        "origin": "IE0007987708",
+        "outCalendar": 11,
+        "outWeekdays": 7,
+        "req": "2027-12-17",
+        "requestCalendar": 11,
+        "sale": "2027-12-17"
+      }
+    },
+    {
+      "origin": "IE0007987708",
+      "destination": "IE00BKV0W243",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "example": {
+        "dest": "IE00BKV0W243",
+        "destInstructionProxy": "2027-09-15",
+        "entry": "2027-09-20",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-09-14",
+        "origin": "IE0007987708",
+        "outCalendar": 10,
+        "outWeekdays": 6,
+        "req": "2027-09-10",
+        "requestCalendar": 10,
+        "sale": "2027-09-10"
+      }
+    },
+    {
+      "origin": "IE0008248803",
+      "destination": "IE0007286036",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "example": {
+        "dest": "IE0007286036",
+        "destInstructionProxy": "2027-04-29",
+        "entry": "2027-05-06",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-04-28",
+        "origin": "IE0008248803",
+        "outCalendar": 10,
+        "outWeekdays": 8,
+        "req": "2027-04-26",
+        "requestCalendar": 10,
+        "sale": "2027-04-26"
+      }
+    },
+    {
+      "origin": "IE0008248803",
+      "destination": "IE0007987708",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        7
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        7
+      ],
+      "example": {
+        "dest": "IE0007987708",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-03-25",
+        "origin": "IE0008248803",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-03-23",
+        "requestCalendar": 7,
+        "sale": "2027-03-23"
+      }
+    },
+    {
+      "origin": "IE0008248803",
+      "destination": "IE0031786696",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "example": {
+        "dest": "IE0031786696",
+        "destInstructionProxy": "2027-09-15",
+        "entry": "2027-09-20",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-09-14",
+        "origin": "IE0008248803",
+        "outCalendar": 10,
+        "outWeekdays": 6,
+        "req": "2027-09-10",
+        "requestCalendar": 10,
+        "sale": "2027-09-10"
+      }
+    },
+    {
+      "origin": "IE0008248803",
+      "destination": "IE0032126645",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "example": {
+        "dest": "IE0032126645",
+        "destInstructionProxy": "2027-12-23",
+        "entry": "2027-12-28",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-12-22",
+        "origin": "IE0008248803",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-12-20",
+        "requestCalendar": 8,
+        "sale": "2027-12-20"
+      }
+    },
+    {
+      "origin": "IE0008248803",
+      "destination": "IE00B03HD191",
+      "extraWeekday": 1,
+      "completed": 257,
+      "censored": 3,
+      "outCalendar": [
+        3,
+        5,
+        7
+      ],
+      "requestCalendar": [
+        3,
+        5,
+        7
+      ],
+      "example": {
+        "dest": "IE00B03HD191",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-03-25",
+        "origin": "IE0008248803",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-03-23",
+        "requestCalendar": 7,
+        "sale": "2027-03-23"
+      }
+    },
+    {
+      "origin": "IE0008248803",
+      "destination": "IE00B5456744",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "example": {
+        "dest": "IE00B5456744",
+        "destInstructionProxy": "2027-12-22",
+        "entry": "2027-12-28",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-12-21",
+        "origin": "IE0008248803",
+        "outCalendar": 11,
+        "outWeekdays": 7,
+        "req": "2027-12-17",
+        "requestCalendar": 11,
+        "sale": "2027-12-17"
+      }
+    },
+    {
+      "origin": "IE0008248803",
+      "destination": "IE00BKV0W243",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "example": {
+        "dest": "IE00BKV0W243",
+        "destInstructionProxy": "2027-09-15",
+        "entry": "2027-09-20",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-09-14",
+        "origin": "IE0008248803",
+        "outCalendar": 10,
+        "outWeekdays": 6,
+        "req": "2027-09-10",
+        "requestCalendar": 10,
+        "sale": "2027-09-10"
+      }
+    },
+    {
+      "origin": "IE0031786696",
+      "destination": "IE0007286036",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "requestCalendar": [
+        7,
+        7.0,
+        13
+      ],
+      "example": {
+        "dest": "IE0007286036",
+        "destInstructionProxy": "2027-04-29",
+        "entry": "2027-05-06",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-04-28",
+        "origin": "IE0031786696",
+        "outCalendar": 10,
+        "outWeekdays": 8,
+        "req": "2027-04-23",
+        "requestCalendar": 13,
+        "sale": "2027-04-26"
+      }
+    },
+    {
+      "origin": "IE0031786696",
+      "destination": "IE0007987708",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        7
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "example": {
+        "dest": "IE0007987708",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-03-25",
+        "origin": "IE0031786696",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-03-22",
+        "requestCalendar": 8,
+        "sale": "2027-03-23"
+      }
+    },
+    {
+      "origin": "IE0031786696",
+      "destination": "IE0008248803",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        7
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "example": {
+        "dest": "IE0008248803",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-03-25",
+        "origin": "IE0031786696",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-03-22",
+        "requestCalendar": 8,
+        "sale": "2027-03-23"
+      }
+    },
+    {
+      "origin": "IE0031786696",
+      "destination": "IE0032126645",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        12
+      ],
+      "example": {
+        "dest": "IE0032126645",
+        "destInstructionProxy": "2027-12-23",
+        "entry": "2027-12-28",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-12-22",
+        "origin": "IE0031786696",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-12-17",
+        "requestCalendar": 11,
+        "sale": "2027-12-20"
+      }
+    },
+    {
+      "origin": "IE0031786696",
+      "destination": "IE00B03HD191",
+      "extraWeekday": 1,
+      "completed": 255,
+      "censored": 5,
+      "outCalendar": [
+        3,
+        5,
+        7
+      ],
+      "requestCalendar": [
+        4,
+        6,
+        12
+      ],
+      "example": {
+        "dest": "IE00B03HD191",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-03-25",
+        "origin": "IE0031786696",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-03-22",
+        "requestCalendar": 8,
+        "sale": "2027-03-23"
+      }
+    },
+    {
+      "origin": "IE0031786696",
+      "destination": "IE00B5456744",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "requestCalendar": [
+        7,
+        7.0,
+        13
+      ],
+      "example": {
+        "dest": "IE00B5456744",
+        "destInstructionProxy": "2027-12-22",
+        "entry": "2027-12-28",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-12-21",
+        "origin": "IE0031786696",
+        "outCalendar": 11,
+        "outWeekdays": 7,
+        "req": "2027-12-16",
+        "requestCalendar": 12,
+        "sale": "2027-12-17"
+      }
+    },
+    {
+      "origin": "IE0031786696",
+      "destination": "IE00BKV0W243",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "requestCalendar": [
+        7,
+        7.0,
+        12
+      ],
+      "example": {
+        "dest": "IE00BKV0W243",
+        "destInstructionProxy": "2027-09-15",
+        "entry": "2027-09-20",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-09-14",
+        "origin": "IE0031786696",
+        "outCalendar": 10,
+        "outWeekdays": 6,
+        "req": "2027-09-09",
+        "requestCalendar": 11,
+        "sale": "2027-09-10"
+      }
+    },
+    {
+      "origin": "IE0032126645",
+      "destination": "IE0007286036",
+      "extraWeekday": 1,
+      "completed": 253,
+      "censored": 7,
+      "outCalendar": [
+        4,
+        6,
+        10
+      ],
+      "requestCalendar": [
+        4,
+        6,
+        10
+      ],
+      "example": {
+        "dest": "IE0007286036",
+        "destInstructionProxy": "2027-04-29",
+        "entry": "2027-05-06",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-04-28",
+        "origin": "IE0032126645",
+        "outCalendar": 10,
+        "outWeekdays": 8,
+        "req": "2027-04-26",
+        "requestCalendar": 10,
+        "sale": "2027-04-26"
+      }
+    },
+    {
+      "origin": "IE0032126645",
+      "destination": "IE0007987708",
+      "extraWeekday": 1,
+      "completed": 253,
+      "censored": 7,
+      "outCalendar": [
+        3,
+        5,
+        7
+      ],
+      "requestCalendar": [
+        3,
+        5,
+        7
+      ],
+      "example": {
+        "dest": "IE0007987708",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-03-25",
+        "origin": "IE0032126645",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-03-23",
+        "requestCalendar": 7,
+        "sale": "2027-03-23"
+      }
+    },
+    {
+      "origin": "IE0032126645",
+      "destination": "IE0008248803",
+      "extraWeekday": 1,
+      "completed": 253,
+      "censored": 7,
+      "outCalendar": [
+        3,
+        5,
+        7
+      ],
+      "requestCalendar": [
+        3,
+        5,
+        7
+      ],
+      "example": {
+        "dest": "IE0008248803",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-03-25",
+        "origin": "IE0032126645",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-03-23",
+        "requestCalendar": 7,
+        "sale": "2027-03-23"
+      }
+    },
+    {
+      "origin": "IE0032126645",
+      "destination": "IE0031786696",
+      "extraWeekday": 1,
+      "completed": 253,
+      "censored": 7,
+      "outCalendar": [
+        4,
+        6,
+        10
+      ],
+      "requestCalendar": [
+        4,
+        6,
+        10
+      ],
+      "example": {
+        "dest": "IE0031786696",
+        "destInstructionProxy": "2027-09-15",
+        "entry": "2027-09-20",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-09-14",
+        "origin": "IE0032126645",
+        "outCalendar": 10,
+        "outWeekdays": 6,
+        "req": "2027-09-10",
+        "requestCalendar": 10,
+        "sale": "2027-09-10"
+      }
+    },
+    {
+      "origin": "IE0032126645",
+      "destination": "IE00B03HD191",
+      "extraWeekday": 1,
+      "completed": 257,
+      "censored": 3,
+      "outCalendar": [
+        3,
+        5,
+        7
+      ],
+      "requestCalendar": [
+        3,
+        5,
+        8
+      ],
+      "example": {
+        "dest": "IE00B03HD191",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-03-25",
+        "origin": "IE0032126645",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-03-23",
+        "requestCalendar": 7,
+        "sale": "2027-03-23"
+      }
+    },
+    {
+      "origin": "IE0032126645",
+      "destination": "IE00B5456744",
+      "extraWeekday": 1,
+      "completed": 253,
+      "censored": 7,
+      "outCalendar": [
+        4,
+        6,
+        11
+      ],
+      "requestCalendar": [
+        4,
+        6,
+        11
+      ],
+      "example": {
+        "dest": "IE00B5456744",
+        "destInstructionProxy": "2027-12-22",
+        "entry": "2027-12-28",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-12-21",
+        "origin": "IE0032126645",
+        "outCalendar": 11,
+        "outWeekdays": 7,
+        "req": "2027-12-17",
+        "requestCalendar": 11,
+        "sale": "2027-12-17"
+      }
+    },
+    {
+      "origin": "IE0032126645",
+      "destination": "IE00BKV0W243",
+      "extraWeekday": 1,
+      "completed": 253,
+      "censored": 7,
+      "outCalendar": [
+        4,
+        6,
+        10
+      ],
+      "requestCalendar": [
+        4,
+        6,
+        10
+      ],
+      "example": {
+        "dest": "IE00BKV0W243",
+        "destInstructionProxy": "2027-09-15",
+        "entry": "2027-09-20",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-09-14",
+        "origin": "IE0032126645",
+        "outCalendar": 10,
+        "outWeekdays": 6,
+        "req": "2027-09-10",
+        "requestCalendar": 10,
+        "sale": "2027-09-10"
+      }
+    },
+    {
+      "origin": "IE00B03HD191",
+      "destination": "IE0007286036",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "example": {
+        "dest": "IE0007286036",
+        "destInstructionProxy": "2027-04-29",
+        "entry": "2027-05-06",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-04-28",
+        "origin": "IE00B03HD191",
+        "outCalendar": 10,
+        "outWeekdays": 8,
+        "req": "2027-04-26",
+        "requestCalendar": 10,
+        "sale": "2027-04-26"
+      }
+    },
+    {
+      "origin": "IE00B03HD191",
+      "destination": "IE0007987708",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        7
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        7
+      ],
+      "example": {
+        "dest": "IE0007987708",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-03-25",
+        "origin": "IE00B03HD191",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-03-23",
+        "requestCalendar": 7,
+        "sale": "2027-03-23"
+      }
+    },
+    {
+      "origin": "IE00B03HD191",
+      "destination": "IE0008248803",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        7
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        7
+      ],
+      "example": {
+        "dest": "IE0008248803",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-03-25",
+        "origin": "IE00B03HD191",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-03-23",
+        "requestCalendar": 7,
+        "sale": "2027-03-23"
+      }
+    },
+    {
+      "origin": "IE00B03HD191",
+      "destination": "IE0031786696",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "example": {
+        "dest": "IE0031786696",
+        "destInstructionProxy": "2027-09-15",
+        "entry": "2027-09-20",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-09-14",
+        "origin": "IE00B03HD191",
+        "outCalendar": 10,
+        "outWeekdays": 6,
+        "req": "2027-09-10",
+        "requestCalendar": 10,
+        "sale": "2027-09-10"
+      }
+    },
+    {
+      "origin": "IE00B03HD191",
+      "destination": "IE0032126645",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "example": {
+        "dest": "IE0032126645",
+        "destInstructionProxy": "2027-12-23",
+        "entry": "2027-12-28",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-12-22",
+        "origin": "IE00B03HD191",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-12-20",
+        "requestCalendar": 8,
+        "sale": "2027-12-20"
+      }
+    },
+    {
+      "origin": "IE00B03HD191",
+      "destination": "IE00B5456744",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "example": {
+        "dest": "IE00B5456744",
+        "destInstructionProxy": "2027-12-22",
+        "entry": "2027-12-28",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-12-21",
+        "origin": "IE00B03HD191",
+        "outCalendar": 11,
+        "outWeekdays": 7,
+        "req": "2027-12-17",
+        "requestCalendar": 11,
+        "sale": "2027-12-17"
+      }
+    },
+    {
+      "origin": "IE00B03HD191",
+      "destination": "IE00BKV0W243",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "example": {
+        "dest": "IE00BKV0W243",
+        "destInstructionProxy": "2027-09-15",
+        "entry": "2027-09-20",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-09-14",
+        "origin": "IE00B03HD191",
+        "outCalendar": 10,
+        "outWeekdays": 6,
+        "req": "2027-09-10",
+        "requestCalendar": 10,
+        "sale": "2027-09-10"
+      }
+    },
+    {
+      "origin": "IE00B5456744",
+      "destination": "IE0007286036",
+      "extraWeekday": 1,
+      "completed": 252,
+      "censored": 8,
+      "outCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "requestCalendar": [
+        7,
+        7.0,
+        13
+      ],
+      "example": {
+        "dest": "IE0007286036",
+        "destInstructionProxy": "2027-04-29",
+        "entry": "2027-05-06",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-04-28",
+        "origin": "IE00B5456744",
+        "outCalendar": 10,
+        "outWeekdays": 8,
+        "req": "2027-04-23",
+        "requestCalendar": 13,
+        "sale": "2027-04-26"
+      }
+    },
+    {
+      "origin": "IE00B5456744",
+      "destination": "IE0007987708",
+      "extraWeekday": 1,
+      "completed": 252,
+      "censored": 8,
+      "outCalendar": [
+        3,
+        5.0,
+        7
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "example": {
+        "dest": "IE0007987708",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-03-25",
+        "origin": "IE00B5456744",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-03-22",
+        "requestCalendar": 8,
+        "sale": "2027-03-23"
+      }
+    },
+    {
+      "origin": "IE00B5456744",
+      "destination": "IE0008248803",
+      "extraWeekday": 1,
+      "completed": 252,
+      "censored": 8,
+      "outCalendar": [
+        3,
+        5.0,
+        7
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "example": {
+        "dest": "IE0008248803",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-03-25",
+        "origin": "IE00B5456744",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-03-22",
+        "requestCalendar": 8,
+        "sale": "2027-03-23"
+      }
+    },
+    {
+      "origin": "IE00B5456744",
+      "destination": "IE0031786696",
+      "extraWeekday": 1,
+      "completed": 252,
+      "censored": 8,
+      "outCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "requestCalendar": [
+        7,
+        7.0,
+        12
+      ],
+      "example": {
+        "dest": "IE0031786696",
+        "destInstructionProxy": "2027-09-15",
+        "entry": "2027-09-20",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-09-14",
+        "origin": "IE00B5456744",
+        "outCalendar": 10,
+        "outWeekdays": 6,
+        "req": "2027-09-09",
+        "requestCalendar": 11,
+        "sale": "2027-09-10"
+      }
+    },
+    {
+      "origin": "IE00B5456744",
+      "destination": "IE0032126645",
+      "extraWeekday": 1,
+      "completed": 252,
+      "censored": 8,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "example": {
+        "dest": "IE0032126645",
+        "destInstructionProxy": "2027-12-23",
+        "entry": "2027-12-28",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-12-22",
+        "origin": "IE00B5456744",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-12-17",
+        "requestCalendar": 11,
+        "sale": "2027-12-20"
+      }
+    },
+    {
+      "origin": "IE00B5456744",
+      "destination": "IE00B03HD191",
+      "extraWeekday": 1,
+      "completed": 253,
+      "censored": 7,
+      "outCalendar": [
+        3,
+        5,
+        7
+      ],
+      "requestCalendar": [
+        4,
+        6,
+        10
+      ],
+      "example": {
+        "dest": "IE00B03HD191",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-03-25",
+        "origin": "IE00B5456744",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-03-22",
+        "requestCalendar": 8,
+        "sale": "2027-03-23"
+      }
+    },
+    {
+      "origin": "IE00B5456744",
+      "destination": "IE00BKV0W243",
+      "extraWeekday": 1,
+      "completed": 252,
+      "censored": 8,
+      "outCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "requestCalendar": [
+        7,
+        7.0,
+        12
+      ],
+      "example": {
+        "dest": "IE00BKV0W243",
+        "destInstructionProxy": "2027-09-15",
+        "entry": "2027-09-20",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-09-14",
+        "origin": "IE00B5456744",
+        "outCalendar": 10,
+        "outWeekdays": 6,
+        "req": "2027-09-09",
+        "requestCalendar": 11,
+        "sale": "2027-09-10"
+      }
+    },
+    {
+      "origin": "IE00BKV0W243",
+      "destination": "IE0007286036",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "requestCalendar": [
+        7,
+        7.0,
+        13
+      ],
+      "example": {
+        "dest": "IE0007286036",
+        "destInstructionProxy": "2027-04-29",
+        "entry": "2027-05-06",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-04-28",
+        "origin": "IE00BKV0W243",
+        "outCalendar": 10,
+        "outWeekdays": 8,
+        "req": "2027-04-23",
+        "requestCalendar": 13,
+        "sale": "2027-04-26"
+      }
+    },
+    {
+      "origin": "IE00BKV0W243",
+      "destination": "IE0007987708",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        7
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "example": {
+        "dest": "IE0007987708",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-03-25",
+        "origin": "IE00BKV0W243",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-03-22",
+        "requestCalendar": 8,
+        "sale": "2027-03-23"
+      }
+    },
+    {
+      "origin": "IE00BKV0W243",
+      "destination": "IE0008248803",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        7
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "example": {
+        "dest": "IE0008248803",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-03-25",
+        "origin": "IE00BKV0W243",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-03-22",
+        "requestCalendar": 8,
+        "sale": "2027-03-23"
+      }
+    },
+    {
+      "origin": "IE00BKV0W243",
+      "destination": "IE0031786696",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        4,
+        6.0,
+        10
+      ],
+      "requestCalendar": [
+        7,
+        7.0,
+        12
+      ],
+      "example": {
+        "dest": "IE0031786696",
+        "destInstructionProxy": "2027-09-15",
+        "entry": "2027-09-20",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-09-14",
+        "origin": "IE00BKV0W243",
+        "outCalendar": 10,
+        "outWeekdays": 6,
+        "req": "2027-09-09",
+        "requestCalendar": 11,
+        "sale": "2027-09-10"
+      }
+    },
+    {
+      "origin": "IE00BKV0W243",
+      "destination": "IE0032126645",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        3,
+        5.0,
+        8
+      ],
+      "requestCalendar": [
+        4,
+        6.0,
+        12
+      ],
+      "example": {
+        "dest": "IE0032126645",
+        "destInstructionProxy": "2027-12-23",
+        "entry": "2027-12-28",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-12-22",
+        "origin": "IE00BKV0W243",
+        "outCalendar": 8,
+        "outWeekdays": 6,
+        "req": "2027-12-17",
+        "requestCalendar": 11,
+        "sale": "2027-12-20"
+      }
+    },
+    {
+      "origin": "IE00BKV0W243",
+      "destination": "IE00B03HD191",
+      "extraWeekday": 1,
+      "completed": 255,
+      "censored": 5,
+      "outCalendar": [
+        3,
+        5,
+        7
+      ],
+      "requestCalendar": [
+        4,
+        6,
+        12
+      ],
+      "example": {
+        "dest": "IE00B03HD191",
+        "destInstructionProxy": "2027-03-26",
+        "entry": "2027-03-30",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-03-25",
+        "origin": "IE00BKV0W243",
+        "outCalendar": 7,
+        "outWeekdays": 5,
+        "req": "2027-03-22",
+        "requestCalendar": 8,
+        "sale": "2027-03-23"
+      }
+    },
+    {
+      "origin": "IE00BKV0W243",
+      "destination": "IE00B5456744",
+      "extraWeekday": 1,
+      "completed": 254,
+      "censored": 6,
+      "outCalendar": [
+        4,
+        6.0,
+        11
+      ],
+      "requestCalendar": [
+        7,
+        7.0,
+        13
+      ],
+      "example": {
+        "dest": "IE00B5456744",
+        "destInstructionProxy": "2027-12-22",
+        "entry": "2027-12-28",
+        "extraWeekday": 1,
+        "fundingProxy": "2027-12-21",
+        "origin": "IE00BKV0W243",
+        "outCalendar": 11,
+        "outWeekdays": 7,
+        "req": "2027-12-16",
+        "requestCalendar": 12,
+        "sale": "2027-12-17"
+      }
+    }
+  ]
+}
