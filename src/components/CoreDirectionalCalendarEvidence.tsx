@@ -1,6 +1,7 @@
 import React,{useState} from 'react';
 import {oracleCatalogue} from '../investment/research/coreOracleResearch';
 import snapshot from './coreDirectionalCalendarNav76.json';
+import {CoreFixedCalendarEvidence} from './CoreFixedCalendarEvidence';
 const ids=[...new Set(snapshot.rows.map(r=>r.origin))].sort();
 const label=(isin:string)=>oracleCatalogue.find(f=>f.isin===isin)?.name??isin;
 const date=(v:string)=>v.split('-').reverse().join('/');
@@ -24,5 +25,6 @@ export function CoreDirectionalCalendarEvidence(){
   <p className="mt-2">Ejemplos de mayor intervalo entre valoraciones, no órdenes:</p><ul className="mt-1 space-y-1">{rows.map(r=><li key={r.extraWeekday}>{r.extraWeekday?'B':'A'} · solicitud {date(r.example.req)}, salida {date(r.example.sale)}, entrada {date(r.example.entry)}: {r.example.outCalendar} días naturales entre VL.</li>)}</ul></>:<p className="mt-2 text-amber-200">N/D: selecciona dos ISIN distintos.</p>}
   <p className="mt-2 text-amber-200">Los casos censurados llegan al límite del calendario sin una fecha de entrada y no se usan en las medianas. No se calcula rentabilidad, fiscalidad ni señales; no modifica el camino óptimo ni decisiones.</p>
   <p className="mt-2"><a className="underline" href="https://github.com/fmaranis/Trading/blob/fdf0258adfa7350367497ab405a87b1e0e20cf94/docs/CORE_DIRECTIONAL_TRANSFER_CALENDAR_NAV76.md" target="_blank" rel="noreferrer">Metodología NAV76 y límites</a> · Recibo <code title={snapshot.sourceSha256}>{snapshot.sourceSha256.slice(0,12)}…</code></p>
+  <CoreFixedCalendarEvidence origin={origin} destination={destination}/>
  </details>;
 }
