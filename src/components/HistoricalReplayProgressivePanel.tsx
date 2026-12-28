@@ -1,3 +1,4 @@
+import { REPLAY_FISCAL_METHOD_NOTICE, replayWorkerFailurePresentation } from './replayFiscalPresentation';
 import { REPLAY_WAIT_PRICE_VOLUME_VERSION } from '../investment/decision/priceVolumeEvidence';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, Loader2, Pause, PlayCircle, RotateCcw, ShieldCheck, Square } from 'lucide-react';
@@ -733,7 +734,13 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
           const parity = response.result.notes.find(note => note.startsWith('ECONOMIC_PARITY_PASS:'));
           if (parity) setMessage(parity);
         }
-        else if (response.type === 'ERROR') { setError(`El tramo ${response.requestedEndDate ?? ''} no pudo completarse: ${response.error}`); setStatus('READY'); setAutoRunning(false); autoRunningRef.current = false; }
+        else if (response.type === 'ERROR') {
+          const failure = replayWorkerFailurePresentation(response.error, response.requestedEndDate, checkpointsRef.current.at(-1)?.endDate);
+          setError(failure.error); setMessage(failure.progress); setStatus('READY');
+          setAutoRunning(false); autoRunningRef.current = false;
+          if (autoTimerRef.current != null) window.clearTimeout(autoTimerRef.current);
+          autoTimerRef.current = null;
+        }
       };
       worker.onerror = event => { setError(`El proceso aislado falló: ${event.message || 'WORKER_ERROR'}.`); setStatus('IDLE'); setAutoRunning(false); autoRunningRef.current = false; };
       worker.postMessage({
@@ -801,6 +808,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
 
     <ReplayInitialPortfolioControls value={scenario} disabled={controlsLocked} onChange={setScenario}/>
     <div className="mt-2 text-[9px] font-bold text-violet-300">ESCENARIO: {scenarioLabel}</div>
+    {scenario.simulationMode === 'CUSTODIA_ENGINE' && <p className="mt-2 rounded-lg border border-amber-500/25 bg-amber-500/5 p-3 text-[11px] leading-relaxed text-amber-100" aria-label="Hipótesis fiscal del replay">{REPLAY_FISCAL_METHOD_NOTICE}</p>}
 
     <div className="mt-3 flex flex-wrap gap-2">
       <label className="flex items-center gap-2 text-xs text-slate-400"><input type="checkbox" checked={verifyEconomicParity} disabled={controlsLocked || scenario.simulationMode === 'HOLD_ONLY'} onChange={e => setVerifyEconomicParity(e.target.checked)}/>Verificar equivalencia económica (solo último tramo; cálculo adicional)</label>
@@ -817,7 +825,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
     {!total && message && <div className="mt-3 text-[10px] text-slate-400">{message}</div>}
     {coverage && <div className="mt-2 text-[9px] text-slate-500">Cobertura REAL: {coverage.accepted}/{coverage.scanned} instrumentos · warm-up desde {coverage.from} · cash {replayCashLabel}.</div>}
     {warning && <div className="mt-3 rounded-lg border border-amber-500/25 bg-amber-500/10 p-3 text-xs text-amber-100">{warning}</div>}
-    {error && <div className="mt-3 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-100">{error}</div>}
+    {error && <div role="alert" className="mt-3 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-100">{error}</div>}
 
     {path.length > 0 && <div className="mt-5 space-y-5">
       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4 text-xs"><div className="rounded-lg bg-slate-950 p-3"><div className="text-[9px] uppercase text-slate-500">Periodo visible</div><b>{path[0].date} → {path.at(-1)!.date}</b><div className="text-[9px] text-slate-500">{path.length} sesiones</div></div><div className="rounded-lg bg-slate-950 p-3"><div className="text-[9px] uppercase text-slate-500">Patrimonio</div><b>{path.at(-1)!.equityEur.toFixed(2)} €</b><div className="text-[9px] text-sky-400">cash motor {path.at(-1)!.cashEur.toFixed(2)} €</div></div><div className="rounded-lg bg-slate-950 p-3"><div className="text-[9px] uppercase text-slate-500">Señales / decisiones</div><b>{signals.length}</b></div><div className="rounded-lg bg-slate-950 p-3"><div className="text-[9px] uppercase text-slate-500">Operaciones / posiciones iniciales</div><b>{executions.length}</b></div></div>

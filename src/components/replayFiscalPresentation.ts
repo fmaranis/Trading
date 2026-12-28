@@ -1,0 +1,15 @@
+/** UI wording only; does not determine financial eligibility or market decisions. */
+export const REPLAY_FISCAL_METHOD_NOTICE = 'En los nuevos cálculos, el traspaso entre fondos se simula en el mismo día y el coste y la fecha fiscales de origen se conservan, separados de la entrada de mercado. No se ha comprobado que cada traspaso sea elegible ni el plazo real de ejecución. Los resultados guardados anteriormente no se recalculan al abrirlos.';
+const fiscalDiagnostics: Readonly<Record<string, string>> = Object.freeze({
+  REPLAY_FISCAL_TRANSFER_ROTATION_CASH_CONFLICT: 'Dos operaciones necesitan el mismo efectivo: una rotación y un traspaso entre fondos. No se puede contabilizar una compra que no está financiada.',
+  REPLAY_FISCAL_TRANSFER_UNCONSUMED_RESERVE: 'Quedó efectivo reservado para un traspaso sin su correspondiente compra. No se puede reconocer el diferimiento fiscal de ese importe.',
+  REPLAY_FISCAL_LOT_UNITS_NOT_COVERED: 'Los lotes fiscales no cubren todas las unidades que se pretenden vender.',
+  REPLAY_FISCAL_TRANSFER_INVALID_ALLOCATION: 'La distribución de la base fiscal entre origen y destino no es coherente.',
+  REPLAY_FISCAL_BUY_UNITS_MISMATCH: 'Las unidades compradas no coinciden con las asignadas a los lotes fiscales.'
+});
+export function replayWorkerFailurePresentation(error: string, requestedEndDate?: string, lastValidEndDate?: string): {error: string; progress: string} {
+  const detail = Object.hasOwn(fiscalDiagnostics, error) ? `${fiscalDiagnostics[error]} (${error}).` : error;
+  const interval = requestedEndDate ? `El tramo hasta ${requestedEndDate}` : 'El tramo solicitado';
+  const prior = lastValidEndDate ? ` Último resultado válido: ${lastValidEndDate}. Se mantiene; no incluye el tramo fallido.` : ' No hay un resultado válido de esta sesión que mostrar.';
+  return {error: `${interval} no pudo completarse: ${detail}${prior}`, progress: 'Cálculo detenido. No se ha completado el tramo solicitado.'};
+}
