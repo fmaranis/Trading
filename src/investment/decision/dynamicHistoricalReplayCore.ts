@@ -1177,6 +1177,9 @@ export class DynamicHistoricalReplayEngine {
       if (decisionDate >= endDate || decisionDate === lastDecisionDate) continue;
       if (lastDecisionDate && decisionDate < lastDecisionDate) continue;
 
+      // Until pending asynchronous batches are modelled, never evaluate a
+      // decision against a cash/holding state already advanced into its future.
+      if (lastCashDate && lastCashDate > decisionDate) throw new Error('REPLAY_EXECUTION_DECISION_OVERLAP');
       if (!firstDecisionDate) firstDecisionDate = decisionDate;
       advanceCashTo(decisionDate);
 
@@ -1455,6 +1458,15 @@ export class DynamicHistoricalReplayEngine {
       const nextDates = tradePlans.map(plan => nextBarAfter(input.dataset, plan.signal.assetId, decisionDate)).filter(Boolean).map(bar => isoDate(bar!.timestamp));
       const commonExecutionDate = nextDates.length === tradePlans.length && nextDates.length ? [...nextDates].sort().at(-1)! : null;
 
+      if (commonExecutionDate) {
+        // A missing quote is handled by the existing non-executable-plan logic.
+        // A *later* quote cannot fund or price a trade in an earlier batch.
+        const hasLaterExecutionBar = tradePlans.some(plan => {
+          const bar = executionBarOnOrAfter(input.dataset, plan.signal.assetId, commonExecutionDate);
+          return bar != null && isoDate(bar.timestamp) !== commonExecutionDate;
+        });
+        if (hasLaterExecutionBar) throw new Error('REPLAY_EXECUTION_BATCH_DATE_MISMATCH');
+      }
       if (commonExecutionDate) advanceCashTo(commonExecutionDate);
 
       if (commonExecutionDate) {

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { REPLAY_FISCAL_METHOD_NOTICE, replayWorkerFailurePresentation } from '../src/components/replayFiscalPresentation';
 const cases = {
+  REPLAY_EXECUTION_BATCH_DATE_MISMATCH: 'venta posterior',
+  REPLAY_EXECUTION_DECISION_OVERLAP: 'efectivo',
   REPLAY_FISCAL_TRANSFER_ROTATION_CASH_CONFLICT: 'mismo efectivo',
   REPLAY_FISCAL_TRANSFER_UNCONSUMED_RESERVE: 'efectivo reservado',
   REPLAY_FISCAL_LOT_UNITS_NOT_COVERED: 'lotes fiscales',
@@ -21,4 +23,4 @@ for(const error of ['NETWORK_OFFLINE','constructor','__proto__']) assert.ok(repl
 for(const expected of ['mismo día','fecha fiscales de origen','entrada de mercado','No se ha comprobado','plazo real','no se recalculan'])assert.ok(REPLAY_FISCAL_METHOD_NOTICE.includes(expected),expected);
 const component=readFileSync('src/components/HistoricalReplayProgressivePanel.tsx','utf8');const branch=component.slice(component.indexOf("else if (response.type === 'ERROR')"),component.indexOf('worker.onerror'));
 assert.match(branch,/setMessage\(failure\.progress\)/);assert.match(branch,/setAutoRunning\(false\)/);assert.match(branch,/clearTimeout/);assert.doesNotMatch(branch,/persist\(|setCheckpoints\(|setSummary\(|finishWorkerResult\(/);assert.match(component,/role="alert"/);assert.match(component,/scenario\.simulationMode === 'CUSTODIA_ENGINE'.*REPLAY_FISCAL_METHOD_NOTICE/);
-console.log('NAV94 fiscal diagnostic presentation PASS (5 real guards, unknowns, no prior result, previous checkpoint retained, no engine mutation)');
+console.log('NAV94 fiscal diagnostic presentation PASS (7 real guards, unknowns, no prior result, previous checkpoint retained, no engine mutation)');
