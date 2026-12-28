@@ -5,6 +5,7 @@ import {CoreOraclePathChart} from './CoreOraclePathChart';
 import {CoreIssuerCalendar2027} from './CoreIssuerCalendar2027';
 import {CorePriorLabelEvidence} from './CorePriorLabelEvidence';
 import {CoreEconomicGapEvidence} from './CoreEconomicGapEvidence';
+import {CoreAccountingEvidence} from './CoreAccountingEvidence';
 type Result=ReturnType<typeof runCoreOracleResearch>;
 const today=()=>new Date().toISOString().slice(0,10);
 const fmt=(x:string)=>Number.isFinite(Number(x))?Number(x).toLocaleString('es-ES',{maximumFractionDigits:2,minimumFractionDigits:2}):x;
@@ -92,6 +93,7 @@ export function CoreOracleResearchPanel(){
     </details>}
     <CorePriorLabelEvidence/>
     <CoreEconomicGapEvidence/>
+    <CoreAccountingEvidence/>
     <CoreIssuerCalendar2027 isins={dataset?.series.map(s=>s.isin)??[]} hold={hold} delay={delay}/>
     <button type="button" disabled={!dataset||busy||!start||!end} onClick={calculate} className="mt-3 rounded-lg border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-xs font-bold text-violet-200 disabled:opacity-40">{busy?'Calculando / leyendo…':'Comparar ambos caminos'}</button>
     {error&&<p role="alert" className="mt-2 text-xs text-rose-300">{error}</p>}

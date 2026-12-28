@@ -1,0 +1,92 @@
+{
+  "resultSha256": "f670fc291936aca369d26c72629e0fb995168be87d1d768e4f3cd59e86467632",
+  "dailyCoverage": "2/8",
+  "newDailyNAVs": 0,
+  "rows": [
+    {
+      "isin": "IE00B03HD191",
+      "label": "Global",
+      "page": 201,
+      "annual": 26.51,
+      "half": -3.47,
+      "relative": 0.0,
+      "status": "CORE_REFERENCE",
+      "dailyArchive": true
+    },
+    {
+      "isin": "IE0031786696",
+      "label": "Emergentes",
+      "page": 26,
+      "annual": 14.79,
+      "half": 1.55,
+      "relative": 5.01,
+      "status": "POSITIVE_WHILE_CORE_NEGATIVE",
+      "dailyArchive": false
+    },
+    {
+      "isin": "IE0032126645",
+      "label": "EE. UU. 500",
+      "page": 229,
+      "annual": 32.69,
+      "half": -6.54,
+      "relative": -3.08,
+      "status": "MORE_LOSS",
+      "dailyArchive": false
+    },
+    {
+      "isin": "IE0007987708",
+      "label": "Europa",
+      "page": 135,
+      "annual": 8.84,
+      "half": 8.81,
+      "relative": 12.28,
+      "status": "POSITIVE_WHILE_CORE_NEGATIVE",
+      "dailyArchive": false
+    },
+    {
+      "isin": "IE0008248803",
+      "label": "Eurozona",
+      "page": 143,
+      "annual": 9.99,
+      "half": 13.24,
+      "relative": 16.7,
+      "status": "POSITIVE_WHILE_CORE_NEGATIVE",
+      "dailyArchive": false
+    },
+    {
+      "isin": "IE0007286036",
+      "label": "Japón",
+      "page": 209,
+      "annual": 15.36,
+      "half": -1.49,
+      "relative": 1.97,
+      "status": "LESS_LOSS",
+      "dailyArchive": false
+    },
+    {
+      "isin": "IE00B5456744",
+      "label": "ESG desarrollados",
+      "page": 77,
+      "annual": 25.85,
+      "half": -4.3,
+      "relative": -0.83,
+      "status": "MORE_LOSS",
+      "dailyArchive": true
+    },
+    {
+      "isin": "IE00BKV0W243",
+      "label": "ESG emergentes",
+      "page": 126,
+      "annual": 19.27,
+      "half": -1.73,
+      "relative": 1.73,
+      "status": "LESS_LOSS",
+      "dailyArchive": false
+    }
+  ],
+  "reconciliation": {
+    "matchedCents": 6,
+    "exactDates": 4,
+    "priorLabel": 2
+  }
+}
