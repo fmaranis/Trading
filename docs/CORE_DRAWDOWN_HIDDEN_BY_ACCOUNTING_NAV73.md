@@ -1,0 +1,15 @@
+# NAV73 · Un cierre anual/semestral oculta la trayectoria de pérdidas y rebotes
+Investigación histórica descriptiva, muestra ya consumida; no política ni recomendación. Sólo las dos series exactas de ocho clases core: IE00B03HD191 Global EUR Acc e IE00B5456744 ESG desarrollado EUR Acc. Cobertura diaria sigue **2/8**, sin añadir NAV diarios ni interpolar otras clases. Se intentó obtener el informe contable público 30/06/2021 encontrado indexado (SAReportSWEN.pdf); su descarga directa devolvió HTTP 403. No se repitió ni se accedió a rutas profesionales o datos de terceros. La evidencia utilizada es el archivo autorizado NAV20 SHA-256 3f33227ecbb0a6e941f878dfea026b8385a2feee181cedefc6003faccea940c0, XLSX originales de gestora y los CSV, 6.254 filas cotejadas, fechas/todos los valores exactos. 12.530 comprobaciones, incluida verificación independiente exhaustiva racional del máximo drawdown. No se alteró el motor.
+
+Ventanas fijadas por año/semestre, desde última etiqueta común al cierre anterior hasta última etiqueta común del periodo. Máxima caída individual de cada serie; rebote a 20 etiquetas comunes desde el **mínimo retrospectivo de Global** y pérdida restante desde su máximo anterior hasta ese punto en las dos series (mismas fechas). No son sesiones de contratación ni una señal observable en aquel momento. Los redondeos se calculan sobre precisión original.
+
+| Periodo | Retorno cierre Global / ESG | Máx. DD Global / ESG | Pico / mínimo Global | Rebote 20 VL Global / ESG | Pico a mínimo +20 VL Global / ESG |
+|---|---:|---:|---|---:|---:|
+| 2020 | +6,25 / +8,08% | −33,76 / −33,75% | 19/02 / 23/03 | +19,77 / +19,37% | −20,66 / −20,92% |
+| 2022 | −12,85 / −17,88% | −16,90 / −20,21% | 04/01 / 20/06 | +6,49 / +7,09% | −11,51 / −14,41% |
+| 2024 | +26,50 / +25,85% | −9,06 / −9,74% | 16/07 / 05/08 | +8,70 / +8,91% | −1,14 / −1,70% |
+| H1 2025 | −3,46 / −4,30% | −20,30 / −21,45% | 19/02 / 21/04 | +15,89 / +16,54% | −7,64 / −8,46% |
+
+ESG rebotó algo más a 20 etiquetas en tres de cuatro ventanas, pero perdió más antes del mínimo en esas tres y seguía detrás desde el pico (en 2022 perdió −20,07% entre el pico y mínimo de Global, en 2024 −9,74%, H1 2025 −21,45%). En 2020 ambas caídas casi iguales y el año cerró positivo. H1 2025 ilustra la diferencia entre un cierre contable de Global −3,47% en NAV70, cierre de etiquetas exactas −3,46%, y caída máxima intraperiodo −20,30%. El rebote más fuerte no compensa automáticamente la protección perdida. A 60 etiquetas tras mínimo H1 2025 no hay datos dentro de ese semestre (N/D); no se recorta ni añade otra ventana.
+
+No elegir retrospectivamente fondo o fecha, ni extrapolar a las seis clases sin diario. Faltan publicación, plazos/tarifas reales, disponibilidad, causalidad y fiscalidad. Resultado SHA-256 8a7b116568165a57bb91e0aaa365ef6880a5a61ebf74a34a6a6dff3543663507; script y evidencia reproducibles guardados separadamente. Siguiente: mostrar contraste en investigación con las limitaciones 2/8, o seguir obtención lícita de series exactas, sin reabrir protocolos consumidos.
