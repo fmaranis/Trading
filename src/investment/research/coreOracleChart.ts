@@ -10,7 +10,8 @@ export const CORE_ORACLE_CHART_SERIES=[
  {key:'effort',label:'Máxima puntuación por esfuerzo',color:'#fbbf24',dash:'3 3'},
  {key:'hold',label:'Mejor fondo mantenido ex post',color:'#86efac',dash:'9 4'},
 ] as const;
-export function buildCoreOracleChart(result:Result,width=760,height=310){
+export type CoreOracleChartMode = "focused" | "all";
+export function buildCoreOracleChart(result:Result,width=760,height=310,mode:CoreOracleChartMode="all"){
  const a=result.constrainedTrace.rows,b=result.effortTrace.rows,i=result.ideal.days;
  if(!a.length||a.length!==b.length||a.length!==i.length)return null;
  const start=number(a[0].openingEur),dates=[a[0].from,...a.map(x=>x.to)],times=dates.map(ms);
@@ -18,16 +19,18 @@ export function buildCoreOracleChart(result:Result,width=760,height=310){
  const series={ideal:[start,...i.map(x=>number(x.capitalEur))],capital:[start,...a.map(x=>number(x.closingEur))],effort:[start,...b.map(x=>number(x.closingEur))],hold:[start,...a.map(x=>number(x.bestHoldEur))]};
  const all=Object.values(series).flat();
  if(all.some(v=>v===null))return null;
- const values=all as number[],low=Math.min(...values),high=Math.max(...values);
+ const readouts=CORE_ORACLE_CHART_SERIES.map(s=>({...s,values:series[s.key] as number[]}));
+ const plotted=readouts.filter(s=>mode==="all"||s.key!=="ideal");
+ const values=plotted.flatMap(s=>s.values),low=Math.min(...values),high=Math.max(...values);
  // Scaling before subtraction avoids overflow when rounded values span huge
  // magnitudes. Chart is not the exact arithmetic source; tables remain so.
  const norm=Math.max(1,high),lo=low/norm,hi=high/norm,spread=hi-lo;
  const margin=spread===0?0.02:spread*.06,min=Math.max(0,lo-margin),max=hi+margin;
- const left=104,right=18,top=16,bottom=70,x=(k:number)=>left+(times[k]-times[0])/(times.at(-1)!-times[0])*(width-left-right),y=(v:number)=>top+(max-v/norm)/(max-min)*(height-top-bottom);
- const points=CORE_ORACLE_CHART_SERIES.map(s=>({...s,values:series[s.key] as number[],path:(series[s.key] as number[]).map((v,k)=>(k?'L':'M')+x(k).toFixed(3)+' '+y(v).toFixed(3)).join(' ')}));
+ const left=width<500?88:104,right=18,top=16,bottom=70,x=(k:number)=>left+(times[k]-times[0])/(times.at(-1)!-times[0])*(width-left-right),y=(v:number)=>top+(max-v/norm)/(max-min)*(height-top-bottom);
+ const points=plotted.map(s=>({...s,path:s.values.map((v,k)=>(k?'L':'M')+x(k).toFixed(3)+' '+y(v).toFixed(3)).join(' ')}));
  const bands=[{key:'capital',rows:a},{key:'effort',rows:b}].map(s=>({key:s.key,cash:s.rows.flatMap((r,k)=>r.fundIsin===null?[{from:r.from,to:r.to,x:x(k),width:x(k+1)-x(k)}]:[]),fees:s.rows.flatMap((r,k)=>Number(r.feeEur)>0?[{date:r.from,x:x(k),feeEur:r.feeEur}]:[])}));
  const ticks=Array.from({length:5},(_,k)=>{const n=min+(max-min)*k/4;return {value:n*norm,y:top+(1-k/4)*(height-top-bottom)}});
  if(ticks.some(t=>!Number.isFinite(t.value))||points.some(p=>/NaN|Infinity/.test(p.path)))return null;
  const labels=[...new Set([0,Math.floor((dates.length-1)/2),dates.length-1])].map(k=>({date:dates[k],x:x(k),index:k}));
- return {width,height,left,right,top,bottom,dates,points,bands,ticks,labels,x};
+ return {width,height,left,right,top,bottom,dates,points,readouts,bands,ticks,labels,x};
 }

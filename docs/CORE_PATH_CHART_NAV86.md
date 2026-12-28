@@ -1,0 +1,6 @@
+# NAV86 — escala de visualización retrospectiva
+Base: 7fed450821dbbbcd94c84260faf0cf78e215ca2d.
+
+La gráfica utiliza por defecto la escala lineal de los tres recorridos: capital restringido, esfuerzo y mejor fondo mantenido elegido ex post. La escala completa de cuatro rutas sigue disponible. El ideal no se dibuja en detalle, pero sus importes por fecha siguen en las tarjetas; se identifica fuera de escala. No se alteran los cálculos, fechas, cursores, bandas de efectivo, marcas de coste ni tablas. El ancho SVG se adapta al contenedor para no reducir ilegiblemente los ejes en móvil.
+
+Pruebas: escala enfocada y completa con oráculo sintético extremo, mismas lecturas/fechas/bandas, serie plana y datos inválidos; contratos de gráfico, investigación, cobertura, guard de superficie 44 y UI 23. Chromium local 390×844 y 1280×800: importación de ocho CSV históricos previamente verificados, 520 intervalos, ambos modos, cursor final preservado y bandas iguales; sin solicitudes externas ni excepciones, sin desbordamiento de documento. El retorno óptimo sigue siendo retrospectivo con conocimiento futuro, no una recomendación ni resultado operativo. Sin cambios en motor de decisión, alertas, cartera o fiscalidad.

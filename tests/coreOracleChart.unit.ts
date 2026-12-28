@@ -14,3 +14,29 @@ const bad=structuredClone(r);bad.effortTrace.rows[0].to='2025-02-01';assert.equa
 const huge=structuredClone(r);huge.ideal.days[0].capitalEur='1e9999';assert.equal(buildCoreOracleChart(huge),null);
 const flat=structuredClone(input);flat.series.forEach(s=>s.observations.forEach(x=>x.nav='100'));assert.ok(buildCoreOracleChart(runCoreOracleResearch(flat,request)));
 console.log('NAV49 chart PASS: dates, cash geometry, fees, balances, malformed and flat charts');
+// NAV86: scale-only change. The ideal can dwarf all practical comparators.
+const extreme=structuredClone(r);
+extreme.ideal.days[2].capitalEur='10000000000';
+const complete=buildCoreOracleChart(extreme,760,310,'all')!;
+const focused=buildCoreOracleChart(extreme,760,310,'focused')!;
+assert.deepEqual(focused.points.map(x=>x.key),['capital','effort','hold']);
+assert.equal(complete.points.length,4);
+assert.deepEqual(focused.readouts,complete.readouts);
+assert.deepEqual(focused.dates,complete.dates);
+assert.deepEqual(focused.bands,complete.bands);
+assert.deepEqual(focused.labels,complete.labels);
+assert.equal(focused.readouts[0].values.at(-1),10000000000);
+assert.ok(focused.ticks.at(-1)!.value < 15000);
+assert.ok(complete.ticks.at(-1)!.value >= 10000000000);
+const ys=(path:string)=>Array.from(path.matchAll(/[ML][\d.]+ ([\d.]+)/g),m=>Number(m[1]));
+assert.ok(Math.max(...ys(focused.points[0].path))-Math.min(...ys(focused.points[0].path))>100);
+assert.ok(Math.max(...ys(complete.points[1].path))-Math.min(...ys(complete.points[1].path))<0.01);
+for(const mode of ['focused','all'] as const){
+ const chart=buildCoreOracleChart(runCoreOracleResearch(flat,request),760,310,mode)!;
+ assert.ok(chart.ticks.every(t=>Number.isFinite(t.value)));
+ assert.equal(chart.readouts.length,4);
+ assert.equal(buildCoreOracleChart(bad,760,310,mode),null);
+ assert.equal(buildCoreOracleChart(huge,760,310,mode),null);
+}
+assert.equal(JSON.stringify(r),before);
+console.log('NAV86 PASS: independent scaling, equal readouts, dates, fees and cash bands; flat and malformed data');
