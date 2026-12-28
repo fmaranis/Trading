@@ -26,6 +26,7 @@
     "test:historical-decision-replay": "tsx tests/historicalDecisionReplay.unit.ts",
     "test:dynamic-historical-replay": "tsx tests/dynamicHistoricalReplay.unit.ts",
     "test:dynamic-historical-replay-batch": "tsx tests/dynamicHistoricalReplayBatch.unit.ts",
+    "test:replay-fund-fiscal-continuity": "node --import tsx tests/replayFundFiscalContinuity.unit.ts",
     "test:single-asset-research": "tsx tests/singleAssetResearch.unit.ts",
     "test:strategy-consensus": "tsx tests/strategyConsensus.unit.ts",
     "test:trend-protection": "tsx tests/trendProtectionPolicy.unit.ts",

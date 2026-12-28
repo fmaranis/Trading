@@ -1,3 +1,4 @@
+import { consumeReplayFiscalLots, deferredReplayFiscalLots, fiscalBasis, type ReplayFiscalLot } from './replayFiscalLots';
 import type { MultiAssetDataset } from '../portfolioBacktesting/types';
 import type { AssetUniverseItem } from './assetUniverse';
 import type { AssetScanCandidate, AssetUniverseScanResult } from './assetUniverseScanner';
@@ -234,6 +235,8 @@ interface Holding {
   instrumentType: 'ETF_ETC' | 'MUTUAL_FUND';
   units: number;
   lots: ReplayLot[];
+  // Market lots continue to drive holding/health/accounting display; separate fiscal FIFO tracks deferred basis.
+  fiscalLots: ReplayFiscalLot[];
   initialStateFractional?: boolean;
 }
 
@@ -249,6 +252,7 @@ interface ExecutedSale {
   grossEur: number;
   feeEur: number;
   costBasisEur: number;
+  fiscalConsumed: ReplayFiscalLot[];
   realizedGainEur: number;
   transferPlannedEur: number;
   transferRemainingEur: number;
@@ -447,25 +451,30 @@ function pathMaxDrawdown(path: DynamicReplayEquityPoint[]): number {
   }
   return max;
 }
-function addLot(holding: Holding, units: number, costEur: number, acquisitionDate: string): void {
+function addLot(holding: Holding, units: number, costEur: number, acquisitionDate: string, fiscalLots?: ReplayFiscalLot[]): void {
   if (!(units > 0)) return;
   holding.lots.push({ units, costEur: Math.max(0, costEur), acquisitionDate });
   holding.lots.sort((a, b) => a.acquisitionDate.localeCompare(b.acquisitionDate));
+  const fiscal = fiscalLots ?? [{ units, costEur: Math.max(0, costEur), acquisitionDate }];
+  const assignedFiscalUnits = fiscal.reduce((sum, lot) => sum + lot.units, 0);
+  if (Math.abs(assignedFiscalUnits - units) > Math.max(1e-9, units * 1e-12)) throw new Error('REPLAY_FISCAL_BUY_UNITS_MISMATCH');
+  holding.fiscalLots.push(...fiscal.filter(lot => lot.units > 0));
+  holding.fiscalLots.sort((a, b) => a.acquisitionDate.localeCompare(b.acquisitionDate));
 }
-function consumeLots(holding: Holding, unitsToSell: number): number {
+function consumeLots(holding: Holding, unitsToSell: number): { costEur: number; fiscalConsumed: ReplayFiscalLot[] } {
   let remaining = Math.max(0, unitsToSell);
-  let basis = 0;
   const next: ReplayLot[] = [];
   for (const lot of holding.lots) {
     if (remaining <= 1e-12) { next.push(lot); continue; }
     const used = Math.min(remaining, lot.units);
-    basis += lot.costEur * (used / lot.units);
     const unitsLeft = lot.units - used;
     if (unitsLeft > 1e-12) next.push({ ...lot, units: unitsLeft, costEur: lot.costEur * (unitsLeft / lot.units) });
     remaining -= used;
   }
   holding.lots = next;
-  return basis;
+  const fiscal = consumeReplayFiscalLots(holding.fiscalLots, unitsToSell);
+  holding.fiscalLots = fiscal.remaining;
+  return { costEur: fiscal.costEur, fiscalConsumed: fiscal.consumed };
 }
 function seedInitialPortfolio(input: {
   dataset: MultiAssetDataset;
@@ -498,7 +507,7 @@ function seedInitialPortfolio(input: {
       ticker: item.ticker,
       instrumentType: instrumentType(input.catalog, row.assetId),
       units,
-      lots: [],
+      lots: [], fiscalLots: [],
       initialStateFractional: true
     };
     addLot(holding, units, row.amountEur, input.startDate);
@@ -1027,7 +1036,7 @@ export class DynamicHistoricalReplayEngine {
         for (const order of buy.orders) {
           const holding: Holding = {
             assetId: order.assetId, ticker: order.ticker, instrumentType: 'ETF_ETC',
-            units: order.shares, lots: []
+            units: order.shares, lots: [], fiscalLots: []
           };
           // Acquisition fee belongs to the tax cost basis.
           addLot(holding, order.shares, order.notionalEur + order.commissionEur, entryDate);
@@ -1063,7 +1072,7 @@ export class DynamicHistoricalReplayEngine {
           const executionPriceEur = bar.open * (1 - plan.slippagePct / 100);
           const notionalEur = holding.units * executionPriceEur;
           const feeEur = brokerCommission(notionalEur);
-          const costBasisEur = consumeLots(holding, holding.units);
+          const costBasisEur = consumeLots(holding, holding.units).costEur;
           const gainEur = notionalEur - feeEur - costBasisEur;
           const taxEur = taxForPositiveGain(gainEur, exitDate, taxSettings, positiveGainByYear);
           cashEur += notionalEur - feeEur - taxEur;
@@ -1475,7 +1484,7 @@ export class DynamicHistoricalReplayEngine {
               const gross = unitsToSell * saleBar.open;
               const fee = saleHolding.instrumentType === 'ETF_ETC' ? brokerCommission(gross) : 0;
               if (saleHolding.instrumentType === 'ETF_ETC' && !orderEconomicallyExecutable(gross, current.equityEur)) executablePair = false;
-              const basisPreview = saleHolding.units > 0 ? basisOf(saleHolding) * (unitsToSell / saleHolding.units) : 0;
+              const basisPreview = saleHolding.units > 0 ? fiscalBasis(saleHolding.fiscalLots) * (unitsToSell / saleHolding.units) : 0;
               const conservativeTaxReserve = Math.max(0, gross - fee - basisPreview) * 0.30;
               availableAfterSale += Math.max(0, gross - fee - conservativeTaxReserve);
             }
@@ -1522,7 +1531,7 @@ export class DynamicHistoricalReplayEngine {
           const gross = unitsToSell * price;
           const fee = holding.instrumentType === 'ETF_ETC' ? brokerCommission(gross) : 0;
           if (holding.instrumentType === 'ETF_ETC' && !orderEconomicallyExecutable(gross, current.equityEur)) continue;
-          const basis = consumeLots(holding, unitsToSell);
+          const { costEur: basis, fiscalConsumed } = consumeLots(holding, unitsToSell);
           const realizedGain = gross - fee - basis;
           cashEur += Math.max(0, gross - fee);
           holding.units = Math.max(0, holding.units - unitsToSell);
@@ -1534,7 +1543,7 @@ export class DynamicHistoricalReplayEngine {
           }
           totalFeesEur += fee;
           Object.assign(plan.signal, { executed: true, executionDate: isoDate(bar.timestamp), unitsDelta: -unitsToSell, notionalEur: gross, feeEur: fee, realizedGainEur: realizedGain, executionPriceEur: price });
-          executedSales.push({ plan, holdingType: holding.instrumentType, grossEur: gross, feeEur: fee, costBasisEur: basis, realizedGainEur: realizedGain, transferPlannedEur: 0, transferRemainingEur: 0 });
+          executedSales.push({ plan, holdingType: holding.instrumentType, grossEur: gross, feeEur: fee, costBasisEur: basis, fiscalConsumed, realizedGainEur: realizedGain, transferPlannedEur: 0, transferRemainingEur: 0 });
         }
 
         const buyPlans = tradePlans.filter(plan => plan.signal.action === 'BUY' || plan.signal.action === 'ADD').sort((a, b) => {
@@ -1545,7 +1554,11 @@ export class DynamicHistoricalReplayEngine {
           return b.signal.recommendedAmountEur - a.signal.recommendedAmountEur;
         });
         const fundSales = executedSales.filter(sale => sale.holdingType === 'MUTUAL_FUND');
-        const desiredFundBuyEur = buyPlans.filter(plan => !blockedRotationBuyIds.has(plan.signal.assetId) && instrumentType(input.catalog, plan.signal.assetId) === 'MUTUAL_FUND').reduce((sum, plan) => sum + plan.signal.recommendedAmountEur, 0);
+        const desiredFundBuyEur = buyPlans.filter(plan => {
+          if (blockedRotationBuyIds.has(plan.signal.assetId) || instrumentType(input.catalog, plan.signal.assetId) !== 'MUTUAL_FUND') return false;
+          const bar = executionBarOnOrAfter(input.dataset, plan.signal.assetId, commonExecutionDate);
+          return Boolean(bar && bar.open > 0 && plan.signal.recommendedAmountEur / bar.open > 1e-12);
+        }).reduce((sum, plan) => sum + plan.signal.recommendedAmountEur, 0);
         let remainingTransferPotential = Math.min(fundSales.reduce((sum, sale) => sum + sale.grossEur, 0), desiredFundBuyEur);
         for (const sale of fundSales) {
           const paired = Math.min(sale.grossEur, remainingTransferPotential);
@@ -1559,7 +1572,7 @@ export class DynamicHistoricalReplayEngine {
           sale.plan.signal.estimatedTaxEur = tax;
           cashEur = Math.max(0, cashEur - tax); totalEstimatedTaxEur += tax;
           const signal = sale.plan.signal;
-          events.push({ id: `event_${signal.id}`, date: commonExecutionDate, type: signal.action as 'REDUCE' | 'EXIT', ticker: signal.ticker, amountEur: sale.grossEur, feeEur: sale.feeEur, taxEur: tax, realizedGainEur: sale.realizedGainEur, label: `${signal.action === 'EXIT' ? 'SALIR' : 'REDUCIR'} ${signal.ticker}`, detail: `${sale.grossEur.toFixed(2)} € vendidos · comisión ${sale.feeEur.toFixed(2)} € · plusvalía realizada ${sale.realizedGainEur.toFixed(2)} € · reserva fiscal ${tax.toFixed(2)} €${sale.transferPlannedEur > 0 ? ` · ${sale.transferPlannedEur.toFixed(2)} € preparados para traspaso` : ''}.` });
+          events.push({ id: `event_${signal.id}`, date: commonExecutionDate, type: signal.action as 'REDUCE' | 'EXIT', ticker: signal.ticker, amountEur: sale.grossEur, feeEur: sale.feeEur, taxEur: tax, realizedGainEur: sale.realizedGainEur, label: `${signal.action === 'EXIT' ? 'SALIR' : 'REDUCIR'} ${signal.ticker}`, detail: `${sale.grossEur.toFixed(2)} € vendidos · comisión ${sale.feeEur.toFixed(2)} € · ${sale.transferPlannedEur > 0 ? 'diferencia fiscal antes del diferimiento' : 'plusvalía realizada'} ${sale.realizedGainEur.toFixed(2)} € · reserva fiscal ${tax.toFixed(2)} €${sale.transferPlannedEur > 0 ? ` · ${sale.transferPlannedEur.toFixed(2)} € preparados para traspaso` : ''}.` });
         }
 
         for (const plan of buyPlans) {
@@ -1569,21 +1582,33 @@ export class DynamicHistoricalReplayEngine {
           const type = instrumentType(input.catalog, plan.signal.assetId);
           const existing = holdings.get(plan.signal.assetId);
           const price = bar.open;
-          const desiredSpend = Math.min(plan.signal.recommendedAmountEur, cashEur);
+          // The deferred portion has already been excluded from the immediate tax reserve.
+          // It is earmarked for the paired fund subscriptions, not unrelated ETF buys.
+          const transferReserved = fundSales.reduce((sum, sale) => sum + sale.transferRemainingEur, 0);
+          const spendableCash = type === 'MUTUAL_FUND' ? cashEur : Math.max(0, cashEur - transferReserved);
+          const desiredSpend = Math.min(plan.signal.recommendedAmountEur, spendableCash);
           let unitsToBuy = 0, fee = 0, spend = 0;
           if (type === 'MUTUAL_FUND') {
             spend = desiredSpend; unitsToBuy = spend / price;
           } else {
             unitsToBuy = Math.floor(desiredSpend / price + 1e-9);
             fee = unitsToBuy > 0 ? brokerCommission(unitsToBuy * price) : 0;
-            while (unitsToBuy > 0 && unitsToBuy * price + fee > cashEur + 1e-9) { unitsToBuy--; fee = unitsToBuy > 0 ? brokerCommission(unitsToBuy * price) : 0; }
+            while (unitsToBuy > 0 && unitsToBuy * price + fee > spendableCash + 1e-9) { unitsToBuy--; fee = unitsToBuy > 0 ? brokerCommission(unitsToBuy * price) : 0; }
             spend = unitsToBuy * price + fee;
             if (unitsToBuy > 0 && !orderEconomicallyExecutable(unitsToBuy * price, current.equityEur)) { unitsToBuy = 0; spend = 0; fee = 0; }
           }
-          if (!(unitsToBuy > 1e-12) || spend > cashEur + 1e-9) continue;
+          if (!(unitsToBuy > 1e-12) || spend > spendableCash + 1e-9) {
+            // Do not return a one-sided 1:1 rotation when earmarked fund cash
+            // creates a conflict after an incumbent sale was already simulated.
+            if (transferReserved > 1e-9 && plan.rotationPairAssetId &&
+                executedSales.some(sale => sale.plan.signal.assetId === plan.rotationPairAssetId)) {
+              throw new Error('REPLAY_FISCAL_TRANSFER_ROTATION_CASH_CONFLICT');
+            }
+            continue;
+          }
           cashEur = Math.max(0, cashEur - spend);
-          const nextHolding: Holding = existing ?? { assetId: plan.signal.assetId, ticker: plan.signal.ticker, instrumentType: type, units: 0, lots: [] };
-          nextHolding.units += unitsToBuy; addLot(nextHolding, unitsToBuy, spend, commonExecutionDate); holdings.set(nextHolding.assetId, nextHolding);
+          const nextHolding: Holding = existing ?? { assetId: plan.signal.assetId, ticker: plan.signal.ticker, instrumentType: type, units: 0, lots: [], fiscalLots: [] };
+          const destinationFiscalLots: ReplayFiscalLot[] = [];
           if (plan.signal.action === 'ADD') positionHealthStateByAsset.delete(plan.signal.assetId);
           totalFeesEur += fee;
           Object.assign(plan.signal, { executed: true, executionDate: isoDate(bar.timestamp), unitsDelta: unitsToBuy, notionalEur: unitsToBuy * price, feeEur: fee, executionPriceEur: price });
@@ -1595,10 +1620,24 @@ export class DynamicHistoricalReplayEngine {
               const amount = Math.min(transferNeed, sale.transferRemainingEur);
               if (amount <= 1e-9) continue;
               sale.transferRemainingEur -= amount; transferNeed -= amount; plan.signal.taxDeferredTransferEur += amount; totalTransferredEur += amount;
-              events.push({ id: `transfer_${sale.plan.signal.id}_${plan.signal.id}_${events.length}`, date: commonExecutionDate, type: 'TRANSFER', sourceTicker: sale.plan.signal.ticker, targetTicker: plan.signal.ticker, amountEur: amount, feeEur: 0, taxEur: 0, realizedGainEur: 0, label: `TRASPASO ${sale.plan.signal.ticker} → ${plan.signal.ticker}`, detail: `${amount.toFixed(2)} € tratados como traspaso fondo→fondo fiscalmente diferido; impuesto inmediato estimado 0 € para esa parte.` });
+              destinationFiscalLots.push(...deferredReplayFiscalLots(sale.fiscalConsumed, sale.grossEur, amount, price));
+              events.push({ id: `transfer_${sale.plan.signal.id}_${plan.signal.id}_${events.length}`, date: commonExecutionDate, type: 'TRANSFER', sourceTicker: sale.plan.signal.ticker, targetTicker: plan.signal.ticker, amountEur: amount, feeEur: 0, taxEur: 0, realizedGainEur: 0, label: `TRASPASO ${sale.plan.signal.ticker} → ${plan.signal.ticker}`, detail: `${amount.toFixed(2)} € tratados como traspaso fondo→fondo fiscalmente diferido; impuesto inmediato estimado 0 € para esa parte, conservando el coste y fecha fiscales simulados del origen.` });
             }
           }
+          // The destination entry remains a market purchase in holdings. Its fiscal
+          // lots consist of the transferred basis plus new-money basis, if any.
+          if (plan.signal.taxDeferredTransferEur > 0) {
+            const freshCashEur = Math.max(0, spend - plan.signal.taxDeferredTransferEur);
+            if (freshCashEur > 0) destinationFiscalLots.push({ units: freshCashEur / price, costEur: freshCashEur, acquisitionDate: commonExecutionDate });
+          }
+          nextHolding.units += unitsToBuy;
+          addLot(nextHolding, unitsToBuy, spend, commonExecutionDate, destinationFiscalLots.length ? destinationFiscalLots : undefined);
+          holdings.set(nextHolding.assetId, nextHolding);
           events.push({ id: `event_${plan.signal.id}`, date: commonExecutionDate, type: plan.signal.action as 'BUY' | 'ADD', ticker: plan.signal.ticker, amountEur: plan.signal.notionalEur, feeEur: fee, taxEur: 0, realizedGainEur: 0, label: `${plan.signal.action === 'BUY' ? 'COMPRAR' : 'AÑADIR'} ${plan.signal.ticker}`, detail: `${plan.signal.notionalEur.toFixed(2)} € invertidos · comisión ${fee.toFixed(2)} €${plan.signal.taxDeferredTransferEur > 0 ? ` · ${plan.signal.taxDeferredTransferEur.toFixed(2)} € procedentes de traspaso fiscalmente diferido` : ''}.` });
+        }
+        if (fundSales.some(sale => sale.transferRemainingEur > 1e-7)) {
+          // A report must not credit tax deferral to a transfer that never completed.
+          throw new Error('REPLAY_FISCAL_TRANSFER_UNCONSUMED_RESERVE');
         }
       }
 
@@ -1688,7 +1727,7 @@ export class DynamicHistoricalReplayEngine {
         'ETFs comprados por el motor usan títulos enteros y la comisión MyInvestor modelada. Las posiciones iniciales son un estado contrafactual exacto en euros y pueden contener unidades fraccionarias para conservar el importe de partida solicitado.',
         'Las rotaciones competitivas 1:1 son atómicas en ejecución: si el challenger no puede comprarse realmente en la fecha común de ejecución, no se vende el incumbent ni se abre una plaza ficticia.',
         'La salud histórica de posiciones del universo usa la misma función pura classifyPositionHealth.',
-        'Fondo→fondo se empareja como traspaso fiscalmente diferido cuando coincide en el mismo cambio. La parte no diferida soporta la reserva fiscal estimada.',
+        'Fondo→fondo se empareja como traspaso fiscalmente diferido cuando coincide en el mismo cambio (hipótesis sin acreditación de elegibilidad o demora real). Se conserva la base y fecha fiscales de origen, prorrateadas por importe de reembolso, en lotes separados de la entrada de mercado. La parte no diferida soporta la reserva fiscal estimada.',
         taxSettings.contextConfirmed ? 'La fiscalidad usa la escala española del ahorro y la base previa configurada.' : 'El contexto fiscal anual no está confirmado: las plusvalías imponibles reservan conservadoramente el 30%.',
         normalizedExternalCashFlows.length
           ? 'Las retiradas externas sólo consumen cash disponible; este V1 no fuerza ventas ocultas para financiar una retirada. Si no hay cash suficiente, el replay falla explícitamente.'
