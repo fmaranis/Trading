@@ -53,8 +53,16 @@ export function projectPortfolioAlertStatus(raw: unknown) {
   const positions = count(state.lastEvaluatedPositionCount);
   // Older documents without an explicit evaluated timestamp are valid only if the
   // latest recorded attempt succeeded. A merged error must not masquerade as success.
-  const lastEvaluatedAt = timestamp(state.lastEvaluationAt) ??
-    (!errorPresent && positions !== null ? lastCheckedAt : null);
+  // Absence is legacy; an explicit invalid/newer-than-write timestamp is
+  // contradictory evidence, not grounds for imputing a successful attempt.
+  const evaluationInput = timestamp(state.lastEvaluationAt);
+  const lastEvaluatedAt = Object.hasOwn(state,'lastEvaluationAt')
+    ? (evaluationInput && lastCheckedAt && evaluationInput <= lastCheckedAt && positions !== null ? evaluationInput : null)
+    : (!errorPresent && positions !== null ? lastCheckedAt : null);
+  const observedMarketDate = (value:unknown,at:string|null) => {
+    const date=marketDate(value);
+    return date && at && date<=madridDayAt(at) ? date : null;
+  };
   const detected = lastEvaluatedAt ? count(state.lastPendingEventCount) : null;
   const failed = lastEvaluatedAt && typeof state.lastNotificationFailed === 'boolean' ? state.lastNotificationFailed : null;
   const confirmedInput = count(state.lastConfirmedEventCount);
@@ -65,8 +73,8 @@ export function projectPortfolioAlertStatus(raw: unknown) {
   // previously evaluated market date from that failed attempt.
   const evaluatedMarketDate = lastEvaluatedAt
     ? (Object.hasOwn(state, 'lastEvaluationMarketDate')
-      ? marketDate(state.lastEvaluationMarketDate)
-      : !errorPresent ? marketDate(state.lastMarketDate) : null)
+      ? observedMarketDate(state.lastEvaluationMarketDate,lastEvaluatedAt)
+      : !errorPresent ? observedMarketDate(state.lastMarketDate,lastEvaluatedAt) : null)
     : null;
   // The writer stores the daily confirmation date and receipt timestamp together.
   // A run can finish after Madrid midnight, so do not insist on equal days.
@@ -86,16 +94,18 @@ export function projectPortfolioAlertStatus(raw: unknown) {
   const summaryPendingPositions = summaryLocalDate && positions !== null && lastEvaluatedAt && pendingInput !== null
     && pendingInput <= Math.max(1, positions) && (pendingInput > 0 || summaryConfirmedLocalDate === summaryLocalDate)
     ? pendingInput : null;
+  const notificationInput=timestamp(state.lastNotificationAt);
+  const lastNotificationAt=notificationInput && lastCheckedAt && notificationInput<=lastCheckedAt && (!lastEvaluatedAt || notificationInput<=lastEvaluatedAt) ? notificationInput : null;
   return {
     lastCheckedAt,
     lastEvaluatedAt,
-    lastMarketDate: marketDate(state.lastMarketDate),
+    lastMarketDate: observedMarketDate(state.lastMarketDate,lastCheckedAt),
     lastEvaluationMarketDate: evaluatedMarketDate,
     evaluatedPositions: lastEvaluatedAt ? positions : null,
     detectedEvents: detected,
     confirmedEvents: confirmed,
     unconfirmedEvents: confirmed !== null && detected !== null ? detected - confirmed : null,
-    lastNotificationAt: timestamp(state.lastNotificationAt),
+    lastNotificationAt,
     notificationFailed: failed,
     errorPresent,
     lastAttemptIssue: classifyPrivateAttemptIssue(state.lastError),
@@ -103,6 +113,6 @@ export function projectPortfolioAlertStatus(raw: unknown) {
     summaryConfirmedLocalDate,
     summaryConfirmedAt,
     summaryPendingPositions,
-    unavailableNoticeLocalDate: marketDate(state.lastUnavailableNoticeLocalDate)
+    unavailableNoticeLocalDate: observedMarketDate(state.lastUnavailableNoticeLocalDate,lastCheckedAt)
   };
 }
