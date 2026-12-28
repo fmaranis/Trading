@@ -180,6 +180,8 @@ export interface DynamicReplayTrendProtectionV1Counts {
 
 export interface DynamicHistoricalReplayResult {
   requestedStartDate: string;
+  /** Present when dated external flows require accounting before the first causal review. */
+  firstCausalDecisionDate?: string;
   startDate: string;
   endDate: string;
   frequency: DynamicReplayFrequency;
@@ -731,6 +733,7 @@ function buildDailyEquityPath(input: {
   endDate: string;
   decisionStates: DecisionState[];
   appliedExternalCashFlows?: DynamicReplayAppliedCashFlow[];
+  preserveEarlyFlowDates?: boolean;
 }): DynamicReplayEquityPoint[] {
   const dates = tradingDates(input.dataset, input.startDate, input.endDate);
   if (!dates.length) return [];
@@ -750,8 +753,8 @@ function buildDailyEquityPath(input: {
   }
   const states = [...input.decisionStates].sort((a, b) => a.date.localeCompare(b.date));
   let stateIndex = 0;
-  let regime = states[0]?.regime ?? 'UNKNOWN';
-  let method = states[0]?.method ?? 'N/D';
+  let regime = input.preserveEarlyFlowDates ? 'UNKNOWN' : states[0]?.regime ?? 'UNKNOWN';
+  let method = input.preserveEarlyFlowDates ? 'N/D' : states[0]?.method ?? 'N/D';
   let cashEur = input.initialCapitalEur;
   let lastCashDate = input.startDate;
   let previousEquityEur: number | null = null;
@@ -760,16 +763,32 @@ function buildDailyEquityPath(input: {
   const path: DynamicReplayEquityPoint[] = [];
 
   for (const date of dates) {
-    if (date > lastCashDate) {
-      cashEur = accrueRemuneratedCash(cashEur, input.cashBenchmarkAnnualPct, lastCashDate, date).cashEur;
-      lastCashDate = date;
-    }
-    independentBenchmark?.advanceTo(date);
+    const advancePathCash = (target: string) => {
+      if (target > lastCashDate) {
+        cashEur = accrueRemuneratedCash(cashEur, input.cashBenchmarkAnnualPct, lastCashDate, target).cashEur;
+        lastCashDate = target;
+      }
+      independentBenchmark?.advanceTo(target);
+    };
     const dayFlows = flowsByDate.get(date) ?? [];
     const externalCashFlowEur = dayFlows.reduce((sum, flow) => sum + flow.amountEur, 0);
-    if (externalCashFlowEur < 0 && cashEur + externalCashFlowEur < -0.01) throw new Error(`REPLAY_EXTERNAL_WITHDRAWAL_EXCEEDS_CASH_PATH:${date}`);
-    cashEur = Math.max(0, cashEur + externalCashFlowEur);
-    for (const flow of dayFlows) independentBenchmark?.applyExternalFlow(flow.amountEur, date);
+    if (input.preserveEarlyFlowDates) {
+      // Keep valuation points on market sessions. For cash, respect actual
+      // external event dates between those sessions, in chronological order.
+      for (const flow of dayFlows) {
+        const flowDate = flow.appliedDate < lastCashDate ? lastCashDate : flow.appliedDate;
+        advancePathCash(flowDate);
+        if (flow.amountEur < 0 && cashEur + flow.amountEur < -0.01) throw new Error(`REPLAY_EXTERNAL_WITHDRAWAL_EXCEEDS_CASH_PATH:${flowDate}`);
+        cashEur = Math.max(0, cashEur + flow.amountEur);
+        independentBenchmark?.applyExternalFlow(flow.amountEur, flowDate);
+      }
+      advancePathCash(date);
+    } else {
+      advancePathCash(date);
+      if (externalCashFlowEur < 0 && cashEur + externalCashFlowEur < -0.01) throw new Error(`REPLAY_EXTERNAL_WITHDRAWAL_EXCEEDS_CASH_PATH:${date}`);
+      cashEur = Math.max(0, cashEur + externalCashFlowEur);
+      for (const flow of dayFlows) independentBenchmark?.applyExternalFlow(flow.amountEur, date);
+    }
     cumulativeNetExternalCashFlowEur += externalCashFlowEur;
 
     while (stateIndex < states.length && states[stateIndex].date <= date) {
@@ -945,6 +964,7 @@ export class DynamicHistoricalReplayEngine {
     let totalTransferredEur = 0;
     let lastCashDate: string | null = null;
     let firstDecisionDate: string | null = null;
+    let earlyExternalCashFlowAccounting = false;
     let lastDecisionDate: string | null = null;
     let decisions = 0;
 
@@ -965,12 +985,12 @@ export class DynamicHistoricalReplayEngine {
 
     const advanceCashTo = (targetDate: string) => {
       if (!lastCashDate) {
-        lastCashDate = targetDate;
-        while (nextExternalFlowIndex < normalizedExternalCashFlows.length && normalizedExternalCashFlows[nextExternalFlowIndex].date <= targetDate) {
-          applyExternalFlow(normalizedExternalCashFlows[nextExternalFlowIndex], targetDate);
-          nextExternalFlowIndex++;
-        }
-        return;
+        // The normal from-zero replay starts at the first causal decision.
+        // An explicitly dated flow before that decision is already part of
+        // the requested accounting period: do not postpone it or start its
+        // interest clock at the decision. There are still no earlier orders.
+        earlyExternalCashFlowAccounting = normalizedExternalCashFlows.some(flow => flow.date < targetDate);
+        lastCashDate = earlyExternalCashFlowAccounting ? input.startDate : targetDate;
       }
       while (nextExternalFlowIndex < normalizedExternalCashFlows.length && normalizedExternalCashFlows[nextExternalFlowIndex].date <= targetDate) {
         const flow = normalizedExternalCashFlows[nextExternalFlowIndex];
@@ -1664,7 +1684,7 @@ export class DynamicHistoricalReplayEngine {
     if (!firstDecisionDate) throw new Error('No hay una fecha con suficiente historia causal para iniciar el replay dinámico.');
     synchronizedBatches.flushThrough(endDate);
     advanceCashTo(endDate);
-    const resultStartDate = input.initialPortfolio ? input.startDate : firstDecisionDate;
+    const resultStartDate = input.initialPortfolio || earlyExternalCashFlowAccounting ? input.startDate : firstDecisionDate;
     const finalPortfolio = portfolioValue(input.dataset, holdings, cashEur, endDate);
     const finalValueEur = finalPortfolio.equityEur;
     const performance = cashFlowAdjustedPerformance({ finalValueEur, initialCapitalEur: input.initialCapitalEur, appliedFlows: appliedExternalCashFlows });
@@ -1677,7 +1697,7 @@ export class DynamicHistoricalReplayEngine {
     let staticReturn: number | null = null;
     if (input.initialPortfolio) {
       const holdStates: DecisionState[] = [{ date: input.startDate, regime: 'HOLD_ONLY', method: 'SIN_MOTOR' }];
-      const holdPath = buildDailyEquityPath({ dataset: input.dataset, signals: seeded.signals, initialCapitalEur: input.initialCapitalEur, cashBenchmarkAnnualPct, startDate: input.startDate, endDate, decisionStates: holdStates, appliedExternalCashFlows });
+      const holdPath = buildDailyEquityPath({ dataset: input.dataset, signals: seeded.signals, initialCapitalEur: input.initialCapitalEur, cashBenchmarkAnnualPct, startDate: input.startDate, endDate, decisionStates: holdStates, appliedExternalCashFlows, preserveEarlyFlowDates: earlyExternalCashFlowAccounting });
       staticFinal = holdPath.at(-1)?.equityEur ?? null;
       staticReturn = staticFinal == null ? null : cashFlowAdjustedPerformance({ finalValueEur: staticFinal, initialCapitalEur: input.initialCapitalEur, appliedFlows: appliedExternalCashFlows }).returnPct;
     } else if (!normalizedExternalCashFlows.length) {
@@ -1687,13 +1707,14 @@ export class DynamicHistoricalReplayEngine {
     }
 
     const material = signals.filter(signal => !signal.isInitialAllocation && ['BUY', 'ADD', 'REDUCE', 'EXIT'].includes(signal.action));
-    const equityPath = buildDailyEquityPath({ dataset: input.dataset, signals, initialCapitalEur: input.initialCapitalEur, cashBenchmarkAnnualPct, startDate: resultStartDate, endDate, decisionStates, appliedExternalCashFlows });
+    const equityPath = buildDailyEquityPath({ dataset: input.dataset, signals, initialCapitalEur: input.initialCapitalEur, cashBenchmarkAnnualPct, startDate: resultStartDate, endDate, decisionStates, appliedExternalCashFlows, preserveEarlyFlowDates: earlyExternalCashFlowAccounting });
     const timingStateCounts = timingCounts(signals);
     const trendProtectionV1Counts = trendProtectionCounts(signals);
     const deploymentHorizons = buildDeploymentHorizons({ path: equityPath, signals, initialCapitalEur: input.initialCapitalEur });
 
     return {
       requestedStartDate: input.startDate, startDate: resultStartDate, endDate, frequency, initialCapitalEur: input.initialCapitalEur,
+      ...(earlyExternalCashFlowAccounting ? { firstCausalDecisionDate: firstDecisionDate } : {}),
       simulationMode, initialPortfolioSource,
       externalCashFlowMode: normalizedExternalCashFlows.length ? 'EXPLICIT' : 'NONE',
       appliedExternalCashFlows,
@@ -1724,6 +1745,7 @@ export class DynamicHistoricalReplayEngine {
         normalizedExternalCashFlows.length
           ? `Flujos externos EXPLÍCITOS: ${performance.summary.contributionsEur.toFixed(2)} € de aportaciones y ${performance.summary.withdrawalsEur.toFixed(2)} € de retiradas. Se aplican causalmente antes de la siguiente decisión/ejecución que pueda observarlos. MONTHLY sigue siendo sólo frecuencia de decisión.`
           : 'No hay flujos externos: MONTHLY/DAILY/WEEKLY/QUARTERLY sólo controlan la frecuencia de decisión y nunca crean aportaciones implícitas.',
+        ...(earlyExternalCashFlowAccounting ? [`Contabilidad desde ${input.startDate}: hubo flujos explícitos anteriores a la primera decisión causal (${firstDecisionDate}). Se mantienen sus fechas y remuneración; no hay órdenes anteriores a esa decisión.`] : []),
         normalizedExternalCashFlows.length
           ? `Rentabilidad ajustada por flujos: beneficio ${performance.profitEur.toFixed(2)} € y retorno simple ${performance.returnPct.toFixed(2)}% sobre capital bruto aportado; las aportaciones no cuentan como rendimiento.`
           : 'Sin flujos externos, totalReturnPct conserva exactamente la semántica histórica previa.',

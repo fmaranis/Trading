@@ -283,7 +283,7 @@ export const HistoricalDecisionReplayPanel: React.FC<Props> = ({ scan, capitalEu
     {dynamicResult && <div className="mt-5 space-y-4">
       <div className="rounded-xl border border-cyan-500/25 bg-cyan-500/5 p-4">
         <div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-cyan-300"/><b className="text-sm text-cyan-100">Qué habría dicho la app al empezar</b></div>
-        <div className="mt-1 text-[10px] text-slate-400">Fecha solicitada {dynamicResult.requestedStartDate} · primera decisión causal utilizable {firstSignalDate ?? dynamicResult.startDate}.</div>
+        <div className="mt-1 text-[10px] text-slate-400">Fecha solicitada {dynamicResult.requestedStartDate} · primera decisión causal utilizable {dynamicResult.firstCausalDecisionDate ?? firstSignalDate ?? dynamicResult.startDate}.</div>
         <div className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-3">{firstRecommendations.map(signal => <div key={signal.id} className={`rounded-lg border p-3 text-[10px] ${actionClass(signal.action)}`}><div className="flex items-start justify-between gap-2"><div><b>{actionLabel(signal.action)} · {signalLabel(signal)}</b><div className="mt-0.5 font-mono opacity-70">{signalCode(signal)}</div></div><span className="font-mono">objetivo {(signal.targetWeight * 100).toFixed(1)}%</span></div><div className="mt-1 opacity-80">consenso {signal.consensusScore ?? 'N/D'} · {signal.favorableVotes ?? 0}/5 favorables</div>{signal.executed && <div className="mt-1 font-mono">Ejecutado {signal.executionDate}: {signal.notionalEur.toFixed(2)} €</div>}</div>)}</div>
       </div>
 
