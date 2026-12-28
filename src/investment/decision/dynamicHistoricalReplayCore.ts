@@ -5,7 +5,7 @@ import type { MultiAssetDataset } from '../portfolioBacktesting/types';
 import type { AssetUniverseItem } from './assetUniverse';
 import type { AssetScanCandidate, AssetUniverseScanResult } from './assetUniverseScanner';
 import { executionPolicyForCapital } from './adaptiveExecutionPolicy';
-import { assessAgainstCashBenchmark, DEFAULT_CASH_BENCHMARK_ANNUAL_PCT } from './cashBenchmark';
+import { assessAgainstCashBenchmark, beginIndependentReplayCashPath, DEFAULT_CASH_BENCHMARK_ANNUAL_PCT } from './cashBenchmark';
 import { brokerCommission, rebalanceCostAware } from './costAwareExecutionPolicy';
 import type { EntryTimingSetup, EntryTimingState } from './entryTiming';
 import { HistoricalDecisionReplayEngine } from './historicalDecisionReplay';
@@ -738,6 +738,7 @@ function buildDailyEquityPath(input: {
 }): DynamicReplayEquityPoint[] {
   const dates = tradingDates(input.dataset, input.startDate, input.endDate);
   if (!dates.length) return [];
+  beginIndependentReplayCashPath(input.startDate);
   const flows = input.appliedExternalCashFlows ?? [];
   const flowsByDate = alignAppliedFlowsToTradingDates(flows, dates);
   const independentBenchmark = flows.length

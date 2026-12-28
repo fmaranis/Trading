@@ -234,6 +234,22 @@ export function activeReplayCashTaxSettings(): ReplayCashTaxSettings | null {
   return activeReplayCashContext ? { ...activeReplayCashContext.taxSettings } : null;
 }
 
+/**
+ * A valuation path is a separate accounting calculation, never a continuation
+ * of the engine or of another path (e.g. the static-hold comparator).
+ * Keep the engine totals intact for the public replay result.
+ */
+export function beginIndependentReplayCashPath(date: string): void {
+  const state = activeReplayCashContext;
+  if (!state) return;
+  state.phase = 'PATH';
+  state.currentDate = date.slice(0, 10);
+  state.pathGrossInterestEur = 0;
+  state.pathInterestTaxEur = 0;
+  state.interestByYear.clear();
+  state.realizedGainByYear.clear();
+}
+
 export function setActiveReplayCashDate(date: string): void {
   const state = activeReplayCashContext;
   if (!state) return;
