@@ -25,7 +25,7 @@
     "test:causal-universe-backtest": "tsx tests/causalUniverseBacktest.unit.ts",
     "test:historical-decision-replay": "tsx tests/historicalDecisionReplay.unit.ts",
     "test:dynamic-historical-replay": "tsx tests/dynamicHistoricalReplay.unit.ts",
-    "test:dynamic-historical-replay-batch": "tsx tests/dynamicHistoricalReplayBatch.unit.ts",
+    "test:dynamic-historical-replay-batch": "node --import tsx tests/dynamicHistoricalReplayBatch.unit.ts && node --import tsx tests/replaySynchronizedBatchQueue.unit.ts",
     "test:replay-fund-fiscal-continuity": "node --import tsx tests/replayFundFiscalContinuity.unit.ts",
     "test:single-asset-research": "tsx tests/singleAssetResearch.unit.ts",
     "test:strategy-consensus": "tsx tests/strategyConsensus.unit.ts",

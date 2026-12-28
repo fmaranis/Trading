@@ -1,3 +1,4 @@
+import { createReplaySynchronizedBatchQueue } from './replaySynchronizedBatchQueue';
 import { consumeReplayFiscalLots, deferredReplayFiscalLots, fiscalBasis, type ReplayFiscalLot } from './replayFiscalLots';
 import type { MultiAssetDataset } from '../portfolioBacktesting/types';
 import type { AssetUniverseItem } from './assetUniverse';
@@ -1170,6 +1171,7 @@ export class DynamicHistoricalReplayEngine {
       };
     }
 
+    const synchronizedBatches = createReplaySynchronizedBatchQueue();
     for (const requestedDate of requestedDecisionDates(input.dataset, input.startDate, endDate, frequency, input.explicitDecisionDates)) {
       const fullScan = buildHistoricalFullScan({ dataset: input.dataset, catalog: input.catalog, date: requestedDate, minimumBars });
       if (fullScan.accepted < 1) continue;
@@ -1177,8 +1179,10 @@ export class DynamicHistoricalReplayEngine {
       if (decisionDate >= endDate || decisionDate === lastDecisionDate) continue;
       if (lastDecisionDate && decisionDate < lastDecisionDate) continue;
 
-      // Until pending asynchronous batches are modelled, never evaluate a
-      // decision against a cash/holding state already advanced into its future.
+      // Finish only an already validated synchronized batch whose execution
+      // date has now been reached. If this decision precedes that date, NAV95
+      // still fails closed, before applying any future holdings, tax or cash.
+      synchronizedBatches.flushThrough(decisionDate);
       if (lastCashDate && lastCashDate > decisionDate) throw new Error('REPLAY_EXECUTION_DECISION_OVERLAP');
       if (!firstDecisionDate) firstDecisionDate = decisionDate;
       advanceCashTo(decisionDate);
@@ -1467,9 +1471,8 @@ export class DynamicHistoricalReplayEngine {
         });
         if (hasLaterExecutionBar) throw new Error('REPLAY_EXECUTION_BATCH_DATE_MISMATCH');
       }
-      if (commonExecutionDate) advanceCashTo(commonExecutionDate);
-
-      if (commonExecutionDate) {
+      if (commonExecutionDate) synchronizedBatches.stage({ decisionDate, executionDate: commonExecutionDate, execute: () => {
+        if (commonExecutionDate) advanceCashTo(commonExecutionDate);
         const blockedRotationSellIds = new Set<string>();
         const blockedRotationBuyIds = new Set<string>();
         const rotationSales = tradePlans.filter(plan => (plan.signal.action === 'REDUCE' || plan.signal.action === 'EXIT') && plan.rotationPairAssetId);
@@ -1651,7 +1654,7 @@ export class DynamicHistoricalReplayEngine {
           // A report must not credit tax deferral to a transfer that never completed.
           throw new Error('REPLAY_FISCAL_TRANSFER_UNCONSUMED_RESERVE');
         }
-      }
+      }});
 
       signals.push(...planned.map(plan => plan.signal));
       lastDecisionDate = decisionDate;
@@ -1659,6 +1662,7 @@ export class DynamicHistoricalReplayEngine {
     }
 
     if (!firstDecisionDate) throw new Error('No hay una fecha con suficiente historia causal para iniciar el replay dinámico.');
+    synchronizedBatches.flushThrough(endDate);
     advanceCashTo(endDate);
     const resultStartDate = input.initialPortfolio ? input.startDate : firstDecisionDate;
     const finalPortfolio = portfolioValue(input.dataset, holdings, cashEur, endDate);

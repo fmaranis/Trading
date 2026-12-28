@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {createReplaySynchronizedBatchQueue} from '../src/investment/decision/replaySynchronizedBatchQueue';
+const q=createReplaySynchronizedBatchQueue();let events:string[]=[];
+q.flushThrough('2020-01-01');
+q.stage({decisionDate:'2020-01-02',executionDate:'2020-01-05',execute:()=>events.push('sale+buy')});
+assert.deepEqual(events,[]);
+assert.throws(()=>q.flushThrough('2020-01-04'),/REPLAY_EXECUTION_DECISION_OVERLAP/);
+assert.deepEqual(events,[]);
+assert.throws(()=>q.stage({decisionDate:'2020-01-03',executionDate:'2020-01-04',execute:()=>events.push('competing')}),/REPLAY_EXECUTION_DECISION_OVERLAP/);
+assert.deepEqual(events,[]);
+q.flushThrough('2020-01-05');assert.deepEqual(events,['sale+buy']);
+q.flushThrough('2020-01-06');assert.deepEqual(events,['sale+buy']);
+q.stage({decisionDate:'2020-01-06',executionDate:'2020-01-09',execute:()=>events.push('terminal')});
+q.flushThrough('2020-01-10');assert.deepEqual(events,['sale+buy','terminal']);
+assert.throws(()=>q.stage({decisionDate:'2020-01-06',executionDate:'2020-01-06',execute:()=>events.push('same signal date')}),/REPLAY_EXECUTION_DECISION_OVERLAP/);
+assert.deepEqual(events,['sale+buy','terminal']);
+console.log('NAV97 synchronized queue PASS: no future callback, overlap guard, exact once, terminal flush');
