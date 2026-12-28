@@ -1,0 +1,14 @@
+# NAV92 — Pérdida de base fiscal diferida en el replay existente
+28/12/2026. Reproducción sintética del motor real `DynamicHistoricalReplayEngine.run`, mediante su evaluador research explícito, sin modificarlo ni abrir resultados sellados. Dos decisiones predeterminadas; fondos A/B ficticios, 308 etiquetas, cash fijo 0%, 30% de reserva conservadora sin contexto fiscal confirmado. No es recomendación ni una operación real. La corrección fiscal ya existente en el registro manual de cartera (V fiscal review) no cubre este replay.
+
+En `dynamicHistoricalReplayCore.ts`, `consumeLots` devuelve coste agregado del origen; se reserva impuesto inmediato sólo sobre la fracción no diferida; la compra destino llama `addLot(...spend,commonExecutionDate)` antes de asignar el traspaso. La siguiente valoración/evaluación usa coste de compra destino y fecha nueva como base. Incluso bajo la hipótesis favorable del propio simulador (traspaso elegible inmediato y reparto proporcional), se pierde la plusvalía o pérdida latente anterior.
+
+| Caso | Base original | Reembolso A | Traspaso | Base B actual / conservada | Reembolso B | Reserva B actual / congruente con hipótesis | Capital final actual / congruente |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Total con ganancia | 1000 | 2000 | 2000 | 2000 / 1000 | 3000 | 300 / 600 | 2700 / 2400 |
+| Parcial con ganancia | 1000 | 2000 | 600 | 600 / 300 | 900 | 90 / 180 | 2000 / 1910 |
+| Total con pérdida | 1000 | 500 | 500 | 500 / 1000 | 750 | 75 / 0 | 675 / 750 |
+
+Las tres reproducen además fecha de adquisición destino reiniciada. Resultado real de la fixture y cálculo independiente base×fracción del reembolso; no se usan precios externos, historial de usuario ni supuestos de operabilidad. No se afirma que esos importes sean impuestos reales; se usa el modelo de reserva existente y su hipótesis de elegibilidad/diferimiento. El problema separado de plazo de traspaso y falta de evidencia de coste, liquidación y elegibilidad (NAV91) **no** se resuelve simplemente conservando la base fiscal.
+
+Siguiente: conservar explícitamente lotes fiscales (coste y fecha de origen) separados de la entrada de mercado usada para salud y asignación; preservar la valoración, señal y políticas de LEGACY y la metodología de fracción proporcional declarada en el replay. Verificar varios lotes, mezcla aportación y traspaso, parcial, pérdida, varios destinos y venta posterior, no duplicar coste fiscal ni convertir el traspaso en plusvalía realizada. Evaluar contabilidad de traspasos sólo por importe realmente emparejado; si un fondo compra menos de lo previsto no conceder diferimiento sobre lo no consumado. Separar problema de tiempo en tránsito y elegibilidad; no inventar fechas de broker ni activar política. Las pruebas deben confirmar la paridad de casos sin traspaso e invariantes de cash. No se modifica fuente productiva en NAV92.
