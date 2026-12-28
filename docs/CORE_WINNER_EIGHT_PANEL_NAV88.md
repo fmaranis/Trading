@@ -1,0 +1,5 @@
+# NAV88 · Evidencia visible de patrones de ocho fondos
+
+Simulación → Camino óptimo retrospectivo → ¿Acertar el ganador compensa? · 8 indexados · NAV87. Informe agregado fijo separado del anterior estudio NAV58 y del cálculo importado. Las 24 filas reproducen los agregados NAV87 (288 valores reconciliados exactamente), sin VL brutos ni llamadas por fecha. Tres tarjetas distinguen acierto, exceso aritmético y cambios de etiqueta; tabla de ocho fondos y 16 reglas restantes. En móvil la tabla ancha admite desplazamiento horizontal solo en su región.
+
+Pruebas: contrato agregado/SSR, identidad de ocho ISIN del catálogo, 24 reglas, porcentajes y conservación hueco/exceso. Suites de oracle, cobertura, capacidad, gráfico y 44/44 guard superficie; TypeScript y build PASS. Chromium real 390×844 y 1280×800, importación de ocho CSV autorizados y cambio de fechas sin alterar el informe; cero errores, solicitudes externas y desbordamiento de página. No cambia cálculo, LEGACY, cartera, órdenes, avisos ni sellos. No se acredita despliegue web por publicar en main.

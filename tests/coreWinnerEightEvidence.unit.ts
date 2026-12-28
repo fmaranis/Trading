@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {eightWinnerStudy as s,CoreWinnerEightEvidence} from '../src/components/CoreWinnerEightEvidence';
+import {oracleCatalogue} from '../src/investment/research/coreOracleResearch';
+assert.equal(s.rows.length,24);
+const fixed=s.rows.filter(r=>r.id.startsWith('fixed_'));
+const dynamic=s.rows.filter(r=>r.id.includes('_lag'));
+assert.equal(fixed.length,8);assert.equal(dynamic.length,15);
+assert.deepEqual(fixed.map(r=>'isin'in r?r.isin:null).sort(),oracleCatalogue.map(r=>r.isin).sort());
+assert.equal(fixed.reduce((a,b)=>a+b.hits,0),1274);
+assert.equal(s.intervals,1274);assert.equal(s.blocks,10);
+for(const r of s.rows){assert.equal(r.n,s.intervals);assert.equal(r.abstentions,0);assert.equal(r.negativeGlobalN,576);assert.ok(Math.abs(Number(r.hitPct)-100*r.hits/s.intervals)<0.000001);assert.ok(Math.abs(Number(r.oracleGapBp)+Number(r.excessBp)-91.799172)<0.000002);assert.ok(r.positiveBlocks>=0&&r.positiveBlocks<=10);}
+assert.equal(fixed[0].hits,352);assert.equal(fixed[5].hits,1);
+assert.ok(Number(fixed[0].excessBp)<0);
+assert.equal(dynamic.reduce((a,b)=>a.hits>b.hits?a:b).id,'mom1_lag5');
+const excess=dynamic.reduce((a,b)=>Number(a.excessBp)>Number(b.excessBp)?a:b);
+assert.equal(excess.id,'mom5_lag3');assert.equal(excess.labelChanges,655);assert.equal(excess.positiveBlocks,5);
+const html=renderToStaticMarkup(React.createElement(CoreWinnerEightEvidence));
+for(const r of s.rows)assert.ok(html.includes(r.label));
+for(const l of ['No hay una regla operativa acreditada','Informe histórico fijo','no son órdenes','no prueban información disponible','no rentabilidad compuesta'])assert.ok(html.includes(l),l);
+console.log('NAV88 aggregate/UI contract PASS (24 rules, 8 exact catalogue ISIN)');

@@ -4,6 +4,7 @@ import { ORACLE_RESEARCH_FORMAT, oracleCatalogue, ORACLE_LIMITS, ORACLE_MAX_EFFO
 import {CoreOraclePathChart} from './CoreOraclePathChart';
 import {CoreIssuerCalendar2027} from './CoreIssuerCalendar2027';
 import {CorePriorLabelEvidence} from './CorePriorLabelEvidence';
+import {CoreWinnerEightEvidence} from './CoreWinnerEightEvidence';
 import {CoreEconomicGapEvidence} from './CoreEconomicGapEvidence';
 import {CoreAccountingEvidence} from './CoreAccountingEvidence';
 import {CoreDrawdownEpisodeEvidence} from './CoreDrawdownEpisodeEvidence';
@@ -95,6 +96,7 @@ export function CoreOracleResearchPanel(){
         <div className="mt-2 overflow-x-auto"><table className="w-full text-left"><thead><tr>{['ISIN','Primer VL','Último VL','Etiquetas en ventana','Ausentes de la unión'].map(h=><th key={h} className="p-1">{h}</th>)}</tr></thead><tbody>{window.funds.map(f=><tr key={f.isin}>{[f.isin,f.first,f.last,f.labelsInWindow,f.missingUnionLabels].map((x,i)=><td key={i} className="border-t border-slate-700 p-1">{x}</td>)}</tr>)}</tbody></table></div></>}
     </details>}
     <CorePriorLabelEvidence/>
+    <CoreWinnerEightEvidence/>
     <CoreEconomicGapEvidence/>
     <CoreAccountingEvidence/>
     <CoreDrawdownEpisodeEvidence/>
