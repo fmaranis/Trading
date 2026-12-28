@@ -1,0 +1,13 @@
+{
+ "scope":"DESCRIPTIVE_LABEL_ALIGNMENT_CONSUMED_SAMPLE_ONLY",
+ "sourceCommonSha256":"532d007969b81d0b125510444350b1d4816e7b7833c376a7b707738acf33c6ef",
+ "period":"2022-01-01 to 2026-12-24, ten calendar half-years, exclude crossings",
+ "questions":["Do the previous findings about extreme winners persist across fixed non-overlapping 5/20 common-VL intervals?","Are same-label and neighboring-label co-movements different?","Do common endpoints hide intervening actual fund-specific VL labels?"],
+ "horizons":[1,5,20],
+ "horizonAnchoring":"first common label of each half-year, consecutive non-overlapping windows, drop incomplete tail; no rolling windows; equal class universe; returns exactly endpoint ratio",
+ "correlation":"Pearson returns on symmetric interior sample per half-year, lag -1,0,+1 common labels for all 28 fixed unordered ISIN pairs; same x anchors for each lag; no use as predictive signals, no selection of best lag",
+ "gapGroups":["1 natural day","2 or more natural days"],
+ "calendarComparison":"for each fund, common interval endpoint compared to previous actual fund label; report missing intermediate fund labels, mismatched start date, days, without imputing prices",
+ "metrics":"winner counts ties explicit; mean cross-sectional max-minus-min bp normalized per label only as arithmetic diagnostic; individual average returns by horizon, winner frequency, Japan/Global difference; correlation by pair/lag and per half-year; count and extent of date gaps",
+ "limitations":"No PIT, market timing or broker execution, no model selection, no trading, no claim of valuation-hour causality, consumed sample, no compounded strategy. All raw data private."
+}
