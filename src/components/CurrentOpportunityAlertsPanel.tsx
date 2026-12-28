@@ -190,10 +190,17 @@ export const CurrentOpportunityAlertsPanel: React.FC<Props> = ({ scan, candidate
         </div>
         <div className="rounded-xl border border-amber-500/20 bg-slate-950/40 p-3">
           <div className="text-[9px] font-black uppercase tracking-wider text-amber-300">Vigilar cartera · {canonicalWatch.length}</div>
-          <div className="mt-2 flex flex-wrap gap-2">{canonicalWatch.length ? canonicalWatch.slice(0, 8).map(position => {
-            const identity = positionIdentity(scan, position);
-            return <button key={position.id} type="button" disabled={!onInspectAsset} onClick={() => onInspectAsset?.(identity.inspectKey)} title={position.reason} className="touch-target flex items-center gap-1 rounded-lg border border-amber-500/20 bg-amber-500/5 px-2.5 py-1.5 font-mono text-[10px] font-bold text-amber-100 disabled:cursor-default"><Eye className="h-3 w-3"/>{identity.ticker}</button>;
-          }) : <span className="text-[10px] text-slate-500">Sin posiciones finales en WATCH.</span>}</div>
+          <p className="mt-2 text-[10px] text-slate-400">Vigilar significa mantener bajo seguimiento: no es por sí solo una orden de venta o traspaso. La siguiente evaluación puede cambiar la acción.</p>
+          {canonicalWatch.length ? <details className="mt-2 rounded-lg border border-amber-500/20 p-2" aria-label="Motivos de las posiciones en vigilancia">
+            <summary className="cursor-pointer text-xs font-semibold text-amber-200">Ver los motivos de las {canonicalWatch.length} posiciones</summary>
+            <ul className="mt-2 space-y-2">{canonicalWatch.map(position => {
+              const identity = positionIdentity(scan, position);
+              return <li key={position.id} className="rounded border border-slate-700 bg-slate-950/40 p-2">
+                <button type="button" disabled={!onInspectAsset} onClick={() => onInspectAsset?.(identity.inspectKey)} className="touch-target flex max-w-full items-center gap-1 break-all rounded-lg border border-amber-500/20 bg-amber-500/5 px-2.5 py-1.5 font-mono text-[10px] font-bold text-amber-100 disabled:cursor-default"><Eye className="h-3 w-3 shrink-0"/>{identity.ticker}</button>
+                <p className="mt-1 break-words text-[11px] text-slate-300">{position.reason?.trim() || 'Motivo no disponible en esta evaluación.'}</p>
+              </li>;
+            })}</ul>
+          </details> : <p className="mt-2 text-[10px] text-slate-500">Sin posiciones en vigilancia.</p>}
         </div>
         <div className="rounded-xl border border-slate-700 bg-slate-950/40 p-3">
           <div className="text-[9px] font-black uppercase tracking-wider text-slate-300">Controles de ejecución</div>

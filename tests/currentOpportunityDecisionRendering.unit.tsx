@@ -69,3 +69,18 @@ const highCash = render(noContributions,{...plan,lines:[],cashBenchmarkAnnualPct
 assert.ok(lowCash.includes('Otras oportunidades válidas que no reciben capital (1)'));
 assert.ok(!highCash.includes('Otras oportunidades válidas que no reciben capital'));
 console.log('SSR synthetic: amounts, missing data, closed/discarded orders, transfer, unmatched, review, canonical cash: PASS (12 cases)');
+
+// WATCH stays a canonical position action, not an executable order. Show
+// all reasons in touch-accessible disclosure rather than title/first eight.
+const watched=Array.from({length:11},(_,i)=>({id:'W-'+i,assetId:null,label:'Synthetic '+i,instrumentType:'MUTUAL_FUND',category:'GLOBAL_EQUITY',currentValueEur:100,action:'WATCH',reason:i===10?'':'Motivo específico '+i})) as PortfolioDecisionResult['existingPositions'];
+const watchHtml=render({...portfolio,contributions:[],recommendedNewInvestmentEur:0,existingPositions:[...watched,{...watched[0],id:'NOTWATCH',action:'HOLD',reason:'No aparecer en vigilancia'}]},{...plan,lines:[]});
+assert.ok(watchHtml.includes('HOY: NO MOVER DINERO'));
+assert.ok(watchHtml.includes('Vigilar cartera · 11'));
+assert.ok(watchHtml.includes('Ver los motivos de las 11 posiciones'));
+assert.ok(watchHtml.includes('no es por sí solo una orden de venta o traspaso'));
+for(let i=0;i<11;i++)assert.ok(watchHtml.includes('W-'+i));
+for(let i=0;i<10;i++)assert.ok(watchHtml.includes('Motivo específico '+i));
+assert.ok(watchHtml.includes('Motivo no disponible en esta evaluación.'));
+assert.ok(!watchHtml.includes('No aparecer en vigilancia'));
+assert.ok(watchHtml.includes('Motivos de las posiciones en vigilancia'));
+console.log('NAV80 WATCH all 11 exact reasons, no invented orders, missing reason PASS');

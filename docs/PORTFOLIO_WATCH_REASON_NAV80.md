@@ -1,0 +1,2 @@
+# NAV80 — Motivos de vigilancia visibles
+28/12/2026. La tarjeta Vigilar cartera mostraba únicamente ocho botones aunque el contador incluyera más posiciones. El motivo canónico quedaba como tooltip, poco accesible en móvil. Se muestra una explicación explícita y un desplegable con todas las posiciones WATCH y su razón exacta, indicando N/D si la evaluación no proporciona una. Conserva la acción de la ficha y la cadena canónica, no calcula ni cambia BUY/SELL/TRANSFER, no asume que vigilar sea salida ni modifica las alertas o el transporte de Telegram.
