@@ -1,0 +1,235 @@
+{
+  "study": "NAV89",
+  "resultSha256": "8c76498a863b19eb8dfb996bb56a7c4fbdcd59da5284640d126ec651328a6189",
+  "sourceSha256": "532d007969b81d0b125510444350b1d4816e7b7833c376a7b707738acf33c6ef",
+  "planSha256": "a3a5d52835a1335f4a77c9b216172f710135db4365b9d264be4c2881e09fa171",
+  "dates": {
+    "first": "2022-01-04",
+    "last": "2026-12-24",
+    "blocks": 10
+  },
+  "funds": {
+    "IE0007286036": "Japón",
+    "IE0007987708": "Europa",
+    "IE0008248803": "Eurozona",
+    "IE0031786696": "Emergentes",
+    "IE0032126645": "US 500",
+    "IE00B03HD191": "Global",
+    "IE00B5456744": "ESG desarrollados",
+    "IE00BKV0W243": "ESG emergentes"
+  },
+  "horizons": [
+    {
+      "labels": 1,
+      "calendarDays": [
+        1,
+        1.0,
+        4
+      ],
+      "meanBpPerInterval": {
+        "IE0007286036": 4.06861357,
+        "IE0007987708": 3.57887167,
+        "IE0008248803": 3.88100257,
+        "IE0031786696": 2.77772842,
+        "IE0032126645": 4.57846366,
+        "IE00B03HD191": 4.10260821,
+        "IE00B5456744": 3.7660563,
+        "IE00BKV0W243": 2.15214447
+      },
+      "meanSpreadBpPerCommonLabel": 185.17479472,
+      "n": 1274,
+      "ties": 0,
+      "wins": {
+        "IE0007286036": 352,
+        "IE0007987708": 107,
+        "IE0008248803": 211,
+        "IE0031786696": 176,
+        "IE0032126645": 287,
+        "IE00B03HD191": 1,
+        "IE00B5456744": 21,
+        "IE00BKV0W243": 119
+      }
+    },
+    {
+      "labels": 5,
+      "calendarDays": [
+        7,
+        7.0,
+        10
+      ],
+      "meanBpPerInterval": {
+        "IE0007286036": 18.51934411,
+        "IE0007987708": 18.17494531,
+        "IE0008248803": 19.53801526,
+        "IE0031786696": 13.79943527,
+        "IE0032126645": 21.93125754,
+        "IE00B03HD191": 20.33731948,
+        "IE00B5456744": 18.53910921,
+        "IE00BKV0W243": 10.61979642
+      },
+      "meanSpreadBpPerCommonLabel": 61.1016552,
+      "n": 252,
+      "ties": 0,
+      "wins": {
+        "IE0007286036": 60,
+        "IE0007987708": 29,
+        "IE0008248803": 36,
+        "IE0031786696": 39,
+        "IE0032126645": 59,
+        "IE00B03HD191": 0,
+        "IE00B5456744": 4,
+        "IE00BKV0W243": 25
+      }
+    },
+    {
+      "labels": 20,
+      "calendarDays": [
+        28,
+        28.0,
+        31
+      ],
+      "meanBpPerInterval": {
+        "IE0007286036": 59.89617163,
+        "IE0007987708": 60.91415123,
+        "IE0008248803": 67.66143778,
+        "IE0031786696": 50.25817569,
+        "IE0032126645": 73.73365192,
+        "IE00B03HD191": 68.08461469,
+        "IE00B5456744": 61.92866557,
+        "IE00BKV0W243": 36.97189452
+      },
+      "meanSpreadBpPerCommonLabel": 26.96916093,
+      "n": 60,
+      "ties": 0,
+      "wins": {
+        "IE0007286036": 9,
+        "IE0007987708": 5,
+        "IE0008248803": 10,
+        "IE0031786696": 13,
+        "IE0032126645": 13,
+        "IE00B03HD191": 0,
+        "IE00B5456744": 2,
+        "IE00BKV0W243": 8
+      }
+    }
+  ],
+  "calendar": {
+    "IE0007286036": {
+      "differentPreviousActualLabel": 0,
+      "interveningLabels": 0,
+      "maxDaysBetweenCommonAndActualStart": 0,
+      "n": 1274
+    },
+    "IE0007987708": {
+      "differentPreviousActualLabel": 0,
+      "interveningLabels": 0,
+      "maxDaysBetweenCommonAndActualStart": 0,
+      "n": 1274
+    },
+    "IE0008248803": {
+      "differentPreviousActualLabel": 0,
+      "interveningLabels": 0,
+      "maxDaysBetweenCommonAndActualStart": 0,
+      "n": 1274
+    },
+    "IE0031786696": {
+      "differentPreviousActualLabel": 0,
+      "interveningLabels": 0,
+      "maxDaysBetweenCommonAndActualStart": 0,
+      "n": 1274
+    },
+    "IE0032126645": {
+      "differentPreviousActualLabel": 0,
+      "interveningLabels": 0,
+      "maxDaysBetweenCommonAndActualStart": 0,
+      "n": 1274
+    },
+    "IE00B03HD191": {
+      "differentPreviousActualLabel": 0,
+      "interveningLabels": 0,
+      "maxDaysBetweenCommonAndActualStart": 0,
+      "n": 1274
+    },
+    "IE00B5456744": {
+      "differentPreviousActualLabel": 0,
+      "interveningLabels": 0,
+      "maxDaysBetweenCommonAndActualStart": 0,
+      "n": 1274
+    },
+    "IE00BKV0W243": {
+      "differentPreviousActualLabel": 0,
+      "interveningLabels": 0,
+      "maxDaysBetweenCommonAndActualStart": 0,
+      "n": 1274
+    }
+  },
+  "correlations": [
+    {
+      "pair": "IE0007286036|IE0032126645",
+      "left": "Japón",
+      "right": "US 500",
+      "anchors": 1254,
+      "lags": {
+        "-1": 0.35729596,
+        "0": 0.08668797,
+        "1": 0.07574128
+      },
+      "negativeLagGreaterThanSameLabelBlocks": 7
+    },
+    {
+      "pair": "IE0007286036|IE00B03HD191",
+      "left": "Japón",
+      "right": "Global",
+      "anchors": 1254,
+      "lags": {
+        "-1": 0.36452912,
+        "0": 0.21681514,
+        "1": 0.05339016
+      },
+      "negativeLagGreaterThanSameLabelBlocks": 7
+    },
+    {
+      "pair": "IE0007286036|IE0007987708",
+      "left": "Japón",
+      "right": "Europa",
+      "anchors": 1254,
+      "lags": {
+        "-1": 0.27666966,
+        "0": 0.23363443,
+        "1": -0.01080148
+      },
+      "negativeLagGreaterThanSameLabelBlocks": 7
+    }
+  ],
+  "gapGroups": {
+    "1day": {
+      "n": 1017,
+      "ties": 0,
+      "wins": {
+        "IE0007286036": 288,
+        "IE0007987708": 79,
+        "IE0008248803": 171,
+        "IE0031786696": 139,
+        "IE0032126645": 228,
+        "IE00B03HD191": 1,
+        "IE00B5456744": 17,
+        "IE00BKV0W243": 94
+      }
+    },
+    "2plus": {
+      "n": 257,
+      "ties": 0,
+      "wins": {
+        "IE0007286036": 64,
+        "IE0007987708": 28,
+        "IE0008248803": 40,
+        "IE0031786696": 37,
+        "IE0032126645": 59,
+        "IE00B03HD191": 0,
+        "IE00B5456744": 4,
+        "IE00BKV0W243": 25
+      }
+    }
+  },
+  "verificationChecks": 17146
+}

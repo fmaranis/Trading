@@ -1,4 +1,5 @@
 import React from 'react';
+import {CoreLabelAlignmentEvidence} from './CoreLabelAlignmentEvidence';
 import evidence from '../investment/research/coreWinnerEightEvidenceNav87.json';
 
 // Fixed aggregate evidence, not a simulator result or decision input.
@@ -35,6 +36,7 @@ export function CoreWinnerEightEvidence(){
     </tbody></table>
    </div>
   </details>
+  <CoreLabelAlignmentEvidence/>
   <p className="mt-2">Informe histórico fijo, independiente de las fechas y CSV que introduzcas en la simulación. No modifica LEGACY, cartera, órdenes ni reglas. <a className="underline" href="https://github.com/fmaranis/Trading/blob/fbf48f125c81ece4409e5a8371f60301300c5996/docs/CORE_WINNER_EIGHT_LABELS_NAV87.md" target="_blank" rel="noreferrer">Metodología NAV87 y las 37.331 comprobaciones independientes</a>.</p>
  </details>;
 }
