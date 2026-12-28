@@ -1,3 +1,4 @@
+import { replayAuditHasExternalFlows, REPLAY_AUDIT_FLOW_UNSUPPORTED } from '../investment/decision/replayAuditFlowBoundary';
 import { REPLAY_FISCAL_METHOD_NOTICE, replayWorkerFailurePresentation } from './replayFiscalPresentation';
 import { REPLAY_WAIT_PRICE_VOLUME_VERSION } from '../investment/decision/priceVolumeEvidence';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -522,6 +523,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
   useEffect(() => {
     const saved = loadPersistedAudit();
     if (saved) {
+      if (replayAuditHasExternalFlows(saved)) { setError(REPLAY_AUDIT_FLOW_UNSUPPORTED); return; }
       const mode = savedCashMode(saved);
       const restoredSource = savedPortfolioSource(saved);
       const restoredPortfolio = saved.initialPortfolio;
@@ -541,6 +543,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
     }
     const legacy = loadLegacyAudit();
     if (legacy?.version === 2) {
+      if (replayAuditHasExternalFlows(legacy)) { setError(REPLAY_AUDIT_FLOW_UNSUPPORTED); return; }
       setStartDate(legacy.startDate); setFrequency(legacy.frequency); setRunMode(legacy.runMode); setDurationMonths(legacy.durationMonths); setChunkDays(legacy.chunkDays); setInitialCapital(Number(legacy.initialCapitalEur).toFixed(2)); setCashBenchmarkMode('FIXED_USER_RATE');
       setScenario(DEFAULT_REPLAY_SCENARIO);
       setCheckpoints(legacy.checkpoints ?? []); setExecutions(legacy.executions ?? []);
@@ -582,6 +585,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
   const finishWorkerResult = (requestedEndDate: string, result: DynamicHistoricalReplayResult) => {
     const scan = scanRef.current;
     if (!scan) { setError('Se perdió el dataset REAL de la sesión. Prepara de nuevo.'); setStatus('IDLE'); setAutoRunning(false); autoRunningRef.current = false; return; }
+    if (replayAuditHasExternalFlows(result)) { setError(REPLAY_AUDIT_FLOW_UNSUPPORTED); setStatus('READY'); setAutoRunning(false); autoRunningRef.current = false; return; }
 
     if (configRef.current?.simulationMode === 'CUSTODIA_ENGINE' && result.researchPriceVolumeOutcomes?.version !== REPLAY_WAIT_PRICE_VOLUME_VERSION) {
       setError('Resultado sin diagnóstico precio-volumen obligatorio. No se reemplaza el último checkpoint válido. Actualiza la aplicación antes de continuar.');
@@ -661,6 +665,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
 
   const prepare = async () => {
     if (status === 'LOADING_DATA' || status === 'RUNNING') return;
+    if (replayAuditHasExternalFlows(loadPersistedAudit()) || replayAuditHasExternalFlows(loadLegacyAudit())) { setError(REPLAY_AUDIT_FLOW_UNSUPPORTED); return; }
     const scenarioPortfolio: DynamicReplayInitialPortfolio | undefined = scenario.source === 'ZERO' ? undefined : {
       source: scenario.source,
       cashEur: Math.max(0, Number(scenario.cashEur) || 0),

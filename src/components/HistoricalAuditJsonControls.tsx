@@ -1,3 +1,4 @@
+import { replayAuditHasExternalFlows, REPLAY_AUDIT_FLOW_UNSUPPORTED } from '../investment/decision/replayAuditFlowBoundary';
 import { REPLAY_WAIT_PRICE_VOLUME_VERSION } from '../investment/decision/priceVolumeEvidence';
 import React, { useEffect, useRef, useState } from 'react';
 import { Download, FileJson, Save, Trash2, Upload } from 'lucide-react';
@@ -224,6 +225,7 @@ export const HistoricalAuditJsonControls: React.FC<Props> = ({ onImported }) => 
     try {
       if (!file.name.toLowerCase().endsWith('.json')) throw new Error('Selecciona un archivo .json exportado por la prueba histórica.');
       const session = normalizeSession(unwrapImport(JSON.parse(await file.text())));
+      if (replayAuditHasExternalFlows(session)) throw new Error(REPLAY_AUDIT_FLOW_UNSUPPORTED);
       const existing = localStorage.getItem(STORAGE_KEY);
       if (existing && existing !== JSON.stringify(session) && !window.confirm('Ya existe una prueba histórica guardada en este navegador. ¿Quieres sustituirla por la prueba importada?')) {
         setMessage('Importación cancelada; la prueba actual no se ha modificado.'); return;
