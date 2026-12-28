@@ -30,11 +30,12 @@ let readUids: string[] = [];
 let configuredUid: string | null = 'owner';
 let configChecks = 0, privateChannelConfigured = true;
 let readsFail = false, marketFails = false, runFails = false, runs = 0;
+let scheduleAdjusted = false;
 const router = express.Router();
 mountAlertStatusRoutes(router, {
   getAlertAutomationStatus: async () => {
     if (marketFails) throw new Error('market-error-with-private-data');
-    return { enabled: true, timezone: 'Europe/Madrid', runTimeLocal: '22:30',
+    return { enabled: true, timezone: 'Europe/Madrid', runTimeLocal: scheduleAdjusted ? '23:59' : '22:30', runTimeLocalAdjusted: scheduleAdjusted,
       telegramConfigured: true, webhookConfigured: false, notificationChannelConfigured: true,
       persistence: 'FIRESTORE', actionableAlertCount: 1, pendingNotificationEventCount: 1,
       pendingNotificationEventKeys: ['MARKET:GOOD_ENTRY'], state: marketOnly };
@@ -80,6 +81,12 @@ const before=Object.fromEntries(envKeys.map(k=>[k,process.env[k]]));
 try {
   const p=await call('/api/alerts/status');
   assert.equal(p.status,200); assert.equal(p.body.persistence,'FIRESTORE'); assert.equal(p.body.telegramConfigured,true);
+  assert.equal(p.body.runTimeLocal,'22:30'); assert.equal(p.body.runTimeLocalAdjusted,false);
+  scheduleAdjusted=true;
+  const adjusted=await call('/api/alerts/status');
+  assert.equal(adjusted.body.runTimeLocal,'23:59'); assert.equal(adjusted.body.runTimeLocalAdjusted,true);
+  assert.equal(runs,0); assert.equal(configChecks,0); assert.deepEqual(readUids,[]);
+  scheduleAdjusted=false; pass();
   assert.deepEqual(p.body.lastNotificationEventKeys,['MARKET:GOOD_ENTRY']); assert.equal(p.body.lastAlertCount,0);
   assert.equal(p.cache,'no-store'); assert.doesNotMatch(JSON.stringify(p.body),/portfolioManagement|12345|private|raw secret/); pass();
 

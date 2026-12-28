@@ -60,6 +60,7 @@ export function mountAlertStatusRoutes(router: Router, {
         enabled: status.enabled,
         timezone: status.timezone,
         runTimeLocal: status.runTimeLocal,
+        runTimeLocalAdjusted: status.runTimeLocalAdjusted,
         notificationChannelConfigured: status.notificationChannelConfigured,
         telegramConfigured: status.telegramConfigured,
         persistence: status.persistence,

@@ -8,6 +8,7 @@ interface AlertAutomationStatus {
   enabled: boolean;
   timezone: string;
   runTimeLocal: string;
+  runTimeLocalAdjusted?: boolean;
   notificationChannelConfigured: boolean;
   lastSuccessAt: string | null;
   lastAttemptAt?: string | null;
@@ -134,6 +135,7 @@ export const AlertAutomationStatusPanel: React.FC = () => {
         <div className="rounded-lg bg-slate-950 p-3"><BellRing className="mb-1 h-3.5 w-3.5 text-amber-300"/><div className="text-slate-500">Último aviso</div><b>{status.lastNotificationEventCount > 0 ? `${status.lastNotificationEventCount} evento(s)` : status.lastNotificationAt ? 'sin envío confirmado en esta ejecución' : 'sin envío registrado'}</b><div className="text-[10px] text-slate-600">{status.notificationChannelConfigured ? 'canal configurado' : 'canal sin configurar'}</div></div>
         <div className="rounded-lg bg-slate-950 p-3"><div className="text-slate-500">Último análisis</div><b>{status.lastAlertCount} entrada(s) válida(s)</b><div className={`text-[10px] ${status.lastErrorPresent ? 'text-rose-300' : 'text-slate-600'}`}>{status.lastErrorPresent ? 'error registrado en backend' : 'sin error registrado'}</div></div>
       </div>
+      {status.runTimeLocalAdjusted === true && <p className="mt-2 text-xs text-amber-300">La hora configurada no era válida. Se muestra la hora efectiva de comprobación que usa el servidor; no se ha cambiado el horario.</p>}
       {status.pendingNotificationEventCount > 0 && <div className="mt-2 text-xs text-amber-300">{status.pendingNotificationEventCount} aviso(s) de mercado pendientes de confirmación. Se revisarán en la siguiente evaluación; no cuentan como enviados.</div>}
       {status.lastNotificationEventKeys.length > 0 && <div className="mt-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2 font-mono text-[10px] text-emerald-200">Últimos eventos avisados: {status.lastNotificationEventKeys.join(' · ')}</div>}
       <div className="mt-2 text-[10px] text-slate-600">Las alertas del mercado y de salud de cartera son informativas, no son órdenes. El resumen de mi cartera incluye mantener, vigilar, reforzar, reducir, salir y falta de datos, si mi cuenta tiene la cartera sincronizada y el canal privado de Telegram está configurado. No sustituye el plan ejecutable de Inicio. Consulta siempre la decisión ejecutable de Inicio.</div>

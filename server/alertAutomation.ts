@@ -14,6 +14,7 @@ import {
 import { firebaseAdminConfigured, firebaseAdminServices } from './firebaseAdmin';
 import { notifyTelegramOpportunity, telegramNotificationConfigured, opportunityEventKey, type TelegramDeliveryReceipt } from './telegramNotifier';
 import { runPortfolioManagementAlerts } from './portfolioManagementAlerts';
+import { resolveAlertScheduleTime } from './alertScheduleTime';
 
 const STATE_DIR = path.join(process.cwd(), '.runtime');
 const STATE_FILE = path.join(STATE_DIR, 'alertAutomationState.json');
@@ -203,9 +204,8 @@ function madridClock(now = new Date()): { date: string; hour: number; minute: nu
   const value = (type: string) => parts.find(p => p.type === type)?.value ?? '0';
   return { date: `${value('year')}-${value('month')}-${value('day')}`, hour: Number(value('hour')), minute: Number(value('minute')) };
 }
-function configuredRunTime(): { hour: number; minute: number } {
-  const [h, m] = (process.env.ALERT_RUN_TIME_LOCAL || '22:30').split(':').map(Number);
-  return { hour: Number.isFinite(h) ? Math.max(0, Math.min(23, h)) : 22, minute: Number.isFinite(m) ? Math.max(0, Math.min(59, m)) : 30 };
+function configuredRunTime() {
+  return resolveAlertScheduleTime(process.env.ALERT_RUN_TIME_LOCAL);
 }
 
 let opportunityRunInFlight: Promise<AlertAutomationState> | null = null;
@@ -338,9 +338,11 @@ export async function getAlertAutomationStatus() {
   const actionable = uniqueActionable(state.lastAlerts);
   const firstRealTelegramDelivery = telegramConfigured && state.lastNotificationAt === null;
   const pendingEvents = firstRealTelegramDelivery ? actionable : newOpportunityEvents(state.lastNotifiedActionableLevels, state.lastAlerts);
+  const schedule = configuredRunTime();
   return {
     enabled: process.env.ALERT_AUTOMATION_ENABLED === 'true',
-    timezone: 'Europe/Madrid', runTimeLocal: process.env.ALERT_RUN_TIME_LOCAL || '22:30',
+    timezone: 'Europe/Madrid', runTimeLocal: schedule.runTimeLocal,
+    runTimeLocalAdjusted: schedule.adjusted,
     webhookConfigured,
     telegramConfigured,
     notificationChannelConfigured: telegramConfigured || webhookConfigured,
