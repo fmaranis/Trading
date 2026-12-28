@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {CoreEconomicGapEvidence} from '../src/components/CoreEconomicGapEvidence';
+import data from '../src/components/coreEconomicGapNav64.json';
+assert.equal(data.n,2930);assert.equal(data.coverage,'2/8');assert.equal(data.scope,'HISTORICAL_DESCRIPTIVE');assert.equal(data.rows.length,15);assert.equal(data.resultSha256,'ae376bbb80f69a9c58169eb1d6a1b16e1fcd002b8cdde57d794a9cde81a25a34');
+const g=data.rows.find(r=>r.id==='global')!,e=data.rows.find(r=>r.id==='ESG')!,o=data.rows.find(r=>r.id==='oracle')!,m=data.rows.find(r=>r.id==='momentum5_lag2')!;
+assert.ok(e.accuracy>g.accuracy&&e.gross<g.gross&&m.accuracy>e.accuracy&&m.gross<g.gross);assert.equal(o.switches,1536);assert.ok(data.rows.filter(r=>r.id.startsWith('momentum')).every(r=>r.cost<g.gross));assert.ok(o.cost<g.gross);
+for(const r of data.rows)assert.ok(Math.abs((100+r.gross)*(1-.001)**r.switches-100-r.cost)<1e-8,r.id);
+const html=renderToStaticMarkup(React.createElement(CoreEconomicGapEvidence));for(const label of ['2/8','51,23','228,55','216,48','227,14','722,34','76,87','10 pb','no una tarifa','No es una estrategia ejecutable','Sin demoras reales','Informe fijo','NAV64','No elegir una regla retrospectivamente'])assert.ok(html.includes(label),label);for(const r of data.rows)for(const v of [r.accuracy,r.gross,r.cost])assert.ok(html.includes(v.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})));assert.equal((html.match(/<tr/g)??[]).length,16);assert.ok(!html.includes('<button')&&!html.includes('<input'));console.log('PASS NAV65: 15 methods, 45 numeric cells, verified friction formula, read-only limitations');

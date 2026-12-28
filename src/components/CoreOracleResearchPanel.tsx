@@ -4,6 +4,7 @@ import { ORACLE_RESEARCH_FORMAT, oracleCatalogue, ORACLE_LIMITS, ORACLE_MAX_EFFO
 import {CoreOraclePathChart} from './CoreOraclePathChart';
 import {CoreIssuerCalendar2027} from './CoreIssuerCalendar2027';
 import {CorePriorLabelEvidence} from './CorePriorLabelEvidence';
+import {CoreEconomicGapEvidence} from './CoreEconomicGapEvidence';
 type Result=ReturnType<typeof runCoreOracleResearch>;
 const today=()=>new Date().toISOString().slice(0,10);
 const fmt=(x:string)=>Number.isFinite(Number(x))?Number(x).toLocaleString('es-ES',{maximumFractionDigits:2,minimumFractionDigits:2}):x;
@@ -90,6 +91,7 @@ export function CoreOracleResearchPanel(){
         <div className="mt-2 overflow-x-auto"><table className="w-full text-left"><thead><tr>{['ISIN','Primer VL','Último VL','Etiquetas en ventana','Ausentes de la unión'].map(h=><th key={h} className="p-1">{h}</th>)}</tr></thead><tbody>{window.funds.map(f=><tr key={f.isin}>{[f.isin,f.first,f.last,f.labelsInWindow,f.missingUnionLabels].map((x,i)=><td key={i} className="border-t border-slate-700 p-1">{x}</td>)}</tr>)}</tbody></table></div></>}
     </details>}
     <CorePriorLabelEvidence/>
+    <CoreEconomicGapEvidence/>
     <CoreIssuerCalendar2027 isins={dataset?.series.map(s=>s.isin)??[]} hold={hold} delay={delay}/>
     <button type="button" disabled={!dataset||busy||!start||!end} onClick={calculate} className="mt-3 rounded-lg border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-xs font-bold text-violet-200 disabled:opacity-40">{busy?'Calculando / leyendo…':'Comparar ambos caminos'}</button>
     {error&&<p role="alert" className="mt-2 text-xs text-rose-300">{error}</p>}

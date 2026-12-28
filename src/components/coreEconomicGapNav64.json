@@ -1,0 +1,132 @@
+{
+  "scope": "HISTORICAL_DESCRIPTIVE",
+  "n": 2930,
+  "first": "2015-02-17",
+  "last": "2026-06-30",
+  "coverage": "2/8",
+  "resultSha256": "ae376bbb80f69a9c58169eb1d6a1b16e1fcd002b8cdde57d794a9cde81a25a34",
+  "rows": [
+    {
+      "id": "global",
+      "label": "Mantener Global",
+      "accuracy": 49.07849829351536,
+      "gross": 228.54915347092722,
+      "switches": 0,
+      "cost": 228.54915347092722
+    },
+    {
+      "id": "ESG",
+      "label": "Mantener ESG",
+      "accuracy": 50.92150170648464,
+      "gross": 216.48197823353718,
+      "switches": 0,
+      "cost": 216.48197823353718
+    },
+    {
+      "id": "momentum1_lag1",
+      "label": "Momentum 1 VL · retardo 1",
+      "accuracy": 49.11262798634812,
+      "gross": 224.44692694242735,
+      "switches": 1535,
+      "cost": -30.149729562766925
+    },
+    {
+      "id": "momentum1_lag2",
+      "label": "Momentum 1 VL · retardo 2",
+      "accuracy": 49.419795221843,
+      "gross": 214.26764005329198,
+      "switches": 1534,
+      "cost": -32.27350461361173
+    },
+    {
+      "id": "momentum1_lag3",
+      "label": "Momentum 1 VL · retardo 3",
+      "accuracy": 50.27303754266212,
+      "gross": 234.52354728662107,
+      "switches": 1535,
+      "cost": -27.9803311259614
+    },
+    {
+      "id": "momentum5_lag1",
+      "label": "Momentum 5 VL · retardo 1",
+      "accuracy": 49.93174061433447,
+      "gross": 225.48305864494492,
+      "switches": 684,
+      "cost": 64.1807877423102
+    },
+    {
+      "id": "momentum5_lag2",
+      "label": "Momentum 5 VL · retardo 2",
+      "accuracy": 51.22866894197952,
+      "gross": 227.1358538027883,
+      "switches": 684,
+      "cost": 65.01449384093519
+    },
+    {
+      "id": "momentum5_lag3",
+      "label": "Momentum 5 VL · retardo 3",
+      "accuracy": 50.341296928327644,
+      "gross": 220.2366397590021,
+      "switches": 684,
+      "cost": 61.53437908096158
+    },
+    {
+      "id": "momentum20_lag1",
+      "label": "Momentum 20 VL · retardo 1",
+      "accuracy": 50.88737201365188,
+      "gross": 241.4093716353257,
+      "switches": 345,
+      "cost": 141.75133232787752
+    },
+    {
+      "id": "momentum20_lag2",
+      "label": "Momentum 20 VL · retardo 2",
+      "accuracy": 51.12627986348123,
+      "gross": 240.3804740593778,
+      "switches": 345,
+      "cost": 141.02277189433434
+    },
+    {
+      "id": "momentum20_lag3",
+      "label": "Momentum 20 VL · retardo 3",
+      "accuracy": 50.88737201365188,
+      "gross": 238.62863806896556,
+      "switches": 345,
+      "cost": 139.78230013260878
+    },
+    {
+      "id": "momentum60_lag1",
+      "label": "Momentum 60 VL · retardo 1",
+      "accuracy": 49.89761092150171,
+      "gross": 237.388198949079,
+      "switches": 171,
+      "cost": 184.33372491565888
+    },
+    {
+      "id": "momentum60_lag2",
+      "label": "Momentum 60 VL · retardo 2",
+      "accuracy": 49.18088737201365,
+      "gross": 227.69912604811884,
+      "switches": 171,
+      "cost": 176.16826389037516
+    },
+    {
+      "id": "momentum60_lag3",
+      "label": "Momentum 60 VL · retardo 3",
+      "accuracy": 49.62457337883959,
+      "gross": 232.52339719499693,
+      "switches": 171,
+      "cost": 180.23391582920308
+    },
+    {
+      "id": "oracle",
+      "label": "Oráculo imposible ex post",
+      "accuracy": 100.0,
+      "gross": 722.3420058587715,
+      "switches": 1536,
+      "cost": 76.86520020518905
+    }
+  ],
+  "gapTop5": 21.44238378989876,
+  "gapTop10": 33.97924329821593
+}
