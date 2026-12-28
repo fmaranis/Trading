@@ -55,6 +55,11 @@ for(const s of cases){
    eq(r.equityPath.filter(p=>p.date<date(260)).every(p=>p.regime==='UNKNOWN'&&p.method==='N/D'),true);
    eq(r.signals.filter(x=>x.executed&&!x.isInitialAllocation).length,0);eq(r.signals.filter(x=>x.isInitialAllocation).length,seededPosition?1:0);eq(r.materialSignals,0);
    eq(r.equityPath.reduce((sum,p)=>sum+(p.externalCashFlowEur??0),0),s.flows.reduce((sum,f)=>sum+f[1],0));
+  } else if(s.id==='empty_seeded_no_flow'){
+   const ref=independent(s.rate,[],s.decisions);
+   eq(r.startDate,date(250));eq(r.firstCausalDecisionDate,date(260));
+   close(r.finalValueEur,ref.c);close(r.cashInterestTaxEur,ref.tax);close(r.cashInterestEur,ref.gross);
+   for(const [i,d] of [260,270].entries())close(snapshots[i].cash,ref.snapshots.get(d)!);
   } else eq(hash,legacyHashes[s.id]);
  }
  results.push({id:s.id,hash,start:r.startDate,firstDecision:snapshots[0].date,snapshots,final:r.finalValueEur,pathFinal:r.equityPath.at(-1)?.cashEur,pathStart:r.equityPath[0],gross:r.cashInterestEur,tax:r.cashInterestTaxEur,net:r.cashInterestNetEur,benchmark:r.allCashFinalEur,flows:r.appliedExternalCashFlows.map(x=>[x.scheduledDate,x.appliedDate,x.amountEur]),pathFlow:r.equityPath.filter(p=>p.externalCashFlowEur).map(p=>[p.date,p.externalCashFlowEur,p.cashEur]),material:r.materialSignals,executed:r.signals.filter(x=>x.executed).length});

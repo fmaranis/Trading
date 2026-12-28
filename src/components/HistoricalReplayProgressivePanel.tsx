@@ -138,6 +138,8 @@ interface ReplaySummary {
   advantagePctPoints: number | null;
   taxMethod: DynamicHistoricalReplayResult['taxMethod'];
   initialPortfolioDate: string | null;
+  accountingStartDate?: string;
+  firstCausalDecisionDate?: string;
 }
 
 interface AuditConfig {
@@ -632,7 +634,8 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
       advantageEur: exactHoldFinal == null ? null : result.finalValueEur - exactHoldFinal,
       advantagePctPoints: exactHoldReturn == null ? null : result.totalReturnPct - exactHoldReturn,
       taxMethod: result.taxMethod,
-      initialPortfolioDate: exactHoldDate
+      initialPortfolioDate: exactHoldDate,
+      ...(result.firstCausalDecisionDate ? { accountingStartDate: result.startDate, firstCausalDecisionDate: result.firstCausalDecisionDate } : {})
     };
     Object.assign(nextSummary, {
       timingStateCounts: result.timingStateCounts,
@@ -841,6 +844,9 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
 
       {summary && <div className="rounded-xl border border-cyan-500/20 bg-cyan-950/10 p-4">
         <div><b className="text-sm text-white">Resumen final del periodo · Motor vs mantener cartera inicial</b><div className="mt-1 text-[9px] text-slate-500">Con cartera manual/actual, “Mantener” usa exactamente esa cartera de partida y el mismo cash remunerado. Desde cero se conserva el benchmark anterior de cohorte inicial.</div></div>
+        {summary.accountingStartDate && summary.firstCausalDecisionDate && summary.accountingStartDate < summary.firstCausalDecisionDate && (
+          <div aria-label="Periodo contable y primera revisión" className="mt-2 text-[10px] text-cyan-200">Contabilidad desde {summary.accountingStartDate} · primera revisión causal {summary.firstCausalDecisionDate}. No hubo órdenes del motor antes de esa revisión.</div>
+        )}
         <div className="mt-3 grid gap-3 md:grid-cols-3">
           <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3"><div className="text-[9px] uppercase text-emerald-300">{scenario.simulationMode === 'CUSTODIA_ENGINE' ? 'Seguir el motor' : 'Mantener sin motor'}</div><div className="mt-1 text-lg font-black text-white">{summary.engineFinalEur.toFixed(2)} €</div><div className={summary.engineReturnPct >= 0 ? 'text-emerald-300' : 'text-rose-300'}>{summary.engineProfitEur >= 0 ? '+' : ''}{summary.engineProfitEur.toFixed(2)} € · {summary.engineReturnPct >= 0 ? '+' : ''}{summary.engineReturnPct.toFixed(2)}%</div><div className="mt-2 text-[9px] text-slate-500">DD máx. -{summary.engineMaxDrawdownPct.toFixed(2)}% · comisiones {summary.engineFeesEur.toFixed(2)} € · impuestos ya soportados {summary.engineTaxEur.toFixed(2)} €</div></div>
           <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-3"><div className="text-[9px] uppercase text-indigo-300">Cartera inicial · mantener</div><div className="mt-1 text-lg font-black text-white">{summary.exactHoldFinalEur == null ? 'N/D' : `${summary.exactHoldFinalEur.toFixed(2)} €`}</div><div className={(summary.exactHoldReturnPct ?? 0) >= 0 ? 'text-emerald-300' : 'text-rose-300'}>{summary.exactHoldProfitEur == null ? 'N/D' : `${summary.exactHoldProfitEur >= 0 ? '+' : ''}${summary.exactHoldProfitEur.toFixed(2)} € · ${summary.exactHoldReturnPct! >= 0 ? '+' : ''}${summary.exactHoldReturnPct!.toFixed(2)}%`}</div><div className="mt-2 text-[9px] text-slate-500">Fecha de partida: {summary.initialPortfolioDate ?? 'N/D'} · sin decisiones posteriores del motor.</div></div>

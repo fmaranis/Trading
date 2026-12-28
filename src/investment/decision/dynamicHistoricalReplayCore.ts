@@ -180,7 +180,7 @@ export interface DynamicReplayTrendProtectionV1Counts {
 
 export interface DynamicHistoricalReplayResult {
   requestedStartDate: string;
-  /** Present when dated external flows require accounting before the first causal review. */
+  /** Present when seeded cash or dated external flows require accounting before the first causal review. */
   firstCausalDecisionDate?: string;
   startDate: string;
   endDate: string;
@@ -734,6 +734,7 @@ function buildDailyEquityPath(input: {
   decisionStates: DecisionState[];
   appliedExternalCashFlows?: DynamicReplayAppliedCashFlow[];
   preserveEarlyFlowDates?: boolean;
+  markPreDecisionAccounting?: boolean;
 }): DynamicReplayEquityPoint[] {
   const dates = tradingDates(input.dataset, input.startDate, input.endDate);
   if (!dates.length) return [];
@@ -753,8 +754,9 @@ function buildDailyEquityPath(input: {
   }
   const states = [...input.decisionStates].sort((a, b) => a.date.localeCompare(b.date));
   let stateIndex = 0;
-  let regime = input.preserveEarlyFlowDates ? 'UNKNOWN' : states[0]?.regime ?? 'UNKNOWN';
-  let method = input.preserveEarlyFlowDates ? 'N/D' : states[0]?.method ?? 'N/D';
+  const preDecisionAccounting = input.preserveEarlyFlowDates || input.markPreDecisionAccounting;
+  let regime = preDecisionAccounting ? 'UNKNOWN' : states[0]?.regime ?? 'UNKNOWN';
+  let method = preDecisionAccounting ? 'N/D' : states[0]?.method ?? 'N/D';
   let cashEur = input.initialCapitalEur;
   let lastCashDate = input.startDate;
   let previousEquityEur: number | null = null;
@@ -965,6 +967,7 @@ export class DynamicHistoricalReplayEngine {
     let lastCashDate: string | null = null;
     let firstDecisionDate: string | null = null;
     let earlyExternalCashFlowAccounting = false;
+    let seededDelayedCashAccounting = false;
     let lastDecisionDate: string | null = null;
     let decisions = 0;
 
@@ -990,7 +993,12 @@ export class DynamicHistoricalReplayEngine {
         // the requested accounting period: do not postpone it or start its
         // interest clock at the decision. There are still no earlier orders.
         earlyExternalCashFlowAccounting = normalizedExternalCashFlows.some(flow => flow.date < targetDate);
-        lastCashDate = earlyExternalCashFlowAccounting ? input.startDate : targetDate;
+        // The seeded portfolio (positions and cash) already exists at the
+        // requested date, even if causal review is not yet possible. Only
+        // start an earlier cash clock when there is actual seeded cash; a
+        // zero-cash seed and the ordinary from-zero replay remain unchanged.
+        seededDelayedCashAccounting = Boolean(input.initialPortfolio && seeded.cashEur > 0 && targetDate > input.startDate);
+        lastCashDate = earlyExternalCashFlowAccounting || seededDelayedCashAccounting ? input.startDate : targetDate;
       }
       while (nextExternalFlowIndex < normalizedExternalCashFlows.length && normalizedExternalCashFlows[nextExternalFlowIndex].date <= targetDate) {
         const flow = normalizedExternalCashFlows[nextExternalFlowIndex];
@@ -1707,14 +1715,14 @@ export class DynamicHistoricalReplayEngine {
     }
 
     const material = signals.filter(signal => !signal.isInitialAllocation && ['BUY', 'ADD', 'REDUCE', 'EXIT'].includes(signal.action));
-    const equityPath = buildDailyEquityPath({ dataset: input.dataset, signals, initialCapitalEur: input.initialCapitalEur, cashBenchmarkAnnualPct, startDate: resultStartDate, endDate, decisionStates, appliedExternalCashFlows, preserveEarlyFlowDates: earlyExternalCashFlowAccounting });
+    const equityPath = buildDailyEquityPath({ dataset: input.dataset, signals, initialCapitalEur: input.initialCapitalEur, cashBenchmarkAnnualPct, startDate: resultStartDate, endDate, decisionStates, appliedExternalCashFlows, preserveEarlyFlowDates: earlyExternalCashFlowAccounting, markPreDecisionAccounting: seededDelayedCashAccounting });
     const timingStateCounts = timingCounts(signals);
     const trendProtectionV1Counts = trendProtectionCounts(signals);
     const deploymentHorizons = buildDeploymentHorizons({ path: equityPath, signals, initialCapitalEur: input.initialCapitalEur });
 
     return {
       requestedStartDate: input.startDate, startDate: resultStartDate, endDate, frequency, initialCapitalEur: input.initialCapitalEur,
-      ...(earlyExternalCashFlowAccounting ? { firstCausalDecisionDate: firstDecisionDate } : {}),
+      ...(earlyExternalCashFlowAccounting || seededDelayedCashAccounting ? { firstCausalDecisionDate: firstDecisionDate } : {}),
       simulationMode, initialPortfolioSource,
       externalCashFlowMode: normalizedExternalCashFlows.length ? 'EXPLICIT' : 'NONE',
       appliedExternalCashFlows,
@@ -1746,6 +1754,7 @@ export class DynamicHistoricalReplayEngine {
           ? `Flujos externos EXPLÍCITOS: ${performance.summary.contributionsEur.toFixed(2)} € de aportaciones y ${performance.summary.withdrawalsEur.toFixed(2)} € de retiradas. Se aplican causalmente antes de la siguiente decisión/ejecución que pueda observarlos. MONTHLY sigue siendo sólo frecuencia de decisión.`
           : 'No hay flujos externos: MONTHLY/DAILY/WEEKLY/QUARTERLY sólo controlan la frecuencia de decisión y nunca crean aportaciones implícitas.',
         ...(earlyExternalCashFlowAccounting ? [`Contabilidad desde ${input.startDate}: hubo flujos explícitos anteriores a la primera decisión causal (${firstDecisionDate}). Se mantienen sus fechas y remuneración; no hay órdenes anteriores a esa decisión.`] : []),
+        ...(seededDelayedCashAccounting && !earlyExternalCashFlowAccounting ? [`La cartera inicial ya existe el ${input.startDate}: el efectivo se remunera desde esa fecha. Primera decisión causal ${firstDecisionDate}; no hay órdenes del motor anteriores a esa revisión.`] : []),
         normalizedExternalCashFlows.length
           ? `Rentabilidad ajustada por flujos: beneficio ${performance.profitEur.toFixed(2)} € y retorno simple ${performance.returnPct.toFixed(2)}% sobre capital bruto aportado; las aportaciones no cuentan como rendimiento.`
           : 'Sin flujos externos, totalReturnPct conserva exactamente la semántica histórica previa.',
