@@ -1,3 +1,4 @@
+import { readReplayChronologyDiagnostic, replayChronologyCode } from '../investment/decision/replayChronologyDiagnostic';
 /** UI wording only; does not determine financial eligibility or market decisions. */
 export const REPLAY_FISCAL_METHOD_NOTICE = 'En los nuevos cálculos, el traspaso entre fondos se simula en el mismo día y el coste y la fecha fiscales de origen se conservan, separados de la entrada de mercado. No se ha comprobado que cada traspaso sea elegible ni el plazo real de ejecución. Los resultados guardados anteriormente no se recalculan al abrirlos.';
 const fiscalDiagnostics: Readonly<Record<string, string>> = Object.freeze({
@@ -10,7 +11,15 @@ const fiscalDiagnostics: Readonly<Record<string, string>> = Object.freeze({
   REPLAY_FISCAL_BUY_UNITS_MISMATCH: 'Las unidades compradas no coinciden con las asignadas a los lotes fiscales.'
 });
 export function replayWorkerFailurePresentation(error: string, requestedEndDate?: string, lastValidEndDate?: string): {error: string; progress: string} {
-  const detail = Object.hasOwn(fiscalDiagnostics, error) ? `${fiscalDiagnostics[error]} (${error}).` : error;
+  const chronology=readReplayChronologyDiagnostic(error), chronologyCode=replayChronologyCode(error);
+  const code=chronologyCode??error;
+  const dates=chronology ? chronology.code==='REPLAY_EXECUTION_BATCH_DATE_MISMATCH'
+    ? ` Decisión: ${chronology.decisionDate}. Fecha prevista del lote: ${chronology.batchDate}. En la serie histórica, al menos una valoración tiene fecha ${chronology.conflictDate}.`
+    : ` Decisión anterior: ${chronology.decisionDate}. Ejecución pendiente: ${chronology.batchDate}. Nueva revisión: ${chronology.conflictDate}.`
+    : '';
+  const detail = Object.hasOwn(fiscalDiagnostics, code)
+    ? `${fiscalDiagnostics[code]}${dates}${chronologyCode?' No se ha simulado la ejecución de ese lote incompatible.':''} (${code}).`
+    : error;
   const interval = requestedEndDate ? `El tramo hasta ${requestedEndDate}` : 'El tramo solicitado';
   const prior = lastValidEndDate ? ` Último resultado válido: ${lastValidEndDate}. Se mantiene; no incluye el tramo fallido.` : ' No hay un resultado válido de esta sesión que mostrar.';
   return {error: `${interval} no pudo completarse: ${detail}${prior}`, progress: 'Cálculo detenido. No se ha completado el tramo solicitado.'};

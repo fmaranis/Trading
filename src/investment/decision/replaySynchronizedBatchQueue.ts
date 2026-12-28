@@ -1,3 +1,4 @@
+import { replayChronologyError } from './replayChronologyDiagnostic';
 /** Schedule an already validated same-date replay batch without mutating the
  * portfolio into the future. This is NOT an asynchronous execution policy:
  * a new decision before completion fails closed, exactly as NAV95 required. */
@@ -11,7 +12,7 @@ export function createReplaySynchronizedBatchQueue(){
   },
   flushThrough(chronologicalDate:string){
    if(!pending)return;
-   if(pending.executionDate>chronologicalDate)throw Error('REPLAY_EXECUTION_DECISION_OVERLAP');
+   if(pending.executionDate>chronologicalDate)throw replayChronologyError('REPLAY_EXECUTION_DECISION_OVERLAP',pending.decisionDate,pending.executionDate,chronologicalDate);
    const batch=pending;
    batch.execute();
    pending=null;

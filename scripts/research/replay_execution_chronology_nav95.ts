@@ -20,7 +20,7 @@ function run(laterA:number,overlap:boolean){
  return {laterA,overlap,snap,sale:{date:sale.executionDate,amount:sale.notionalEur,tax:sale.estimatedTaxEur},buy:{date:purchase.executionDate,amount:purchase.notionalEur,units:purchase.unitsDelta},saleEventDate:saleEvent.date,transferEventDate:transfer.date,transferAmount:transfer.amountEur,pathEarly:result.equityPath.find(p=>p.date===date(303))!,finalEngine:result.finalValueEur,finalPath:result.equityPath.at(-1)!.equityEur};
 }
 if(!process.argv.includes('--reproduce-baseline')){
- for(const future of [20,40]){assert.throws(()=>run(future,false),/REPLAY_EXECUTION_BATCH_DATE_MISMATCH/);assert.throws(()=>run(future,true),/REPLAY_EXECUTION_DECISION_OVERLAP/);}
+ for(const future of [20,40]){assert.throws(()=>run(future,false),(e:Error)=>e.message===`REPLAY_EXECUTION_BATCH_DATE_MISMATCH:${date(301)}:${date(303)}:${date(305)}`);assert.throws(()=>run(future,true),(e:Error)=>e.message===`REPLAY_EXECUTION_DECISION_OVERLAP:${date(301)}:${date(305)}:${date(303)}`);}
  console.log('NAV95 candidate: 4 invalid scenarios fail closed; no false successful replay');
 }else for(const overlap of [false,true]){
  const inputs=[create(20,overlap),create(40,overlap)];assert.deepEqual(inputs[0].assets.map(a=>a.bars.filter(b=>b.timestamp<day(305))),inputs[1].assets.map(a=>a.bars.filter(b=>b.timestamp<day(305))),'strictly identical data before changed future quote');

@@ -1,3 +1,4 @@
+import { replayChronologyError } from './replayChronologyDiagnostic';
 import { createReplaySynchronizedBatchQueue } from './replaySynchronizedBatchQueue';
 import { consumeReplayFiscalLots, deferredReplayFiscalLots, fiscalBasis, type ReplayFiscalLot } from './replayFiscalLots';
 import type { MultiAssetDataset } from '../portfolioBacktesting/types';
@@ -1465,11 +1466,10 @@ export class DynamicHistoricalReplayEngine {
       if (commonExecutionDate) {
         // A missing quote is handled by the existing non-executable-plan logic.
         // A *later* quote cannot fund or price a trade in an earlier batch.
-        const hasLaterExecutionBar = tradePlans.some(plan => {
-          const bar = executionBarOnOrAfter(input.dataset, plan.signal.assetId, commonExecutionDate);
-          return bar != null && isoDate(bar.timestamp) !== commonExecutionDate;
-        });
-        if (hasLaterExecutionBar) throw new Error('REPLAY_EXECUTION_BATCH_DATE_MISMATCH');
+        const laterExecutionBar = tradePlans.map(plan =>
+          executionBarOnOrAfter(input.dataset, plan.signal.assetId, commonExecutionDate)
+        ).find(bar => bar != null && isoDate(bar.timestamp) !== commonExecutionDate);
+        if (laterExecutionBar) throw replayChronologyError('REPLAY_EXECUTION_BATCH_DATE_MISMATCH', decisionDate, commonExecutionDate, isoDate(laterExecutionBar.timestamp));
       }
       if (commonExecutionDate) synchronizedBatches.stage({ decisionDate, executionDate: commonExecutionDate, execute: () => {
         if (commonExecutionDate) advanceCashTo(commonExecutionDate);
