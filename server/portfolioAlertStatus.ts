@@ -13,7 +13,7 @@ function count(value: unknown): number | null {
 }
 
 type PrivateAttemptIssue = 'PORTFOLIO_SYNC_REQUIRED' | 'PORTFOLIO_STATE_INVALID'
-  | 'MARKET_DATA_UNAVAILABLE' | 'HEALTH_INCOMPLETE' | 'EVALUATION_FAILED' | 'UNKNOWN';
+  | 'MARKET_DATA_UNAVAILABLE' | 'HEALTH_INCOMPLETE' | 'EVALUATION_FAILED' | 'RECEIPT_UNCONFIRMED' | 'UNKNOWN';
 
 /** Only the existing literal, coarse writer's reasons are classified. Never
  * carry arbitrary error strings, prefixes, objects or identifiers to the UI. */
@@ -27,6 +27,7 @@ function classifyPrivateAttemptIssue(value: unknown): PrivateAttemptIssue | null
     case 'PORTFOLIO_MARKET_EVIDENCE_UNAVAILABLE': return 'MARKET_DATA_UNAVAILABLE';
     case 'PORTFOLIO_HEALTH_COVERAGE_INCOMPLETE': return 'HEALTH_INCOMPLETE';
     case 'PORTFOLIO_ALERT_EVALUATION_FAILED': return 'EVALUATION_FAILED';
+    case 'PORTFOLIO_ALERT_RECEIPT_UNCONFIRMED': return 'RECEIPT_UNCONFIRMED';
     default: return 'UNKNOWN';
   }
 }

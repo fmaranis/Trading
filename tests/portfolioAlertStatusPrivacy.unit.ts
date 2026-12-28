@@ -184,6 +184,8 @@ try {
     ['PORTFOLIO_MARKET_EVIDENCE_UNAVAILABLE','MARKET_DATA_UNAVAILABLE'],
     ['PORTFOLIO_HEALTH_COVERAGE_INCOMPLETE','HEALTH_INCOMPLETE'],
     ['PORTFOLIO_ALERT_EVALUATION_FAILED','EVALUATION_FAILED'],
+    ['PORTFOLIO_ALERT_RECEIPT_UNCONFIRMED','RECEIPT_UNCONFIRMED'],
+    ['PORTFOLIO_ALERT_RECEIPT_UNCONFIRMED: private-fragment','UNKNOWN'],
     ['PORTFOLIO_STATE_NEEDS_SYNC: secret-account-fragment','UNKNOWN'],
     ['  PORTFOLIO_STATE_NEEDS_SYNC','UNKNOWN'],
     ['secret-account-fragment','UNKNOWN'],
@@ -198,7 +200,7 @@ try {
       assert.equal(owner.status,200); assert.equal(owner.cache,'private, no-store');
       assert.equal(owner.body.lastAttemptIssue,expected); assert.equal(owner.body.errorPresent,Boolean(raw));
       assert.equal(owner.body.lastEvaluatedAt,oldTime); assert.equal(owner.body.lastEvaluationMarketDate,'2026-12-23');
-      assert.doesNotMatch(JSON.stringify(owner.body),/secret-account-fragment|private-position|PRIVATE_ASSET_IDENTIFIER|PORTFOLIO_STATE_NEEDS_SYNC/);
+      assert.doesNotMatch(JSON.stringify(owner.body),/secret-account-fragment|private-fragment|private-position|PRIVATE_ASSET_IDENTIFIER|PORTFOLIO_STATE_NEEDS_SYNC|PORTFOLIO_ALERT_RECEIPT_UNCONFIRMED/);
       const oldReads=readUids.length, oldCfg=configChecks;
       const unauthorized=await call('/api/alerts/portfolio-status','admin');
       assert.equal(unauthorized.status,403); assert.equal(readUids.length,oldReads); assert.equal(configChecks,oldCfg);

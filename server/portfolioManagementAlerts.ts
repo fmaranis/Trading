@@ -270,11 +270,12 @@ export async function runPortfolioManagementAlerts(input: {
   const { auth, db } = deps.firebaseServices();
   const day = localDate(deps.now());
   let authenticated = false;
+  let deliveryMayHaveBeenAttempted = false;
   const stateRef = db.doc(`users/${uid}/private/portfolioAlertAutomation`);
-  async function recordUnavailable(reason: string): Promise<PortfolioManagementAlertSummary> {
+  async function recordUnavailable(reason: string, sendNotice = true): Promise<PortfolioManagementAlertSummary> {
     // Never send even the generic private error to an unverified/disabled account.
     let unavailableNoticeConfirmed = false;
-    if (authenticated) {
+    if (authenticated && sendNotice) {
       try {
         const previousSnapshot = await stateRef.get();
         const previous = normalizeAlertState(previousSnapshot.exists ? previousSnapshot.data() : null);
@@ -352,6 +353,7 @@ export async function runPortfolioManagementAlerts(input: {
     // not send them a second time in a separate event message.
     if (summaryCompleteDate !== day) {
       const remaining = dailyRows.filter(row => !summaryDelivered.has(portfolioDailyRowKey(row)));
+      if (remaining.length) deliveryMayHaveBeenAttempted = true;
       const dailyReceipt = remaining.length ? await deps.notifyDaily({localDate:day,marketDate:input.marketDate,rows:remaining,totalPositions:health.positions.length}).catch(() => ({
         deliveredKeys: [], retryableKeys: [], uncertainKeys: remaining.map(portfolioDailyRowKey)
       })) : noReceipt();
@@ -398,6 +400,7 @@ export async function runPortfolioManagementAlerts(input: {
       const supplementary = dailyRows.filter(row => !changing.has(dailyRowIdentity(portfolioDailyRowKey(row)))
         && !exactCurrentReceipt(portfolioDailyRowKey(row)));
       if (supplementary.length) {
+        deliveryMayHaveBeenAttempted = true;
         const extra = await deps.notifyDaily({localDate:day,marketDate:input.marketDate,rows:supplementary,totalPositions:health.positions.length,supplementary:true}).catch(() => noReceipt());
         const delivered = new Set(extra.deliveredKeys), uncertain = new Set(extra.uncertainKeys);
         for (const row of supplementary) {
@@ -405,6 +408,7 @@ export async function runPortfolioManagementAlerts(input: {
           if (delivered.has(key) && !uncertain.has(key)) confirmCurrentRow(key);
         }
       }
+      if (pendingEventCount > 0) deliveryMayHaveBeenAttempted = true;
       if (pendingEventCount > 0) receipt = await deps.notifyManagement({ marketDate: input.marketDate, actionEvents }).catch(() => ({
         deliveredKeys: [], retryableKeys: [], uncertainKeys: actionEvents.map(managementEventKey)
       }));
@@ -460,6 +464,11 @@ export async function runPortfolioManagementAlerts(input: {
       error: null
     };
   } catch {
-    return recordUnavailable('PORTFOLIO_ALERT_EVALUATION_FAILED');
+    // Once delivery may have occurred, an additional unavailable message could
+    // contradict a received summary and cannot establish whether it was delivered.
+    // Keep an owner-only diagnostic; never infer or retry a receipt here.
+    return deliveryMayHaveBeenAttempted
+      ? recordUnavailable('PORTFOLIO_ALERT_RECEIPT_UNCONFIRMED', false)
+      : recordUnavailable('PORTFOLIO_ALERT_EVALUATION_FAILED');
   }
 }

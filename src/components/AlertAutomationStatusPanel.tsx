@@ -36,7 +36,7 @@ interface PrivateAlertStatus {
   lastNotificationAt: string | null;
   notificationFailed: boolean | null;
   errorPresent: boolean;
-  lastAttemptIssue?: 'PORTFOLIO_SYNC_REQUIRED' | 'PORTFOLIO_STATE_INVALID' | 'MARKET_DATA_UNAVAILABLE' | 'HEALTH_INCOMPLETE' | 'EVALUATION_FAILED' | 'UNKNOWN' | null;
+  lastAttemptIssue?: 'PORTFOLIO_SYNC_REQUIRED' | 'PORTFOLIO_STATE_INVALID' | 'MARKET_DATA_UNAVAILABLE' | 'HEALTH_INCOMPLETE' | 'EVALUATION_FAILED' | 'RECEIPT_UNCONFIRMED' | 'UNKNOWN' | null;
   summaryLocalDate: string | null;
   summaryConfirmedLocalDate: string | null;
   summaryConfirmedAt: string | null;
@@ -52,6 +52,7 @@ function privateAttemptMessage(reason: PrivateAlertStatus['lastAttemptIssue']): 
     case 'MARKET_DATA_UNAVAILABLE': return 'No hubo evidencia de mercado verificable en ese intento; no se evaluó la cartera.';
     case 'HEALTH_INCOMPLETE': return 'No se pudo completar la evaluación de todas las posiciones de la cartera.';
     case 'EVALUATION_FAILED': return 'La evaluación privada no pudo completarse.';
+    case 'RECEIPT_UNCONFIRMED': return 'El aviso pudo haberse enviado, pero no se pudo acreditar el recibo. Comprueba Telegram antes de repetir una ejecución manual.';
     default: return 'Motivo no acreditado por esta versión o por el registro disponible.';
   }
 }
