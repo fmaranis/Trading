@@ -8,6 +8,10 @@ function marketDate(value: unknown): string | null {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
     && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value ? value : null;
 }
+function madridDayAt(value: string): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value));
+  return ['year','month','day'].map(name=>parts.find(p=>p.type===name)?.value).join('-');
+}
 function count(value: unknown): number | null {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
@@ -64,6 +68,24 @@ export function projectPortfolioAlertStatus(raw: unknown) {
       ? marketDate(state.lastEvaluationMarketDate)
       : !errorPresent ? marketDate(state.lastMarketDate) : null)
     : null;
+  // The writer stores the daily confirmation date and receipt timestamp together.
+  // A run can finish after Madrid midnight, so do not insist on equal days.
+  // A mismatched or incomplete pair is never evidence of a complete summary.
+  const dayInput = marketDate(state.summaryLocalDate);
+  const summaryLocalDate = dayInput && lastCheckedAt && dayInput <= madridDayAt(lastCheckedAt) ? dayInput : null;
+  const completedInput = marketDate(state.lastCompletedSummaryLocalDate);
+  const receivedInput = timestamp(state.lastSummaryConfirmedAt);
+  const summaryPairValid = Boolean(summaryLocalDate && completedInput && receivedInput && lastEvaluatedAt && lastCheckedAt
+    && completedInput <= summaryLocalDate && completedInput <= madridDayAt(receivedInput)
+    && receivedInput <= lastEvaluatedAt && receivedInput <= lastCheckedAt);
+  const summaryConfirmedLocalDate = summaryPairValid ? completedInput : null;
+  const summaryConfirmedAt = summaryPairValid ? receivedInput : null;
+  const pendingInput = count(state.lastSummaryPendingCount);
+  // A genuinely empty portfolio uses one explicit EMPTY summary row.
+  // Zero pending without a confirmed complete pair for that day is ambiguous.
+  const summaryPendingPositions = summaryLocalDate && positions !== null && lastEvaluatedAt && pendingInput !== null
+    && pendingInput <= Math.max(1, positions) && (pendingInput > 0 || summaryConfirmedLocalDate === summaryLocalDate)
+    ? pendingInput : null;
   return {
     lastCheckedAt,
     lastEvaluatedAt,
@@ -77,10 +99,10 @@ export function projectPortfolioAlertStatus(raw: unknown) {
     notificationFailed: failed,
     errorPresent,
     lastAttemptIssue: classifyPrivateAttemptIssue(state.lastError),
-    summaryLocalDate: marketDate(state.summaryLocalDate),
-    summaryConfirmedLocalDate: marketDate(state.lastCompletedSummaryLocalDate),
-    summaryConfirmedAt: timestamp(state.lastSummaryConfirmedAt),
-    summaryPendingPositions: count(state.lastSummaryPendingCount),
+    summaryLocalDate,
+    summaryConfirmedLocalDate,
+    summaryConfirmedAt,
+    summaryPendingPositions,
     unavailableNoticeLocalDate: marketDate(state.lastUnavailableNoticeLocalDate)
   };
 }
