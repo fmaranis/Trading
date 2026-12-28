@@ -8,13 +8,14 @@ export const oracleCatalogue = EUR_ASSET_UNIVERSE.filter(x => x.instrumentType =
   .map(x => ({ isin: x.isin!, name: x.name, category: x.category }));
 const allowed = new Set(oracleCatalogue.map(x => x.isin));
 export const ORACLE_RESEARCH_FORMAT = 'CUSTODIA_CORE_NAV_RESEARCH_V1';
-export const ORACLE_LIMITS = { maxSourceRowsPerFund: 10000, maxSelectedIntervals: 260, maxSwitches: 20, maxMinimumHold: 260, maxDelay: 30, maxCostBps: 1000 } as const;
+export const ORACLE_LIMITS = { maxSourceRowsPerFund: 10000, maxSelectedIntervals: 520, maxSwitches: 20, maxMinimumHold: 260, maxDelay: 30, maxCostBps: 1000 } as const;
 
 type Rat = { n: bigint; d: bigint };
 const gcd = (a: bigint, b: bigint): bigint => { a = a < 0n ? -a : a; while (b) { const t = a % b; a = b; b = t; } return a; };
 const rat = (n: bigint, d = 1n): Rat => { if (d <= 0n) throw new Error('Divisor inválido'); const g = gcd(n, d); return { n: n / g, d: d / g }; };
 const one = rat(1n);
-const mul = (a: Rat, b: Rat): Rat => { const g1 = gcd(a.n, b.d), g2 = gcd(b.n, a.d); return rat(a.n / g1 * (b.n / g2), a.d / g2 * (b.d / g1)); };
+// Both inputs are reduced: cross-cancellation leaves a reduced product.
+const mul = (a: Rat, b: Rat): Rat => { const g1 = gcd(a.n, b.d), g2 = gcd(b.n, a.d); return {n:a.n / g1 * (b.n / g2),d:a.d / g2 * (b.d / g1)}; };
 const div = (a: Rat, b: Rat): Rat => mul(a, rat(b.d, b.n));
 const add = (a: Rat,b: Rat): Rat => rat(a.n*b.d+b.n*a.d,a.d*b.d);
 const cmp = (a: Rat,b: Rat): number => { const k = a.n*b.d-b.n*a.d; return k > 0n ? 1 : k < 0n ? -1 : 0; };
@@ -97,11 +98,24 @@ function constrained(prices:Rat[][], scenario:OracleScenario) {
   const table:Entry[][][]=[prices.map(v=>v.map(p=>({value:div(v[N],p),changes:0})))];
   for(let b=1;b<=B;b++){
     const prev=table[b-1], layer:Entry[][]=[];
+    // Destination ranking at each entry label is independent of the selling
+    // fund (all candidates share the same positive exit factor and fee).
+    // Keep the best two to exclude the selling fund without changing ties.
+    const dests=Array.from({length:N+1},(_,e)=>{
+      let first=-1,second=-1;
+      const better=(j:number,k:number)=>k<0||betterEntry(prev[j][e],prev[k][e]);
+      for(let j=0;j<M;j++){
+        if(better(j,first)){second=first;first=j;}
+        else if(better(j,second))second=j;
+      }
+      return [first,second];
+    });
     for(let k=0;k<M;k++){
       const v=prices[k],suffix:Array<Exit|undefined>=new Array(N+1);
       for(let u=N-1;u>=0;u--){
         let best=suffix[u+1];const e=u+d;
-        if(e<N)for(let j=0;j<M;j++)if(j!==k){
+        if(e<N){
+          const [first,second]=dests[e],j=first===k?second:first;
           const q=prev[j][e];const item={score:mul(mul(v[u],charge),q.value),changes:1+q.changes,exit:u,entry:e,destination:j};
           if(!best||betterExit(item,best))best=item;
         }
@@ -202,7 +216,7 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
   const union=[...new Set(funds.flatMap(f=>[...f.values.keys()].filter(d=>d>=start&&d<=end)))].sort();
   const labels=union.filter(d=>funds.every(f=>f.values.has(d)));
   if(labels[0]!==start||labels.at(-1)!==end)throw new Error('N/D: ambas fechas deben ser VL comunes exactos');
-  const N=labels.length-1;if(N>ORACLE_LIMITS.maxSelectedIntervals)throw new Error('Ventana superior a presupuesto de investigación: seleccione hasta 260 intervalos comunes');
+  const N=labels.length-1;if(N>ORACLE_LIMITS.maxSelectedIntervals)throw new Error('Ventana superior a presupuesto de investigación: seleccione hasta 520 intervalos comunes');
   if(request.sensitivity!==undefined&&typeof request.sensitivity!=='boolean')throw new Error('Control de sensibilidad inválido');
   if(request.sensitivity&&(N>ORACLE_SENSITIVITY_LIMITS.maxIntervals||funds.length>ORACLE_SENSITIVITY_LIMITS.maxFunds||s.maxSwitches>ORACLE_SENSITIVITY_LIMITS.maxSwitches))throw new Error('Matriz: máximo 132 intervalos comunes, 4 fondos y 8 cambios; reduzca explícitamente la selección o desactive la matriz');
   const v=funds.map(f=>labels.map(d=>f.values.get(d)!));
