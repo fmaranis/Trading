@@ -5,7 +5,7 @@ import type { MultiAssetDataset } from '../portfolioBacktesting/types';
 import type { AssetUniverseItem } from './assetUniverse';
 import type { AssetScanCandidate, AssetUniverseScanResult } from './assetUniverseScanner';
 import { executionPolicyForCapital } from './adaptiveExecutionPolicy';
-import { assessAgainstCashBenchmark, beginIndependentReplayCashPath, DEFAULT_CASH_BENCHMARK_ANNUAL_PCT } from './cashBenchmark';
+import { assessAgainstCashBenchmark, beginIndependentReplayCashPath, DEFAULT_CASH_BENCHMARK_ANNUAL_PCT, activeReplayCashContextSnapshot, activeReplayCashTaxSettings, activeReplaySavingsIncomeBeforeCurrentYear, recordActiveReplayRealizedGain, setActiveReplayCashDate } from './cashBenchmark';
 import { brokerCommission, rebalanceCostAware } from './costAwareExecutionPolicy';
 import type { EntryTimingSetup, EntryTimingState } from './entryTiming';
 import { HistoricalDecisionReplayEngine } from './historicalDecisionReplay';
@@ -529,16 +529,33 @@ function seedInitialPortfolio(input: {
   }
   return { holdings, cashEur, signals };
 }
+// The exact fraction already used by the engine's fiscal transfer logic.
+function replayTaxablePositiveGain(gainEur: number, grossEur: number, deferredEur: number): number {
+  return Math.max(0, gainEur) * (grossEur > 0 ? Math.max(0, (grossEur - deferredEur) / grossEur) : 1);
+}
 function taxForPositiveGain(gainEur: number, executionDate: string, settings: SpanishTaxSettings, positiveGainByYear: Map<string, number>): number {
   const positive = Math.max(0, gainEur);
   if (positive <= 1e-9) return 0;
   const year = executionDate.slice(0, 4);
   const priorSimulatedGain = positiveGainByYear.get(year) ?? 0;
+  // Confirmed runs use one shared, per-year savings-income ledger.
+  // The standalone core retains its previous gain-only fallback when
+  // no wrapper cash context exists.
+  const cashContext = settings.contextConfirmed ? activeReplayCashContextSnapshot() : null;
+  if (cashContext) {
+    if (cashContext.phase !== 'ENGINE' || executionDate < cashContext.currentDate) {
+      throw new Error('REPLAY_FISCAL_EVENT_OUT_OF_ORDER');
+    }
+    setActiveReplayCashDate(executionDate);
+  }
+  const simulatedIncomeBefore = cashContext ? activeReplaySavingsIncomeBeforeCurrentYear() : priorSimulatedGain;
   const scopedSettings = settings.contextConfirmed
-    ? { ...settings, priorSavingsTaxableBaseEur: settings.priorSavingsTaxableBaseEur + priorSimulatedGain }
+    ? { ...settings, priorSavingsTaxableBaseEur: settings.priorSavingsTaxableBaseEur + simulatedIncomeBefore }
     : settings;
   const estimate = estimateSpanishTaxOnRealizedGain(positive, scopedSettings, false);
-  positiveGainByYear.set(year, priorSimulatedGain + positive);
+  // Subsequent interest and gains see the taxable gain exactly once.
+  if (cashContext) recordActiveReplayRealizedGain(positive);
+  else positiveGainByYear.set(year, priorSimulatedGain + positive);
   return estimate.estimatedTaxEur;
 }
 function historicalCashOnlyDecision(scan: AssetUniverseScanResult, capitalEur: number, riskProfile: InvestorRiskProfile, horizonYears: InvestmentHorizonYears): InvestmentDecisionResult {
@@ -808,7 +825,16 @@ function buildDailyEquityPath(input: {
       return rank(a) - rank(b);
     });
     for (const signal of daySignals) {
-      if (signal.unitsDelta < 0) cashEur += Math.max(0, signal.notionalEur - signal.feeEur - signal.estimatedTaxEur);
+      if (signal.unitsDelta < 0) {
+        cashEur += Math.max(0, signal.notionalEur - signal.feeEur - signal.estimatedTaxEur);
+        // Keep the booked engine tax, but subsequent daily interest must
+        // include this path's taxable realized gains (not deferred amounts).
+        if (activeReplayCashTaxSettings()?.contextConfirmed) {
+          setActiveReplayCashDate(date);
+          const taxableGain = replayTaxablePositiveGain(signal.realizedGainEur, signal.notionalEur, signal.taxDeferredTransferEur);
+          if (taxableGain > 1e-9) recordActiveReplayRealizedGain(taxableGain);
+        }
+      }
       else if (signal.unitsDelta > 0) cashEur = Math.max(0, cashEur - signal.notionalEur - signal.feeEur);
       const units = Math.max(0, (holdings.get(signal.assetId) ?? 0) + signal.unitsDelta);
       if (units <= 1e-12) holdings.delete(signal.assetId); else holdings.set(signal.assetId, units);
@@ -1610,8 +1636,7 @@ export class DynamicHistoricalReplayEngine {
         }
 
         for (const sale of executedSales) {
-          const taxableFraction = sale.holdingType === 'MUTUAL_FUND' && sale.grossEur > 0 ? Math.max(0, (sale.grossEur - sale.transferPlannedEur) / sale.grossEur) : 1;
-          const taxableGain = Math.max(0, sale.realizedGainEur) * taxableFraction;
+          const taxableGain = replayTaxablePositiveGain(sale.realizedGainEur, sale.grossEur, sale.holdingType === 'MUTUAL_FUND' ? sale.transferPlannedEur : 0);
           const tax = taxForPositiveGain(taxableGain, commonExecutionDate, taxSettings, positiveGainByYear);
           sale.plan.signal.estimatedTaxEur = tax;
           cashEur = Math.max(0, cashEur - tax); totalEstimatedTaxEur += tax;
