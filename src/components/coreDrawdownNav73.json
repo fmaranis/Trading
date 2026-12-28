@@ -1,0 +1,160 @@
+{
+  "scope": "HISTORICAL_DESCRIPTIVE_TWO_OF_EIGHT_NO_NEW_DAILY",
+  "dailyCoverage": "2/8",
+  "checks": 12530,
+  "rows": [
+    {
+      "period": "2020",
+      "first": "2019-12-31",
+      "last": "2020-12-31",
+      "labels": 260,
+      "periodReturn": {
+        "Global": "6.25",
+        "ESG": "8.08"
+      },
+      "maxDD": {
+        "Global": "-33.76",
+        "ESG": "-33.75"
+      },
+      "globalPeak": "2020-02-19",
+      "globalTrough": "2020-03-23",
+      "sameLoss": {
+        "Global": "-33.76",
+        "ESG": "-33.75"
+      },
+      "reboundFromGlobalTrough": {
+        "5": {
+          "Global": "14.05",
+          "ESG": "13.86"
+        },
+        "20": {
+          "Global": "19.77",
+          "ESG": "19.37"
+        },
+        "60": {
+          "Global": "33.28",
+          "ESG": "33.18"
+        }
+      },
+      "fromGlobalPeakToTroughPlus20": {
+        "Global": "-20.66",
+        "ESG": "-20.92"
+      }
+    },
+    {
+      "period": "2022",
+      "first": "2021-12-31",
+      "last": "2022-12-30",
+      "labels": 257,
+      "periodReturn": {
+        "Global": "-12.85",
+        "ESG": "-17.88"
+      },
+      "maxDD": {
+        "Global": "-16.90",
+        "ESG": "-20.21"
+      },
+      "globalPeak": "2022-01-04",
+      "globalTrough": "2022-06-20",
+      "sameLoss": {
+        "Global": "-16.90",
+        "ESG": "-20.07"
+      },
+      "reboundFromGlobalTrough": {
+        "5": {
+          "Global": "4.55",
+          "ESG": "4.98"
+        },
+        "20": {
+          "Global": "6.49",
+          "ESG": "7.09"
+        },
+        "60": {
+          "Global": "13.69",
+          "ESG": "13.68"
+        }
+      },
+      "fromGlobalPeakToTroughPlus20": {
+        "Global": "-11.51",
+        "ESG": "-14.41"
+      }
+    },
+    {
+      "period": "2024",
+      "first": "2023-12-29",
+      "last": "2024-12-31",
+      "labels": 260,
+      "periodReturn": {
+        "Global": "26.50",
+        "ESG": "25.85"
+      },
+      "maxDD": {
+        "Global": "-9.06",
+        "ESG": "-9.74"
+      },
+      "globalPeak": "2024-07-16",
+      "globalTrough": "2024-08-05",
+      "sameLoss": {
+        "Global": "-9.06",
+        "ESG": "-9.74"
+      },
+      "reboundFromGlobalTrough": {
+        "5": {
+          "Global": "3.58",
+          "ESG": "3.59"
+        },
+        "20": {
+          "Global": "8.70",
+          "ESG": "8.91"
+        },
+        "60": {
+          "Global": "13.15",
+          "ESG": "13.15"
+        }
+      },
+      "fromGlobalPeakToTroughPlus20": {
+        "Global": "-1.14",
+        "ESG": "-1.70"
+      }
+    },
+    {
+      "period": "H1 2025",
+      "first": "2024-12-31",
+      "last": "2025-06-30",
+      "labels": 128,
+      "periodReturn": {
+        "Global": "-3.46",
+        "ESG": "-4.30"
+      },
+      "maxDD": {
+        "Global": "-20.30",
+        "ESG": "-21.45"
+      },
+      "globalPeak": "2025-02-19",
+      "globalTrough": "2025-04-21",
+      "sameLoss": {
+        "Global": "-20.30",
+        "ESG": "-21.45"
+      },
+      "reboundFromGlobalTrough": {
+        "5": {
+          "Global": "7.14",
+          "ESG": "7.39"
+        },
+        "20": {
+          "Global": "15.89",
+          "ESG": "16.54"
+        },
+        "60": {
+          "Global": null,
+          "ESG": null
+        }
+      },
+      "fromGlobalPeakToTroughPlus20": {
+        "Global": "-7.64",
+        "ESG": "-8.46"
+      }
+    }
+  ],
+  "archiveSha256": "3f33227ecbb0a6e941f878dfea026b8385a2feee181cedefc6003faccea940c0"
+}
