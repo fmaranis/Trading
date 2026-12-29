@@ -336,6 +336,47 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
         rebounds:horizons.map(({intervals,date})=>date===null?null:{fromTroughPct:decimal(pct(div(v[k][t+intervals],v[k][t]))),fromPeakPct:decimal(pct(div(v[k][t+intervals],v[k][p])))})
       }))};
   })();
+  // Every nonoverlapping Global underwater episode, including an open
+  // episode censored by the end of the declared data. Qualify loss >=5%
+  // exactly; even a subsequent shallow episode censors the rebound window.
+  const globalEpisodesNav128=(()=>{
+    if(globalIndex<0)return {status:'MISSING_GLOBAL_CSV' as const};
+    const g=v[globalIndex],all:Array<{peak:number;trough:number;recovery:number|null;ratio:Rat}>=[];let peak=0,trough=-1;
+    const finish=(recovery:number|null)=>{
+      if(trough>=0)all.push({peak,trough,recovery,ratio:div(g[trough],g[peak])});
+      trough=-1;
+    };
+    for(let i=1;i<g.length;i++){
+      if(cmp(g[i],g[peak])>=0){finish(trough>=0?i:null);peak=i;}
+      else if(trough<0||cmp(g[i],g[trough])<0)trough=i;
+    }
+    finish(null);
+    const threshold=rat(95n,100n),offsets=[5,20,60];
+    const episodes=all.flatMap((e,k)=>{
+      if(cmp(e.ratio,threshold)>0)return [];
+      const nextPeak=all[k+1]?.peak??null;
+      const during=v.map(p=>div(p[e.trough],p[e.peak]));
+      const best=(values:Rat[])=>{const maximum=values.reduce((a,b)=>cmp(a,b)>=0?a:b);return isins.filter((_,k)=>cmp(values[k],maximum)===0);};
+      const horizons=offsets.map(h=>{
+        const index=e.trough+h;
+        if(index>=labels.length)return {intervals:h,status:'OUTSIDE_WINDOW' as const,date:null,values:null,best:null};
+        if(nextPeak!==null&&index>nextPeak)return {intervals:h,status:'NEXT_EPISODE_OVERLAP' as const,date:labels[index],values:null,best:null};
+        const values=v.map(p=>div(p[index],p[e.trough]));
+        return {intervals:h,status:'OBSERVED' as const,date:labels[index],values,best:best(values)};
+      });
+      return [{peak:labels[e.peak],trough:labels[e.trough],recovery:e.recovery===null?null:labels[e.recovery],nextPeak:nextPeak===null?null:labels[nextPeak],globalDrawdownPct:decimal(pct(e.ratio)),during,bestDuring:best(during),horizons}];
+    });
+    if(!episodes.length)return {status:'NO_QUALIFYING_EPISODE' as const,thresholdPct:'5.00',allEpisodes:all.length};
+    const coverage=offsets.map((intervals,j)=>({intervals,observed:episodes.filter(e=>e.horizons[j].status==='OBSERVED').length,outsideWindow:episodes.filter(e=>e.horizons[j].status==='OUTSIDE_WINDOW').length,overlap:episodes.filter(e=>e.horizons[j].status==='NEXT_EPISODE_OVERLAP').length}));
+    return {status:'AVAILABLE' as const,thresholdPct:'5.00',allEpisodes:all.length,qualifying:episodes.length,open:episodes.filter(e=>e.recovery===null).length,coverage,
+      rows:isins.map((isin,k)=>({isin,name:funds[k].name,higherThanGlobal:episodes.filter(e=>cmp(e.during[k],e.during[globalIndex])>0).length,
+        positive:episodes.filter(e=>cmp(e.during[k],one)>0).length,bestDuring:episodes.filter(e=>e.bestDuring.includes(isin)).length,
+        horizons:coverage.map((c,j)=>({intervals:c.intervals,denominator:c.observed,best:episodes.filter(e=>e.horizons[j].best?.includes(isin)).length,
+          higherThanGlobal:episodes.filter(e=>{const x=e.horizons[j].values;return x!==null&&cmp(x[k],x[globalIndex])>0}).length}))
+      })),
+      episodes:episodes.map(e=>({peak:e.peak,trough:e.trough,recovery:e.recovery,nextPeak:e.nextPeak,globalDrawdownPct:e.globalDrawdownPct,bestDuring:e.bestDuring,
+        horizons:e.horizons.map(({intervals,status,date,best})=>({intervals,status,date,best}))}))};
+  })();
   // Only for the explicit natural-day model. Hold the selected path fixed;
   // inspect the declared destination calendar without repricing anything.
   const gapEvidence=(o:typeof opt)=>{
@@ -357,7 +398,7 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
     return {minimumHold,delay,maxSwitches:s.maxSwitches,costBps:s.costBps,frontier:points,effortTradeoff:selectEffort(points),gainOverBestHoldEur:euro(add(best.optimum,rat(-bestHold.n,bestHold.d)))};
   })):null;
   return {
-    patterns:previousLabelPatterns(v,isins,days.map(d=>d.winners)),frontier,effortTradeoff,sensitivity,constrainedTrace,effortTrace,drawdownComparisonNav125,fixedGlobalTraceNav126,globalEpisodeNav127,
+    patterns:previousLabelPatterns(v,isins,days.map(d=>d.winners)),frontier,effortTradeoff,sensitivity,constrainedTrace,effortTrace,drawdownComparisonNav125,fixedGlobalTraceNav126,globalEpisodeNav127,globalEpisodesNav128,
     ...(calendarTransferEvidence?{calendarTransferEvidence}:{}),
     scope:'RETROSPECTIVE_RESEARCH_ONLY' as const, declaredSourceOnly:true, brokerHistoricalAvailabilityVerified:false, tradeAuthorized:false, causalPrediction:false, fiscalityIncluded:false,
     start,end,intervals:N,commonLabels:labels.length,excludedUnionLabels:union.filter(d=>!labels.includes(d)),

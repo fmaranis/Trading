@@ -2,6 +2,7 @@ import React,{useEffect,useMemo,useRef,useState} from 'react';
 import { ORACLE_RESEARCH_FORMAT, oracleCatalogue, ORACLE_LIMITS, ORACLE_MAX_EFFORT_EUR, ORACLE_SENSITIVITY_LIMITS, inspectCoreOracleCoverage, coreOracleCoverageWindow, type OracleImportedDataset, type OracleRequest, type runCoreOracleResearch } from '../investment/research/coreOracleResearch';
 
 import {CoreOraclePathChart} from './CoreOraclePathChart';
+import {CoreOracleGlobalEpisodesNav128} from './CoreOracleGlobalEpisodesNav128';
 import {CoreOracleGlobalEpisodeNav127} from './CoreOracleGlobalEpisodeNav127';
 import {CoreOracleDrawdownNav125} from './CoreOracleDrawdownNav125';
 import {CoreOracleFixedGlobalNav124} from './CoreOracleFixedGlobalNav124';
@@ -121,6 +122,7 @@ export function CoreOracleResearchPanel(){
       <CoreOracleFixedGlobalNav124 result={result}/>
       <CoreOracleDrawdownNav125 comparison={result.drawdownComparisonNav125}/>
       <CoreOracleGlobalEpisodeNav127 episode={result.globalEpisodeNav127}/>
+      <CoreOracleGlobalEpisodesNav128 data={result.globalEpisodesNav128}/>
       <p className="mt-3 text-xs text-slate-300">Mejor fondo mantenido ex post: {fmt(result.comparisons.bestHoldEur)} € · Reparto igual inicial: {fmt(result.comparisons.equalInitialHoldEur)} € · oráculo con efectivo libre (inalcanzable): {fmt(result.comparisons.freeCashOracleEur)} €.</p>
       <p className="mt-2 text-xs text-slate-400">{result.commonLabels} fechas VL comunes · {result.excludedUnionLabels.length} etiquetas no comunes descartadas · {result.ideal.tieIntervals} empates. No son fechas de publicación ni ejecución.</p>
       <details className="mt-3 text-xs text-slate-300"><summary className="cursor-pointer">Comparadores de mantenimiento individual</summary><ul className="mt-2">{result.comparisons.holds.map(h=><li key={h.isin}>{h.isin} · {fmt(h.finalEur)} € ({fmt(h.returnPct)} %)</li>)}</ul></details>
