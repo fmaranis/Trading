@@ -316,6 +316,26 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
   const drawdownComparisonNav125={scope:'EXACT_RETROSPECTIVE_COMMON_LABELS_AND_EXIT_FEES' as const,
     global:globalIndex<0?null:exactOracleDrawdownNav125(labels.map((label,i)=>({date:label,phase:'VL',balance:v[globalIndex][i]}))),
     maximum:maximumTrace.drawdown,effort:chosenEffortTrace.drawdown};
+  // Same declared-label episode for every included fund, never each fund's
+  // own peak. A rebound from the Global trough is not recovery of its peak.
+  const globalEpisodeNav127=(()=>{
+    const global=drawdownComparisonNav125.global;
+    if(!global)return {status:'MISSING_GLOBAL_CSV' as const};
+    if(!global.peak||!global.trough)return {status:'NO_GLOBAL_DRAWDOWN' as const};
+    const p=labels.indexOf(global.peak.date),t=labels.indexOf(global.trough.date);
+    if(p<0||t<=p)throw Error('NAV127_EPISODE_LABELS');
+    const horizons=[5,20,60].map(h=>({intervals:h,date:labels[t+h]??null}));
+    const loss=v.map(prices=>div(prices[t],prices[p]));
+    const globals=loss[globalIndex];
+    const best=(values:Rat[])=>{const maximum=values.reduce((a,b)=>cmp(a,b)>=0?a:b);return isins.filter((_,k)=>cmp(values[k],maximum)===0);};
+    return {status:'AVAILABLE' as const,peak:labels[p],trough:labels[t],horizons,bestDuringDecline:best(loss),
+      bestRebounds:horizons.map(({intervals,date})=>date===null?null:best(v.map(prices=>div(prices[t+intervals],prices[t])))),
+      rows:isins.map((isin,k)=>({isin,name:funds[k].name,episodeReturnPct:decimal(pct(loss[k])),
+        differenceVsGlobalPp:decimal(add(pct(loss[k]),rat(-pct(globals).n,pct(globals).d))),
+        ownMaxDrawdownPct:exactOracleDrawdownNav125(labels.map((label,i)=>({date:label,phase:'VL',balance:v[k][i]}))).maxDrawdownPct,
+        rebounds:horizons.map(({intervals,date})=>date===null?null:{fromTroughPct:decimal(pct(div(v[k][t+intervals],v[k][t]))),fromPeakPct:decimal(pct(div(v[k][t+intervals],v[k][p])))})
+      }))};
+  })();
   // Only for the explicit natural-day model. Hold the selected path fixed;
   // inspect the declared destination calendar without repricing anything.
   const gapEvidence=(o:typeof opt)=>{
@@ -337,7 +357,7 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
     return {minimumHold,delay,maxSwitches:s.maxSwitches,costBps:s.costBps,frontier:points,effortTradeoff:selectEffort(points),gainOverBestHoldEur:euro(add(best.optimum,rat(-bestHold.n,bestHold.d)))};
   })):null;
   return {
-    patterns:previousLabelPatterns(v,isins,days.map(d=>d.winners)),frontier,effortTradeoff,sensitivity,constrainedTrace,effortTrace,drawdownComparisonNav125,fixedGlobalTraceNav126,
+    patterns:previousLabelPatterns(v,isins,days.map(d=>d.winners)),frontier,effortTradeoff,sensitivity,constrainedTrace,effortTrace,drawdownComparisonNav125,fixedGlobalTraceNav126,globalEpisodeNav127,
     ...(calendarTransferEvidence?{calendarTransferEvidence}:{}),
     scope:'RETROSPECTIVE_RESEARCH_ONLY' as const, declaredSourceOnly:true, brokerHistoricalAvailabilityVerified:false, tradeAuthorized:false, causalPrediction:false, fiscalityIncluded:false,
     start,end,intervals:N,commonLabels:labels.length,excludedUnionLabels:union.filter(d=>!labels.includes(d)),
