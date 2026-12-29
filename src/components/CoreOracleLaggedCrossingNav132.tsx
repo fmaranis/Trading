@@ -1,0 +1,20 @@
+import React,{useState} from 'react';
+import {CORE_ORACLE_FIXED_GLOBAL_ISIN} from '../investment/research/coreOracleFixedGlobalNav124';
+import type {inspectFullCoreGlobalEpisodesNav130} from '../investment/research/coreOracleResearch';
+type Data=ReturnType<typeof inspectFullCoreGlobalEpisodesNav130>['laggedCrossingNav132'];
+const fmt=(x:string)=>Number(x).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:4});
+export function CoreOracleLaggedCrossingNav132({data}:{data:Data}){
+ const [delay,setDelay]=useState(3);
+ const selected=data.status==='AVAILABLE'?data.scenarios.find(s=>s.delay===delay)??data.scenarios[0]:null;
+ return <section aria-label="Ensayo de cruce observable NAV132" className="mt-3 min-w-0 rounded border border-emerald-700/60 p-3 text-xs text-slate-300">
+  <h5 className="font-semibold text-white">¿Qué ocurría si esperábamos al primer −5 %?</h5>
+  <p className="mt-1">Primera etiqueta común con caída Global de al menos 5 % desde el máximo corriente; no se conoce el valle futuro. Sólo una señal hasta recuperar ese máximo. Salida una etiqueta después, efectivo sin remuneración durante el plazo elegido y 20 intervalos en cada destino fijo. Coste total ilustrativo 10 pb (0,10 %) al salir, sin fiscalidad. Se compara contra mantener Global desde la misma salida hasta el mismo fin.</p>
+  <p className="mt-1 text-amber-200">No es una estrategia validada ni una señal de venta. Las etiquetas VL no son horas de publicación ni plazos de ejecución. No selecciona el mejor fondo a posteriori. Una señal que coincide con otra ventana aún abierta se omite; la ventana incompleta queda N/D.</p>
+  {data.status==='MISSING_GLOBAL_CSV'?<p>N/D: falta Global exacto.</p>:data.status==='NO_CROSSINGS'?<p>N/D: no hubo cruces del umbral.</p>:selected&&<>
+   <label className="mt-2 block">Plazo hipotético en efectivo (intervalos VL comunes)<select aria-label="Plazo de cruce NAV132" value={selected.delay} className="mt-1 w-full rounded border border-slate-700 bg-slate-950 p-2" onChange={e=>setDelay(Number(e.target.value))}>{data.scenarios.map(s=><option key={s.delay} value={s.delay}>{s.delay} VL · {s.observed}/{data.signals} casos completos</option>)}</select></label>
+   <p className="mt-2">Cruces: {data.signals} · completos {selected.observed} · omisión por solape {selected.overlap} · fin de datos {selected.outsideWindow}.</p>
+   <div role="region" aria-label="Comparación después del cruce NAV132" tabIndex={0} className="mt-2 overflow-x-auto"><table className="min-w-full text-left"><thead><tr>{['Destino fijo','Superó mantener Global','Mediana pp','Peor pp','Mejor pp'].map(h=><th key={h} className="whitespace-nowrap p-2">{h}</th>)}</tr></thead><tbody>{selected.rows.map(r=><tr data-crossing-isin={r.isin} key={r.isin} className="border-t border-slate-700"><th scope="row" className="min-w-36 p-2">{r.isin===CORE_ORACLE_FIXED_GLOBAL_ISIN?'Salir y volver al Global':r.name}<span className="block font-normal text-slate-400">{r.isin}</span></th><td className="p-2">{selected.observed?r.higherThanKeep+'/'+selected.observed:'N/D'}</td>{[r.relativeToKeep.medianPp,r.relativeToKeep.worstPp,r.relativeToKeep.bestPp].map((x,i)=><td key={i} className="p-2 whitespace-nowrap">{x===null?'N/D':fmt(x)}</td>)}</tr>)}</tbody></table></div>
+   <details className="mt-2"><summary className="cursor-pointer">Fechas de cada cruce, salida, entrada y fin</summary><div className="max-h-72 overflow-auto"><table className="w-full text-left"><thead><tr>{['Pico observado','Cruce','Caída','Salida','Entrada','Fin','Estado','Mantener %'].map(h=><th key={h} className="whitespace-nowrap p-2">{h}</th>)}</tr></thead><tbody>{selected.cases.map(c=><tr key={c.signal} className="border-t border-slate-700">{[c.peak,c.signal,fmt(c.drawdownPct)+' %',c.sale??'—',c.entry??'—',c.end??'—',c.status==='OBSERVED'?'Completo':c.status==='SKIPPED_OVERLAP'?'Solape omitido':'Fin de datos',c.keepReturnPct===null?'N/D':fmt(c.keepReturnPct)].map((x,i)=><td key={i} className="p-2">{x}</td>)}</tr>)}</tbody></table></div></details>
+  </>}
+ </section>;
+}
