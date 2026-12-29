@@ -17,7 +17,7 @@ import { accrueRemuneratedCash, allCashBenchmark } from './remuneratedCash';
 import {
   allCashBenchmarkWithAppliedFlows,
   cashFlowAdjustedPerformance,
-  createIndependentReplayCashAccumulator,
+  projectIndependentReplayCashBenchmark,
   normalizeReplayExternalCashFlows,
   type DynamicReplayAppliedCashFlow,
   type DynamicReplayExternalCashFlow
@@ -759,7 +759,7 @@ function buildDailyEquityPath(input: {
   const flows = input.appliedExternalCashFlows ?? [];
   const flowsByDate = alignAppliedFlowsToTradingDates(flows, dates);
   const independentBenchmark = flows.length
-    ? createIndependentReplayCashAccumulator({ initialCapitalEur: input.initialCapitalEur, annualPct: input.cashBenchmarkAnnualPct, startDate: input.startDate })
+    ? projectIndependentReplayCashBenchmark({ initialCapitalEur: input.initialCapitalEur, annualPct: input.cashBenchmarkAnnualPct, startDate: input.startDate, appliedFlows: flows, dates })
     : null;
   const barsByAssetDate = new Map<string, Map<string, number>>();
   for (const asset of input.dataset.assets) barsByAssetDate.set(asset.assetId, new Map(asset.bars.map(bar => [isoDate(bar.timestamp), bar.close])));
@@ -788,7 +788,6 @@ function buildDailyEquityPath(input: {
         cashEur = accrueRemuneratedCash(cashEur, input.cashBenchmarkAnnualPct, lastCashDate, target).cashEur;
         lastCashDate = target;
       }
-      independentBenchmark?.advanceTo(target);
     };
     const dayFlows = flowsByDate.get(date) ?? [];
     const externalCashFlowEur = dayFlows.reduce((sum, flow) => sum + flow.amountEur, 0);
@@ -800,14 +799,12 @@ function buildDailyEquityPath(input: {
         advancePathCash(flowDate);
         if (flow.amountEur < 0 && cashEur + flow.amountEur < -0.01) throw new Error(`REPLAY_EXTERNAL_WITHDRAWAL_EXCEEDS_CASH_PATH:${flowDate}`);
         cashEur = Math.max(0, cashEur + flow.amountEur);
-        independentBenchmark?.applyExternalFlow(flow.amountEur, flowDate);
       }
       advancePathCash(date);
     } else {
       advancePathCash(date);
       if (externalCashFlowEur < 0 && cashEur + externalCashFlowEur < -0.01) throw new Error(`REPLAY_EXTERNAL_WITHDRAWAL_EXCEEDS_CASH_PATH:${date}`);
       cashEur = Math.max(0, cashEur + externalCashFlowEur);
-      for (const flow of dayFlows) independentBenchmark?.applyExternalFlow(flow.amountEur, date);
     }
     cumulativeNetExternalCashFlowEur += externalCashFlowEur;
 
@@ -855,7 +852,7 @@ function buildDailyEquityPath(input: {
     }
     previousEquityEur = equityEur;
     const cashBenchmarkEur = flows.length
-      ? (independentBenchmark?.valueEur() ?? input.initialCapitalEur)
+      ? independentBenchmark!.get(date)!
       : (date <= input.startDate ? input.initialCapitalEur : allCashBenchmark(input.initialCapitalEur, input.cashBenchmarkAnnualPct, input.startDate, date).finalEur);
     path.push({
       date,

@@ -145,3 +145,37 @@ assert.throws(
 );
 
 console.log('replayExternalCashFlows.unit: PASS');
+
+// Direct observations must never book interest, change previous fiscal years,
+// or shift a weekend contribution to the next displayed market session.
+import { beginReplayCashContext, endReplayCashContext, activeReplayCashContextSnapshot } from '../src/investment/decision/cashBenchmark';
+import { createIndependentReplayCashAccumulator, projectIndependentReplayCashBenchmark, allCashBenchmarkWithAppliedFlows } from '../src/investment/decision/replayExternalCashFlows';
+import type { DynamicReplayAppliedCashFlow } from '../src/investment/decision/replayExternalCashFlows';
+const applied = (id:string, appliedDate:string, amountEur:number):DynamicReplayAppliedCashFlow => ({id,appliedDate,scheduledDate:appliedDate,amountEur,kind:amountEur>0?'CONTRIBUTION':'WITHDRAWAL',label:'Synthetic only'});
+const obsDates=['2023-12-29','2023-12-30','2024-01-01','2024-01-02','2024-02-01','2024-06-30'];
+const model={initialCapitalEur:1_000_000,annualPct:8,startDate:obsDates[0],appliedFlows:[applied('z','2023-12-30',-20000),applied('a','2023-12-30',50000),applied('w','2024-02-01',-1000)]};
+for(const mode of ['FIXED_USER_RATE','HISTORICAL_ECB_DFR_FLOOR_0'] as const){
+ for(const confirmed of [false,true]){
+  beginReplayCashContext({mode,fixedAnnualPct:8,startDate:model.startDate,taxSettings:{contextConfirmed:confirmed,priorSavingsTaxableBaseEur:49990}});
+  try{
+   const before=activeReplayCashContextSnapshot();
+   const acc=createIndependentReplayCashAccumulator(model);
+   const p=acc.projectTo('2024-06-30');
+   assert.equal(acc.currentDate(),model.startDate);assert.equal(acc.valueEur(),model.initialCapitalEur);
+   acc.projectTo('2023-12-30');assert.equal(acc.projectTo('2024-06-30'),p);
+   assert.equal(acc.advanceTo('2024-06-30'),p);
+   const all=projectIndependentReplayCashBenchmark({...model,dates:obsDates});
+   const sparse=projectIndependentReplayCashBenchmark({...model,dates:[obsDates[5],obsDates[2],obsDates[0],obsDates[2]]});
+   assert.equal(sparse.size,3);for(const [date,value] of sparse)assert.equal(value,all.get(date));
+   for(const [date,value] of all){
+    assert.equal(value,allCashBenchmarkWithAppliedFlows({...model,endDate:date,appliedFlows:model.appliedFlows.filter(f=>f.appliedDate<=date)}).finalEur);
+   }
+   assert.deepEqual(activeReplayCashContextSnapshot(),before);
+  }finally{endReplayCashContext()}
+ }
+}
+const fallback=projectIndependentReplayCashBenchmark({...model,dates:obsDates});
+for(const [date,value] of fallback)assert.equal(value,allCashBenchmarkWithAppliedFlows({...model,endDate:date,appliedFlows:model.appliedFlows.filter(f=>f.appliedDate<=date)}).finalEur);
+assert.throws(()=>projectIndependentReplayCashBenchmark({...model,initialCapitalEur:1000,appliedFlows:[applied('a','2023-12-30',-2000),applied('z','2023-12-30',2000)],dates:obsDates}),/WITHDRAWAL_EXCEEDS_CASH_BENCHMARK/);
+assert.equal(withInterest.equityPath.at(-1)!.cashBenchmarkEur,withInterest.allCashFinalEur);
+console.log('NAV109 booked benchmark observations: PASS');

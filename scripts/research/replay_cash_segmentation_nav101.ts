@@ -61,7 +61,8 @@ for(const c of cases){
  // a second historical path restarts the date but does not clear PATH years.
  if(c.confirmed&&!c.hold){near(r.staticBuyHoldFinalEur!,path.cash);near(r.equityPath.at(-1)!.cashEur,process.argv.includes('--reproduce-baseline')?contaminated.cash:path.cash)}
  else near(r.equityPath.at(-1)!.cashEur,path.cash);
- near(r.equityPath.at(-1)!.cashBenchmarkEur,applied.length?path.cash:bench.cash);
+ // The chart now observes the independent booked comparator, not the daily-mutating portfolio path.
+ near(r.equityPath.at(-1)!.cashBenchmarkEur,bench.cash);
  for(const x of snap)near(x.cash,eng.snap.get(x.date)!);
  rows.push({id:c.id,capital:c.capital,mode:c.mode,confirmed:c.confirmed,decisions:snap.length,days:sessions.length,final:r.finalValueEur,pathFinal:r.equityPath.at(-1)!.cashEur,benchmark:r.allCashFinalEur,pathBenchmark:r.equityPath.at(-1)!.cashBenchmarkEur,engineMinusPath:r.finalValueEur-r.equityPath.at(-1)!.cashEur,engineMinusBenchmark:r.finalValueEur-r.allCashFinalEur,engineTax:r.cashInterestTaxEur,pathModeledTax:path.tax,benchmarkModeledTax:bench.tax,independentPathFinal:path.cash,staticFinal:r.staticBuyHoldFinalEur,contaminationGap:r.equityPath.at(-1)!.cashEur-path.cash,contaminatedReference:contaminated.cash,applied});
 }

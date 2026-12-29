@@ -49,6 +49,8 @@ export interface IndependentReplayCashAccumulator {
   currentDate(): string;
   valueEur(): number;
   advanceTo(date: string): number;
+  /** Observe without advancing the booking clock or its tax basis. */
+  projectTo(date: string): number;
   applyExternalFlow(amountEur: number, date: string): number;
 }
 
@@ -127,7 +129,7 @@ export function createIndependentReplayCashAccumulator(input: {
   let cashEur = Math.max(0, input.initialCapitalEur);
   let cursor = input.startDate;
 
-  const advanceTo = (date: string): number => {
+  const calculateTo = (date: string, interestByYear: Map<string, number>): number => {
     if (date < cursor) throw new Error(`REPLAY_INDEPENDENT_CASH_DATE_REGRESSION:${cursor}:${date}`);
     if (date === cursor) return cashEur;
     if (isReplayCashContextActive() && context && taxSettings) {
@@ -139,16 +141,18 @@ export function createIndependentReplayCashAccumulator(input: {
         toDate: date,
         taxOnInterest: (grossInterestEur, taxDate) => {
           const year = taxDate.slice(0, 4);
-          const prior = grossInterestByYear.get(year) ?? 0;
+          const prior = interestByYear.get(year) ?? 0;
           const tax = estimateSpanishTaxOnCashInterest(grossInterestEur, taxSettings, prior).estimatedTaxEur;
-          grossInterestByYear.set(year, prior + Math.max(0, grossInterestEur));
+          interestByYear.set(year, prior + Math.max(0, grossInterestEur));
           return tax;
         }
       });
-      cashEur = accrued.cashEur;
-    } else {
-      cashEur = allCashBenchmark(cashEur, input.annualPct, cursor, date).finalEur;
+      return accrued.cashEur;
     }
+    return allCashBenchmark(cashEur, input.annualPct, cursor, date).finalEur;
+  };
+  const advanceTo = (date: string): number => {
+    cashEur = calculateTo(date, grossInterestByYear);
     cursor = date;
     return cashEur;
   };
@@ -159,6 +163,7 @@ export function createIndependentReplayCashAccumulator(input: {
     currentDate: () => cursor,
     valueEur: () => cashEur,
     advanceTo,
+    projectTo: date => calculateTo(date, new Map(grossInterestByYear)),
     applyExternalFlow: (amountEur: number, date: string) => {
       advanceTo(date);
       if (amountEur < 0 && cashEur + amountEur < -0.01) throw new Error(`REPLAY_EXTERNAL_WITHDRAWAL_EXCEEDS_CASH_BENCHMARK:${date}`);
@@ -187,4 +192,28 @@ export function allCashBenchmarkWithAppliedFlows(input: {
   const finalEur = accumulator.valueEur();
   const performance = cashFlowAdjustedPerformance({ finalValueEur: finalEur, initialCapitalEur: input.initialCapitalEur, appliedFlows: input.appliedFlows });
   return { finalEur, returnPct: performance.returnPct, profitEur: performance.profitEur };
+}
+
+/** Keep the same booked flow chronology as the terminal comparator, while
+ * intermediate chart observations leave its cash and annual tax base intact.
+ * The only stateful steps are actual applied flows, not market sessions. */
+export function projectIndependentReplayCashBenchmark(input: {
+  initialCapitalEur: number;
+  annualPct: number;
+  startDate: string;
+  appliedFlows: readonly DynamicReplayAppliedCashFlow[];
+  dates: readonly string[];
+}): Map<string, number> {
+  const account = createIndependentReplayCashAccumulator(input);
+  const flows = [...input.appliedFlows].sort((a,b) => a.appliedDate.localeCompare(b.appliedDate) || a.id.localeCompare(b.id));
+  const values = new Map<string, number>();
+  let next = 0;
+  for (const date of [...new Set(input.dates)].sort()) {
+    while (next < flows.length && flows[next].appliedDate <= date) {
+      const flow = flows[next++];
+      account.applyExternalFlow(flow.amountEur, flow.appliedDate);
+    }
+    values.set(date, account.projectTo(date));
+  }
+  return values;
 }
