@@ -272,3 +272,39 @@ console.log('dynamicCoreSelectorV1.unit: PASS');
   assert.equal(actual.residualPlannedCashEur,500);
 }
 console.log('NAV142 weak replacement + residual cash: observed existing policy, no promotion or change');
+
+// NAV154 — characterize current portfolio-alert vs canonical structural policy.
+// This is an observed synthetic boundary, NOT an assertion that the alert is an
+// executable plan or a change to the established decision policy.
+{
+  const { applyStrategicCoreAlertProtection, planManagementEvents, portfolioDailyRows } = await import('../server/portfolioManagementAlerts');
+  const { formatTelegramPortfolioDailyMessages } = await import('../server/telegramNotifier');
+  const scenarios = [
+    { name: 'healthy core, tactical exit', rows: [candidate(vanguard,30,true),candidate(eunl,20,true)], expected: 'HOLD' },
+    { name: 'degraded core remains best', rows: [candidate(vanguard,-20,false),candidate(eunl,-10,false)], expected: 'HOLD' },
+    { name: 'structural replacement available', rows: [candidate(vanguard,30,true),candidate(eunl,-20,false)], expected: 'EXIT' }
+  ] as const;
+  for (const fixture of scenarios) {
+    const scenario = markHealth(input([...fixture.rows]), 'EUNL', 'EXIT');
+    const base = result('EUNL');
+    base.existingPositions[0].action='EXIT';
+    const canonical=applyCoreArchitectureV1(scenario,base);
+    const current=canonical.existingPositions.find(row=>row.assetId==='EUNL')!;
+    assert.equal(current.action,fixture.expected,fixture.name);
+    if (fixture.expected==='EXIT') {
+      assert.equal(current.rotationChallengerAssetId,'FUND_VANGUARD_GLOBAL');
+      assert.match(current.reason,/STRUCTURAL_TRANSFER/);
+    } else assert.equal(current.rotationChallengerAssetId,null);
+    const portfolio={cashEur:2000,holdings:[{ticker:'EUNL.DE',shares:80}],funds:[],updatedAt:'2026-01-01T00:00:00Z'};
+    const source={key:'EUNL.DE',tickerOrIsin:'EUNL.DE',label:'Synthetic core',action:'EXIT',reason:'Synthetic tactical health',suggestedReductionPct:100,source:'UNIVERSE_SCAN',currentUnitPrice:100,currentValueEur:8000} as import('../src/investment/decision/portfolioPositionHealth').PortfolioPositionHealthSnapshot;
+    const health={positions:[source],byKey:{'EUNL.DE':source},generatedAt:'2026-01-01T00:00:00Z',warnings:[]};
+    applyStrategicCoreAlertProtection(health,scenario.scan,portfolio);
+    assert.equal(health.positions[0].action,'WATCH',fixture.name);
+    assert.equal(health.positions[0].suggestedReductionPct,null);
+    assert.equal(planManagementEvents(health.positions,{}).actionEvents[0].action,'WATCH');
+    const formatted=formatTelegramPortfolioDailyMessages({localDate:'2026-01-01',marketDate:'2026-01-01',rows:portfolioDailyRows(health.positions),totalPositions:1})[0].text;
+    assert.match(formatted,/VIGILAR/);
+    assert.doesNotMatch(formatted,/SEÑAL DE SALIDA/);
+    console.log(`NAV154 ${fixture.name}: health alert WATCH; canonical ${current.action}; destination ${current.rotationChallengerAssetId??'none'}`);
+  }
+}
