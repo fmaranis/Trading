@@ -2,6 +2,8 @@
  * signal, or order dependencies. Imported NAV metadata is user-declared, NOT
  * broker confirmation or proof of information available before a trade. */
 import { EUR_ASSET_UNIVERSE } from '../decision/assetUniverse';
+import {exactOracleDrawdownNav125,type OracleDrawdownPoint} from './coreOracleDrawdownNav125';
+import {CORE_ORACLE_FIXED_GLOBAL_ISIN} from './coreOracleFixedGlobalNav124';
 import {calendarTransferGapNav120,summarizeCalendarTransferGapsNav120} from './coreOracleCalendarGapNav120';
 
 const BROAD = new Set(['GLOBAL_EQUITY', 'US_EQUITY', 'EUROPE_EQUITY', 'JAPAN_EQUITY', 'EMERGING_EQUITY']);
@@ -283,6 +285,7 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
   const trace=(o:typeof opt)=>{
     let wealth=one,fees=rat(0n),k=o.initial,eventIndex=0,entryLabel=0,cashUntil=0,observedCash=0;
     const rows=[];
+    const drawdownPoints:OracleDrawdownPoint[]=[{date:labels[0],phase:'VL',balance:one}];
     for(let i=0;i<N;i++){
       const before=wealth;
       const event=o.events[eventIndex];let fee=rat(0n),transferTo:string|null=null;
@@ -290,19 +293,28 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
         if(i<cashUntil||i<times.exit[entryLabel]||event.destination===k||event.entry!==times.entry[i])throw new Error('Traza de traspaso inconsistente');
         fee=mul(wealth,rat(BigInt(s.costBps),10000n));fees=add(fees,fee);
         wealth=mul(wealth,rat(BigInt(10000-s.costBps),10000n));
+        if(fee.n>0n)drawdownPoints.push({date:labels[i],phase:'EXIT_FEE',balance:wealth});
         transferTo=isins[event.destination];k=event.destination;entryLabel=event.entry;cashUntil=event.entry;eventIndex++;
       }
       const inCash=i<cashUntil;
       if(inCash)observedCash++;
       const factor=inCash?one:div(v[k][i+1],v[k][i]);
       wealth=mul(wealth,factor);
+      drawdownPoints.push({date:labels[i+1],phase:'VL',balance:wealth});
       rows.push({from:labels[i],to:labels[i+1],calendarDays:elapsedDays(i,i+1),fundIsin:inCash?null:isins[k],transferTo,openingEur:euro(before),feeEur:euro(fee),intervalReturnPct:decimal(pct(factor)),closingEur:euro(wealth),bestHoldEur:euro(div(v[bestHoldIndex][i+1],v[bestHoldIndex][0]))});
     }
     const reviewed=evaluatePath(v,o.initial,o.events,s,labels);
     if(cmp(wealth,o.optimum)!==0||eventIndex!==o.events.length||observedCash!==reviewed.cashIntervals)throw new Error('Traza no coincide con el óptimo');
-    return {initialIsin:isins[o.initial],bestHoldIsin:isins[bestHoldIndex],totalFeesEur:euro(fees),finalEur:euro(wealth),rows};
+    const drawdown=exactOracleDrawdownNav125(drawdownPoints);
+    if(drawdown.maxDrawdownPct!==decimal(pct(reviewed.dd)))throw new Error('NAV125 DD no coincide con ruta');
+    return {trace:{initialIsin:isins[o.initial],bestHoldIsin:isins[bestHoldIndex],totalFeesEur:euro(fees),finalEur:euro(wealth),rows},drawdown};
   };
-  const constrainedTrace=trace(opt),effortTrace=trace(opts[effortTradeoff.budget]);
+  const maximumTrace=trace(opt),chosenEffortTrace=trace(opts[effortTradeoff.budget]);
+  const constrainedTrace=maximumTrace.trace,effortTrace=chosenEffortTrace.trace;
+  const globalIndex=isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN);
+  const drawdownComparisonNav125={scope:'EXACT_RETROSPECTIVE_COMMON_LABELS_AND_EXIT_FEES' as const,
+    global:globalIndex<0?null:exactOracleDrawdownNav125(labels.map((label,i)=>({date:label,phase:'VL',balance:v[globalIndex][i]}))),
+    maximum:maximumTrace.drawdown,effort:chosenEffortTrace.drawdown};
   // Only for the explicit natural-day model. Hold the selected path fixed;
   // inspect the declared destination calendar without repricing anything.
   const gapEvidence=(o:typeof opt)=>{
@@ -324,7 +336,7 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
     return {minimumHold,delay,maxSwitches:s.maxSwitches,costBps:s.costBps,frontier:points,effortTradeoff:selectEffort(points),gainOverBestHoldEur:euro(add(best.optimum,rat(-bestHold.n,bestHold.d)))};
   })):null;
   return {
-    patterns:previousLabelPatterns(v,isins,days.map(d=>d.winners)),frontier,effortTradeoff,sensitivity,constrainedTrace,effortTrace,
+    patterns:previousLabelPatterns(v,isins,days.map(d=>d.winners)),frontier,effortTradeoff,sensitivity,constrainedTrace,effortTrace,drawdownComparisonNav125,
     ...(calendarTransferEvidence?{calendarTransferEvidence}:{}),
     scope:'RETROSPECTIVE_RESEARCH_ONLY' as const, declaredSourceOnly:true, brokerHistoricalAvailabilityVerified:false, tradeAuthorized:false, causalPrediction:false, fiscalityIncluded:false,
     start,end,intervals:N,commonLabels:labels.length,excludedUnionLabels:union.filter(d=>!labels.includes(d)),
