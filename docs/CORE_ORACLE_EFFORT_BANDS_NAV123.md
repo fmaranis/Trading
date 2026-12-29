@@ -1,0 +1,8 @@
+# NAV123 — Cuánto esfuerzo manual cambia la ruta retrospectiva
+Se añade una vista independiente a Camino óptimo → Rentabilidad frente a esfuerzo de cambiar. Para cada presupuesto ya calculado, el criterio existente compara céntimos finales redondeados menos 100 × esfuerzo entero (€/cambio) × cambios efectivos. En empate elige menos cambios y luego menor presupuesto. No se repite la búsqueda de rutas.
+
+Se intersectan las desigualdades enteras de cada ruta contra todas las demás. Si usa más cambios, la igualdad pierde (resta un céntimo antes de dividir por pendiente); si usa menos, la igualdad gana. Esto determina directamente el intervalo cerrado de euros enteros de cada ganador entre 0 y 10.000. Rutas dominadas o presupuestos idénticos no ocupan intervalos. Se comprueba cobertura completa y sin solapes; si falta evidencia o la ruta seleccionada no coincide con el trabajador, la vista devuelve N/D. No se alteran los cálculos existentes, costes, retorno, traza, simulación ni decisiones.
+
+Ejemplo estrictamente sintético: capital final de 10.000 €, 10.100 € con un cambio y 10.400 € con dos cambios. Entre 0 y 199 €/cambio vence la ruta de dos cambios; a partir de 200 gana mantener, incluido el empate exacto; la ruta de un cambio nunca maximiza la puntuación. El esfuerzo no es dinero descontado ni prueba de rentabilidad futura.
+
+`node --import tsx tests/coreOracleEffortBandsNav123.unit.tsx` compara con enumeración independiente de cada nivel entero y rutas del motor real sobre CSV sintéticos, incluyendo empates, saltos no consecutivos y renderizado. Sin uso de datos nuevos, órdenes, cartera ni estrategia.
