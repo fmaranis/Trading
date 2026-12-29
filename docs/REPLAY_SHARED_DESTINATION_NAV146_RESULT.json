@@ -1,0 +1,65 @@
+{
+  "archiveIdentity": "SHA256_PINNED",
+  "signals": 558,
+  "fills": 10,
+  "exactFillFieldComparisons": 140,
+  "decisionSignalDates": 24,
+  "actions": {
+    "ADD": 2,
+    "AVOID": 476,
+    "BUY": 4,
+    "EXIT": 2,
+    "HOLD": 44,
+    "REDUCE": 2,
+    "WATCH": 28
+  },
+  "coreContextEntries": 24,
+  "coreContextDateSemantics": "LEGACY_DATE_LABEL_NOT_ACTUAL_DECISION_BINDING",
+  "multiSaleDates": [
+    {
+      "signalDate": "2022-07-01",
+      "distinctSaleAssets": 2,
+      "saleSignalCount": 2,
+      "executedSaleCount": 2,
+      "acquisitionSignalCount": 0,
+      "executedAcquisitions": 0,
+      "executedSaleDates": [
+        "2022-07-04"
+      ],
+      "archivedCoreContextExactDate": {
+        "decisionDate": "2022-07-01",
+        "selectedAssetId": null,
+        "selectedTicker": null,
+        "incumbentState": "DEGRADED",
+        "reason": "DEGRADED_INCUMBENT_HOLD"
+      },
+      "explicitReturnToCoreReasonCount": 0,
+      "destinationIdentity": "NOT_EXPORTED",
+      "sharedDestinationEffect": "NOT_DETERMINABLE"
+    },
+    {
+      "signalDate": "2022-11-01",
+      "distinctSaleAssets": 2,
+      "saleSignalCount": 2,
+      "executedSaleCount": 2,
+      "acquisitionSignalCount": 0,
+      "executedAcquisitions": 0,
+      "executedSaleDates": [
+        "2022-11-02"
+      ],
+      "archivedCoreContextExactDate": {
+        "decisionDate": "2022-11-01",
+        "selectedAssetId": null,
+        "selectedTicker": null,
+        "incumbentState": "DEGRADED",
+        "reason": "DEGRADED_INCUMBENT_HOLD"
+      },
+      "explicitReturnToCoreReasonCount": 0,
+      "destinationIdentity": "NOT_EXPORTED",
+      "sharedDestinationEffect": "NOT_DETERMINABLE"
+    }
+  ],
+  "explicitSharedDestinationGroups": "NOT_EXPORTED",
+  "historicalFinancialImpact": "NOT_DETERMINABLE",
+  "noPolicyChange": true
+}
