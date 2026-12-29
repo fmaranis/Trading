@@ -134,6 +134,13 @@ function sanitizeRate(value: number): number {
   return Math.min(50, Math.max(0, value));
 }
 
+/** The synchronized key contains the exact localStorage string, not JSON.
+ * Keep private notifications and the interactive cash hurdle on the same
+ * finite-number/clamp semantics. An absent key is a separate caller policy. */
+export function parseStoredCashBenchmarkAnnualPct(raw: string): number {
+  return sanitizeRate(Number(raw));
+}
+
 function emitBenchmarkUpdated(value: number): void {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new CustomEvent<number>(CASH_BENCHMARK_UPDATED_EVENT, { detail: value }));
@@ -322,7 +329,7 @@ export class CashBenchmarkService {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw == null) return DEFAULT_CASH_BENCHMARK_ANNUAL_PCT;
-      return sanitizeRate(Number(raw));
+      return parseStoredCashBenchmarkAnnualPct(raw);
     } catch {
       return DEFAULT_CASH_BENCHMARK_ANNUAL_PCT;
     }

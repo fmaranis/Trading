@@ -1,3 +1,4 @@
+import { parseStoredCashBenchmarkAnnualPct } from '../src/investment/decision/cashBenchmark';
 import type { AssetUniverseScanResult } from '../src/investment/decision/assetUniverseScanner';
 import {
   PortfolioPositionHealthService,
@@ -91,10 +92,7 @@ function normalizeTaxLots(raw: unknown): Record<string, TrackedTaxLot[]> {
 function parseCashBenchmark(values: Record<string, unknown>, fallback: number): number {
   const raw = values['custodia_cash_benchmark_annual_pct_v1'];
   if (typeof raw !== 'string') return fallback;
-  let parsed: unknown = raw;
-  try { parsed = JSON.parse(raw); } catch { /* localStorage may contain a plain number string */ }
-  const value = Number(parsed);
-  return Number.isFinite(value) && value >= 0 && value <= 100 ? value : fallback;
+  return parseStoredCashBenchmarkAnnualPct(raw);
 }
 
 function candidateFor(scan: AssetUniverseScanResult, key: string) {
