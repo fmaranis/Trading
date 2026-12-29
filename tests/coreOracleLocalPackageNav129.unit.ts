@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+import {readLocalCorePackageNav129,CORE_LOCAL_PACKAGE_FORMAT_NAV129 as format} from '../src/investment/research/coreOracleLocalPackageNav129';
+import {readCoreOracleCsvFiles} from '../src/components/CoreOracleResearchPanel';
+const a='date,nav_eur\n2025-01-03,100.1234\n2025-01-06,105.4567\n',b='date,nav_eur\n2025-01-03,2.5678\n2025-01-06,3.4567\n';
+const hash=(x:string)=>createHash('sha256').update(x).digest('hex');
+const base={format,files:[{name:'IE00B03HD191.csv',csv:a,sha256:hash(a),sourceLabel:'declared local A'},{name:'IE0031786696.csv',csv:b,sha256:hash(b),sourceLabel:'declared local B'}]};
+const asFile=(v:unknown)=>new File([JSON.stringify(v)],'core.json',{type:'application/json'});
+let n=0;const eq=(a:unknown,b:unknown)=>{assert.deepEqual(a,b);n++};
+const decoded=await readLocalCorePackageNav129(asFile(base),8);eq(decoded.files.map(f=>f.name),base.files.map(f=>f.name));eq(await Promise.all(decoded.files.map(f=>f.text())),[a,b]);eq(decoded.labels.get('IE00B03HD191'),'declared local A');eq(await readCoreOracleCsvFiles(decoded.files),await readCoreOracleCsvFiles(base.files.map(f=>new File([f.csv],f.name))));
+const reject=async(fn:(v:typeof base)=>void)=>{const copy=structuredClone(base);fn(copy);await assert.rejects(()=>readLocalCorePackageNav129(asFile(copy),8));n++};
+await reject(v=>v.files[0].csv+='2025-01-07,100\n');await reject(v=>v.files[0].sha256='0'.repeat(64));await reject(v=>v.files[1].name=v.files[0].name);await reject(v=>v.files[0].name='../IE00B03HD191.csv');await reject(v=>v.files[0].sourceLabel='');await reject(v=>v.files[0].sourceLabel='x'.repeat(201));await reject(v=>{(v as unknown as Record<string,unknown>).url='https://invalid.example'});await reject(v=>{(v.files[0] as unknown as Record<string,unknown>).url='https://invalid.example'});await reject(v=>v.files.pop());await reject(v=>{v.format='invalid' as typeof format});
+await assert.rejects(()=>readLocalCorePackageNav129(new File(['x'.repeat(5000001)],'large.json'),8));n++;
+const bad=structuredClone(base);bad.files[0].csv='bad,csv\n';bad.files[0].sha256=hash(bad.files[0].csv);const decodedBad=await readLocalCorePackageNav129(asFile(bad),8);await assert.rejects(()=>readCoreOracleCsvFiles(decodedBad.files));n++;
+const unknown=structuredClone(base);unknown.files[0].name='ZZ0000000000.csv';const decodedUnknown=await readLocalCorePackageNav129(asFile(unknown),8);await assert.rejects(()=>readCoreOracleCsvFiles(decodedUnknown.files));n++;
+console.log('NAV129',n,'local package tests PASS, byte exact CSV, SHA integrity and import guard');

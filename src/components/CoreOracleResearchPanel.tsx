@@ -1,6 +1,7 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import { ORACLE_RESEARCH_FORMAT, oracleCatalogue, ORACLE_LIMITS, ORACLE_MAX_EFFORT_EUR, ORACLE_SENSITIVITY_LIMITS, inspectCoreOracleCoverage, coreOracleCoverageWindow, type OracleImportedDataset, type OracleRequest, type runCoreOracleResearch } from '../investment/research/coreOracleResearch';
 
+import {readLocalCorePackageNav129} from '../investment/research/coreOracleLocalPackageNav129';
 import {CoreOraclePathChart} from './CoreOraclePathChart';
 import {CoreOracleGlobalEpisodesNav128} from './CoreOracleGlobalEpisodesNav128';
 import {CoreOracleGlobalEpisodeNav127} from './CoreOracleGlobalEpisodeNav127';
@@ -52,10 +53,12 @@ export function CoreOracleResearchPanel(){
   function invalidate(){generation.current++;worker.current?.terminate();worker.current=null;setResult(null);setBusy(false);setError('');}
   useEffect(()=>()=>{generation.current++;worker.current?.terminate();worker.current=null;},[]);
   const change=(setter:(v:string)=>void)=>(value:string)=>{invalidate();setter(value);};
-  async function loadFiles(files:File[]){
+  async function loadFiles(files:File[],packageMode=false){
     invalidate();const gen=generation.current;setDataset(null);setCoverage(null);setStart('');setEnd('');setBusy(true);
     try {
-      const loaded=await readCoreOracleCsvFiles(files);if(gen!==generation.current)return;
+      const local=packageMode?await readLocalCorePackageNav129(files[0],oracleCatalogue.length):null;
+      const loaded=await readCoreOracleCsvFiles(local?local.files:files);if(gen!==generation.current)return;
+      if(local)loaded.series=loaded.series.map(s=>({...s,sourceLabel:local.labels.get(s.isin)??s.sourceLabel}));
       const evidence=inspectCoreOracleCoverage(loaded,today()),common=evidence.commonLabels;
       if(common.length<2)throw new Error('No hay dos fechas VL comunes');
       setDataset(loaded);setCoverage(evidence);setStart(common[Math.max(0,common.length-128)]);setEnd(common.at(-1)!);
@@ -85,6 +88,8 @@ export function CoreOracleResearchPanel(){
     <p className="mt-1 text-xs text-amber-200">Conoce el futuro: no reproduce órdenes ejecutables, no genera señales ni cambia el motor. Los plazos y costes son hipótesis, no condiciones del bróker. No incluye fiscalidad.</p>
     <p className="mt-2 text-xs text-slate-400">Importa CSV locales del catálogo core con nombre ISIN.csv y cabecera date,nav_eur. Metadatos de origen y divisa declarados, no verificados por Custodia. No se suben ni se guardan.</p>
     <input aria-label="Importar CSV de indexados core" type="file" accept=".csv,text/csv" multiple onChange={(e:React.ChangeEvent<HTMLInputElement>)=>{const input:HTMLInputElement=e.currentTarget;const files=Array.from(input.files??[]);input.value='';void loadFiles(files);}} className="mt-2 block w-full text-xs text-slate-300"/>
+    <label className="mt-2 block text-xs text-slate-300">O cargar un único paquete JSON de históricos locales (2–8 CSV incorporados)<input aria-label="Importar paquete local de indexados core" type="file" accept=".json,application/json" onChange={e=>{const input=e.currentTarget;const f=input.files?.[0];input.value='';if(f)void loadFiles([f],true)}} className="mt-1 block w-full text-xs text-slate-300"/></label>
+    <p className="mt-1 text-xs text-slate-400">Comprobación SHA-256 de cada CSV antes de leerlo. No se envían datos ni se certifica su origen, elegibilidad del bróker u hora de publicación. Un histórico ya estudiado no constituye una muestra fuera de muestra.</p>
     <div className="mt-2 text-xs text-slate-400">Cobertura declarada: {dataset?.series.length??0}/{oracleCatalogue.length} fondos del catálogo. Selección inicial: últimas 128 etiquetas comunes; puedes cambiar las fechas. Presupuesto: {ORACLE_LIMITS.maxSelectedIntervals} intervalos por cálculo. Los periodos largos pueden tardar más.</div>
     {coverage&&<button type="button" disabled={busy} onClick={()=>{invalidate();const common=coverage.commonLabels;setStart(common[Math.max(0,common.length-1-ORACLE_LIMITS.maxSelectedIntervals)]);setEnd(common.at(-1)!);setSensitivity(false);}} className="mt-2 text-xs text-violet-300 underline disabled:opacity-40">Seleccionar últimos {Math.min(ORACLE_LIMITS.maxSelectedIntervals,coverage.commonLabels.length-1)} intervalos comunes (sin matriz)</button>}
     <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
