@@ -226,6 +226,18 @@ function minimumSwitchWinnerPath(winners:string[][],isins:string[]):string[]{
   // Every nonoverlapping Global underwater episode, including an open
   // episode censored by the end of the declared data. Qualify loss >=5%
   // exactly; even a subsequent shallow episode censors the rebound window.
+/** Exact paired return differences in percentage points on identical
+ * Global episode dates. The median weights each observable episode once;
+ * never round, pool different horizon samples, or impute missing returns. */
+function episodeDifferenceDistribution(values:Rat[]){
+  if(!values.length)return {count:0,medianPp:null,worstPp:null,bestPp:null};
+  const sorted=[...values].sort(cmp),n=sorted.length,m=Math.floor(n/2);
+  const median=n%2?sorted[m]:mul(add(sorted[m-1],sorted[m]),rat(1n,2n));
+  return {count:n,medianPp:decimal(median),worstPp:decimal(sorted[0]),bestPp:decimal(sorted[n-1])};
+}
+function pairedEpisodePp(a:Rat,b:Rat):Rat{
+  return rat(100n*(a.n*b.d-b.n*a.d),a.d*b.d);
+}
 function describeGlobalEpisodes(v:Rat[][],labels:string[],isins:string[],funds:Array<{name:string}>,globalIndex:number){
     if(globalIndex<0)return {status:'MISSING_GLOBAL_CSV' as const};
     const g=v[globalIndex],all:Array<{peak:number;trough:number;recovery:number|null;ratio:Rat}>=[];let peak=0,trough=-1;
@@ -258,8 +270,10 @@ function describeGlobalEpisodes(v:Rat[][],labels:string[],isins:string[],funds:A
     return {status:'AVAILABLE' as const,thresholdPct:'5.00',allEpisodes:all.length,qualifying:episodes.length,open:episodes.filter(e=>e.recovery===null).length,coverage,
       rows:isins.map((isin,k)=>({isin,name:funds[k].name,higherThanGlobal:episodes.filter(e=>cmp(e.during[k],e.during[globalIndex])>0).length,
         positive:episodes.filter(e=>cmp(e.during[k],one)>0).length,bestDuring:episodes.filter(e=>e.bestDuring.includes(isin)).length,
+        differenceDuringNav131:episodeDifferenceDistribution(episodes.map(e=>pairedEpisodePp(e.during[k],e.during[globalIndex]))),
         horizons:coverage.map((c,j)=>({intervals:c.intervals,denominator:c.observed,best:episodes.filter(e=>e.horizons[j].best?.includes(isin)).length,
-          higherThanGlobal:episodes.filter(e=>{const x=e.horizons[j].values;return x!==null&&cmp(x[k],x[globalIndex])>0}).length}))
+          higherThanGlobal:episodes.filter(e=>{const x=e.horizons[j].values;return x!==null&&cmp(x[k],x[globalIndex])>0}).length,
+          differenceNav131:episodeDifferenceDistribution(episodes.flatMap(e=>{const x=e.horizons[j].values;return x===null?[]:[pairedEpisodePp(x[k],x[globalIndex])]}))}))
       })),
       episodes:episodes.map(e=>({peak:e.peak,trough:e.trough,recovery:e.recovery,nextPeak:e.nextPeak,globalDrawdownPct:e.globalDrawdownPct,bestDuring:e.bestDuring,
         horizons:e.horizons.map(({intervals,status,date,best})=>({intervals,status,date,best}))}))};
