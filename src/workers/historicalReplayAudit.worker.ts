@@ -99,6 +99,7 @@ function replayInput(dataset: MultiAssetDataset) {
     minimumBars: configuration.minimumBars,
     taxSettings: configuration.taxSettings,
     simulationMode: configuration.simulationMode ?? 'CUSTODIA_ENGINE',
+    captureRotationExecutionAudit: (configuration.simulationMode ?? 'CUSTODIA_ENGINE') === 'CUSTODIA_ENGINE',
     initialPortfolio: configuration.initialPortfolio
   };
 }
@@ -149,7 +150,7 @@ workerScope.onmessage = async (event: MessageEvent<IncomingMessage>) => {
   try {
     const dataset = truncateDataset(sourceDataset, message.endDate);
     const input = replayInput(dataset);
-    const referenceInput = message.verifyEconomicParity ? structuredClone(input) : null;
+    const referenceInput = message.verifyEconomicParity ? {...structuredClone(input),captureRotationExecutionAudit:false} : null;
     const valuationCapture = createReplayCashBookCapture();
     const baseline = runDynamicReplayWithRotationExperiment({ ...input, researchCashBookCapture: valuationCapture }, REPLAY_ROTATION_EXPERIMENT);
     if (referenceInput) {

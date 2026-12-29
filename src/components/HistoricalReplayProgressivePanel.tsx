@@ -1,3 +1,5 @@
+import { ReplayRotationExecutionAuditPanel } from './ReplayRotationExecutionAuditPanel';
+import { buildReplayRotationExecutionReport, type ReplayRotationExecutionReport } from '../investment/decision/replayRotationExecutionReport';
 import { CoreAllocationOrigin } from './CoreAllocationOrigin';
 import { ReplayCoreSelectionAuditPanel } from './ReplayCoreSelectionAuditPanel';
 import { buildReplayCoreSelectionReport, type ReplayCoreSelectionReport } from '../investment/decision/replayCoreSelectionAudit';
@@ -133,6 +135,7 @@ interface PositionSummary {
 
 interface ReplaySummary {
   coreSelectionReport?: ReplayCoreSelectionReport;
+  rotationExecutionReport?: ReplayRotationExecutionReport;
   researchPriceVolumeOutcomes?: DynamicHistoricalReplayResult['researchPriceVolumeOutcomes'];
   endDate: string;
   engineFinalEur: number;
@@ -723,7 +726,11 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
     const coreSelectionReport = configRef.current?.simulationMode === 'CUSTODIA_ENGINE'
       ? buildReplayCoreSelectionReport(result.coreSelectionAudit, { startDate: configRef.current.startDate, endDate: result.endDate, frequency: result.frequency, initialCapitalEur: result.initialCapitalEur, decisionCount: result.decisions })
       : null;
+    const rotationExecutionReport = configRef.current?.simulationMode === 'CUSTODIA_ENGINE'
+      ? buildReplayRotationExecutionReport(result.rotationExecutionAudit, {startDate:configRef.current.startDate,endDate:result.endDate,frequency:result.frequency,initialCapitalEur:result.initialCapitalEur,decisionCount:result.decisions}, {signals:currentSignals,executions:currentExecutions})
+      : null;
     Object.assign(nextSummary, {
+      ...(rotationExecutionReport ? { rotationExecutionReport } : {}),
       ...(coreSelectionReport ? { coreSelectionReport } : {}),
       timingStateCounts: result.timingStateCounts,
       deploymentHorizons: result.deploymentHorizons,
@@ -969,6 +976,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
       </div>}
 
       {summary && scenario.simulationMode === 'CUSTODIA_ENGINE' && <ReplayCoreSelectionAuditPanel report={summary.coreSelectionReport} binding={{ startDate, endDate: summary.endDate, frequency, initialCapitalEur: Number(initialCapital), decisionCount: checkpoints.at(-1)?.decisions ?? 0 }}/> }
+      {summary && scenario.simulationMode === 'CUSTODIA_ENGINE' && <ReplayRotationExecutionAuditPanel report={summary.rotationExecutionReport} binding={{ startDate, endDate: summary.endDate, frequency, initialCapitalEur: scenarioCapital, decisionCount: checkpoints.at(-1)?.decisions ?? 0 }} evidence={{signals,executions}}/> }
 
       {positions.length > 0 && <div className="rounded-xl border border-slate-800">
         <div className="p-3"><b className="text-xs text-white">Resultado de cada posición comprada / posición inicial</b><div className="mt-1 text-[9px] text-slate-500">MFE/MAE: máximo/mínimo del resultado económico tras comisiones, sobre las compras acumuladas y valoradas a cierres reales; sin impuesto. El resultado neto resta el impuesto estimado. El coste fiscal diferido no se mezcla con la ganancia de mercado. Las posiciones definidas al inicio se muestran desde la fecha inicial y después siguen las mismas reglas del motor si Motor Custodia está activo.</div></div>
