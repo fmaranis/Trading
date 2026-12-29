@@ -144,6 +144,7 @@ export const AlertAutomationStatusPanel: React.FC = () => {
     {portfolioError && <p className="mt-2 text-xs text-amber-300">No se pudo consultar el estado privado de seguimiento.</p>}
     {portfolioStatus && <div className="mt-3 rounded-lg border border-sky-500/20 bg-slate-950 p-3 text-xs">
       <b className="text-sky-200">Seguimiento de mi cartera</b>
+      <p className="mt-1 text-slate-400">El aviso automático refleja salud por posición, no la decisión de Inicio con tu riesgo y horizonte. Vigilar no descarta un traspaso del core; revisa Inicio para conocer el plan.</p>
       {portfolioStatus.directTelegramPrivateConfigured === false && <p className="mt-1 text-amber-300">Canal directo privado de Telegram sin configurar. Las oportunidades pueden llegar por otro canal, pero el resumen de cartera no se puede enviar.</p>}
       {portfolioStatus.directTelegramPrivateConfigured === true && <p className="mt-1 text-slate-400">Configuración del canal directo privado presente. No acredita conexión ni entrega; comprueba el recibo del resumen.</p>}
       {portfolioStatus.directTelegramPrivateConfigured === undefined && <p className="mt-1 text-slate-400">Configuración del canal privado no acreditada por esta versión del servidor.</p>}

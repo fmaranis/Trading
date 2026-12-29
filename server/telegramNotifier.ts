@@ -118,6 +118,7 @@ export function formatTelegramOpportunityMessages(input: {
 }
 
 const historyLabel=(date:unknown)=>validHistoricalLabelDate(date)?'Histórico hasta: '+date:'Fecha de histórico: no acreditada';
+const PRIVATE_HEALTH_SCOPE = 'Sólo salud por posición: no se ha calculado la decisión de Inicio con tu perfil de riesgo y horizonte. VIGILAR no descarta un traspaso del core; revisa Inicio para decisiones e importes.';
 const MANAGEMENT_LABEL: Record<ManagementEvent['action'], string> = {
   ADD: 'SEÑAL DE REFUERZO', WATCH: 'VIGILAR', REDUCE: 'SEÑAL DE REDUCCIÓN', EXIT: 'SEÑAL DE SALIDA'
 };
@@ -130,7 +131,7 @@ export function formatTelegramManagementMessages(input: {
     return `• ${MANAGEMENT_LABEL[event.action]}${pct} · ${bounded(event.label, 240)} (${bounded(event.tickerOrIsin, 100)})\n  ${historyLabel(event.historicalLabelDate)}\n  ${bounded(event.reason, 500)}`;
   }, (rows, batch, total) => [
     'CUSTODIA · SALUD DE CARTERA (NO ORDEN)',
-    `Referencia de mercado: ${bounded(input.marketDate, 60)}`, `Cambios nuevos: ${rows.length} · Lote ${batch}/${total}`, 'Las fechas son etiquetas de histórico, no publicación ni ejecución.'
+    `Referencia de mercado: ${bounded(input.marketDate, 60)}`, `Cambios nuevos: ${rows.length} · Lote ${batch}/${total}`, 'Las fechas son etiquetas de histórico, no publicación ni ejecución.', PRIVATE_HEALTH_SCOPE
   ]);
 }
 
@@ -158,7 +159,7 @@ export function formatTelegramPortfolioDailyMessages(input: {
     input.supplementary ? 'CUSTODIA · AMPLIACIÓN DEL RESUMEN DE MI CARTERA (NO ORDEN)' : 'CUSTODIA · RESUMEN DIARIO DE MI CARTERA (NO ORDEN)',
     `Revisión: ${bounded(input.localDate, 60)} · Referencia de mercado: ${bounded(input.marketDate, 60)}`,
     input.rows.some(row => row.action === 'UNAVAILABLE') ? 'Evaluación no disponible' : `Posiciones registradas: ${input.totalPositions} · Lote ${batch}/${total}`,
-    'Salud por posición, no plan de ejecución. Las fechas son etiquetas de histórico, no publicación ni ejecución; consulta Inicio para decisiones e importes.'
+    'Las fechas son etiquetas de histórico, no publicación ni ejecución.', PRIVATE_HEALTH_SCOPE
   ]);
 }
 
