@@ -61,4 +61,55 @@ check('additional paid-in capital does not silently count as investment return',
   assert.equal(result.economic.beatsCore,null);
   assert.equal(result.verdict,'LEDGER_CONSISTENT_FLOW_ADJUSTED_RETURNS_NOT_AUDITED');
 });
+check('initial buy-and-hold and all-cash comparator have distinct terminal values',()=>{
+  const x=fixture();x.session.summary.exactHoldFinalEur=105;x.session.summary.exactHoldProfitEur=5;x.session.summary.exactHoldReturnPct=5;x.session.summary.advantageEur=-1;x.session.summary.advantagePctPoints=-1;
+  x.session.checkpoints[0].cashBenchmarkEur=100.02;
+  const r=auditHistoricalReplayEvidence(x);
+  assert.equal(r.technical.cashBenchmarkArithmetic,'PASS_RECORDED_PATH_ONLY');
+  assert.equal(r.technical.initialHoldArithmetic,'PASS_REPORTED_TOTALS_ONLY');
+});
+check('cash benchmark still fails when its own final checkpoint is inconsistent',()=>rejected(x=>{x.session.checkpoints[0].cashBenchmarkEur=105},'CASH_BENCHMARK_FINAL_MISMATCH'));
+check('earlier cash checkpoint must match the corresponding path date',()=>rejected(x=>{x.session.checkpoints.unshift({endDate:'2020-01-02',finalValueEur:102,cashBenchmarkEur:105})},'CASH_BENCHMARK_CHECKPOINT_MISMATCH'));
+check('reported initial hold return is audited against its own capital',()=>rejected(x=>{x.session.summary.exactHoldReturnPct=9},'INITIAL_HOLD_RETURN_MISMATCH'));
+check('reported initial hold profit has independent identity',()=>rejected(x=>{x.session.summary.exactHoldProfitEur=9},'INITIAL_HOLD_PROFIT_MISMATCH'));
+check('reported motor vs hold euro difference must reconcile',()=>rejected(x=>{x.session.summary.advantageEur=9},'INITIAL_HOLD_ADVANTAGE_MISMATCH'));
+check('reported motor vs hold pp difference must reconcile',()=>rejected(x=>{x.session.summary.advantagePctPoints=9},'INITIAL_HOLD_ADVANTAGE_PP_MISMATCH'));
+function zero(){const x=fixture();x.session.initialPortfolioSource='ZERO';x.session.summary.exactHoldFinalEur=105;x.session.positions=[{assetId:'A',finalNetProfitEur:4}];return x;}
+check('zero-start ledger reconciles actual fills, terminal mark and non-trade cash',()=>{
+  const x=zero();const r=auditHistoricalReplayEvidence(x).accountingBridge;
+  assert.equal(r.status,'RECORDED_LEDGER_RECONCILED');assert.equal(r.positionParity,'PASS_RECORDED_NET_BY_ASSET');
+  assert.equal(r.rows[0].grossEur,5);assert.equal(r.rows[0].netEur,4);assert.equal(r.rows[0].buyLots[0].netMarkedProfitEur,4);
+  assert.equal(r.cashOutsideTradesEur,0);assert.equal(r.accountingResidualEur,0);
+  assert.equal(r.benchmarkBridge.holdMinusGlobalEur,-5);assert.equal(r.benchmarkBridge.engineMinusHoldEur,-1);
+  assert.equal(r.benchmarkBridge.engineMinusGlobalEur,-6);assert.equal(r.limits.soldAssetsTerminalPricesNotContained,true);
+});
+check('non-trade cash remainder is not assigned to a specific rate or position',()=>{
+  const x=zero();x.session.path[2].cashEur=90;x.session.path[2].equityEur=105;
+  x.session.checkpoints[0].finalValueEur=105;x.session.summary.engineFinalEur=105;x.session.summary.engineReturnPct=5;
+  x.session.summary.structuralCoreBenchmark.excessFinalEur=-5;x.session.summary.structuralCoreBenchmark.excessReturnPctPoints=-5;
+  const b=auditHistoricalReplayEvidence(x).accountingBridge;
+  assert.equal(b.cashOutsideTradesEur,1);assert.equal(b.daysWithNonTradeCash,1);assert.equal(b.accountingResidualEur,0);
+  assert.equal(b.limits.cashResidualNotIndependentlyRateVerified,true);
+});
+check('zero-start bridge rejects mismatched position summaries',()=>{
+  const x=zero();x.session.positions[0].finalNetProfitEur=5;assert.throws(()=>auditHistoricalReplayEvidence(x),/BRIDGE_POSITION_NET_MISMATCH/);
+});
+check('zero-start bridge rejects mismatched execution price and notional',()=>{
+  const x=zero();x.session.executions[0].executionPriceEur=12;assert.throws(()=>auditHistoricalReplayEvidence(x),/BRIDGE_PRICE_NOTIONAL_MISMATCH/);
+});
+check('zero-start bridge rejects invalid execution direction',()=>{
+  const x=zero();x.session.executions[0].action='EXIT';x.session.signals[0].action='EXIT';assert.throws(()=>auditHistoricalReplayEvidence(x),/BRIDGE_TRADE_DIRECTION/);
+});
+check('manual or unspecified opening portfolio has no invented cost basis',()=>assert.equal(auditHistoricalReplayEvidence(fixture()).accountingBridge.status,'N_D'));
+check('external flow bridge unavailable even for explicit zero start',()=>{
+  const x=zero();x.session.externalCashFlows=[{date:'2020-01-02',amountEur:20}];
+  assert.equal(auditHistoricalReplayEvidence(x).accountingBridge.reason,'EXTERNAL_FLOWS_REQUIRE_SEPARATE_ACCOUNTING');
+});
+check('missing terminal mark produces N/D rather than zero valuation',()=>{
+  const x=zero();x.session.path[2].assetValuesEur={};x.session.path[2].investedEur=0;
+  x.session.path[2].equityEur=89;x.session.checkpoints[0].finalValueEur=89;
+  x.session.summary.engineFinalEur=89;x.session.summary.engineReturnPct=-11;x.session.summary.engineMaxDrawdownPct=(102-89)/102*100;
+  x.session.summary.structuralCoreBenchmark.excessFinalEur=-21;x.session.summary.structuralCoreBenchmark.excessReturnPctPoints=-21;
+  assert.equal(auditHistoricalReplayEvidence(x).accountingBridge.reason,'OPEN_ASSET_FINAL_MARK_MISSING');
+});
 console.log('Historical replay evidence independent unit: '+count+'/'+count+' PASS (no market data or replay).');
