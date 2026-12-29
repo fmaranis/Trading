@@ -43,7 +43,7 @@ for(const mode of ['FIXED_USER_RATE','HISTORICAL_ECB_DFR_FLOOR_0'] as const){
  near(result.staticBuyHoldFinalEur!,hold.finalValueEur);near(result.staticBuyHoldReturnPct!,hold.totalReturnPct);
  eq(result.structuralCoreBenchmarkFinalEur,null);eq(hold.structuralCoreBenchmarkFinalEur,null);
 }
-eq(REPLAY_AUDIT_VALUATION_VERSION,'ENGINE_BOOKED_CASH_V3');
+eq(REPLAY_AUDIT_VALUATION_VERSION,'ENGINE_BOOKED_CASH_V4');
 eq(hasCurrentReplayAuditValuation({engineValuationVersion:'ENGINE_BOOKED_CASH_V2'}),false);
 eq(hasCurrentReplayAuditValuation({engineValuationVersion:'ENGINE_BOOKED_CASH_V1'}),false);
 eq(hasCurrentReplayAuditValuation({engineValuationVersion:REPLAY_AUDIT_VALUATION_VERSION}),true);

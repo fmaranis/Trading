@@ -66,6 +66,6 @@ const fills=replay.signals.filter(x=>x.executed&&x.unitsDelta>0);
 ck(fills.length>0);
 const first=actualHold({scan:{acceptedDataset:dataset},executions:fills,initialCapitalEur:replay.initialCapitalEur,accountingStartDate:replay.startDate,endDate:replay.endDate,cashSettings});
 ck(first.finalEur!=null);eq(first.firstDate,fills.map(x=>x.signalDate).sort()[0]);ck(first.finalEur>0);
-eq(REPLAY_AUDIT_VALUATION_VERSION,'ENGINE_BOOKED_CASH_V3');eq(hasCurrentReplayAuditValuation({engineValuationVersion:'ENGINE_BOOKED_CASH_V2'}),false);
+eq(REPLAY_AUDIT_VALUATION_VERSION,'ENGINE_BOOKED_CASH_V4');eq(hasCurrentReplayAuditValuation({engineValuationVersion:'ENGINE_BOOKED_CASH_V2'}),false);
 const src=readFileSync(path,'utf8');ck(src.includes('accountingStartDate:result.startDate'));ck(!src.includes('residualCash *= benchmark'));ck(src.includes('const holdTax=configRef.current?.valuationTaxSettings'));
 console.log('NAV116',checks,'checks PASS; first cohort independent booked cash, actual canonical replay fills, no chart or engine-gain contamination');

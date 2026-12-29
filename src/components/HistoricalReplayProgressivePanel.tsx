@@ -113,7 +113,9 @@ interface PositionSummary {
   entryPriceEur: number | null;
   totalBoughtEur: number;
   totalFeesEur: number;
-  realizedGainEur: number;
+  realizedGainEur: number; // fiscal difference as reported by the engine (before deferral)
+  marketRealizedGainEur?: number; // after execution fees; current audit only
+  remainingMarketBasisEur?: number;
   estimatedTaxEur: number;
   taxDeferredTransferEur: number;
   mfePct: number;
@@ -369,14 +371,19 @@ function buildExactInitialHold(input: {
 }
 
 function buildPositionSummaries(scan: AssetUniverseScanResult, executions: AuditExecution[], endDate: string): PositionSummary[] {
+  if (new Set(executions.map(op=>op.id)).size!==executions.length || executions.some(op=>!op.id||!op.assetId||!/^\d{4}-\d{2}-\d{2}$/.test(op.executionDate)||op.executionDate>endDate||!Number.isFinite(op.unitsDelta)||op.unitsDelta===0))
+    throw Error('Operaciones duplicadas o fuera del periodo en el desglose.');
   const grouped = new Map<string, AuditExecution[]>();
   for (const operation of executions) grouped.set(operation.assetId, [...(grouped.get(operation.assetId) ?? []), operation]);
   const summaries: PositionSummary[] = [];
 
   for (const [assetId, rawOperations] of grouped) {
-    const operations = [...rawOperations].sort((a, b) => a.executionDate.localeCompare(b.executionDate) || a.id.localeCompare(b.id));
+    const operations = [...rawOperations].sort((a, b) => a.executionDate.localeCompare(b.executionDate) ||
+      (a.id.endsWith('_INITIAL') ? 0 : 1) - (b.id.endsWith('_INITIAL') ? 0 : 1) ||
+      (a.signalDate ?? a.executionDate).localeCompare(b.signalDate ?? b.executionDate) ||
+      Number(a.unitsDelta > 0) - Number(b.unitsDelta > 0) || a.id.localeCompare(b.id));
     const asset = scan.acceptedDataset.assets.find(item => item.assetId === assetId);
-    const bars = asset?.bars.map(bar => ({ date: bar.timestamp.slice(0, 10), close: bar.close })).filter(bar => bar.close > 0) ?? [];
+    const bars = asset?.bars.map(bar => ({ date: bar.timestamp.slice(0, 10), close: bar.close })).filter(bar => Number.isFinite(bar.close) && bar.close > 0).sort((a,b)=>a.date.localeCompare(b.date)) ?? [];
     let cycleIndex = 0;
     let cycleOps: AuditExecution[] = [];
     let runningUnits = 0;
@@ -396,47 +403,61 @@ function buildPositionSummaries(scan: AssetUniverseScanResult, executions: Audit
       const deferredOutEur = ops.filter(op => op.unitsDelta < 0).reduce((sum, op) => sum + op.taxDeferredTransferEur, 0);
       const taxDeferredTransferEur = deferredInEur + deferredOutEur;
       const entryPriceEur = ops.find(op => op.unitsDelta > 0)?.executionPriceEur ?? null;
-      const opsByDate = new Map<string, AuditExecution[]>();
-      for (const op of ops) opsByDate.set(op.executionDate, [...(opsByDate.get(op.executionDate) ?? []), op]);
-
-      let units = 0;
-      let basisEur = 0;
-      let contributedEur = 0;
-      let cumulativeRealizedGain = 0;
-      let maxPct = Number.NEGATIVE_INFINITY;
-      let minPct = Number.POSITIVE_INFINITY;
-      for (const bar of bars.filter(bar => bar.date >= entryDate && bar.date <= cycleEnd)) {
-        for (const op of opsByDate.get(bar.date) ?? []) {
-          if (op.unitsDelta > 0) {
-            units += op.unitsDelta;
-            basisEur += op.notionalEur + op.feeEur;
-            contributedEur += op.notionalEur + op.feeEur;
-          } else if (op.unitsDelta < 0 && units > 0) {
-            const soldUnits = Math.min(units, Math.abs(op.unitsDelta));
-            basisEur -= basisEur * (soldUnits / units);
-            units -= soldUnits;
-            cumulativeRealizedGain += op.realizedGainEur;
+      // Market cost and fiscal cost can diverge after a tax-deferred transfer.
+      // Reconstruct economic FIFO from actual fills; never use the fiscal
+      // realized gain to value a market position.
+      const lots: { units: number; costEur: number }[] = [];
+      let units = 0, contributedEur = 0, marketRealizedGainEur = 0, saleProceedsEur = 0, cursor = 0;
+      let maxPct = 0, minPct = 0;
+      const apply = (op: AuditExecution) => {
+        if (!Number.isFinite(op.unitsDelta) || op.unitsDelta === 0 || !Number.isFinite(op.notionalEur) || op.notionalEur <= 0 ||
+            !Number.isFinite(op.feeEur) || op.feeEur < 0 || !Number.isFinite(op.realizedGainEur) ||
+            !Number.isFinite(op.estimatedTaxEur) || op.estimatedTaxEur < 0 || !Number.isFinite(op.taxDeferredTransferEur) || op.taxDeferredTransferEur < 0)
+          throw Error('Operación no verificable en el desglose de ' + assetId);
+        if (op.unitsDelta > 0) {
+          const costEur = op.notionalEur + op.feeEur;
+          lots.push({ units: op.unitsDelta, costEur });
+          units += op.unitsDelta; contributedEur += costEur;
+        } else {
+          const sold = -op.unitsDelta, tolerance = Math.max(1e-10, units * 1e-12);
+          if (sold > units + tolerance || op.feeEur > op.notionalEur) throw Error('Venta sin saldo verificable en ' + assetId);
+          let remaining = Math.min(sold, units), basis = 0;
+          while (remaining > 1e-12 && lots.length) {
+            const lot = lots[0], used = Math.min(lot.units, remaining);
+            const cost = lot.costEur * used / lot.units;
+            basis += cost; remaining -= used;
+            lot.units -= used; lot.costEur -= cost;
+            if (lot.units <= 1e-12) lots.shift();
           }
+          if (remaining > tolerance) throw Error('Lotes de mercado incompletos en ' + assetId);
+          units = Math.max(0, units - sold);
+          const proceeds = op.notionalEur - op.feeEur;
+          saleProceedsEur += proceeds;
+          marketRealizedGainEur += proceeds - basis;
         }
-        const unrealized = units > 0 ? units * bar.close - basisEur : 0;
-        const pct = contributedEur > 0 ? (cumulativeRealizedGain + unrealized) / contributedEur * 100 : 0;
-        maxPct = Math.max(maxPct, pct);
-        minPct = Math.min(minPct, pct);
+      };
+      const basis = () => lots.reduce((sum, lot) => sum + lot.costEur, 0);
+      const observe = (price: number | null) => {
+        if (units > 1e-10 && (price == null || !Number.isFinite(price) || price <= 0)) throw Error('Falta valoración de mercado de ' + assetId);
+        const value = units > 1e-10 ? units * price! : 0;
+        const profit = marketRealizedGainEur + value - basis();
+        // Independent identity over the same trade cash flows, no fiscal gain.
+        const cashProfit = saleProceedsEur + value - contributedEur;
+        if (!Number.isFinite(profit) || Math.abs(profit - cashProfit) > Math.max(1e-7, contributedEur * 1e-10))
+          throw Error('Descuadre de lotes de mercado en ' + assetId);
+        const pct = contributedEur > 0 ? profit / contributedEur * 100 : 0;
+        maxPct = Math.max(maxPct, pct); minPct = Math.min(minPct, pct);
+        return profit;
+      };
+      for (const bar of bars.filter(bar => bar.date >= entryDate && bar.date <= cycleEnd)) {
+        // Initial allocations can be dated on a non-trading day. Apply every
+        // earlier fill before the next actual close, not only exact-date fills.
+        while (cursor < ops.length && ops[cursor].executionDate <= bar.date) apply(ops[cursor++]);
+        observe(bar.close);
       }
-      if (!Number.isFinite(maxPct)) maxPct = 0;
-      if (!Number.isFinite(minPct)) minPct = 0;
-      const endPrice = latestPrice(scan, assetId, cycleEnd);
-      const remainingUnits = ops.reduce((sum, op) => Math.max(0, sum + op.unitsDelta), 0);
-      const remainingBasisApprox = (() => {
-        let u = 0; let basis = 0;
-        for (const op of ops) {
-          if (op.unitsDelta > 0) { u += op.unitsDelta; basis += op.notionalEur + op.feeEur; }
-          else if (op.unitsDelta < 0 && u > 0) { const sold = Math.min(u, Math.abs(op.unitsDelta)); basis -= basis * sold / u; u -= sold; }
-        }
-        return basis;
-      })();
-      const unrealizedAtEnd = remainingUnits > 0 && endPrice != null ? remainingUnits * endPrice - remainingBasisApprox : 0;
-      const afterFeesBeforeTaxProfitEur = realizedGainEur + unrealizedAtEnd;
+      while (cursor < ops.length) apply(ops[cursor++]);
+      const remainingMarketBasisEur = basis();
+      const afterFeesBeforeTaxProfitEur = observe(units > 1e-10 ? bars.filter(bar=>bar.date<=cycleEnd).at(-1)?.close ?? null : null);
       const finalGrossProfitEur = afterFeesBeforeTaxProfitEur + totalFeesEur;
       const finalNetProfitEur = afterFeesBeforeTaxProfitEur - estimatedTaxEur;
       const denominator = Math.max(1e-9, totalBoughtEur);
@@ -445,9 +466,9 @@ function buildPositionSummaries(scan: AssetUniverseScanResult, executions: Audit
         : deferredOutEur > 0
           ? `TRASPASO DIFERIDO · ${deferredOutEur.toFixed(2)} € · impuesto inmediato 0 €`
           : estimatedTaxEur > 0
-            ? `VENTA CON PLUSVALÍA · impuesto estimado ${estimatedTaxEur.toFixed(2)} €`
+            ? `VENTA CON PLUSVALÍA FISCAL · impuesto estimado ${estimatedTaxEur.toFixed(2)} €`
             : realizedGainEur < -1e-9
-              ? 'VENTA CON PÉRDIDA · impuesto estimado 0 € en esta operación'
+              ? 'VENTA CON PÉRDIDA FISCAL · impuesto estimado 0 € en esta operación'
               : !closed && deferredInEur > 0
                 ? `POSICIÓN ABIERTA · ${deferredInEur.toFixed(2)} € recibidos mediante traspaso fiscalmente diferido`
                 : closed
@@ -465,6 +486,8 @@ function buildPositionSummaries(scan: AssetUniverseScanResult, executions: Audit
         totalBoughtEur,
         totalFeesEur,
         realizedGainEur,
+        marketRealizedGainEur,
+        remainingMarketBasisEur,
         estimatedTaxEur,
         taxDeferredTransferEur,
         mfePct: Math.max(0, maxPct),
@@ -479,6 +502,7 @@ function buildPositionSummaries(scan: AssetUniverseScanResult, executions: Audit
 
     for (const operation of operations) {
       const before = runningUnits;
+      if (before <= 1e-10 && operation.unitsDelta < 0) throw Error('Venta sin posición de mercado en ' + assetId);
       if (before <= 1e-10 && operation.unitsDelta > 0) cycleOps = [];
       cycleOps.push(operation);
       runningUnits = Math.max(0, runningUnits + operation.unitsDelta);
@@ -674,10 +698,9 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
       deploymentHorizons: result.deploymentHorizons,
       ...(result.researchPriceVolumeOutcomes ? { researchPriceVolumeOutcomes: result.researchPriceVolumeOutcomes } : {})
     });
-    const nextPositions = buildPositionSummaries(scan, currentExecutions, result.endDate);
-
+    let nextPositions: PositionSummary[];
     let memoryOnly=false;
-    try { memoryOnly=await persist(nextCheckpoints, currentExecutions, nextPath, currentSignals, nextSummary, nextPositions); }
+    try { nextPositions=buildPositionSummaries(scan, currentExecutions, result.endDate); memoryOnly=await persist(nextCheckpoints, currentExecutions, nextPath, currentSignals, nextSummary, nextPositions); }
     catch (e) {
       setError(e instanceof Error?e.message:String(e)); setStatus('IDLE'); setAutoRunning(false); autoRunningRef.current=false;
       workerRef.current?.terminate(); workerRef.current=null; return false;
@@ -915,13 +938,13 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
       </div>}
 
       {positions.length > 0 && <div className="rounded-xl border border-slate-800">
-        <div className="p-3"><b className="text-xs text-white">Resultado de cada posición comprada / posición inicial</b><div className="mt-1 text-[9px] text-slate-500">MFE = máxima ganancia alcanzada por la posición agregada; MAE = máxima caída desde su coste acumulado. Las posiciones definidas al inicio se muestran desde la fecha inicial y después siguen las mismas reglas del motor si Motor Custodia está activo.</div></div>
+        <div className="p-3"><b className="text-xs text-white">Resultado de cada posición comprada / posición inicial</b><div className="mt-1 text-[9px] text-slate-500">MFE/MAE: máximo/mínimo del resultado económico tras comisiones, sobre las compras acumuladas y valoradas a cierres reales; sin impuesto. El resultado neto resta el impuesto estimado. El coste fiscal diferido no se mezcla con la ganancia de mercado. Las posiciones definidas al inicio se muestran desde la fecha inicial y después siguen las mismas reglas del motor si Motor Custodia está activo.</div></div>
         <div className="max-h-[520px] overflow-auto border-t border-slate-800"><table className="w-full min-w-[1400px] text-[10px]"><thead className="sticky top-0 bg-slate-950 text-slate-500"><tr><th className="p-2 text-left">Activo</th><th className="p-2 text-left">Entrada → salida</th><th className="p-2 text-right">P. entrada</th><th className="p-2 text-right">Invertido</th><th className="p-2 text-right">Máx. ganancia</th><th className="p-2 text-right">Máx. caída</th><th className="p-2 text-right">Resultado bruto</th><th className="p-2 text-right">Impuesto</th><th className="p-2 text-right">Comisiones</th><th className="p-2 text-right">Resultado neto</th><th className="p-2 text-left">Tratamiento fiscal</th></tr></thead><tbody>{positions.map(position => <tr key={position.id} className={`border-t border-slate-800 ${selectedAssetId === position.assetId ? 'bg-white/5' : ''}`} onClick={() => setSelectedAssetId(current => current === position.assetId ? null : position.assetId)}><td className="cursor-pointer p-2"><b>{position.ticker}</b><div className="max-w-[240px] truncate text-[9px] text-slate-500">{position.name}</div></td><td className="p-2 font-mono">{position.entryDate} → {position.exitDate ?? 'ABIERTA'}</td><td className="p-2 text-right">{position.entryPriceEur == null ? 'N/D' : `${position.entryPriceEur.toFixed(4)} €`}</td><td className="p-2 text-right">{position.totalBoughtEur.toFixed(2)} €</td><td className="p-2 text-right font-bold text-emerald-300">+{position.mfePct.toFixed(2)}%</td><td className="p-2 text-right font-bold text-rose-300">{position.maePct.toFixed(2)}%</td><td className={`p-2 text-right ${position.finalGrossPct >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>{position.finalGrossProfitEur >= 0 ? '+' : ''}{position.finalGrossProfitEur.toFixed(2)} € · {position.finalGrossPct >= 0 ? '+' : ''}{position.finalGrossPct.toFixed(2)}%</td><td className="p-2 text-right">-{position.estimatedTaxEur.toFixed(2)} €</td><td className="p-2 text-right">-{position.totalFeesEur.toFixed(2)} €</td><td className={`p-2 text-right font-bold ${position.finalNetPct >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>{position.finalNetProfitEur >= 0 ? '+' : ''}{position.finalNetProfitEur.toFixed(2)} € · {position.finalNetPct >= 0 ? '+' : ''}{position.finalNetPct.toFixed(2)}%</td><td className="p-2 text-slate-400">{position.taxLabel}</td></tr>)}</tbody></table></div>
       </div>}
 
       <div className="rounded-xl border border-slate-800"><div className="flex items-center justify-between gap-2 p-3"><div><b className="text-xs text-white">Decisiones y señales cronológicas</b><div className="text-[9px] text-slate-500">Incluye lo que el motor pensó en cada fecha, aunque no hubiese operación. Las posiciones iniciales aparecen como estado de partida, no como recomendación.</div></div><button type="button" onClick={() => setShowAllSignals(value => !value)} className="rounded-lg border border-slate-700 px-3 py-1.5 text-[10px] text-slate-300">{showAllSignals ? 'Solo movimientos' : 'Ver también MANTENER / NO COMPRAR'}</button></div><div className="max-h-[420px] overflow-auto border-t border-slate-800"><table className="w-full min-w-[1040px] text-[10px]"><thead className="sticky top-0 bg-slate-950 text-slate-500"><tr><th className="p-2 text-left">Fecha señal</th><th className="p-2 text-left">Acción</th><th className="p-2 text-left">Activo</th><th className="p-2 text-right">Importe recomendado</th><th className="p-2 text-right">Peso actual → objetivo</th><th className="p-2 text-left">Ejecución</th><th className="p-2 text-left">Motivo</th></tr></thead><tbody>{visibleSignals.map(signal => <tr key={signal.id} className="border-t border-slate-800"><td className="p-2 font-mono">{signal.signalDate}</td><td className={`p-2 font-bold ${signal.action === 'BUY' || signal.action === 'ADD' ? 'text-emerald-200' : signal.action === 'REDUCE' || signal.action === 'EXIT' ? 'text-rose-200' : signal.action === 'AVOID' ? 'text-amber-200' : 'text-slate-300'}`}>{actionLabel(signal.action)}</td><td className="p-2"><b>{signal.ticker}</b><div className="max-w-[250px] truncate text-[9px] text-slate-500">{catalogueLabel(signal.assetId, signal.ticker)}</div></td><td className="p-2 text-right">{signal.recommendedAmountEur.toFixed(2)} €</td><td className="p-2 text-right">{(signal.currentWeight * 100).toFixed(1)}% → {(signal.targetWeight * 100).toFixed(1)}%</td><td className="p-2">{signal.executed ? `Sí · ${signal.executionDate ?? ''}` : 'No'}</td><td className="p-2 text-slate-400">{signal.reason}</td></tr>)}</tbody></table></div></div>
 
-      <div className="overflow-x-auto rounded-xl border border-slate-800"><div className="p-3"><b className="text-xs text-white">Operaciones realmente ejecutadas / estado inicial</b><div className="text-[9px] text-slate-500">Las asignaciones iniciales tienen comisión 0 porque son la condición de partida. Las operaciones posteriores sí usan la ejecución, comisiones y fiscalidad normales del replay.</div></div><table className="w-full min-w-[1260px] border-t border-slate-800 text-[10px]"><thead className="bg-slate-950 text-slate-500"><tr><th className="p-2 text-left">Ejecución</th><th className="p-2 text-left">Acción</th><th className="p-2 text-left">Activo</th><th className="p-2 text-right">Importe</th><th className="p-2 text-right">Unidades</th><th className="p-2 text-right">Precio</th><th className="p-2 text-right">Ganancia realizada</th><th className="p-2 text-right">Impuesto</th><th className="p-2 text-right">Traspaso diferido</th><th className="p-2 text-left">Motivo</th></tr></thead><tbody>{executions.map(operation => <tr key={operation.id} className="border-t border-slate-800"><td className="p-2 font-mono text-slate-300">{operation.executionDate}</td><td className={`p-2 font-bold ${operation.action === 'BUY' || operation.action === 'ADD' ? 'text-emerald-200' : 'text-rose-200'}`}>{operation.id.endsWith('_INITIAL') ? 'INICIAL' : actionLabel(operation.action)}</td><td className="p-2"><b>{operation.ticker}</b><div className="max-w-[260px] truncate text-[9px] text-slate-500">{catalogueLabel(operation.assetId, operation.ticker)}</div></td><td className="p-2 text-right">{operation.notionalEur.toFixed(2)} €</td><td className="p-2 text-right font-mono">{operation.unitsDelta >= 0 ? '+' : ''}{operation.unitsDelta.toFixed(6)}</td><td className="p-2 text-right">{operation.executionPriceEur == null ? 'N/D' : `${operation.executionPriceEur.toFixed(4)} €`}</td><td className={`p-2 text-right ${operation.realizedGainEur >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>{operation.realizedGainEur >= 0 ? '+' : ''}{operation.realizedGainEur.toFixed(2)} €</td><td className="p-2 text-right">{operation.estimatedTaxEur.toFixed(2)} €</td><td className="p-2 text-right">{operation.taxDeferredTransferEur.toFixed(2)} €</td><td className="p-2 text-slate-400">{operation.reason}</td></tr>)}</tbody></table></div>
+      <div className="overflow-x-auto rounded-xl border border-slate-800"><div className="p-3"><b className="text-xs text-white">Operaciones realmente ejecutadas / estado inicial</b><div className="text-[9px] text-slate-500">Las asignaciones iniciales tienen comisión 0 porque son la condición de partida. Las operaciones posteriores sí usan la ejecución, comisiones y fiscalidad normales del replay.</div></div><table className="w-full min-w-[1260px] border-t border-slate-800 text-[10px]"><thead className="bg-slate-950 text-slate-500"><tr><th className="p-2 text-left">Ejecución</th><th className="p-2 text-left">Acción</th><th className="p-2 text-left">Activo</th><th className="p-2 text-right">Importe</th><th className="p-2 text-right">Unidades</th><th className="p-2 text-right">Precio</th><th className="p-2 text-right">Diferencia fiscal antes del diferimiento</th><th className="p-2 text-right">Impuesto</th><th className="p-2 text-right">Traspaso diferido</th><th className="p-2 text-left">Motivo</th></tr></thead><tbody>{executions.map(operation => <tr key={operation.id} className="border-t border-slate-800"><td className="p-2 font-mono text-slate-300">{operation.executionDate}</td><td className={`p-2 font-bold ${operation.action === 'BUY' || operation.action === 'ADD' ? 'text-emerald-200' : 'text-rose-200'}`}>{operation.id.endsWith('_INITIAL') ? 'INICIAL' : actionLabel(operation.action)}</td><td className="p-2"><b>{operation.ticker}</b><div className="max-w-[260px] truncate text-[9px] text-slate-500">{catalogueLabel(operation.assetId, operation.ticker)}</div></td><td className="p-2 text-right">{operation.notionalEur.toFixed(2)} €</td><td className="p-2 text-right font-mono">{operation.unitsDelta >= 0 ? '+' : ''}{operation.unitsDelta.toFixed(6)}</td><td className="p-2 text-right">{operation.executionPriceEur == null ? 'N/D' : `${operation.executionPriceEur.toFixed(4)} €`}</td><td className={`p-2 text-right ${operation.realizedGainEur >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>{operation.realizedGainEur >= 0 ? '+' : ''}{operation.realizedGainEur.toFixed(2)} €</td><td className="p-2 text-right">{operation.estimatedTaxEur.toFixed(2)} €</td><td className="p-2 text-right">{operation.taxDeferredTransferEur.toFixed(2)} €</td><td className="p-2 text-slate-400">{operation.reason}</td></tr>)}</tbody></table></div>
     </div>}
   </section>;
 };
