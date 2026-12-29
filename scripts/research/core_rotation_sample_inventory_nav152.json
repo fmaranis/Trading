@@ -1,0 +1,135 @@
+{
+  "schema": "CORE_DEFENSIVE_ROTATION_SAMPLE_INVENTORY_NAV152_V1",
+  "asOf": "2026-12-29",
+  "baseline": "52c5e1a9fb1ba1b2fa63734eb689a259689184eb",
+  "sourceSha256": {
+    "docs/CORE_EXACT_DAILY_SOURCE_COVERAGE_NAV82.md": "6d062080c4a7515cbbf37b7499561260f51f4a987327371287063ca6718243f3",
+    "docs/CORE_ROTATION_ADMISSION_NAV134.md": "2cfcf10efaff4147386f7347acce9a9efded991b0ba586b921b3860590a748a8",
+    "docs/CORE_ROTATION_COVERAGE_NAV135.md": "14fcc0ed5895eebb65c105b4680bdbebddcf8f692553d8bebc311ff79a8efae0",
+    "docs/CORE_ROTATION_PARTIAL_NAV136.md": "b368a33fcc47231fa259bbe03c3becc73cf720613686eaffb76db4bcb9d2d620",
+    "docs/CORE_STATIC_ALLOCATION_NAV137.md": "ea46d9a16bcade75034c4fbde719f4eb792b8abbab63e07e236eb7ac1b6b8fb5",
+    "docs/CORE_OUTPERFORMANCE_SAMPLE_REGISTRY_2026-09-27.md": "970fa0fa227d7f883a39e6e2aa3d8131faab59aa0f00950c1bebbf8cd36c7654",
+    "docs/CORE_PROSPECTIVE_READINESS_NAV44.md": "e63a3554e5400e7d501b74fab2f9ef46358c19b64b50d9ed5a7493372c2c7799",
+    "scripts/research/core_causal_readiness_nav91.json": "832fa5927f865547271101315a22f9fbffbc68e7f2c2f3db8635d454f8377180",
+    "docs/CORE_CAPTURE_RECEIPT_NAV122.md": "553f96a8d2c29960af2ffb0c372dd856466acfd1e2a81372b2c41000bb01bdbd",
+    "docs/CORE_RESIDUAL_CASH_PROTOCOL_NAV143.md": "954e5f47b5fd17932c9016e4821be4b260c9df80806957ec3f728378e7971005",
+    "src/investment/decision/phase6ForwardRiskContextStageAR3Protocol.ts": "7625f69d4ba3e3d9e2d79dd387322d4fd12dff587d1b86f25dfb1f1a91b4c69d",
+    "docs/phase4_reentry_cash_custody_v1_r3_preregistration.md": "3a533baf21a11ae0fede7339549792846bb2f867d04a1b5d757f6fe01023cb89",
+    "docs/phase5_winner_protection_v2_confirmation_preregistration.md": "2324c5968f5af882fed1d647701ae8071469ca1c6741b281eb72be55dad294b0",
+    "docs/phase6_forward_risk_context_stage_a_preregistration.md": "60b8a8822e76262a39982f7cc1a41ebfa4c7d33a508843a86230b0672781eedc"
+  },
+  "windows": [
+    {
+      "id": "NAV82_FULL_8",
+      "start": "2020-06-09",
+      "end": "2026-12-24",
+      "role": "CONSUMED",
+      "commonLabels": 1689,
+      "source": "NAV82/134/136/137"
+    },
+    {
+      "id": "NAV135_EXTENDED_7",
+      "start": "2014-11-18",
+      "end": "2026-12-24",
+      "role": "CONSUMED",
+      "commonLabels": 3121,
+      "source": "NAV135/136/137"
+    },
+    {
+      "id": "REPLAY_2021_22",
+      "start": "2021-01-01",
+      "end": "2022-12-30",
+      "role": "CONSUMED",
+      "source": "NAV139–151"
+    },
+    {
+      "id": "F5_BLIND",
+      "start": "2001-01-03",
+      "end": "2003-12-31",
+      "role": "CONSUMED_OTHER_STUDY",
+      "source": "F5 confirmation preregistration"
+    },
+    {
+      "id": "F5_CONFIRM",
+      "start": "2005-01-10",
+      "end": "2007-12-31",
+      "role": "CONSUMED_OTHER_STUDY",
+      "source": "F5 confirmation preregistration"
+    },
+    {
+      "id": "F4_R3",
+      "start": "2009-01-05",
+      "end": "2010-12-31",
+      "role": "SEPARATE_PROTOCOL_EXCLUDED",
+      "source": "F4 R3 preregistration"
+    },
+    {
+      "id": "CORE_PROFITABILITY_CONFIRM",
+      "start": "2009-01-01",
+      "end": "2014-12-31",
+      "role": "CONSUMED_OTHER_STUDY",
+      "source": "Core sample registry"
+    },
+    {
+      "id": "F6_A",
+      "start": "2026-09-16",
+      "end": "2027-03-31",
+      "role": "SEPARATE_PROTOCOL_EXCLUDED",
+      "source": "F6 preregistration; predecessor only"
+    },
+    {
+      "id": "F6_A_R3",
+      "start": "2026-12-07",
+      "end": "2027-06-16",
+      "role": "FROZEN_OTHER_STUDY",
+      "source": "R3 protocol; observation dates, not maturity dates"
+    },
+    {
+      "id": "NAV22",
+      "start": "2027-01-04",
+      "end": "2027-12-31",
+      "role": "FROZEN_OTHER_STUDY",
+      "source": "NAV44"
+    },
+    {
+      "id": "NAV143_A",
+      "start": "2027-01-04",
+      "end": "2027-06-30",
+      "role": "FROZEN_OTHER_STUDY",
+      "source": "NAV143"
+    },
+    {
+      "id": "NAV143_B",
+      "start": "2027-07-01",
+      "end": "2027-12-31",
+      "role": "FROZEN_OTHER_STUDY",
+      "source": "NAV143"
+    }
+  ],
+  "candidateRule": "NAV134_CAUSAL_EXPLORATORY_UNCHANGED",
+  "freshIntervalsAdmitted": 0,
+  "rawVLRead": false,
+  "futureOutcomesRead": false,
+  "executionAuthorized": false,
+  "status": "BLOCKED_NO_INDEPENDENT_EXECUTABLE_SAMPLE",
+  "previousCI": {
+    "workflow": "Producto - cierre rápido (código)",
+    "runId": 52608651400,
+    "conclusion": "success",
+    "commit": "52c5e1a9fb1ba1b2fa63734eb689a259689184eb"
+  },
+  "futureGate": {
+    "newDatesAfterSealAndRegistryReview": true,
+    "freezeBeforeOutcomes": true,
+    "noRetune": true,
+    "sameEightExactClasses": true,
+    "minimumCompleteTestCrossings": 10,
+    "minimumTrainingCompletedTrips": 3,
+    "onlyPriorClosedTrips": true,
+    "requireIndependentTimingEligibilityCostsTax": true,
+    "positiveNetVsGlobalAndDrawdownImprovement": true,
+    "stressRobustnessRequired": true,
+    "noProductionAuthority": true,
+    "note": "No new sample dates are declared or opened here; all previously frozen studies remain isolated. New gate proposal only, not an authorized preregistration."
+  }
+}
