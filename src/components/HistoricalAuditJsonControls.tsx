@@ -1,3 +1,4 @@
+import { replayStorageSnapshot, writeReplayStorage } from '../investment/decision/replayAuditStorage';
 import { hasCurrentReplayAuditValuation } from '../investment/decision/replayAuditValuationVersion';
 import { replayAuditHasExternalFlows, REPLAY_AUDIT_FLOW_UNSUPPORTED } from '../investment/decision/replayAuditFlowBoundary';
 import { REPLAY_WAIT_PRICE_VOLUME_VERSION } from '../investment/decision/priceVolumeEvidence';
@@ -8,7 +9,6 @@ import { downloadJsonFile } from '../jsonDownload';
 interface Props { onImported?: () => void; }
 
 const STORAGE_KEY = 'historical_progressive_audit_v3';
-const LEGACY_STORAGE_KEY = 'historical_progressive_audit_v2';
 const FORMAT = 'TRADING_HISTORICAL_REPLAY_AUDIT';
 const EXPORT_SCHEMA_VERSION = 1;
 const SUPPORTED_REPLAY_STORAGE_VERSIONS = new Set([3, 4]);
@@ -227,13 +227,13 @@ export const HistoricalAuditJsonControls: React.FC<Props> = ({ onImported }) => 
       if (!file.name.toLowerCase().endsWith('.json')) throw new Error('Selecciona un archivo .json exportado por la prueba histórica.');
       const session = normalizeSession(unwrapImport(JSON.parse(await file.text())));
       if (replayAuditHasExternalFlows(session)) throw new Error(REPLAY_AUDIT_FLOW_UNSUPPORTED);
-      const existing = localStorage.getItem(STORAGE_KEY);
-      if (existing && existing !== JSON.stringify(session) && !window.confirm('Ya existe una prueba histórica guardada en este navegador. ¿Quieres sustituirla por la prueba importada?')) {
+      const existing = replayStorageSnapshot();
+      if ((existing.current !== null || existing.legacy !== null) && (existing.current !== JSON.stringify(session) || existing.legacy !== null) && !window.confirm('Ya existe una prueba histórica guardada en este navegador. ¿Quieres sustituirla por la prueba importada?')) {
         setMessage('Importación cancelada; la prueba actual no se ha modificado.'); return;
       }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(session)); localStorage.removeItem(LEGACY_STORAGE_KEY);
+      const written=await writeReplayStorage(existing,JSON.stringify(session),true);
       syncAuditExtensions(session);
-      setMessage(`Prueba importada: ${session.checkpoints.length} checkpoints · ${session.executions.length} operaciones · ${session.path.length} sesiones. Los resultados ya están disponibles. ${hasCurrentReplayAuditValuation(session) ? 'Para continuar calculando, usa “Preparar / reanudar”.' : 'Valoración anterior: consulta y exportación disponibles; inicia una sesión nueva para recalcular.'}`);
+      setMessage(`Prueba importada${written.memoryOnly?' solo en esta pestaña; expórtala antes de cerrarla':''}: ${session.checkpoints.length} checkpoints · ${session.executions.length} operaciones · ${session.path.length} sesiones. Los resultados ya están disponibles. ${hasCurrentReplayAuditValuation(session) ? 'Para continuar calculando, usa “Preparar / reanudar”.' : 'Valoración anterior: consulta y exportación disponibles; inicia una sesión nueva para recalcular.'}`);
       onImported?.();
     } catch (e: any) { setError(`No se pudo importar la prueba: ${e?.message || String(e)}`); }
     finally { if (fileRef.current) fileRef.current.value = ''; }

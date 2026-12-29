@@ -17,7 +17,7 @@ assert(!returned.properties.some(p=>ts.isSpreadAssignment(p)||p.name?.getText(wo
 const progressive=source('src/components/HistoricalReplayProgressivePanel.tsx');
 const importer=source('src/components/HistoricalAuditJsonControls.tsx');
 function before(s:string,a:string,b:string){assert(s.indexOf(a)>=0&&s.indexOf(b)>s.indexOf(a),a+' precedes '+b);}
-before(importer,'if (replayAuditHasExternalFlows(session))','const existing = localStorage.getItem(STORAGE_KEY)');
+before(importer,'if (replayAuditHasExternalFlows(session))','const existing = replayStorageSnapshot()');
 before(progressive,'if (replayAuditHasExternalFlows(saved))','setCheckpoints(saved.checkpoints');
 before(progressive,'if (replayAuditHasExternalFlows(legacy))','setCheckpoints(legacy.checkpoints');
 before(progressive,'if (replayAuditHasExternalFlows(result))','const exactHold = buildExactInitialHold');

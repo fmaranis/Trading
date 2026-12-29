@@ -1,3 +1,4 @@
+import { replayStorageSnapshot, sameReplayStorage, writeReplayStorage, type ReplayStorageSnapshot, REPLAY_AUDIT_STORAGE_CHANGED } from '../investment/decision/replayAuditStorage';
 import { REPLAY_AUDIT_VALUATION_VERSION, REPLAY_AUDIT_VALUATION_LEGACY_NOTICE, hasCurrentReplayAuditValuation } from '../investment/decision/replayAuditValuationVersion';
 import { replayAuditHasExternalFlows, REPLAY_AUDIT_FLOW_UNSUPPORTED } from '../investment/decision/replayAuditFlowBoundary';
 import { REPLAY_FISCAL_METHOD_NOTICE, replayWorkerFailurePresentation } from './replayFiscalPresentation';
@@ -233,7 +234,11 @@ function loadPersistedAudit(): PersistedAudit | null {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as PersistedAudit;
-    return parsed?.version === 3 || parsed?.version === 4 ? parsed : null;
+    if (parsed?.version !== 3 && parsed?.version !== 4) return null;
+    if (parsed.version === 3 && Array.isArray(parsed.executions)) {
+      parsed.executions=parsed.executions.map(execution=>{const next={...execution};for(const key of ['feeEur','realizedGainEur','estimatedTaxEur','taxDeferredTransferEur'] as const)if(!Number.isFinite(Number(next[key])))next[key]=0;return next;});
+    }
+    return parsed;
   } catch { return null; }
 }
 function loadLegacyAudit(): any | null {
@@ -512,6 +517,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
   const pathRef = useRef<AuditPathPoint[]>([]);
   const signalsRef = useRef<AuditSignal[]>([]);
   const configRef = useRef<AuditConfig | null>(null);
+  const storageRef = useRef<ReplayStorageSnapshot | null>(null);
   const chunkEndsRef = useRef<string[]>([]);
   const autoRunningRef = useRef(false);
   const autoTimerRef = useRef<number | null>(null);
@@ -522,7 +528,8 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
   useEffect(() => { signalsRef.current = signals; }, [signals]);
   useEffect(() => { autoRunningRef.current = autoRunning; }, [autoRunning]);
   useEffect(() => { if (scenario.source === 'ZERO') setInitialCapital(Math.max(1, capitalEur).toFixed(2)); }, [capitalEur, scenario.source]);
-  useEffect(() => () => { workerRef.current?.terminate(); if (autoTimerRef.current != null) window.clearTimeout(autoTimerRef.current); }, []);
+  useEffect(() => () => { workerRef.current?.terminate(); workerRef.current=null; if (autoTimerRef.current != null) window.clearTimeout(autoTimerRef.current); }, []);
+  useEffect(()=>{const changed=(e:StorageEvent)=>{if(e.storageArea===localStorage&&(e.key===STORAGE_KEY||e.key===LEGACY_STORAGE_KEY||e.key===null)&&storageRef.current&&!sameReplayStorage(storageRef.current,replayStorageSnapshot()))setWarning(REPLAY_AUDIT_STORAGE_CHANGED);};window.addEventListener('storage',changed);return()=>window.removeEventListener('storage',changed)},[]);
   useEffect(() => {
     const sync = () => { if (status === 'IDLE') setCashBenchmarkAnnualPct(CashBenchmarkService.load()); };
     window.addEventListener(CASH_BENCHMARK_UPDATED_EVENT, sync as EventListener);
@@ -530,6 +537,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
   }, [status]);
 
   useEffect(() => {
+    storageRef.current=replayStorageSnapshot();
     const saved = loadPersistedAudit();
     if (saved) {
       if (replayAuditHasExternalFlows(saved)) { setError(REPLAY_AUDIT_FLOW_UNSUPPORTED); return; }
@@ -563,15 +571,15 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
     }
   }, []);
 
-  const persist = (nextCheckpoints: AuditCheckpoint[], nextExecutions: AuditExecution[], nextPath: AuditPathPoint[], nextSignals: AuditSignal[], nextSummary: ReplaySummary | null, nextPositions: PositionSummary[]) => {
+  const persist = async (nextCheckpoints: AuditCheckpoint[], nextExecutions: AuditExecution[], nextPath: AuditPathPoint[], nextSignals: AuditSignal[], nextSummary: ReplaySummary | null, nextPositions: PositionSummary[]) => {
     const config = configRef.current;
-    if (!config) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 4, ...config, checkpoints: nextCheckpoints, executions: nextExecutions, path: nextPath, signals: nextSignals, summary: nextSummary, positions: nextPositions } satisfies PersistedAudit));
-      setWarning(null);
-    } catch {
-      setWarning('El cálculo continúa, pero el navegador no pudo guardar toda la trayectoria localmente. Los resultados siguen visibles mientras no cierres esta sesión.');
-    }
+    if (!config || !storageRef.current) throw Error(REPLAY_AUDIT_STORAGE_CHANGED);
+    const serialized=JSON.stringify({ version: 4, ...config, checkpoints: nextCheckpoints, executions: nextExecutions, path: nextPath, signals: nextSignals, summary: nextSummary, positions: nextPositions } satisfies PersistedAudit);
+    const activeWorker=workerRef.current;
+    const saved=await writeReplayStorage(storageRef.current,serialized,false,()=>activeWorker!==null&&workerRef.current===activeWorker);
+    storageRef.current=saved.snapshot;
+    setWarning(saved.memoryOnly?'El navegador no pudo guardar toda la trayectoria; está disponible solo en esta pestaña. Exporta el JSON antes de cerrarla.':null);
+    return saved.memoryOnly;
   };
 
   const nextPendingEnd = (points = checkpointsRef.current): string | null => {
@@ -580,6 +588,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
   };
   const postRun = (endDate: string) => {
     if (!workerRef.current) return;
+    if (!storageRef.current || !sameReplayStorage(storageRef.current,replayStorageSnapshot())) { setError(REPLAY_AUDIT_STORAGE_CHANGED); setStatus('IDLE'); setAutoRunning(false); autoRunningRef.current=false; workerRef.current.terminate(); workerRef.current=null; return; }
     setError(null); setStatus('RUNNING');
     setMessage(`Calculando tramo hasta ${endDate}. La interfaz permanece separada del cálculo.`);
     workerRef.current.postMessage({ type: 'RUN', endDate, verifyEconomicParity: verifyEconomicParity && endDate === chunkEndsRef.current[chunkEndsRef.current.length - 1] });
@@ -592,7 +601,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
     autoTimerRef.current = window.setTimeout(() => { if (autoRunningRef.current) postRun(next); }, AUTO_PAUSE_MS);
   };
 
-  const finishWorkerResult = (requestedEndDate: string, result: DynamicHistoricalReplayResult) => {
+  const finishWorkerResult = async (requestedEndDate: string, result: DynamicHistoricalReplayResult) => {
     const scan = scanRef.current;
     if (!scan) { setError('Se perdió el dataset REAL de la sesión. Prepara de nuevo.'); setStatus('IDLE'); setAutoRunning(false); autoRunningRef.current = false; return; }
     if (replayAuditHasExternalFlows(result)) { setError(REPLAY_AUDIT_FLOW_UNSUPPORTED); setStatus('READY'); setAutoRunning(false); autoRunningRef.current = false; return; }
@@ -658,19 +667,25 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
     });
     const nextPositions = buildPositionSummaries(scan, currentExecutions, result.endDate);
 
+    let memoryOnly=false;
+    try { memoryOnly=await persist(nextCheckpoints, currentExecutions, nextPath, currentSignals, nextSummary, nextPositions); }
+    catch (e) {
+      setError(e instanceof Error?e.message:String(e)); setStatus('IDLE'); setAutoRunning(false); autoRunningRef.current=false;
+      workerRef.current?.terminate(); workerRef.current=null; return false;
+    }
     setExecutions(currentExecutions); setSignals(currentSignals); setPath(nextPath); setCheckpoints(nextCheckpoints); setSummary(nextSummary); setPositions(nextPositions);
     executionsRef.current = currentExecutions; signalsRef.current = currentSignals; pathRef.current = nextPath; checkpointsRef.current = nextCheckpoints;
-    persist(nextCheckpoints, currentExecutions, nextPath, currentSignals, nextSummary, nextPositions);
 
     const complete = nextCheckpoints.length >= chunkEndsRef.current.length;
     if (complete) {
       setStatus('DONE'); setAutoRunning(false); autoRunningRef.current = false;
       setMessage(`Replay completado: ${nextCheckpoints.length}/${chunkEndsRef.current.length} checkpoints. Trayectoria completa: ${nextPath.length} sesiones.`);
-      return;
+      return true;
     }
     setStatus('READY');
-    setMessage(`Checkpoint ${result.endDate} guardado · ${nextPath.length} sesiones visibles · ${currentSignals.length} señales · ${currentExecutions.length} operaciones.`);
+    setMessage(`Checkpoint ${result.endDate} ${memoryOnly?'en memoria':'guardado'} · ${nextPath.length} sesiones visibles · ${currentSignals.length} señales · ${currentExecutions.length} operaciones.`);
     if (runMode === 'AUTO' && autoRunningRef.current) scheduleNextAuto();
+    return true;
   };
 
   const prepare = async () => {
@@ -711,7 +726,8 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
       initialPortfolio: scenarioPortfolio
     };
     const stored = loadPersistedAudit();
-    const storedRaw = localStorage.getItem(STORAGE_KEY), legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+    const storedSnapshot=replayStorageSnapshot();
+    const storedRaw = storedSnapshot.current, legacyRaw = storedSnapshot.legacy;
     if (storedRaw !== null || legacyRaw !== null) {
       if (!hasCurrentReplayAuditValuation(stored)) { setError(REPLAY_AUDIT_VALUATION_LEGACY_NOTICE); return; }
       if (!sameConfiguration(stored, config)) { setError('La configuración no coincide con la prueba guardada. Exporta la prueba y pulsa Nueva sesión para calcular otra.'); return; }
@@ -730,7 +746,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
       setCoverage({ accepted: nextScan.accepted, scanned: nextScan.scanned, from }); scanRef.current = nextScan;
       const ends = buildChunkEnds(startDate, finalDate, days); setChunkEnds(ends); chunkEndsRef.current = ends;
 
-      if (storedRaw !== localStorage.getItem(STORAGE_KEY) || legacyRaw !== localStorage.getItem(LEGACY_STORAGE_KEY)) throw new Error('La prueba guardada cambió durante la preparación. Vuelve a abrir la sesión; no se ha sobrescrito.');
+      if (!sameReplayStorage(storedSnapshot,replayStorageSnapshot())) throw new Error('La prueba guardada cambió durante la preparación. Vuelve a abrir la sesión; no se ha sobrescrito.');
       const saved = loadPersistedAudit();
       const resume = sameConfiguration(saved, config);
       const restoredCheckpoints = resume ? (saved?.checkpoints ?? []).filter(item => ends.includes(item.requestedEndDate)) : [];
@@ -738,13 +754,14 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
       const restoredPath = resume ? saved?.path ?? [] : [];
       const restoredSignals = resume ? saved?.signals ?? [] : [];
       setCheckpoints(restoredCheckpoints); setExecutions(restoredExecutions); setPath(restoredPath); setSignals(restoredSignals); setSummary(resume ? saved?.summary ?? null : null); setPositions(resume ? saved?.positions ?? [] : []);
-      checkpointsRef.current = restoredCheckpoints; executionsRef.current = restoredExecutions; pathRef.current = restoredPath; signalsRef.current = restoredSignals; configRef.current = config;
+      checkpointsRef.current = restoredCheckpoints; executionsRef.current = restoredExecutions; pathRef.current = restoredPath; signalsRef.current = restoredSignals; configRef.current = config; storageRef.current=storedSnapshot;
       // No implicit deletion or replacement of a saved audit.
 
       workerRef.current?.terminate();
       const worker = new Worker(new URL('../workers/historicalReplayAudit.worker.ts', import.meta.url), { type: 'module' });
       workerRef.current = worker;
-      worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
+      worker.onmessage = async (event: MessageEvent<WorkerResponse>) => {
+        if(workerRef.current!==worker)return;
         const response = event.data;
         if (response.type === 'READY') {
           if (!hasCurrentReplayAuditValuation(response)) { worker.terminate(); workerRef.current = null; setError('Versión de valoración incompatible. Actualiza la aplicación.'); setStatus('IDLE'); return; }
@@ -761,7 +778,8 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
           setMessage(alreadyDone ? `La sesión ya contiene ${ends.length}/${ends.length} checkpoints.` : checkpointsRef.current.length ? `Reanudado: ${checkpointsRef.current.length}/${ends.length} checkpoints · ${pathRef.current.length} sesiones visibles.` : `Preparado: ${ends.length} checkpoints · ${sourceLabel} · ${simulationLabel} · cash ${cashLabel}.`);
         } else if (response.type === 'RESULT') {
           if (!hasCurrentReplayAuditValuation(response)) { setError('Resultado de valoración incompatible; se conserva el último checkpoint.'); setStatus('READY'); setAutoRunning(false); autoRunningRef.current = false; return; }
-          finishWorkerResult(response.requestedEndDate, response.result);
+          const accepted=await finishWorkerResult(response.requestedEndDate, response.result);
+          if(!accepted||workerRef.current!==worker)return;
           const parity = response.result.notes.find(note => note.startsWith('ECONOMIC_PARITY_PASS:'));
           if (parity) setMessage(parity);
         }
@@ -786,10 +804,13 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
   const startAutomatic = () => { if (status !== 'READY' || !workerRef.current) return; setAutoRunning(true); autoRunningRef.current = true; const next = nextPendingEnd(); if (!next) { setStatus('DONE'); setAutoRunning(false); autoRunningRef.current = false; return; } postRun(next); };
   const pauseAutomatic = () => { setAutoRunning(false); autoRunningRef.current = false; if (autoTimerRef.current != null) window.clearTimeout(autoTimerRef.current); autoTimerRef.current = null; setMessage(status === 'RUNNING' ? 'Pausa solicitada: terminará este tramo y no iniciará el siguiente.' : 'Ejecución automática pausada.'); };
   const cancelCurrentWorker = () => { workerRef.current?.terminate(); workerRef.current = null; setAutoRunning(false); autoRunningRef.current = false; setStatus('IDLE'); setMessage('Tramo cancelado. Los checkpoints anteriores siguen guardados.'); };
-  const reset = () => {
-    if ((localStorage.getItem(STORAGE_KEY) !== null || localStorage.getItem(LEGACY_STORAGE_KEY) !== null) && !window.confirm('Se sustituirá la prueba guardada. Exporta su JSON antes si quieres conservarla. ¿Iniciar sesión nueva?')) return;
+  const reset = async () => {
+    const expected=replayStorageSnapshot();
+    if(storageRef.current&&!sameReplayStorage(storageRef.current,expected)){setError(REPLAY_AUDIT_STORAGE_CHANGED);return;}
+    if ((expected.current !== null || expected.legacy !== null) && !window.confirm('Se sustituirá la prueba guardada. Exporta su JSON antes si quieres conservarla. ¿Iniciar sesión nueva?')) return;
     workerRef.current?.terminate(); workerRef.current = null; if (autoTimerRef.current != null) window.clearTimeout(autoTimerRef.current); autoTimerRef.current = null; scanRef.current = null; configRef.current = null; chunkEndsRef.current = [];
-    localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(LEGACY_STORAGE_KEY);
+    try { await writeReplayStorage(expected,null,true); } catch(e) { setError(e instanceof Error?e.message:String(e)); setStatus('IDLE'); return; }
+    storageRef.current=null;
     setStatus('IDLE'); setAutoRunning(false); autoRunningRef.current = false; setScenario(DEFAULT_REPLAY_SCENARIO); setCashBenchmarkMode(DEFAULT_REPLAY_CASH_BENCHMARK_MODE); setCashBenchmarkAnnualPct(CashBenchmarkService.load()); setMessage(''); setError(null); setWarning(null); setCoverage(null); setChunkEnds([]); setCheckpoints([]); setExecutions([]); setPath([]); setSignals([]); setSummary(null); setPositions([]); setSelectedAssetId(null);
     checkpointsRef.current = []; executionsRef.current = []; pathRef.current = []; signalsRef.current = [];
   };
