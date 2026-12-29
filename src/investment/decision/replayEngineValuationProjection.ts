@@ -47,7 +47,7 @@ export function projectReplayEngineValuationPath(input:{
     path.at(-1)?.date!==bookings.at(-1)?.date)throw Error('REPLAY_VALUATION_INVALID_TIMELINE')
   const prior=path.filter(p=>p.date<bookings[0].date).map(p=>p.date)
   const zeroProof=input.zeroSeedPrefixProof
-  const provenZero=prior.length>0&&zeroProof?.source==='SEEDED_PORTFOLIO_NO_CASH'&&zeroProof.initialSeedCashEur===0&&zeroProof.startDate===path[0].date&&bookings[0].cashEur===0&&
+  const provenZero=prior.length>0&&zeroProof?.source==='SEEDED_PORTFOLIO_NO_CASH'&&zeroProof.initialSeedCashEur===0&&dateOK(zeroProof.startDate)&&zeroProof.startDate<=path[0].date&&bookings[0].cashEur===0&&
     path.filter(p=>p.date<bookings[0].date).every(p=>p.cashEur===0&&(p.externalCashFlowEur??0)===0&&(p.cumulativeNetExternalCashFlowEur??0)===0)
   if(prior.length&&!provenZero)return {status:'UNAVAILABLE',reason:'BEFORE_FIRST_BOOKING',dates:prior}
   const actualTerminal=bookings.at(-1)!.cashEur+path.at(-1)!.investedEur

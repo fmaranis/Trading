@@ -296,33 +296,53 @@ function latestPrice(scan: AssetUniverseScanResult, assetId: string, date: strin
 
 function buildPath(result: DynamicHistoricalReplayResult, scan: AssetUniverseScanResult, executions: AuditExecution[], requestedStartDate: string): AuditPathPoint[] {
   const trackedAssets = [...new Set(executions.map(item => item.assetId))];
-  const pricesByAssetDate = new Map<string, Map<string, number>>();
+  const prices = new Map<string,{date:string;close:number}[]>();
+  const priceIndex = new Map<string,number>(), lastPrice = new Map<string,number>();
   for (const assetId of trackedAssets) {
-    const asset = scan.acceptedDataset.assets.find(item => item.assetId === assetId);
-    pricesByAssetDate.set(assetId, new Map((asset?.bars ?? []).map(bar => [bar.timestamp.slice(0, 10), bar.close])));
+    const asset=scan.acceptedDataset.assets.find(item=>item.assetId===assetId);
+    prices.set(assetId,(asset?.bars??[]).map(bar=>({date:bar.timestamp.slice(0,10),close:bar.close})).sort((a,b)=>a.date.localeCompare(b.date)));
+    priceIndex.set(assetId,0);
   }
-  const operationsByDate = new Map<string, AuditExecution[]>();
-  for (const operation of executions) operationsByDate.set(operation.executionDate, [...(operationsByDate.get(operation.executionDate) ?? []), operation]);
-  const units = new Map<string, number>();
-  const lastPrice = new Map<string, number>();
-  const out: AuditPathPoint[] = [];
-
+  const ordered=[...executions].sort((a,b)=>a.executionDate.localeCompare(b.executionDate)||
+    (a.id.endsWith('_INITIAL')?0:1)-(b.id.endsWith('_INITIAL')?0:1)||
+    a.signalDate.localeCompare(b.signalDate)||Number(a.unitsDelta>0)-Number(b.unitsDelta>0)||a.id.localeCompare(b.id));
+  if(new Set(ordered.map(op=>op.id)).size!==ordered.length||ordered.some(op=>!op.id||!op.assetId||!Number.isFinite(op.unitsDelta)||op.unitsDelta===0||op.executionDate>result.endDate))
+    throw Error('Operaciones de trayectoria no verificables.');
+  let cursor=0;
+  const units=new Map<string,number>(),out:AuditPathPoint[]=[];
   if ((!result.initialPortfolioSource || result.initialPortfolioSource === 'ZERO') && (!result.equityPath.length || result.equityPath[0].date > requestedStartDate)) {
     out.push({ date: requestedStartDate, equityEur: result.initialCapitalEur, cashEur: result.initialCapitalEur, investedEur: 0, cashBenchmarkEur: result.initialCapitalEur, regime: 'PRE_DECISION', method: 'N/D', assetValuesEur: {} });
   }
-
-  for (const point of result.equityPath) {
-    for (const assetId of trackedAssets) {
-      const price = pricesByAssetDate.get(assetId)?.get(point.date);
-      if (price != null && price > 0) lastPrice.set(assetId, price);
+  for(const point of result.equityPath){
+    // Use observed quotations up to each date, including the last quote before
+    // accounting start and any dates omitted by the requested path. No future.
+    for(const assetId of trackedAssets){
+      const bars=prices.get(assetId)!, i=priceIndex.get(assetId)!;
+      let j=i;
+      while(j<bars.length&&bars[j].date<=point.date){
+        if(!Number.isFinite(bars[j].close)||bars[j].close<=0)lastPrice.delete(assetId);
+        else lastPrice.set(assetId,bars[j].close);
+        j++;
+      }
+      priceIndex.set(assetId,j);
     }
-    for (const operation of operationsByDate.get(point.date) ?? []) {
-      units.set(operation.assetId, Math.max(0, (units.get(operation.assetId) ?? 0) + operation.unitsDelta));
+    while(cursor<ordered.length&&ordered[cursor].executionDate<=point.date){
+      const op=ordered[cursor++], next=(units.get(op.assetId)??0)+op.unitsDelta;
+      if(next< -1e-10)throw Error('Saldo de unidades negativo en '+op.assetId);
+      units.set(op.assetId,Math.max(0,next));
     }
-    const assetValuesEur: Record<string, number> = {};
-    for (const assetId of trackedAssets) assetValuesEur[assetId] = (units.get(assetId) ?? 0) * (lastPrice.get(assetId) ?? 0);
-    out.push({ date: point.date, equityEur: point.equityEur, cashEur: point.cashEur, investedEur: point.investedEur, cashBenchmarkEur: point.cashBenchmarkEur, regime: point.regime, method: point.method, assetValuesEur });
+    const assetValuesEur:Record<string,number>={};
+    for(const assetId of trackedAssets){
+      const quantity=units.get(assetId)??0,price=lastPrice.get(assetId);
+      if(quantity>1e-12&&(price==null||!Number.isFinite(price)||price<=0))throw Error('Falta valoración real de '+assetId+' a '+point.date);
+      assetValuesEur[assetId]=quantity>1e-12?quantity*price!:0;
+    }
+    const subtotal=Object.values(assetValuesEur).reduce((a,b)=>a+b,0);
+    if(!Number.isFinite(point.investedEur)||Math.abs(subtotal-point.investedEur)>Math.max(.00002,Math.abs(point.investedEur)*1e-12))
+      throw Error('El desglose por activo no coincide con lo invertido por el motor a '+point.date+'. No se reemplaza el checkpoint.');
+    out.push({date:point.date,equityEur:point.equityEur,cashEur:point.cashEur,investedEur:point.investedEur,cashBenchmarkEur:point.cashBenchmarkEur,regime:point.regime,method:point.method,assetValuesEur});
   }
+  if(cursor!==ordered.length)throw Error('Quedan operaciones fuera de la trayectoria valorada.');
   return out;
 }
 
@@ -652,7 +672,9 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
     }
 
     const currentSignals = result.signals.map(toAuditSignal).sort((a, b) => a.signalDate.localeCompare(b.signalDate) || a.id.localeCompare(b.id));
-    const nextPath = buildPath(result, scan, currentExecutions, configRef.current?.startDate ?? startDate);
+    let nextPath:AuditPathPoint[];
+    try { nextPath=buildPath(result,scan,currentExecutions,configRef.current?.startDate??startDate); }
+    catch(e){setError(e instanceof Error?e.message:String(e));setStatus('READY');setAutoRunning(false);autoRunningRef.current=false;return false;}
     const lastPath = nextPath.at(-1);
     const assetValuesEur = lastPath?.assetValuesEur ?? {};
     const checkpoint: AuditCheckpoint = {

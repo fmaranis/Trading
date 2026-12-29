@@ -58,5 +58,5 @@ for(const scenario of [{price:20,transfer:2000},{price:20,transfer:600},{price:5
  if(process.env.NAV117_ORIGINAL){const prior=extract(readFileSync(process.env.NAV117_ORIGINAL,'utf8'))({acceptedDataset:dataset},fills,result.endDate);check(Math.abs(prior.reduce((s:number,p:any)=>s+p.finalNetProfitEur,0)-(result.finalValueEur-result.initialCapitalEur))>1);}
  console.log('NAV117 fund',scenario,'market/ fiscal gain',b.marketRealizedGainEur,b.realizedGainEur,'portfolio profit',result.finalValueEur-result.initialCapitalEur);
 }
-eq(REPLAY_AUDIT_VALUATION_VERSION,'ENGINE_BOOKED_CASH_V4');eq(hasCurrentReplayAuditValuation({engineValuationVersion:'ENGINE_BOOKED_CASH_V3'}),false);
+eq(REPLAY_AUDIT_VALUATION_VERSION,'ENGINE_BOOKED_CASH_V5');eq(hasCurrentReplayAuditValuation({engineValuationVersion:'ENGINE_BOOKED_CASH_V3'}),false);
 console.log('NAV117',n,'checks PASS; actual position UI FIFO/economic cash identity, real synthetic engine transfers, no orders');

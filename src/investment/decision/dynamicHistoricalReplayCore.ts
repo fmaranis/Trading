@@ -767,8 +767,24 @@ function buildDailyEquityPath(input: {
   const lastPrice = new Map<string, number>();
   const holdings = new Map<string, number>();
   const signalsByDate = new Map<string, DynamicReplaySignal[]>();
+  const firstTradingDate=dates[0], tradingDateSet=new Set(dates);
+  // A seeded allocation may exist before the first actual market session.
+  // The engine has already used the last observed close on/before that date.
+  // Seed the observation cache from real prior bars, never from a future one.
+  for(const asset of input.dataset.assets){
+    const previous=asset.bars.filter(bar=>isoDate(bar.timestamp)<firstTradingDate).at(-1);
+    if(previous&&Number.isFinite(previous.close)&&previous.close>0)lastPrice.set(asset.assetId,previous.close);
+  }
+  const initialBeforeMarket:DynamicReplaySignal[]=[];
   for (const signal of input.signals.filter(signal => signal.executed && signal.executionDate)) {
     const date = signal.executionDate!;
+    if(date<firstTradingDate){
+      if(!signal.isInitialAllocation||date!==input.startDate||signal.unitsDelta<=0||signal.feeEur!==0)
+        throw Error('REPLAY_PATH_EXECUTION_BEFORE_FIRST_MARKET_SESSION');
+      initialBeforeMarket.push(signal);
+      continue;
+    }
+    if(!tradingDateSet.has(date))throw Error('REPLAY_PATH_EXECUTION_WITHOUT_MARKET_SESSION');
     signalsByDate.set(date, [...(signalsByDate.get(date) ?? []), signal]);
   }
   const states = [...input.decisionStates].sort((a, b) => a.date.localeCompare(b.date));
@@ -777,6 +793,16 @@ function buildDailyEquityPath(input: {
   let regime = preDecisionAccounting ? 'UNKNOWN' : states[0]?.regime ?? 'UNKNOWN';
   let method = preDecisionAccounting ? 'N/D' : states[0]?.method ?? 'N/D';
   let cashEur = input.initialCapitalEur;
+  // Book the initial state at the accounting start, BEFORE interest accrues.
+  // These are allocations, not additional orders and not external flows.
+  for(const signal of initialBeforeMarket){
+    if(holdings.has(signal.assetId)||!Number.isFinite(signal.notionalEur)||signal.notionalEur<=0||
+      !Number.isFinite(signal.unitsDelta)||!lastPrice.has(signal.assetId))throw Error('REPLAY_PATH_INVALID_INITIAL_ALLOCATION');
+    cashEur-=signal.notionalEur;
+    holdings.set(signal.assetId,signal.unitsDelta);
+  }
+  if(cashEur<-.00002)throw Error('REPLAY_PATH_INITIAL_ALLOCATIONS_EXCEED_CAPITAL');
+  cashEur=Math.max(0,cashEur);
   let lastCashDate = input.startDate;
   let previousEquityEur: number | null = null;
   let cashFlowAdjustedEquityEur = input.initialCapitalEur;
@@ -838,7 +864,11 @@ function buildDailyEquityPath(input: {
       if (units <= 1e-12) holdings.delete(signal.assetId); else holdings.set(signal.assetId, units);
     }
     let investedEur = 0;
-    for (const [assetId, units] of holdings) investedEur += units * (lastPrice.get(assetId) ?? 0);
+    for (const [assetId, units] of holdings) {
+      const price=lastPrice.get(assetId);
+      if(price==null||!Number.isFinite(price)||price<=0)throw Error('REPLAY_PATH_MARKET_VALUATION_MISSING:'+assetId);
+      investedEur += units * price;
+    }
     const equityEur = cashEur + investedEur;
     if (flows.length) {
       if (previousEquityEur == null) {
