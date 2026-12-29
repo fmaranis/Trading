@@ -1,4 +1,5 @@
 import React,{useState} from 'react';
+import {ReplayRotationCounterfactualPanel} from './ReplayRotationCounterfactualPanel';
 import {readReplayRotationExecutionReport,type RotationEvidence} from '../investment/decision/replayRotationExecutionReport';
 import type {ReplayCoreSelectionBinding} from '../investment/decision/replayCoreSelectionAudit';
 import type {RotationAuditFill} from '../investment/decision/replayRotationExecutionAudit';
@@ -29,5 +30,6 @@ export function ReplayRotationExecutionAuditPanel({report,binding,evidence}:{rep
       </div>)}
       <p className="mt-2 text-slate-400">Nominales simulados, no asignación de efectivo a cada origen ni liquidación real del broker.</p>
      </details>:<p className="mt-1 text-slate-400">Traza completa: no hubo rotaciones previstas en estas revisiones.</p>}</>}
+  <ReplayRotationCounterfactualPanel report={report} binding={binding} evidence={evidence}/>
  </section>;
 }
