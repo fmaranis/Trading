@@ -286,11 +286,8 @@ function describeGlobalEpisodes(v:Rat[][],labels:string[],isins:string[],funds:A
  * the ex-post winner. A new signal at/before a planned exit horizon is
  * skipped in that scenario, even when the horizon exceeds the data.
  * Units are common observed VL intervals, not guaranteed dealing dates. */
-function describeLaggedCrossingNav132(v:Rat[][],labels:string[],isins:string[],funds:Array<{name:string}>,globalIndex:number){
-  const delays=[1,3,5,8],hold=20,costBps=10,observationLag=1;
-  const assumption={thresholdPct:'5.00',observationLag,holdingIntervals:hold,delayUnit:'COMMON_VL_INTERVALS' as const,costBps};
-  if(globalIndex<0)return {status:'MISSING_GLOBAL_CSV' as const,...assumption};
-  const g=v[globalIndex],threshold=rat(95n,100n),triggers:Array<{peak:number;index:number;drawdownPct:string}>=[];
+function findObservableCrossings(g:Rat[]){
+  const threshold=rat(95n,100n),triggers:Array<{peak:number;index:number;drawdownPct:string}>=[];
   let peak=0,fired=false;
   for(let i=1;i<g.length;i++){
     if(cmp(g[i],g[peak])>=0){peak=i;fired=false;}
@@ -298,30 +295,62 @@ function describeLaggedCrossingNav132(v:Rat[][],labels:string[],isins:string[],f
       triggers.push({peak,index:i,drawdownPct:decimal(pct(div(g[i],g[peak])))});fired=true;
     }
   }
+  return triggers;
+}
+function evaluateObservableCrossings(v:Rat[][],labels:string[],globalIndex:number,triggers:ReturnType<typeof findObservableCrossings>,delay:number,hold:number,observationLag:number,costBps:number){
+  const g=v[globalIndex],costFactor=rat(BigInt(10000-costBps),10000n);
+  let busyUntil=-1;
+  return triggers.map(t=>{
+    const sale=t.index+observationLag,entry=sale+delay,end=entry+hold;
+    const base={peak:labels[t.peak],signal:labels[t.index],drawdownPct:t.drawdownPct};
+    if(t.index<=busyUntil)return {...base,status:'SKIPPED_OVERLAP' as const,sale:null,entry:null,end:null,keep:null,switched:null};
+    busyUntil=end;
+    const dates={sale:labels[sale]??null,entry:labels[entry]??null,end:labels[end]??null};
+    if(end>=labels.length)return {...base,...dates,status:'OUTSIDE_WINDOW' as const,keep:null,switched:null};
+    const keep=div(g[end],g[sale]);
+    const switched=v.map(p=>mul(costFactor,div(p[end],p[entry])));
+    return {...base,...dates,status:'OBSERVED' as const,keep,switched};
+  });
+}
+type ObservableCrossingCases=ReturnType<typeof evaluateObservableCrossings>;
+function crossingRows(cases:ObservableCrossingCases,isins:string[],funds:Array<{name:string}>){
+  const observed=cases.filter(c=>c.status==='OBSERVED');
+  return isins.map((isin,k)=>({isin,name:funds[k].name,higherThanKeep:observed.filter(c=>cmp(c.switched![k],c.keep!)>0).length,
+    relativeToKeep:episodeDifferenceDistribution(observed.map(c=>pairedEpisodePp(c.switched![k],c.keep!)))}));
+}
+function crossingCoverage(cases:ObservableCrossingCases){
+  return {observed:cases.filter(c=>c.status==='OBSERVED').length,overlap:cases.filter(c=>c.status==='SKIPPED_OVERLAP').length,outsideWindow:cases.filter(c=>c.status==='OUTSIDE_WINDOW').length};
+}
+function describeLaggedCrossingNav132(v:Rat[][],labels:string[],isins:string[],funds:Array<{name:string}>,globalIndex:number){
+  const delays=[1,3,5,8],hold=20,costBps=10,observationLag=1;
+  const assumption={thresholdPct:'5.00',observationLag,holdingIntervals:hold,delayUnit:'COMMON_VL_INTERVALS' as const,costBps};
+  if(globalIndex<0)return {status:'MISSING_GLOBAL_CSV' as const,...assumption};
+  const triggers=findObservableCrossings(v[globalIndex]);
   if(!triggers.length)return {status:'NO_CROSSINGS' as const,...assumption};
-  const costFactor=rat(BigInt(10000-costBps),10000n);
   const scenarios=delays.map(delay=>{
-    let busyUntil=-1;
-    const cases=triggers.map(t=>{
-      const sale=t.index+observationLag,entry=sale+delay,end=entry+hold;
-      const base={peak:labels[t.peak],signal:labels[t.index],drawdownPct:t.drawdownPct};
-      if(t.index<=busyUntil)return {...base,status:'SKIPPED_OVERLAP' as const,sale:null,entry:null,end:null,keep:null,switched:null};
-      busyUntil=end;
-      const dates={sale:labels[sale]??null,entry:labels[entry]??null,end:labels[end]??null};
-      if(end>=labels.length)return {...base,...dates,status:'OUTSIDE_WINDOW' as const,keep:null,switched:null};
-      const keep=div(g[end],g[sale]);
-      // Same starting capital at sale VL; one total monetary cost at sale,
-      // zero return while in transit; 20 VL intervals in destination.
-      const switched=v.map(p=>mul(costFactor,div(p[end],p[entry])));
-      return {...base,...dates,status:'OBSERVED' as const,keep,switched};
-    });
-    const observed=cases.filter(c=>c.status==='OBSERVED');
-    return {delay,observed:observed.length,overlap:cases.filter(c=>c.status==='SKIPPED_OVERLAP').length,outsideWindow:cases.filter(c=>c.status==='OUTSIDE_WINDOW').length,
-      rows:isins.map((isin,k)=>({isin,name:funds[k].name,higherThanKeep:observed.filter(c=>cmp(c.switched![k],c.keep!)>0).length,
-        relativeToKeep:episodeDifferenceDistribution(observed.map(c=>pairedEpisodePp(c.switched![k],c.keep!)))})),
+    const cases=evaluateObservableCrossings(v,labels,globalIndex,triggers,delay,hold,observationLag,costBps);
+    return {delay,...crossingCoverage(cases),rows:crossingRows(cases,isins,funds),
       cases:cases.map(({peak,signal,drawdownPct,status,sale,entry,end,keep})=>({peak,signal,drawdownPct,status,sale,entry,end,keepReturnPct:keep===null?null:decimal(pct(keep))}))};
   });
   return {status:'AVAILABLE' as const,...assumption,signals:triggers.length,scenarios};
+}
+
+/** Predeclared holding sensitivity of the same crossing. The intersection
+ * uses identical signal IDs across all five horizons; each horizon compares
+ * to its own matching Global endpoint. No retrospective winner or rule. */
+function describeHoldingSensitivityNav133(v:Rat[][],labels:string[],isins:string[],funds:Array<{name:string}>,globalIndex:number){
+  const holdIntervals=[5,10,20,40,60],delay=3,observationLag=1,costBps=10;
+  const assumption={thresholdPct:'5.00',delay,observationLag,costBps,delayUnit:'COMMON_VL_INTERVALS' as const,holdIntervals};
+  if(globalIndex<0)return {status:'MISSING_GLOBAL_CSV' as const,...assumption};
+  const triggers=findObservableCrossings(v[globalIndex]);
+  if(!triggers.length)return {status:'NO_CROSSINGS' as const,...assumption};
+  const experiments=holdIntervals.map(hold=>({hold,cases:evaluateObservableCrossings(v,labels,globalIndex,triggers,delay,hold,observationLag,costBps)}));
+  const cohort=triggers.filter((_,i)=>experiments.every(e=>e.cases[i].status==='OBSERVED')).map(t=>labels[t.index]);
+  const common=new Set(cohort);
+  const scenarios=experiments.map(({hold,cases})=>({hold,...crossingCoverage(cases),
+    observedSignals:cases.filter(c=>c.status==='OBSERVED').map(c=>c.signal),
+    rows:crossingRows(cases,isins,funds),commonRows:crossingRows(cases.filter(c=>common.has(c.signal)),isins,funds)}));
+  return {status:'AVAILABLE' as const,...assumption,signals:triggers.length,commonSignals:cohort,scenarios};
 }
 
 /** Full common-label sample, no path search, investor capital, or route constraints.
@@ -336,7 +365,8 @@ export function inspectFullCoreGlobalEpisodesNav130(input:unknown,asOf:string){
   return {scope:'DESCRIPTIVE_FULL_COMMON_LABELS_ONLY' as const,start:labels[0],end:labels.at(-1)!,commonLabels:labels.length,
     excludedUnionLabels:union.length-labels.length,funds:isins.length,
     episodes:describeGlobalEpisodes(v,labels,isins,funds,isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN)),
-    laggedCrossingNav132:describeLaggedCrossingNav132(v,labels,isins,funds,isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN))};
+    laggedCrossingNav132:describeLaggedCrossingNav132(v,labels,isins,funds,isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN)),
+    holdingSensitivityNav133:describeHoldingSensitivityNav133(v,labels,isins,funds,isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN))};
 }
 export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
   const asOf=date(request.asOf),start=date(request.start),end=date(request.end);

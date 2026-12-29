@@ -4,6 +4,7 @@ import { inspectFullCoreGlobalEpisodesNav130, ORACLE_RESEARCH_FORMAT, oracleCata
 import {readLocalCorePackageNav129} from '../investment/research/coreOracleLocalPackageNav129';
 import {CoreOraclePathChart} from './CoreOraclePathChart';
 import {CoreOracleGlobalEpisodesNav128} from './CoreOracleGlobalEpisodesNav128';
+import {CoreOracleHoldingSensitivityNav133} from './CoreOracleHoldingSensitivityNav133';
 import {CoreOracleLaggedCrossingNav132} from './CoreOracleLaggedCrossingNav132';
 import {CoreOracleGlobalEpisodeNav127} from './CoreOracleGlobalEpisodeNav127';
 import {CoreOracleDrawdownNav125} from './CoreOracleDrawdownNav125';
@@ -121,6 +122,7 @@ export function CoreOracleResearchPanel(){
         <p>{fullEpisodes.start} → {fullEpisodes.end} · {fullEpisodes.commonLabels} VL comunes · {fullEpisodes.funds} fondos · {fullEpisodes.excludedUnionLabels} etiquetas observadas no comunes excluidas.</p>
         <CoreOracleGlobalEpisodesNav128 data={fullEpisodes.episodes}/>
         <CoreOracleLaggedCrossingNav132 data={fullEpisodes.laggedCrossingNav132}/>
+        <CoreOracleHoldingSensitivityNav133 data={fullEpisodes.holdingSensitivityNav133}/>
       </div>}
     </section>}
     <CorePriorLabelEvidence/>
