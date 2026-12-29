@@ -6,7 +6,7 @@ const input={format:ORACLE_RESEARCH_FORMAT,series:['IE00B03HD191','IE00B5456744'
 const request={start:dates[0],end:dates[3],asOf:dates[3],capitalEur:'10000',scenario:{minimumHold:1,delay:1,maxSwitches:1,costBps:10},effortEurPerSwitch:10000};
 const r=runCoreOracleResearch(input,request),before=JSON.stringify(r),c=buildCoreOracleChart(r)!;
 assert.ok(c);assert.equal(JSON.stringify(r),before);assert.deepEqual(c.dates,dates);
-assert.equal(c.points.length,4);assert.deepEqual(c.points.find(x=>x.key==='capital')!.values,[10000,11000,10989,12087.9]);assert.deepEqual(c.points.find(x=>x.key==='effort')!.values,[10000,10000,10000,11000]);
+assert.equal(c.points.length,5);assert.deepEqual(c.points.find(x=>x.key==='capital')!.values,[10000,11000,10989,12087.9]);assert.deepEqual(c.points.find(x=>x.key==='effort')!.values,[10000,10000,10000,11000]);
 assert.equal(c.bands[0].cash.length,1);assert.equal(c.bands[0].cash[0].width,3*(c.x(1)-c.x(0)));assert.equal(c.bands[0].fees[0].feeEur,'11.00');
 assert.equal(c.bands[1].cash.length,0);assert.equal(c.bands[1].fees.length,0);
 for(const v of c.points)assert.ok(!/NaN|Infinity/.test(v.path));
@@ -19,8 +19,8 @@ const extreme=structuredClone(r);
 extreme.ideal.days[2].capitalEur='10000000000';
 const complete=buildCoreOracleChart(extreme,760,310,'all')!;
 const focused=buildCoreOracleChart(extreme,760,310,'focused')!;
-assert.deepEqual(focused.points.map(x=>x.key),['capital','effort','hold']);
-assert.equal(complete.points.length,4);
+assert.deepEqual(focused.points.map(x=>x.key),['capital','effort','global']);
+assert.equal(complete.points.length,5);
 assert.deepEqual(focused.readouts,complete.readouts);
 assert.deepEqual(focused.dates,complete.dates);
 assert.deepEqual(focused.bands,complete.bands);
@@ -34,7 +34,7 @@ assert.ok(Math.max(...ys(complete.points[1].path))-Math.min(...ys(complete.point
 for(const mode of ['focused','all'] as const){
  const chart=buildCoreOracleChart(runCoreOracleResearch(flat,request),760,310,mode)!;
  assert.ok(chart.ticks.every(t=>Number.isFinite(t.value)));
- assert.equal(chart.readouts.length,4);
+ assert.equal(chart.readouts.length,5);
  assert.equal(buildCoreOracleChart(bad,760,310,mode),null);
  assert.equal(buildCoreOracleChart(huge,760,310,mode),null);
 }

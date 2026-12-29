@@ -312,6 +312,7 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
   const maximumTrace=trace(opt),chosenEffortTrace=trace(opts[effortTradeoff.budget]);
   const constrainedTrace=maximumTrace.trace,effortTrace=chosenEffortTrace.trace;
   const globalIndex=isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN);
+  const fixedGlobalTraceNav126=globalIndex<0?null:{isin:CORE_ORACLE_FIXED_GLOBAL_ISIN,rows:labels.map((date,i)=>({date,capitalEur:euro(div(v[globalIndex][i],v[globalIndex][0]))}))};
   const drawdownComparisonNav125={scope:'EXACT_RETROSPECTIVE_COMMON_LABELS_AND_EXIT_FEES' as const,
     global:globalIndex<0?null:exactOracleDrawdownNav125(labels.map((label,i)=>({date:label,phase:'VL',balance:v[globalIndex][i]}))),
     maximum:maximumTrace.drawdown,effort:chosenEffortTrace.drawdown};
@@ -336,7 +337,7 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
     return {minimumHold,delay,maxSwitches:s.maxSwitches,costBps:s.costBps,frontier:points,effortTradeoff:selectEffort(points),gainOverBestHoldEur:euro(add(best.optimum,rat(-bestHold.n,bestHold.d)))};
   })):null;
   return {
-    patterns:previousLabelPatterns(v,isins,days.map(d=>d.winners)),frontier,effortTradeoff,sensitivity,constrainedTrace,effortTrace,drawdownComparisonNav125,
+    patterns:previousLabelPatterns(v,isins,days.map(d=>d.winners)),frontier,effortTradeoff,sensitivity,constrainedTrace,effortTrace,drawdownComparisonNav125,fixedGlobalTraceNav126,
     ...(calendarTransferEvidence?{calendarTransferEvidence}:{}),
     scope:'RETROSPECTIVE_RESEARCH_ONLY' as const, declaredSourceOnly:true, brokerHistoricalAvailabilityVerified:false, tradeAuthorized:false, causalPrediction:false, fiscalityIncluded:false,
     start,end,intervals:N,commonLabels:labels.length,excludedUnionLabels:union.filter(d=>!labels.includes(d)),
