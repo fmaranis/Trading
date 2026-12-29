@@ -434,6 +434,28 @@ function describeRotationAdmissionNav134(v:Rat[][],labels:string[],isins:string[
   gate:{operationalTimingVerified:false,pointInTimeUniverseVerified:false,independentHoldoutVerified:false,admitToMotor:false}};
 }
 
+/** NAV135: coverage-only exclusion of the latest-start class(es),
+ * with a same-label cohort to separate the universe effect from history.
+ * Fixed criterion: >=365 additional earlier common labels, Global retained.
+ * No fund choice by returns and no claim of independent holdout. */
+function describeRotationCoverageNav135(funds:Array<{name:string;values:Map<string,Rat>}>,isins:string[],labels:string[]){
+ const g=isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN);
+ const minimumEarlierLabels=365;
+ if(g<0)return {status:'MISSING_GLOBAL_CSV' as const,minimumEarlierLabels};
+ const starts=funds.map(f=>f.values.keys().next().value!);
+ const latest=starts.reduce((a,b)=>a>b?a:b);
+ const retained=isins.map((_,k)=>k).filter(k=>starts[k]!==latest);
+ if(retained.length<2||!retained.includes(g))return {status:'NO_COVERAGE_EXTENSION' as const,minimumEarlierLabels};
+ const olderFunds=retained.map(k=>funds[k]),olderIsins=retained.map(k=>isins[k]);
+ const all=[...new Set(olderFunds.flatMap(f=>[...f.values.keys()]))].sort();
+ const extended=all.filter(d=>olderFunds.every(f=>f.values.has(d)));
+ const earlier=extended.filter(d=>d<labels[0]).length;
+ if(earlier<minimumEarlierLabels)return {status:'NO_COVERAGE_EXTENSION' as const,minimumEarlierLabels};
+ const run=(ds:string[])=>({start:ds[0],end:ds.at(-1)!,labels:ds.length,analysis:describeRotationAdmissionNav134(olderFunds.map(f=>ds.map(d=>f.values.get(d)!)),ds,olderIsins,olderFunds,olderIsins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN))});
+ return {status:'AVAILABLE' as const,minimumEarlierLabels,earlierLabels:earlier,excluded:isins.flatMap((isin,k)=>retained.includes(k)?[]:[{isin,name:funds[k].name,first:starts[k]}]),
+  retained:olderIsins,matched:run(labels),extended:run(extended),independentHoldoutVerified:false,admitToMotor:false};
+}
+
 /** Full common-label sample, no path search, investor capital, or route constraints.
  * The existing per-source row cap bounds intersection size by 10,000.
  * This intentionally leaves the 520-interval route budget unchanged. */
@@ -448,7 +470,8 @@ export function inspectFullCoreGlobalEpisodesNav130(input:unknown,asOf:string){
     episodes:describeGlobalEpisodes(v,labels,isins,funds,isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN)),
     laggedCrossingNav132:describeLaggedCrossingNav132(v,labels,isins,funds,isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN)),
     holdingSensitivityNav133:describeHoldingSensitivityNav133(v,labels,isins,funds,isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN)),
-    rotationAdmissionNav134:describeRotationAdmissionNav134(v,labels,isins,funds,isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN))};
+    rotationAdmissionNav134:describeRotationAdmissionNav134(v,labels,isins,funds,isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN)),
+    rotationCoverageNav135:describeRotationCoverageNav135(funds,isins,labels)};
 }
 export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
   const asOf=date(request.asOf),start=date(request.start),end=date(request.end);

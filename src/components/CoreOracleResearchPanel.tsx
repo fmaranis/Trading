@@ -4,6 +4,7 @@ import { inspectFullCoreGlobalEpisodesNav130, ORACLE_RESEARCH_FORMAT, oracleCata
 import {readLocalCorePackageNav129} from '../investment/research/coreOracleLocalPackageNav129';
 import {CoreOraclePathChart} from './CoreOraclePathChart';
 import {CoreOracleGlobalEpisodesNav128} from './CoreOracleGlobalEpisodesNav128';
+import {CoreOracleRotationCoverageNav135} from './CoreOracleRotationCoverageNav135';
 import {CoreOracleRotationAdmissionNav134} from './CoreOracleRotationAdmissionNav134';
 import {CoreOracleHoldingSensitivityNav133} from './CoreOracleHoldingSensitivityNav133';
 import {CoreOracleLaggedCrossingNav132} from './CoreOracleLaggedCrossingNav132';
@@ -122,6 +123,7 @@ export function CoreOracleResearchPanel(){
       {fullEpisodes&&<div aria-label="Resultado de histórico completo NAV130" className="mt-2">
         <p>{fullEpisodes.start} → {fullEpisodes.end} · {fullEpisodes.commonLabels} VL comunes · {fullEpisodes.funds} fondos · {fullEpisodes.excludedUnionLabels} etiquetas observadas no comunes excluidas.</p>
         <CoreOracleRotationAdmissionNav134 data={fullEpisodes.rotationAdmissionNav134}/>
+        <CoreOracleRotationCoverageNav135 data={fullEpisodes.rotationCoverageNav135} base={fullEpisodes.rotationAdmissionNav134} start={fullEpisodes.start} end={fullEpisodes.end} labels={fullEpisodes.commonLabels} funds={fullEpisodes.funds}/>
         <CoreOracleGlobalEpisodesNav128 data={fullEpisodes.episodes}/>
         <CoreOracleLaggedCrossingNav132 data={fullEpisodes.laggedCrossingNav132}/>
         <CoreOracleHoldingSensitivityNav133 data={fullEpisodes.holdingSensitivityNav133}/>
