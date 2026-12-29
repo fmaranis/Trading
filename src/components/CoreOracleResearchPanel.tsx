@@ -1,9 +1,10 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import { inspectFullCoreGlobalEpisodesNav130, ORACLE_RESEARCH_FORMAT, oracleCatalogue, ORACLE_LIMITS, ORACLE_MAX_EFFORT_EUR, ORACLE_SENSITIVITY_LIMITS, inspectCoreOracleCoverage, coreOracleCoverageWindow, type OracleImportedDataset, type OracleRequest, type runCoreOracleResearch } from '../investment/research/coreOracleResearch';
+import { inspectStaticCoreAllocationNav137, inspectFullCoreGlobalEpisodesNav130, ORACLE_RESEARCH_FORMAT, oracleCatalogue, ORACLE_LIMITS, ORACLE_MAX_EFFORT_EUR, ORACLE_SENSITIVITY_LIMITS, inspectCoreOracleCoverage, coreOracleCoverageWindow, type OracleImportedDataset, type OracleRequest, type runCoreOracleResearch } from '../investment/research/coreOracleResearch';
 
 import {readLocalCorePackageNav129} from '../investment/research/coreOracleLocalPackageNav129';
 import {CoreOraclePathChart} from './CoreOraclePathChart';
 import {CoreOracleGlobalEpisodesNav128} from './CoreOracleGlobalEpisodesNav128';
+import {CoreOracleStaticAllocationNav137} from './CoreOracleStaticAllocationNav137';
 import {CoreOraclePartialRotationNav136} from './CoreOraclePartialRotationNav136';
 import {CoreOracleRotationCoverageNav135} from './CoreOracleRotationCoverageNav135';
 import {CoreOracleRotationAdmissionNav134} from './CoreOracleRotationAdmissionNav134';
@@ -55,12 +56,13 @@ export function CoreOracleResearchPanel(){
   const [effort,setEffort]=useState('0');
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[result,setResult]=useState<Result|null>(null);
   const [fullEpisodes,setFullEpisodes]=useState<ReturnType<typeof inspectFullCoreGlobalEpisodesNav130>|null>(null),[fullError,setFullError]=useState('');
+  const [staticAllocation,setStaticAllocation]=useState<ReturnType<typeof inspectStaticCoreAllocationNav137>|null>(null),[staticError,setStaticError]=useState('');
   const worker=useRef<Worker|null>(null),generation=useRef(0);
   function invalidate(){generation.current++;worker.current?.terminate();worker.current=null;setResult(null);setBusy(false);setError('');}
   useEffect(()=>()=>{generation.current++;worker.current?.terminate();worker.current=null;},[]);
   const change=(setter:(v:string)=>void)=>(value:string)=>{invalidate();setter(value);};
   async function loadFiles(files:File[],packageMode=false){
-    invalidate();setFullEpisodes(null);setFullError('');const gen=generation.current;setDataset(null);setCoverage(null);setStart('');setEnd('');setBusy(true);
+    invalidate();setFullEpisodes(null);setFullError('');setStaticAllocation(null);setStaticError('');const gen=generation.current;setDataset(null);setCoverage(null);setStart('');setEnd('');setBusy(true);
     try {
       const local=packageMode?await readLocalCorePackageNav129(files[0],oracleCatalogue.length):null;
       const loaded=await readCoreOracleCsvFiles(local?local.files:files);if(gen!==generation.current)return;
@@ -120,6 +122,9 @@ export function CoreOracleResearchPanel(){
       <h4 className="font-bold text-white">Resistencia y rebote en todo el histórico</h4>
       <p className="mt-1">Estudia todas las fechas VL comunes importadas ({coverage.commonLabels.length}), sin calcular caminos óptimos ni cambiar la ventana de simulación. No hay operaciones reales ni cambios en la cartera; los ensayos de rotación aplican costes hipotéticos declarados.</p>
       <button type="button" disabled={busy} onClick={()=>{setFullError('');setFullEpisodes(null);try{setFullEpisodes(inspectFullCoreGlobalEpisodesNav130(dataset,today()));}catch(e){setFullError(e instanceof Error?e.message:'No se pudo analizar el histórico');}}} className="mt-2 rounded border border-sky-500/40 px-3 py-2 text-sky-200 disabled:opacity-40">Analizar todo el histórico (sin camino óptimo)</button>
+      <div className="mt-2"><button type="button" disabled={busy} onClick={()=>{setStaticError('');setStaticAllocation(null);try{setStaticAllocation(inspectStaticCoreAllocationNav137(dataset,today()));}catch(e){setStaticError(e instanceof Error?e.message:'No se pudo analizar la asignación estática');}}} className="rounded border border-emerald-500/40 px-3 py-2 text-emerald-200 disabled:opacity-40">Comparar diversificación inicial sin traspasos</button></div>
+      {staticError&&<p role="alert" className="mt-2 text-rose-300">{staticError}</p>}
+      {staticAllocation&&<CoreOracleStaticAllocationNav137 data={staticAllocation}/>}
       {fullError&&<p role="alert" className="mt-2 text-rose-300">{fullError}</p>}
       {fullEpisodes&&<div aria-label="Resultado de histórico completo NAV130" className="mt-2">
         <p>{fullEpisodes.start} → {fullEpisodes.end} · {fullEpisodes.commonLabels} VL comunes · {fullEpisodes.funds} fondos · {fullEpisodes.excludedUnionLabels} etiquetas observadas no comunes excluidas.</p>

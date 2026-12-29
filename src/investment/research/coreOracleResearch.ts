@@ -438,7 +438,7 @@ function describeRotationAdmissionNav134(v:Rat[][],labels:string[],isins:string[
  * with a same-label cohort to separate the universe effect from history.
  * Fixed criterion: >=365 additional earlier common labels, Global retained.
  * No fund choice by returns and no claim of independent holdout. */
-function describeRotationCoverageNav135(funds:Array<{name:string;values:Map<string,Rat>}>,isins:string[],labels:string[]){
+function coverageExtensionNav135(funds:Array<{name:string;values:Map<string,Rat>}>,isins:string[],labels:string[]){
  const g=isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN);
  const minimumEarlierLabels=365;
  if(g<0)return {status:'MISSING_GLOBAL_CSV' as const,minimumEarlierLabels};
@@ -451,8 +451,13 @@ function describeRotationCoverageNav135(funds:Array<{name:string;values:Map<stri
  const extended=all.filter(d=>olderFunds.every(f=>f.values.has(d)));
  const earlier=extended.filter(d=>d<labels[0]).length;
  if(earlier<minimumEarlierLabels)return {status:'NO_COVERAGE_EXTENSION' as const,minimumEarlierLabels};
+ return {status:'AVAILABLE' as const,minimumEarlierLabels,earlier,excluded:isins.flatMap((isin,k)=>retained.includes(k)?[]:[{isin,name:funds[k].name,first:starts[k]}]),retained:olderIsins,olderFunds,extended};
+}
+function describeRotationCoverageNav135(funds:Array<{name:string;values:Map<string,Rat>}>,isins:string[],labels:string[]){
+ const c=coverageExtensionNav135(funds,isins,labels);if(c.status!=='AVAILABLE')return c;
+ const {minimumEarlierLabels,earlier,excluded,retained:olderIsins,olderFunds,extended}=c;
  const run=(ds:string[])=>({start:ds[0],end:ds.at(-1)!,labels:ds.length,analysis:describeRotationAdmissionNav134(olderFunds.map(f=>ds.map(d=>f.values.get(d)!)),ds,olderIsins,olderFunds,olderIsins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN))});
- return {status:'AVAILABLE' as const,minimumEarlierLabels,earlierLabels:earlier,excluded:isins.flatMap((isin,k)=>retained.includes(k)?[]:[{isin,name:funds[k].name,first:starts[k]}]),
+ return {status:'AVAILABLE' as const,minimumEarlierLabels,earlierLabels:earlier,excluded,
   retained:olderIsins,matched:run(labels),extended:run(extended),independentHoldoutVerified:false,admitToMotor:false};
 }
 
@@ -530,6 +535,46 @@ function describePartialRotationNav136(v:Rat[][],funds:Array<{name:string;values
  if(coverage.status!=='AVAILABLE')return {...base,extended:null};
  const subset=coverage.retained.map(k=>funds[isins.indexOf(k)]),ds=[...subset[0].values.keys()].filter(d=>subset.every(f=>f.values.has(d)));
  return {...base,extended:partialCohortNav136(subset.map(f=>ds.map(d=>f.values.get(d)!)),ds,coverage.retained,subset,coverage.retained.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN),coverage.extended.analysis)};
+}
+
+/** NAV137: separate static buy-and-hold counterfactual. Single initial
+ * allocation, no rebalancing, no turnover or market-timing signal. Mark
+ * both sleeves from their own start NAV, not from end-of-period weights.
+ * Initial purchase and final mark assumed equal access, with no costs or
+ * taxes; this is not broker verification or a recommendation. */
+function staticAllocationCohortNav137(funds:Array<{name:string;values:Map<string,Rat>}>,isins:string[],labels:string[]){
+ const g=isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN);
+ const dates={start:labels[0],end:labels.at(-1)!,labels:labels.length,funds:isins.length};
+ if(g<0)return {status:'MISSING_GLOBAL_CSV' as const,...dates};
+ const ratios=funds.map(f=>labels.map(d=>div(f.values.get(d)!,f.values.get(labels[0])!)));
+ const global=ratios[g];
+ function markPath(marks:Rat[]){
+  let peak=one,worst=one;
+  for(const z of marks){if(cmp(z,peak)>0)peak=z;const dd=div(z,peak);if(cmp(dd,worst)<0)worst=dd;}
+  return {end:marks.at(-1)!,worst};
+ }
+ const keep=markPath(global);
+ const fractions=[25,50] as const;
+ const rows=isins.flatMap((isin,k)=>k===g?[]:fractions.map(percent=>{
+  const w=rat(BigInt(percent),100n),rest=rat(BigInt(100-percent),100n);
+  const marks=global.map((z,j)=>add(mul(rest,z),mul(w,ratios[k][j])));
+  const p=markPath(marks),saved=rat(p.worst.n*keep.worst.d-keep.worst.n*p.worst.d,p.worst.d*keep.worst.d),lost=rat(keep.end.n*p.end.d-p.end.n*keep.end.d,keep.end.d*p.end.d);
+  return {isin,name:funds[k].name,initialOtherPct:percent,returnPct:decimal(pct(p.end)),excessVsKeepPp:decimal(pairedEpisodePp(p.end,keep.end)),
+   maxDrawdownPct:decimal(pct(p.worst)),drawdownAvoidedPp:decimal(mul(saved,rat(100n))),
+   returnLostPerDrawdownPp:saved.n>0n?decimal(div(lost,saved)):null,
+   finalOtherPct:decimal(mul(div(mul(w,ratios[k].at(-1)!),p.end),rat(100n))),
+   tradeoff:cmp(p.end,keep.end)>=0&&saved.n>0n?'LOWER_DD_NO_LOWER_RETURN' as const:saved.n>0n?'LOWER_DD_LOWER_RETURN' as const:'NO_DD_IMPROVEMENT' as const};
+ }));
+ return {status:'AVAILABLE' as const,...dates,keep:{isin:isins[g],returnPct:decimal(pct(keep.end)),maxDrawdownPct:decimal(pct(keep.worst))},rows};
+}
+export function inspectStaticCoreAllocationNav137(input:unknown,asOf:string){
+ const parsed=parse(input,date(asOf)),isins=[...parsed.keys()].sort(),funds=isins.map(k=>parsed.get(k)!);
+ const union=[...new Set(funds.flatMap(f=>[...f.values.keys()]))].sort(),labels=union.filter(d=>funds.every(f=>f.values.has(d)));
+ if(labels.length<2)throw new Error('N/D: no hay dos fechas VL comunes');
+ const original=staticAllocationCohortNav137(funds,isins,labels),c=coverageExtensionNav135(funds,isins,labels);
+ return {scope:'DESCRIPTIVE_STATIC_ALLOCATION_ONLY' as const,decision:'NOT_ADMITTED_RESEARCH_ONLY' as const,admitToMotor:false,
+  assumptions:{initialOtherPct:[25,50],rebalancing:false,subsequentTransfers:0,costsIncluded:false,taxIncluded:false,pointInTimeUniverseVerified:false,independentHoldoutVerified:false},
+  original,extension:c.status==='AVAILABLE'?{excluded:c.excluded,earlierLabels:c.earlier,matched:staticAllocationCohortNav137(c.olderFunds,c.retained,labels),extended:staticAllocationCohortNav137(c.olderFunds,c.retained,c.extended)}:null};
 }
 
 /** Full common-label sample, no path search, investor capital, or route constraints.
