@@ -1,0 +1,326 @@
+--- a/src/investment/decision/portfolioDecisionEngine.ts
++++ b/src/investment/decision/portfolioDecisionEngine.ts
+@@ -479,6 +479,14 @@
+     decision: InvestmentDecisionResult;
+     fundMarketValues?: Record<string, number | null | undefined>;
+     positionHealth?: Record<string, PortfolioPositionHealthSnapshot | undefined>;
++    /** Ephemeral live evaluation receipt. No default, no persisted or replay
++     * schema. A caller must bind the exact raw health map to its scan/portfolio. */
++    liveCoreIdentityContext?: {
++      scan: AssetUniverseScanResult;
++      portfolio: UserPortfolioState;
++      cashBenchmarkAnnualPct: number;
++      positionHealth: Record<string, PortfolioPositionHealthSnapshot | undefined>;
++    };
+     materialDriftPctPoints?: number;
+     cashBenchmarkAnnualPct?: number;
+     opportunityAllocationPolicy?: ResearchOpportunityAllocationPolicy;
+--- a/src/investment/decision/dynamicCoreSelector.ts
++++ b/src/investment/decision/dynamicCoreSelector.ts
+@@ -2,6 +2,8 @@
+ import { PortfolioDecisionEngine, type PortfolioDecisionResult } from './portfolioDecisionEngine';
+ import { isStrategicGrowthCoreAssetId } from './portfolioAssetRole';
+ import { StrategyConsensusEngine } from './strategyConsensusEngine';
++import { resolveFundScanCandidate } from './portfolioPositionHealth';
++import { historyBarLabel } from './positionHistoryEvidence';
+ 
+ export const DYNAMIC_CORE_SELECTOR_V1 = 'DYNAMIC_CORE_SELECTOR_V1' as const;
+ 
+@@ -69,6 +71,68 @@
+     if (key.toUpperCase() === normalized && value?.action) return value.action;
+   }
+   return null;
++}
++
++const identity=(s:unknown)=>typeof s==='string'?s.trim().toUpperCase():'';
++const positive=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>0;
++const sameValue=(a:unknown,b:unknown)=>positive(a)&&positive(b)&&Math.abs(a-b)<=1e-8*Math.max(1,a,b);
++
++/** Candidate for live account identity only. Existing historical selection
++ * receives no live receipt and retains its exact legacy assetId lookup. A
++ * single confirmed positive holding is required because the current structural
++ * executor transfers only its first record; do not aggregate multiple records.
++ * This function is not a new sell rule and never changes the consensus gate. */
++export function liveIncumbentExitEvidence(input:PortfolioEvaluationInput,result:PortfolioDecisionResult,assetId:string):boolean {
++  try {
++    const ctx=input.liveCoreIdentityContext;
++    if(!ctx||ctx.scan!==input.scan||ctx.positionHealth!==input.positionHealth
++      ||ctx.cashBenchmarkAnnualPct!==input.cashBenchmarkAnnualPct
++      ||JSON.stringify(ctx.portfolio)!==JSON.stringify(input.portfolio))return false;
++    const id=identity(assetId),rows=result.existingPositions.filter(p=>identity(p.assetId)===id);
++    if(!id||rows.length!==1)return false;
++    const row=rows[0];
++    if(result.existingPositions.filter(p=>identity(p.id)===identity(row.id)).length!==1||!positive(row.currentValueEur))return false;
++    const candidates=input.scan.candidates.filter(c=>identity(c.asset.assetId)===id);
++    if(candidates.length!==1||candidates[0].status!=='ACCEPTED')return false;
++    const c=candidates[0],asset=c.asset,ticker=identity(asset.ticker),isin=identity(asset.isin);
++    if(asset.currency!=='EUR'||!ticker||!positive(c.lastClose))return false;
++    if(input.scan.candidates.some(other=>other!==c&&[identity(other.asset.assetId),identity(other.asset.ticker),identity(other.asset.isin)].some(k=>k&&(k===ticker||k===isin||k===id))))return false;
++    const series=input.scan.acceptedDataset.assets.filter(a=>identity(a.assetId)===id);
++    if(series.length!==1||identity(series[0].ticker)!==ticker||series[0].currency!=='EUR'||series[0].provenance?.sourceType!=='REAL'
++      ||series[0].bars.length!==c.bars||historyBarLabel(series[0].bars.at(-1)?.timestamp)!==c.asOfDate
++      ||!sameValue(series[0].bars.at(-1)?.close,c.lastClose))return false;
++    let units:number|null|undefined,expected:string;
++    if(row.instrumentType==='MUTUAL_FUND'){
++      const funds=input.portfolio.funds??[];
++      const records=funds.filter(f=>f.id===row.id);
++      if(records.length!==1||!isin||identity(records[0].isin)!==isin||funds.filter(f=>identity(f.isin)===isin).length!==1)return false;
++      const bound=resolveFundScanCandidate(input.scan,row.id,records[0].isin);
++      if(bound.rejectedIdentity||bound.candidate!==c)return false;
++      if(input.portfolio.holdings.some(h=>[isin,ticker,id].includes(identity(h.ticker))))return false;
++      units=records[0].units;expected=isin;
++    }else if(row.instrumentType==='ETF_ETC'){
++      if(asset.instrumentType==='MUTUAL_FUND'||identity(row.id)!==ticker)return false;
++      const records=input.portfolio.holdings.filter(h=>identity(h.ticker)===ticker);
++      if(records.length!==1||(input.portfolio.funds??[]).some(f=>identity(f.id)===identity(row.id)||(isin&&identity(f.isin)===isin)))return false;
++      units=records[0].shares;expected=ticker;
++    }else return false;
++    if(!positive(units)||!sameValue(units*c.lastClose,row.currentValueEur))return false;
++    const map=ctx.positionHealth;
++    // Only the exact record key. ISIN/ticker alias must not contradict it;
++    // an unrelated catalogue alias is not permission to move this record.
++    if(!Object.hasOwn(map,row.id))return false;
++    const h=map[row.id];
++    if(!h||h.key!==row.id||identity(h.tickerOrIsin)!==expected||h.source!=='UNIVERSE_SCAN'||h.currency!=='EUR'
++      ||h.fundQuoteIdentityStatus==='UNVERIFIED'||h.fundQuoteCurrencyStatus==='UNVERIFIED'
++      ||h.action!=='EXIT'||!sameValue(h.currentUnitPrice,c.lastClose)||!sameValue(h.currentValueEur,row.currentValueEur))return false;
++    for(const key of [expected,id])if(Object.hasOwn(map,key)){
++      const alias=map[key];
++      if(!alias||alias.key!==h.key||identity(alias.tickerOrIsin)!==expected||alias.action!==h.action
++        ||alias.source!==h.source||alias.currency!==h.currency||alias.fundQuoteIdentityStatus==='UNVERIFIED'||alias.fundQuoteCurrencyStatus==='UNVERIFIED'
++        ||!sameValue(alias.currentUnitPrice,h.currentUnitPrice)||!sameValue(alias.currentValueEur,h.currentValueEur))return false;
++    }
++    return true;
++  }catch{return false;}
+ }
+ 
+ function scoreCandidate(
+@@ -205,7 +269,9 @@
+     };
+   }
+ 
+-  const broken = healthActionFor(input, incumbentAssetId) === 'EXIT';
++  const broken = input.liveCoreIdentityContext
++    ? liveIncumbentExitEvidence(input, result, incumbentAssetId)
++    : healthActionFor(input, incumbentAssetId) === 'EXIT';
+   if (!broken) {
+     return {
+       version: DYNAMIC_CORE_SELECTOR_V1,
+--- a/src/components/InteractiveInvestmentDecisionCenter.tsx
++++ b/src/components/InteractiveInvestmentDecisionCenter.tsx
+@@ -23,6 +23,8 @@
+ import { MarketUtilityDashboard } from './MarketUtilityDashboard';
+ import { DecisionGuardrailsPanel } from './DecisionGuardrailsPanel';
+ import { InvestmentResearchLab } from './InvestmentResearchLab';
++import type { PortfolioEvaluationInput } from '../investment/decision/portfolioCoreGatePolicy';
++type LiveHealthReceipt = { result: PortfolioPositionHealthResult; context: NonNullable<PortfolioEvaluationInput['liveCoreIdentityContext']>; portfolioRevision: number; cashRevision: number };
+ 
+ function isoDate(d: Date): string { return d.toISOString().slice(0, 10); }
+ /**
+@@ -137,7 +139,7 @@
+   const [rawScan, setRawScan] = useState<AssetUniverseScanResult | null>(null);
+   const [scan, setScan] = useState<AssetUniverseScanResult | null>(null);
+   const [candidateGate, setCandidateGate] = useState<PortfolioCandidateGateResult | null>(null);
+-  const [positionHealth, setPositionHealth] = useState<PortfolioPositionHealthResult | null>(null);
++  const [positionHealthReceipt, setPositionHealthReceipt] = useState<LiveHealthReceipt | null>(null);
+   const [positionHealthLoading, setPositionHealthLoading] = useState(false);
+   const [portfolioRevision, setPortfolioRevision] = useState(0);
+   const [cashRevision, setCashRevision] = useState(0);
+@@ -156,6 +158,13 @@
+   const [alphaLoading, setAlphaLoading] = useState(false);
+   const [alphaError, setAlphaError] = useState<string | null>(null);
+   const cashBenchmarkAnnualPct = CashBenchmarkService.load();
++  // A prior result is not actionable for a new scan, account-state revision
++  // or cash assumption, even before React dispatches the next effect.
++  const positionHealth = positionHealthReceipt?.context.scan === scan
++    && positionHealthReceipt.portfolioRevision === portfolioRevision
++    && positionHealthReceipt.cashRevision === cashRevision
++    && positionHealthReceipt.context.cashBenchmarkAnnualPct === cashBenchmarkAnnualPct
++    ? positionHealthReceipt.result : null;
+ 
+   const inspectAsset = (symbolOrIsin: string) => {
+     const clean = symbolOrIsin.trim().toUpperCase();
+@@ -211,7 +220,7 @@
+     setScan(null);
+     setCandidateGate(null);
+     setResult(null);
+-    setPositionHealth(null);
++    setPositionHealthReceipt(null);
+     setEodhdValidation(null);
+     setAlphaValidation(null);
+     try {
+@@ -261,13 +270,17 @@
+   }, []);
+ 
+   useEffect(() => {
+-    if (!scan) { setPositionHealth(null); return; }
++    if (!scan) { setPositionHealthReceipt(null); return; }
+     let active = true;
+-    setPositionHealth(null);
++    setPositionHealthReceipt(null);
+     setPositionHealthLoading(true);
+-    PortfolioPositionHealthService.evaluate(UserPortfolioService.load(), scan, CashBenchmarkService.load())
+-      .then(value => { if (active) setPositionHealth(value); })
+-      .catch(() => { if (active) setPositionHealth(null); })
++    const evaluatedPortfolio = UserPortfolioService.load();
++    const evaluatedCash = CashBenchmarkService.load();
++    PortfolioPositionHealthService.evaluate(evaluatedPortfolio, scan, evaluatedCash)
++      .then(result => { if (active) setPositionHealthReceipt({ result,
++        context: { scan, portfolio: evaluatedPortfolio, cashBenchmarkAnnualPct: evaluatedCash, positionHealth: result.byKey },
++        portfolioRevision, cashRevision }); })
++      .catch(() => { if (active) setPositionHealthReceipt(null); })
+       .finally(() => { if (active) setPositionHealthLoading(false); });
+     return () => { active = false; };
+   }, [scan, portfolioRevision, cashRevision]);
+@@ -309,7 +322,7 @@
+ 
+       {scan && result && !positionHealthLoading && positionHealth == null && <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-100"><b>Decisión operativa bloqueada.</b><div className="mt-1 text-[11px] text-slate-300">No se ha podido cerrar la evaluación de salud de la cartera. Se conservan los datos de mercado, pero no se muestran compras, ventas ni rotaciones como decisión final.</div></div>}
+ 
+-      {scan && result && !positionHealthLoading && positionHealth != null && <MarketUtilityDashboard scan={scan} candidateGate={candidateGate} decision={result} eodhdValidation={eodhdValidation} positionHealth={positionHealth} onInspectAsset={inspectAsset} view={controlledWorkspace ? (workspace === 'PORTFOLIO' ? 'PORTFOLIO' : 'HOME') : undefined}/>}
++      {scan && result && !positionHealthLoading && positionHealth != null && <MarketUtilityDashboard scan={scan} candidateGate={candidateGate} decision={result} eodhdValidation={eodhdValidation} positionHealth={positionHealth} liveCoreIdentityContext={positionHealthReceipt!.context} onInspectAsset={inspectAsset} view={controlledWorkspace ? (workspace === 'PORTFOLIO' ? 'PORTFOLIO' : 'HOME') : undefined}/>}
+ 
+       {result && cashDecision && <details className={`rounded-2xl border p-4 ${cashDecision.className}`}>
+         <summary className="touch-target flex cursor-pointer list-none items-center justify-between gap-3"><div className="flex items-center gap-2"><CircleDollarSign className="h-5 w-5"/><div><div className="font-bold">Papel del cash · {cashDecision.label}</div><div className="mt-0.5 text-[10px] opacity-70">Explicación secundaria de la misma decisión; no sustituye la orden principal.</div></div></div><span className="rounded-full border border-current/20 px-3 py-1 text-[9px] font-black">{pct(result.cashWeight)}</span></summary>
+--- a/src/components/MarketUtilityDashboard.tsx
++++ b/src/components/MarketUtilityDashboard.tsx
+@@ -23,6 +23,7 @@
+   type PortfolioPositionHealthResult
+ } from '../investment/decision';
+ import { portfolioForLiveValuation } from '../investment/decision/liveFundValuation';
++import type { PortfolioEvaluationInput } from '../investment/decision/portfolioCoreGatePolicy';
+ import { downloadJsonFile } from '../jsonDownload';
+ import { CurrentOpportunityAlertsPanel } from './CurrentOpportunityAlertsPanel';
+ import { UserPortfolioPanel } from './UserPortfolioPanel';
+@@ -37,6 +38,7 @@
+   decision: InvestmentDecisionResult;
+   eodhdValidation: EodhdCrossValidationResult | null;
+   positionHealth: PortfolioPositionHealthResult | null;
++  liveCoreIdentityContext: NonNullable<PortfolioEvaluationInput['liveCoreIdentityContext']>;
+   onInspectAsset?: (symbolOrIsin: string) => void;
+   view?: 'HOME' | 'PORTFOLIO';
+ }
+@@ -63,7 +65,7 @@
+   return { ...plan, lines, warnings: [...plan.warnings, `BROKER_USER_CONFIRMED_UNAVAILABLE:${blocked}`] };
+ }
+ 
+-export const MarketUtilityDashboard: React.FC<Props> = ({ scan, candidateGate, decision, positionHealth, onInspectAsset, view }) => {
++export const MarketUtilityDashboard: React.FC<Props> = ({ scan, candidateGate, decision, positionHealth, liveCoreIdentityContext, onInspectAsset, view }) => {
+   const [taxRevision, setTaxRevision] = useState(0);
+   const [brokerRevision, setBrokerRevision] = useState(0);
+   // Explicit local-only research opt-in; never stored or sent to the backend.
+@@ -91,9 +93,10 @@
+     scan,
+     decision,
+     positionHealth: positionHealth?.byKey,
++    liveCoreIdentityContext,
+     cashBenchmarkAnnualPct,
+     researchReachTrace: h2ResearchEnabled
+-  }), [valuationPortfolio, scan, decision, positionHealth, cashBenchmarkAnnualPct, h2ResearchEnabled]);
++  }), [valuationPortfolio, scan, decision, positionHealth, liveCoreIdentityContext, cashBenchmarkAnnualPct, h2ResearchEnabled]);
+ 
+   const h2Readout = useMemo(() => {
+     if (!h2ResearchEnabled || !portfolioDecision.researchReachTrace) return null;
+--- a/tests/productSurfaceClosureV1.unit.ts
++++ b/tests/productSurfaceClosureV1.unit.ts
+@@ -331,7 +331,7 @@
+   assert.ok(start > 0 && end > start);
+   const refresh = interactive.slice(start, end);
+   const startScan = refresh.indexOf('AssetUniverseScanner.scan(');
+-  for (const clear of ['setRawScan(null)', 'setScan(null)', 'setCandidateGate(null)', 'setResult(null)', 'setPositionHealth(null)']) {
++  for (const clear of ['setRawScan(null)', 'setScan(null)', 'setCandidateGate(null)', 'setResult(null)', 'setPositionHealthReceipt(null)']) {
+     const at = refresh.indexOf(clear);
+     assert.ok(at >= 0 && at < startScan, 'missing pre-refresh fail-closed '+clear);
+   }
+@@ -339,6 +339,7 @@
+   assert.match(refresh, /marketRefreshInFlight\.current = false/);
+   assert.match(interactive, /No se presentan órdenes operativas/);
+   assert.match(interactive, /scan && result && !positionHealthLoading && positionHealth != null && <MarketUtilityDashboard/);
++  for(const guard of ['positionHealthReceipt?.context.scan === scan','positionHealthReceipt.portfolioRevision === portfolioRevision','positionHealthReceipt.cashRevision === cashRevision','positionHealthReceipt.context.cashBenchmarkAnnualPct === cashBenchmarkAnnualPct','positionHealth: result.byKey','liveCoreIdentityContext={positionHealthReceipt!.context}']) assert.ok(interactive.includes(guard),'missing live receipt binding '+guard);
+ });
+ 
+ check('1039 both manual portfolio registration paths require explicit broker confirmation', () => {
+--- a/.github/workflows/product-quick-closure.yml
++++ b/.github/workflows/product-quick-closure.yml
+@@ -116,5 +116,6 @@
+           npx --no-install tsx tests/alertPrivateStreamIsolation.unit.ts
+           npx --no-install tsx tests/portfolioAlertCashParityNav153.unit.ts
+           npx --no-install tsx tests/portfolioAlertPlanBoundaryNav155.unit.ts
++          npx --no-install tsx tests/liveCoreIdentityNav156.candidate.unit.ts
+           npx --no-install tsx tests/privateUserSecurity.unit.ts
+           npx --no-install tsx tests/decisionArchitectureParity.unit.ts
+--- /dev/null
++++ b/tests/liveCoreIdentityNav156.candidate.unit.ts
+@@ -0,0 +1,73 @@
++import assert from 'node:assert/strict';
++import { InvestmentDecisionEngine, PortfolioCandidateGate, PortfolioPositionHealthService, evaluatePortfolioDecision, buildPortfolioExecutionPlan, type AssetUniverseScanResult, type UserPortfolioState } from '../src/investment/decision';
++import { liveIncumbentExitEvidence, selectDynamicCoreV1 } from '../src/investment/decision/dynamicCoreSelector';
++import type { PortfolioEvaluationInput } from '../src/investment/decision/portfolioCoreGatePolicy';
++import type { PortfolioPositionHealthSnapshot } from '../src/investment/decision/portfolioPositionHealth';
++// Isolated candidate only: fabricated bars and holdings, no real provider or order.
++// REAL tag is intentionally injected by test adapter to exercise existing gate.
++const good={assetId:'FUND_VANGUARD_GLOBAL',isin:'IE00B03HD191',ticker:'IE00B03HD191',name:'Synthetic destination',category:'GLOBAL_EQUITY',currency:'EUR',instrumentType:'MUTUAL_FUND'} as const;
++const fundAsset={assetId:'FUND_VANGUARD_ESG_DEVELOPED',isin:'IE00B5456744',ticker:'IE00B5456744',name:'Synthetic fund',category:'GLOBAL_EQUITY',currency:'EUR',instrumentType:'MUTUAL_FUND'} as const;
++const etfAsset={assetId:'EUNL',isin:'IE00B4L5Y983',ticker:'EUNL.DE',name:'Synthetic ETF',category:'GLOBAL_EQUITY',currency:'EUR',instrumentType:'ETF_ETC'} as const;
++const start=Date.UTC(2025,0,1),asOf=new Date(start+319*86400000).toISOString().slice(0,10),now=new Date(asOf+'T12:00:00Z');
++function makeScan(asset:typeof fundAsset|typeof etfAsset,weak=false):AssetUniverseScanResult {
++ const market=[good,asset].map((a,j)=>{
++  const bars=Array.from({length:320},(_,i)=>{const mult=j?0.9975:weak?0.999:1.002;const close=100/mult**(319-i);return{timestamp:new Date(start+i*86400000).toISOString(),open:close*.999,high:close*1.001,low:close*.998,close,volume:0};});
++  const mom=(n:number)=>(bars.at(-1)!.close/bars.at(-1-n)!.close-1)*100;
++  return {asset:a,bars,candidate:{asset:a,status:'ACCEPTED',bars:320,asOfDate:asOf,lastClose:100,momentum20Pct:mom(20),momentum60Pct:mom(60),momentum120Pct:mom(120),annualizedVolatilityPct:10,maxDrawdownPct:j?55:weak?30:0,score:mom(120)}};
++ });
++ const dataset={timeframe:'1d',assets:market.map(x=>({assetId:x.asset.assetId,ticker:x.asset.ticker,name:x.asset.name,currency:'EUR',bars:x.bars,provenance:{sourceType:'REAL',provider:'SYNTHETIC_TEST_ADAPTER',symbol:x.asset.ticker,isReproducible:false,datasetFingerprint:'SYNTHETIC_TEST_ONLY'}}))};
++ return {candidates:market.map(x=>x.candidate),selected:market.map(x=>x.candidate),acceptedDataset:dataset,dataset,scanned:2,accepted:2,rejected:0,rejectionCounts:{}} as unknown as AssetUniverseScanResult;
++}
++const mkPortfolio=(etf:boolean):UserPortfolioState=>({portfolioDataVersion:2,cashEur:2000,holdings:etf?[{ticker:etfAsset.ticker,shares:80}]:[],funds:etf?[]:[{id:'incumbent',name:fundAsset.name,isin:fundAsset.isin,category:'GLOBAL_EQUITY',investedEur:16000,currentValueEur:8000,acquisitionDate:'2025-01-01',units:80,transferable:true}],updatedAt:now.toISOString()});
++function bind(input:PortfolioEvaluationInput):PortfolioEvaluationInput { return {...input,liveCoreIdentityContext:{scan:input.scan,portfolio:structuredClone(input.portfolio),cashBenchmarkAnnualPct:input.cashBenchmarkAnnualPct!,positionHealth:input.positionHealth!}}; }
++let checks=0;function eq(a:unknown,b:unknown,m:string){assert.deepEqual(a,b,m);checks++;}
++const originalFetch=globalThis.fetch;globalThis.fetch=async()=>{throw Error('NETWORK_FORBIDDEN_SYNTHETIC_FIXTURE')};
++try {
++ for(const a of [fundAsset,etfAsset]){
++  const etf=a===etfAsset,portfolio=mkPortfolio(etf),id=etf?etfAsset.ticker:'incumbent';
++  const rawScan=makeScan(a),scan=PortfolioCandidateGate.apply(rawScan,2.5,12).scan;
++  const health=await PortfolioPositionHealthService.evaluate(portfolio,scan,2.5,{executionHistory:[],taxLotsByTicker:etf?{[etfAsset.ticker]:[{shares:80,acquisitionDate:'2025-01-01',acquisitionCostEur:16000}]}:{}});
++  eq(health.positions[0].action,'EXIT','actual health on synthetic bars');
++  const decision=InvestmentDecisionEngine.decide(scan.dataset,{capitalEur:2000,riskProfile:'MEDIUM',horizonYears:3},now);
++  const input={portfolio,scan,decision,positionHealth:health.byKey,cashBenchmarkAnnualPct:2.5};
++  const old=evaluatePortfolioDecision(input);eq(old.existingPositions[0].action,'HOLD','previous live identity missing');
++  const candidate=evaluatePortfolioDecision(bind(input));eq(candidate.existingPositions[0].action,'EXIT','unique candidate with live receipt');eq(candidate.existingPositions[0].rotationChallengerAssetId,good.assetId,'same existing selector destination');
++  const sameReplay=evaluatePortfolioDecision({...input,positionHealth:{...health.byKey,[a.assetId]:health.byKey[id]}});
++  eq(candidate,sameReplay,'exact economic and reason parity with legacy assetId replay input');
++  const plan=buildPortfolioExecutionPlan({portfolio,scan,decisionAsOf:asOf,portfolioDecision:candidate,cashBenchmarkAnnualPct:2.5});
++  eq(plan.lines.some(l=>l.sourceId===id&&(l.action==='TRANSFER_FUND'||l.action==='SELL_ETF')),true,'source-specific plan line, not execution');
++  eq(liveIncumbentExitEvidence(bind(input),old,a.assetId),true,'exact record binding');
++  function reject(label:string,mutate:(x:PortfolioEvaluationInput)=>void, rebind=true){const x=structuredClone(input);mutate(x);const bound=bind(x);const test=rebind?bound:{...bound,liveCoreIdentityContext:{...bound.liveCoreIdentityContext!,scan:input.scan}};eq(liveIncumbentExitEvidence(test,old,a.assetId),false,label);}
++  reject('other scan context reference',()=>{},false);
++  reject('missing record key',x=>{delete x.positionHealth![id]});
++  reject('wrong instrument under reused record key',x=>{x.positionHealth![id]={...x.positionHealth![id]!,tickerOrIsin:'WRONG'}});
++  reject('wrong record ID',x=>{x.positionHealth![id]={...x.positionHealth![id]!,key:'wrong'}});
++  reject('no evidence',x=>{x.positionHealth![id]={...x.positionHealth![id]!,action:'DATA_MISSING'}});
++  reject('no exit evidence',x=>{x.positionHealth![id]={...x.positionHealth![id]!,action:'HOLD'}});
++  reject('stale close',x=>{x.positionHealth![id]={...x.positionHealth![id]!,currentUnitPrice:99}});
++  reject('unexpected currency',x=>{x.positionHealth![id]={...x.positionHealth![id]!,currency:'USD'}});
++  reject('unverified identity',x=>{x.positionHealth![id]={...x.positionHealth![id]!,fundQuoteIdentityStatus:'UNVERIFIED'}});
++  reject('different asset alias health',x=>{x.positionHealth![a.assetId]={...x.positionHealth![id]!,key:'other'}});
++  reject('duplicate candidate',x=>{x.scan.candidates.push(structuredClone(x.scan.candidates.find(c=>c.asset.assetId===a.assetId)!))});
++  reject('wrong candidate source',x=>{x.scan.acceptedDataset.assets.find(c=>c.assetId===a.assetId)!.currency='USD'});
++  reject('no exact candidate',x=>{x.scan.candidates=x.scan.candidates.filter(c=>c.asset.assetId!==a.assetId)});
++  reject('duplicate series',x=>{x.scan.acceptedDataset.assets.push(structuredClone(x.scan.acceptedDataset.assets.find(c=>c.assetId===a.assetId)!))});
++  reject('stale label date',x=>{x.scan.candidates.find(c=>c.asset.assetId===a.assetId)!.asOfDate='2025-01-01'});
++  const stale=bind(input);stale.liveCoreIdentityContext!.portfolio.cashEur+=1;eq(liveIncumbentExitEvidence(stale,old,a.assetId),false,'portfolio changed after evaluation');
++  const ta=bind(input);ta.liveCoreIdentityContext!.cashBenchmarkAnnualPct=3;eq(liveIncumbentExitEvidence(ta,old,a.assetId),false,'cash assumption changed');
++  if(!etf){
++   reject('duplicate same ISIN with only one canonical row',x=>{x.portfolio.funds!.push({...x.portfolio.funds![0],id:'second'})});
++   reject('fund units absent',x=>{x.portfolio.funds![0].units=null});
++   const dup=structuredClone(input);dup.portfolio.funds!.push({...dup.portfolio.funds![0],id:'second'});
++   for(const action of ['EXIT','HOLD','DATA_MISSING'] as const){
++    const h={...dup.positionHealth!.incumbent!,key:'second',action};dup.positionHealth!.second=h;dup.positionHealth![a.isin]=h;
++    const d=evaluatePortfolioDecision(bind(dup));eq(d.existingPositions.some(p=>p.action==='EXIT'),false,'no partial structural sale on multiple records '+action);
++   }
++  }else reject('duplicate ETF holding',x=>{x.portfolio.holdings.push({...x.portfolio.holdings[0]})});
++  // Existing weak-replacement policy remains observable, not newly tuned.
++  const weakScan=makeScan(a,true);const weak=bind({...input,scan:weakScan,decision:{...decision,cashWeight:1,assets:[]}});const selection=selectDynamicCoreV1(weak,old);
++  eq(selection.reason,'REPLACE_UNHEALTHY_INCUMBENT','existing weak replacement route');eq(selection.candidateScores.find(x=>x.assetId===selection.selectedAssetId)?.healthy,false,'weak replacement is not healthy');
++  console.log('SYNTHETIC',a.assetId,'old HOLD, candidate EXIT, exact replay parity; weak replacement remains existing policy');
++ }
++ console.log('NAV156 candidate '+checks+' assertions PASS');
++} finally {globalThis.fetch=originalFetch;}
