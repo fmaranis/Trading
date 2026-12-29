@@ -24,6 +24,7 @@ for(const f of inventory.funds){
   check(card.includes('T+2 documental, no efectiva'),'settlement '+f.isin);
   check(f.brokerPublicSource?card.includes(f.brokerPublicSource):card.includes('No localizado en revisión limitada'),'public evidence '+f.isin);
 }
+check(html.includes('Verificador offline NAV122 preparado')&&html.includes('no hay captura real activada'),'offline only');
 check(!inventory.activation&&!inventory.decisionAuthority&&!inventory.brokerLiveAccountAccess,'readiness only');
 check(!/<button|<input|<form/.test(html),'no action controls');
 check(html.includes('https://myinvestor.es/ayuda/preguntas-frecuentes/inversion/'),'broker source');

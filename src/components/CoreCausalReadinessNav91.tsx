@@ -44,6 +44,7 @@ export function CoreCausalReadinessNav91(){
       </article>)}
     </div>
     <p className="mt-3 text-amber-200">El corte y la liquidación reales no se deducen del calendario de gestora. Para evaluar una ruta causal faltan observación efectiva antes de decidir, condiciones del bróker, autorización de captura y una ventana futura congelada antes de observar resultados. No se calcula una rentabilidad operable a partir de este inventario.</p>
+    <p className="mt-2">Verificador offline NAV122 preparado: comprueba bytes y orden temporal de versiones con una política de fuente independiente. Probado sólo con datos sintéticos; no autentica el origen o el reloj, no demuestra disponibilidad histórica y no hay captura real activada.</p>
     <p className="mt-2">Fuentes de la revisión: <a className="underline text-violet-300" href={inventory.brokerGeneralSource} target="_blank" rel="noreferrer">operativa general del bróker</a>, <a className="underline text-violet-300" href={inventory.issuerCalendarSource} target="_blank" rel="noreferrer">calendario gestora</a> y <a className="underline text-violet-300" href={inventory.issuerGuideSource} target="_blank" rel="noreferrer">guía gestora</a>.</p>
   </details>;
 }
