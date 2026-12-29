@@ -1,3 +1,5 @@
+import { ReplayCoreSelectionAuditPanel } from './ReplayCoreSelectionAuditPanel';
+import { buildReplayCoreSelectionReport, type ReplayCoreSelectionReport } from '../investment/decision/replayCoreSelectionAudit';
 import { createIndependentReplayCashAccumulator } from '../investment/decision/replayExternalCashFlows';
 import { replayStorageSnapshot, sameReplayStorage, writeReplayStorage, type ReplayStorageSnapshot, REPLAY_AUDIT_STORAGE_CHANGED } from '../investment/decision/replayAuditStorage';
 import { REPLAY_AUDIT_VALUATION_VERSION, REPLAY_AUDIT_VALUATION_LEGACY_NOTICE, hasCurrentReplayAuditValuation } from '../investment/decision/replayAuditValuationVersion';
@@ -128,6 +130,7 @@ interface PositionSummary {
 }
 
 interface ReplaySummary {
+  coreSelectionReport?: ReplayCoreSelectionReport;
   researchPriceVolumeOutcomes?: DynamicHistoricalReplayResult['researchPriceVolumeOutcomes'];
   endDate: string;
   engineFinalEur: number;
@@ -715,7 +718,11 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
       ...((!result.initialPortfolioSource||result.initialPortfolioSource==='ZERO')&&exactHold.unavailableReason?{exactHoldUnavailableReason:exactHold.unavailableReason}:{}),
       ...(result.firstCausalDecisionDate ? { accountingStartDate: result.startDate, firstCausalDecisionDate: result.firstCausalDecisionDate } : {})
     };
+    const coreSelectionReport = configRef.current?.simulationMode === 'CUSTODIA_ENGINE'
+      ? buildReplayCoreSelectionReport(result.coreSelectionAudit, { startDate: configRef.current.startDate, endDate: result.endDate, frequency: result.frequency, initialCapitalEur: result.initialCapitalEur, decisionCount: result.decisions })
+      : null;
     Object.assign(nextSummary, {
+      ...(coreSelectionReport ? { coreSelectionReport } : {}),
       timingStateCounts: result.timingStateCounts,
       deploymentHorizons: result.deploymentHorizons,
       ...(result.researchPriceVolumeOutcomes ? { researchPriceVolumeOutcomes: result.researchPriceVolumeOutcomes } : {})
@@ -958,6 +965,8 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
           <div className="rounded-xl border border-fuchsia-500/20 bg-fuchsia-500/5 p-3"><div className="text-[9px] uppercase text-fuchsia-300">Diferencia total vs mantener cartera inicial</div><div className={`mt-1 text-lg font-black ${(summary.advantageEur ?? 0) >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>{summary.advantageEur == null ? 'N/D' : `${summary.advantageEur >= 0 ? '+' : ''}${summary.advantageEur.toFixed(2)} €`}</div><div className={(summary.advantagePctPoints ?? 0) >= 0 ? 'text-emerald-300' : 'text-rose-300'}>{summary.advantagePctPoints == null ? 'N/D' : `${summary.advantagePctPoints >= 0 ? '+' : ''}${summary.advantagePctPoints.toFixed(2)} pp`}</div><div className="mt-2 text-[9px] text-slate-500">Incluye decisiones posteriores del motor cuando está activado. La diferencia no equivale por sí sola a “alpha por mover”: incluye los efectos de asignación, ejecución, cash, comisiones y fiscalidad. Fiscalidad: {summary.taxMethod === 'CONFIGURED_PROGRESSIVE' ? 'escala configurada' : 'reserva conservadora 30%'}.</div></div>
         </div>
       </div>}
+
+      {summary && scenario.simulationMode === 'CUSTODIA_ENGINE' && <ReplayCoreSelectionAuditPanel report={summary.coreSelectionReport} binding={{ startDate, endDate: summary.endDate, frequency, initialCapitalEur: Number(initialCapital), decisionCount: checkpoints.at(-1)?.decisions ?? 0 }}/> }
 
       {positions.length > 0 && <div className="rounded-xl border border-slate-800">
         <div className="p-3"><b className="text-xs text-white">Resultado de cada posición comprada / posición inicial</b><div className="mt-1 text-[9px] text-slate-500">MFE/MAE: máximo/mínimo del resultado económico tras comisiones, sobre las compras acumuladas y valoradas a cierres reales; sin impuesto. El resultado neto resta el impuesto estimado. El coste fiscal diferido no se mezcla con la ganancia de mercado. Las posiciones definidas al inicio se muestran desde la fecha inicial y después siguen las mismas reglas del motor si Motor Custodia está activo.</div></div>

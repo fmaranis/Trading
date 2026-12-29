@@ -27,7 +27,7 @@ import {
   type CoreGateV1Counters,
   type PortfolioEvaluationInput
 } from './portfolioCoreGatePolicy';
-import { selectDynamicCoreV1, type DynamicCoreCandidateScore, type DynamicCoreIncumbentState, type DynamicCoreSelectionReason } from './dynamicCoreSelector';
+import { type DynamicCoreSelectionV1, type DynamicCoreCandidateScore, type DynamicCoreIncumbentState, type DynamicCoreSelectionReason } from './dynamicCoreSelector';
 import { PortfolioDecisionEngine, type PortfolioDecisionResult, type PortfolioPositionDecision } from './portfolioDecisionEngine';
 import {
   applyExitProceedsCustodyV1,
@@ -44,6 +44,8 @@ type ReplaySignalWithAudit = DynamicHistoricalReplayResult['signals'][number] & 
 
 export interface ReplayDynamicCoreSelectionAuditEntry {
   decisionDate: string;
+  /** Separate input data as-of date from the operative replay decision date. */
+  decisionAsOfDate: string;
   selectedAssetId: string | null;
   selectedTicker: string | null;
   incumbentAssetId: string | null;
@@ -503,10 +505,10 @@ export function runDynamicReplayWithRotationExperiment(
     }
   };
 
-  const recordCoreSelection = (evaluationInput: PortfolioEvaluationInput, gated: PortfolioDecisionResult) => {
-      const selection = selectDynamicCoreV1(evaluationInput, gated);
+  const recordCoreSelection = (evaluationInput: PortfolioEvaluationInput, selection: DynamicCoreSelectionV1) => {
       coreSelectionAudit.push({
-        decisionDate: evaluationInput.decision.asOfDate,
+        decisionDate: replayDecisionDate(evaluationInput),
+        decisionAsOfDate: evaluationInput.decision.asOfDate,
         selectedAssetId: selection.selectedAssetId,
         selectedTicker: selection.selected?.asset.ticker ?? null,
         incumbentAssetId: selection.incumbentAssetId,
@@ -520,7 +522,7 @@ export function runDynamicReplayWithRotationExperiment(
   {
     const researchEvaluate = (evaluationInput: PortfolioEvaluationInput) => {
       if (experiment === 'CORE_ARCHITECTURE_V1' && reentryFundingPolicy === 'LEGACY' && winnerProtectionPolicy === 'LEGACY') {
-        return evaluatePortfolioDecision(evaluationInput, { gateCounters, architectureCounters, onGated: recordCoreSelection });
+        return evaluatePortfolioDecision(evaluationInput, { gateCounters, architectureCounters, onCoreSelection: recordCoreSelection });
       }
       advanceResearchState(evaluationInput);
       const baseline = PortfolioDecisionEngine.evaluate(evaluationInput);
@@ -536,9 +538,7 @@ export function runDynamicReplayWithRotationExperiment(
           })
         : gated;
 
-      recordCoreSelection(evaluationInput, phase5Gated);
-
-      const architecture = applyCoreArchitectureV1(evaluationInput, phase5Gated, architectureCounters);
+      const architecture = applyCoreArchitectureV1(evaluationInput, phase5Gated, architectureCounters, recordCoreSelection);
       if (experiment === 'CORE_ARCHITECTURE_V1' && reentryFundingPolicy === EXIT_PROCEEDS_CUSTODY_V1) {
         const eligibleHealthExitAssetIds = architecture.existingPositions
           .filter(position => {

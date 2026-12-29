@@ -68,7 +68,7 @@ forbidText(decisionMain, 'ForwardRiskResearchPanel', 'MAIN_MUST_NOT_RENDER_RETIR
 requireText(sharedCoreGate, 'export function applyCoreGateV1', 'SHARED_CORE_GATE_FUNCTION_MISSING');
 requireText(sharedCoreGate, 'export function applyCoreArchitectureV1', 'SHARED_CORE_ARCHITECTURE_FUNCTION_MISSING');
 requireText(sharedCoreGate, 'export function evaluatePortfolioDecision', 'PRODUCTION_PORTFOLIO_ENTRY_MISSING');
-requireText(sharedCoreGate, 'return applyCoreArchitectureV1(normalizedInput, gated, audit?.architectureCounters);', 'PRODUCTION_MUST_REMAIN_V1_UNTIL_PREDICTOR_VALIDATED');
+requireText(sharedCoreGate, 'return applyCoreArchitectureV1(normalizedInput, gated, audit?.architectureCounters, audit?.onCoreSelection);', 'PRODUCTION_MUST_REMAIN_V1_UNTIL_PREDICTOR_VALIDATED');
 requireText(replayRotation, "from './portfolioCoreGatePolicy'", 'REPLAY_MUST_IMPORT_SHARED_CORE_POLICY');
 requireText(replayRotation, 'const gated = applyCoreGateV1(evaluationInput, baseline, gateCounters);', 'REPLAY_MUST_CALL_SHARED_CORE_GATE');
 // Phase 5 inserts a research-only winner-protection overlay after CORE_GATE_V1
@@ -76,7 +76,7 @@ requireText(replayRotation, 'const gated = applyCoreGateV1(evaluationInput, base
 // the shared architecture is therefore phase5Gated, not the pre-overlay gated
 // value. This guard verifies the actual integrated chain instead of a stale
 // local variable name from before Phase 5.
-requireText(replayRotation, 'const architecture = applyCoreArchitectureV1(evaluationInput, phase5Gated, architectureCounters);', 'REPLAY_MUST_CALL_SHARED_CORE_ARCHITECTURE');
+requireText(replayRotation, 'const architecture = applyCoreArchitectureV1(evaluationInput, phase5Gated, architectureCounters, recordCoreSelection);', 'REPLAY_MUST_CALL_SHARED_CORE_ARCHITECTURE');
 forbidText(replayRotation, 'const CORE_PRIORITY =', 'REPLAY_MUST_NOT_DUPLICATE_CORE_POLICY');
 
 // Failed V2 remains available only for attribution/research; it must not silently
@@ -149,5 +149,5 @@ forbidText(replayRotation, 'PortfolioDecisionEngine.evaluate =', 'REPLAY_MUST_NO
 requireText(replayRotation, 'DynamicHistoricalReplayEngine.run(input, researchEvaluate)', 'REPLAY_MUST_PASS_SCOPED_EVALUATOR');
 requireText(replayCore, 'researchEvaluate ?? PortfolioDecisionEngine.evaluate.bind(PortfolioDecisionEngine)', 'REPLAY_DEFAULT_MUST_USE_SHARED_ENGINE');
 requireText(replayRotation, "if (experiment === 'CORE_ARCHITECTURE_V1' && reentryFundingPolicy === 'LEGACY' && winnerProtectionPolicy === 'LEGACY')", 'CANONICAL_REPLAY_MUST_KEEP_LEGACY_DEFAULTS');
-requireText(replayRotation, 'return evaluatePortfolioDecision(evaluationInput, { gateCounters, architectureCounters, onGated: recordCoreSelection });', 'CANONICAL_REPLAY_MUST_USE_LIVE_ENTRY');
+requireText(replayRotation, 'return evaluatePortfolioDecision(evaluationInput, { gateCounters, architectureCounters, onCoreSelection: recordCoreSelection });', 'CANONICAL_REPLAY_MUST_USE_LIVE_ENTRY');
 console.log('DECISION_ARCHITECTURE_PARITY_PASS');

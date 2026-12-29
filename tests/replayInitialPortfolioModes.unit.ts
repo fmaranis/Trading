@@ -96,7 +96,7 @@ const mutants:[string,string,string,string][]=[
  [core,wrapper,worker.replace('researchCashBookCapture: valuationCapture','researchCashBookCapture: valuationCapture, researchDirectSelector: {}'),rotation],
  [core,wrapper,worker.replace('researchCashBookCapture: valuationCapture','researchCashBookCapture: undefined'),rotation],
  [core,wrapper,worker.replace('createReplayCashBookCapture();','previousCapture;'),rotation],
- [core,wrapper,worker,rotation.replace('return evaluatePortfolioDecision(evaluationInput, { gateCounters, architectureCounters, onGated: recordCoreSelection });','return PortfolioDecisionEngine.evaluate(evaluationInput);')],
+ [core,wrapper,worker,rotation.replace('return evaluatePortfolioDecision(evaluationInput, { gateCounters, architectureCounters, onCoreSelection: recordCoreSelection });','return PortfolioDecisionEngine.evaluate(evaluationInput);')],
  [core,wrapper,worker,rotation.replace("options.winnerProtectionPolicy ?? 'LEGACY'","options.winnerProtectionPolicy ?? 'PHASE5_WINNER_PROTECTION_V2'")],
 ];
 for(const mutant of mutants){

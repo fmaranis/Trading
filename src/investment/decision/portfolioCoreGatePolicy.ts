@@ -12,7 +12,7 @@ import {
 import type { PortfolioPositionHealthSnapshot } from './portfolioPositionHealth';
 import { STRATEGIC_CORE_POLICY } from './strategicCorePolicy';
 import { StrategyConsensusEngine } from './strategyConsensusEngine';
-import { DYNAMIC_CORE_SELECTOR_V1, selectDynamicCoreV1 } from './dynamicCoreSelector';
+import { DYNAMIC_CORE_SELECTOR_V1, selectDynamicCoreV1, type DynamicCoreSelectionV1 } from './dynamicCoreSelector';
 
 export type PortfolioEvaluationInput = Parameters<typeof PortfolioDecisionEngine.evaluate>[0];
 
@@ -331,11 +331,14 @@ export function applyCoreGateV1(
 export function applyCoreArchitectureV1(
   input: PortfolioEvaluationInput,
   result: PortfolioDecisionResult,
-  counters: CoreArchitectureV1Counters = { protectedCoreSales: 0, cappedNonCoreContributions: 0, salesReturnedToCore: 0, coreTopUps: 0 }
+  counters: CoreArchitectureV1Counters = { protectedCoreSales: 0, cappedNonCoreContributions: 0, salesReturnedToCore: 0, coreTopUps: 0 },
+  onCoreSelection?: (input: PortfolioEvaluationInput, selection: DynamicCoreSelectionV1) => void
 ): PortfolioDecisionResult {
   const limits = CORE_ARCHITECTURE_V1_LIMITS[input.decision.riskProfile];
   const total = Math.max(0, result.totalPlannedCapitalEur);
   const coreSelection = selectDynamicCoreV1(input, result);
+  // Capture the selection actually used, before architecture mutates the plan.
+  onCoreSelection?.(input, coreSelection);
   const core = coreSelection.selected;
   const selectedCoreHealthy = core != null && coreSelection.candidateScores.some(row => row.assetId === core.asset.assetId && row.healthy);
   const selectedCoreDescription = selectedCoreHealthy ? 'core global sano' : 'core global mejor clasificado, aunque no supera el filtro de salud';
@@ -505,6 +508,7 @@ export function evaluatePortfolioDecision(input: PortfolioEvaluationInput, audit
   gateCounters?: CoreGateV1Counters;
   architectureCounters?: CoreArchitectureV1Counters;
   onGated?: (input: PortfolioEvaluationInput, gated: PortfolioDecisionResult) => void;
+  onCoreSelection?: (input: PortfolioEvaluationInput, selection: DynamicCoreSelectionV1) => void;
 }): PortfolioDecisionResult {
   const normalizedInput: PortfolioEvaluationInput = {
     ...input,
@@ -513,5 +517,5 @@ export function evaluatePortfolioDecision(input: PortfolioEvaluationInput, audit
   const baseline = PortfolioDecisionEngine.evaluate(normalizedInput);
   const gated = applyCoreGateV1(normalizedInput, baseline, audit?.gateCounters);
   audit?.onGated?.(normalizedInput, gated);
-  return applyCoreArchitectureV1(normalizedInput, gated, audit?.architectureCounters);
+  return applyCoreArchitectureV1(normalizedInput, gated, audit?.architectureCounters, audit?.onCoreSelection);
 }
