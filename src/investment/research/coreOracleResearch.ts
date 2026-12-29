@@ -456,6 +456,82 @@ function describeRotationCoverageNav135(funds:Array<{name:string;values:Map<stri
   retained:olderIsins,matched:run(labels),extended:run(extended),independentHoldoutVerified:false,admitToMotor:false};
 }
 
+/** NAV136: rotate a fixed fraction of then-current equity, recombine at
+ * the return label. Distinct from a static blend of entire equity curves.
+ * Fee amounts are cumulative nominal fees per initial 100 euros. */
+function partialPathNav136(v:Rat[][],g:number,windows:RotationWindowNav134[],destinations:ReadonlyMap<number,number>,costBps:number,percent:number){
+ const zero=rat(0n),fraction=rat(BigInt(percent),100n),rest=rat(BigInt(100-percent),100n);
+ const fee=rat(BigInt(10000-costBps),10000n),feeRate=rat(BigInt(costBps),10000n);
+ const planned=percent===0?[]:windows.flatMap(w=>destinations.has(w.signal)?[{...w,k:destinations.get(w.signal)!}]:[]);
+ let total=one,peak=one,worst=one,fees=zero,turnover=zero;
+ let anchor=one,anchorIndex=0,at=0,charges=0,cashIntervals=0,completedRotations=0,startedRotations=0;
+ let globalShare=one,cashShare=zero,otherShare=zero;
+ const kept=div(v[g].at(-1)!,v[g][0]);
+ let keepPeak=one,keepWorst=one;
+ // Mark equity against each segment anchor rather than repeatedly
+ // reducing the large accumulated fraction on each day's balance.
+ for(let i=1;i<v[g].length;i++){
+  const w=planned[at];
+  if(w&&i===w.sale){
+   anchor=mul(anchor,div(v[g][i],v[g][anchorIndex]));anchorIndex=i;
+   const amount=mul(anchor,fraction);
+   turnover=add(turnover,amount);fees=add(fees,mul(amount,feeRate));
+   charges++;startedRotations++;
+  }
+  if(w&&i>=w.sale){
+   const globalUnit=mul(rest,div(v[g][i],v[g][w.sale]));
+   const sleeveUnit=i<w.entry?mul(fraction,fee):i<w.exit?mul(mul(fraction,fee),div(v[w.k][i],v[w.k][w.entry])):mul(mul(mul(fraction,fee),fee),div(v[w.k][w.exit],v[w.k][w.entry]));
+   const combined=add(globalUnit,sleeveUnit);
+   total=mul(anchor,combined);
+   if(i===w.exit){
+    const amount=mul(anchor,mul(mul(fraction,fee),div(v[w.k][w.exit],v[w.k][w.entry])));
+    turnover=add(turnover,amount);fees=add(fees,mul(amount,feeRate));charges++;
+   }
+   if(i===w.back){anchor=total;anchorIndex=i;at++;completedRotations++;globalShare=one;cashShare=zero;otherShare=zero;}
+   else if(i===v[g].length-1){
+    const share=div(sleeveUnit,combined),isCash=i<w.entry||i>=w.exit;
+    globalShare=isCash||w.k!==g?div(globalUnit,combined):one;
+    cashShare=isCash?share:zero;otherShare=!isCash&&w.k!==g?share:zero;
+   }
+   if(i<v[g].length-1&&(i<w.entry||i>=w.exit&&i<w.back))cashIntervals++;
+  }else total=mul(anchor,div(v[g][i],v[g][anchorIndex]));
+  if(cmp(total,peak)>0)peak=total;
+  // Compare before reducing so intricately compounded fractions do not
+  // require a large gcd at every observation. Reduce only a new minimum.
+  const dd={n:total.n*peak.d,d:total.d*peak.n};if(cmp(dd,worst)<0)worst=rat(dd.n,dd.d);
+  const mark=div(v[g][i],v[g][0]);if(cmp(mark,keepPeak)>0)keepPeak=mark;
+  const keepDd=div(mark,keepPeak);if(cmp(keepDd,keepWorst)<0)keepWorst=keepDd;
+ }
+ const saved=rat(worst.n*keepWorst.d-keepWorst.n*worst.d,worst.d*keepWorst.d);
+ const lost=rat(kept.n*total.d-total.n*kept.d,kept.d*total.d);
+ return {percent,returnPct:decimal(pct(total)),excessVsKeepPp:decimal(pairedEpisodePp(total,kept)),maxDrawdownPct:decimal(pct(worst)),
+  drawdownAvoidedPp:decimal(mul(saved,rat(100n))),returnLostPerDrawdownPp:saved.n>0n?decimal(div(lost,saved)):null,
+  plannedRotations:planned.length,startedRotations,completedRotations,charges,cashIntervals,openAtEnd:startedRotations>completedRotations,
+  feesPerInitial100:decimal(mul(fees,rat(100n))),transferredPerInitial100:decimal(mul(turnover,rat(100n))),
+  globalEndPct:decimal(mul(globalShare,rat(100n))),
+  cashEndPct:decimal(mul(cashShare,rat(100n))),
+  destinationEndPct:decimal(mul(otherShare,rat(100n)))};
+}
+function partialCohortNav136(v:Rat[][],labels:string[],isins:string[],funds:Array<{name:string}>,g:number,admission:ReturnType<typeof describeRotationAdmissionNav134>){
+ if(admission.status!=='AVAILABLE')return {status:admission.status};
+ const triggers=findObservableCrossings(v[g]);
+ const selected=new Map(admission.decisions.flatMap(d=>d.selectedIsin===null?[]:[[labels.indexOf(d.signal),isins.indexOf(d.selectedIsin)] as const]));
+ return {status:'AVAILABLE' as const,start:labels[0],end:labels.at(-1)!,labels:labels.length,funds:isins.length,signals:admission.signals,testCases:admission.testCases,
+  keep:admission.keep,scenarios:admission.scenarios.map(({delay,costBps})=>{
+   const ws=roundTripWindowsNav134(triggers,delay),fractions=[25,50,100];
+   return {delay,costBps,windows:ws.length,complete:ws.filter(w=>w.back<labels.length).length,
+    policy:fractions.map(p=>partialPathNav136(v,g,ws,selected,costBps,p)),
+    fixed:isins.map((isin,k)=>({isin,name:funds[k].name,rows:fractions.map(p=>partialPathNav136(v,g,ws,new Map(ws.map(w=>[w.signal,k])),costBps,p))}))};
+  })};
+}
+function describePartialRotationNav136(v:Rat[][],funds:Array<{name:string;values:Map<string,Rat>}>,isins:string[],labels:string[],admission:ReturnType<typeof describeRotationAdmissionNav134>,coverage:ReturnType<typeof describeRotationCoverageNav135>){
+ const original=partialCohortNav136(v,labels,isins,funds,isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN),admission);
+ const base={decision:'NOT_ADMITTED_RESEARCH_ONLY' as const,admitToMotor:false,original};
+ if(coverage.status!=='AVAILABLE')return {...base,extended:null};
+ const subset=coverage.retained.map(k=>funds[isins.indexOf(k)]),ds=[...subset[0].values.keys()].filter(d=>subset.every(f=>f.values.has(d)));
+ return {...base,extended:partialCohortNav136(subset.map(f=>ds.map(d=>f.values.get(d)!)),ds,coverage.retained,subset,coverage.retained.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN),coverage.extended.analysis)};
+}
+
 /** Full common-label sample, no path search, investor capital, or route constraints.
  * The existing per-source row cap bounds intersection size by 10,000.
  * This intentionally leaves the 520-interval route budget unchanged. */
@@ -465,13 +541,16 @@ export function inspectFullCoreGlobalEpisodesNav130(input:unknown,asOf:string){
   const labels=union.filter(d=>funds.every(f=>f.values.has(d)));
   if(labels.length<2)throw new Error('N/D: no hay dos fechas VL comunes');
   const v=funds.map(f=>labels.map(d=>f.values.get(d)!));
+  const admission=describeRotationAdmissionNav134(v,labels,isins,funds,isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN));
+  const coverage=describeRotationCoverageNav135(funds,isins,labels);
   return {scope:'DESCRIPTIVE_FULL_COMMON_LABELS_ONLY' as const,start:labels[0],end:labels.at(-1)!,commonLabels:labels.length,
     excludedUnionLabels:union.length-labels.length,funds:isins.length,
     episodes:describeGlobalEpisodes(v,labels,isins,funds,isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN)),
     laggedCrossingNav132:describeLaggedCrossingNav132(v,labels,isins,funds,isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN)),
     holdingSensitivityNav133:describeHoldingSensitivityNav133(v,labels,isins,funds,isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN)),
-    rotationAdmissionNav134:describeRotationAdmissionNav134(v,labels,isins,funds,isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN)),
-    rotationCoverageNav135:describeRotationCoverageNav135(funds,isins,labels)};
+    rotationAdmissionNav134:admission,
+    rotationCoverageNav135:coverage,
+    partialRotationNav136:describePartialRotationNav136(v,funds,isins,labels,admission,coverage)};
 }
 export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
   const asOf=date(request.asOf),start=date(request.start),end=date(request.end);

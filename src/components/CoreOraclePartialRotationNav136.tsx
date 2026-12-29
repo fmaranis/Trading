@@ -1,0 +1,23 @@
+import React from 'react';
+import {CORE_ORACLE_FIXED_GLOBAL_ISIN} from '../investment/research/coreOracleFixedGlobalNav124';
+import type {inspectFullCoreGlobalEpisodesNav130} from '../investment/research/coreOracleResearch';
+type Data=ReturnType<typeof inspectFullCoreGlobalEpisodesNav130>['partialRotationNav136'];
+const fmt=(x:string|null)=>x===null?'N/D':Number(x).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:4});
+export function CoreOraclePartialRotationNav136({data}:{data:Data}){
+ const [cohort,setCohort]=React.useState<'original'|'extended'>('original'),[delay,setDelay]=React.useState(3);
+ const a=data[cohort],s=a?.status==='AVAILABLE'?a.scenarios.find(x=>x.delay===delay):null;
+ type Row=NonNullable<typeof s>['policy'][number];
+ const cells=(r:Row)=>[r.percent+'%',fmt(r.returnPct),fmt(r.excessVsKeepPp),fmt(r.maxDrawdownPct),fmt(r.drawdownAvoidedPp),fmt(r.returnLostPerDrawdownPp),r.completedRotations+(r.openAtEnd?' + abierta':''),r.charges,fmt(r.feesPerInitial100),r.cashIntervals,fmt(r.globalEndPct)+' / '+fmt(r.cashEndPct)+' / '+fmt(r.destinationEndPct)];
+ const headings=['Fracción por señal','Retorno %','Vs mantener pp','Caída máxima %','Caída evitada pp','Retorno perdido / pp evitado','Rotaciones cerradas','Traspasos','Coste por 100€ iniciales','Intervalos sleeve efectivo','Final Global / efectivo / destino %'];
+ return <section aria-label="Rotación parcial NAV136" className="mt-3 min-w-0 rounded border border-amber-600/70 p-3 text-xs text-slate-300">
+ <h5 className="font-bold text-white">¿Compensa amortiguar rotando sólo parte de la cartera?</h5>
+ <p className="mt-1">25%, 50% y 100% de la cartera en cada señal, resto en Global; recombinación al volver. Mismas decisiones temporales NAV134 y escenarios adversos sin reentrenar. Costes proporcionales por traspaso; no son una mezcla estática de resultados completos. No incluye fiscalidad ni horarios de ejecución comprobados.</p>
+ <div className="mt-2 flex flex-wrap gap-3"><label>Muestra <select aria-label="Muestra parcial NAV136" value={cohort} onChange={e=>setCohort(e.target.value as typeof cohort)} className="bg-slate-900 rounded p-1"><option value="original">Todas las clases</option>{data.extended&&<option value="extended">Histórico largo</option>}</select></label><label>Escenario <select aria-label="Escenario parcial NAV136" value={delay} onChange={e=>setDelay(Number(e.target.value))} className="bg-slate-900 rounded p-1"><option value={3}>3 VL / 10 pb por tramo</option><option value={5}>5 VL / 20 pb</option><option value={8}>8 VL / 30 pb</option></select></label></div>
+ {a?.status==='AVAILABLE'&&s?<><p className="mt-2">{a.start} → {a.end} · {a.labels} VL / {a.funds} fondos · {a.signals} cruces, {a.testCases} casos de prueba · {s.complete}/{s.windows} ventanas completas. Mantener: {fmt(a.keep.returnPct)}% / caída {fmt(a.keep.maxDrawdownPct)}%.</p>
+ <div role="region" aria-label="Política parcial NAV136" tabIndex={0} className="mt-2 overflow-x-auto"><table className="min-w-full text-left"><thead><tr>{headings.map(h=><th key={h} className="p-2 whitespace-nowrap">{h}</th>)}</tr></thead><tbody>{s.policy.map(r=><tr key={r.percent} data-partial-percent={r.percent} className="border-t border-slate-700">{cells(r).map((c,i)=><td key={i} className="p-2 whitespace-nowrap">{c}</td>)}</tr>)}</tbody></table></div>
+ {s.policy.every(r=>r.startedRotations===0)&&<p className="mt-2">La política se abstiene: reducir la fracción no cambia nada.</p>}
+ <details className="mt-2"><summary className="cursor-pointer">Destinos fijos hipotéticos (no son selección causal)</summary><div role="region" aria-label="Destinos parciales NAV136" tabIndex={0} className="overflow-x-auto"><table className="min-w-full text-left"><thead><tr>{['Destino',...headings].map(h=><th key={h} className="p-2 whitespace-nowrap">{h}</th>)}</tr></thead><tbody>{s.fixed.flatMap(f=>f.rows.map(r=><tr key={f.isin+'-'+r.percent} data-fixed-partial={f.isin+'-'+r.percent} className="border-t border-slate-700"><th className="min-w-36 p-2" scope="row">{f.isin===CORE_ORACLE_FIXED_GLOBAL_ISIN?'Salir y volver a Global':f.name}</th>{cells(r).map((c,i)=><td key={i} className="p-2 whitespace-nowrap">{c}</td>)}</tr>))}</tbody></table></div></details>
+ </>:<p className="mt-2">N/D: no hay cruces o cobertura suficiente.</p>}
+ <p className="mt-2">N/D si no se reduce la caída máxima. Un ratio negativo implica más retorno y menor caída en esta muestra, no ventaja futura probada. Un traspaso parcial exige igualmente una operación.</p>
+ <p className="mt-2 font-semibold text-amber-200">NO ADMITIR al motor sin evidencia independiente y operativa real. No se emiten órdenes.</p></section>;
+}
