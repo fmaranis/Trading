@@ -1,3 +1,4 @@
+import {isReadableReplayProjection, REPLAY_READABLE_PROJECTION_NOTICE} from '../src/investment/decision/replayAuditValuationVersion';
 import assert from 'node:assert/strict';
 import { replayAuditHasExternalFlows as has } from '../src/investment/decision/replayAuditFlowBoundary';
 const base={version:4,initialCapitalEur:1000,summary:{engineFinalEur:1200},path:[{date:'2024-01-02',cashBenchmarkEur:1000}]};
@@ -29,8 +30,8 @@ console.log('Worker, legacy, import and result boundaries: PASS');
 const imports=parse('src/components/HistoricalAuditJsonControls.tsx');
 const names=new Set(['finite','normalizeExecution','normalizePathPoint','extractTrendProtectionV2Counterfactual','extractStructuralCoreBenchmark','attachAuditExtensionsToSummary','normalizeSession','unwrapImport']);
 const code=imports.statements.filter(s=>ts.isFunctionDeclaration(s)&&names.has(s.name?.text??'')).map(s=>s.getText(imports)).join('\n');
-const evaluate=new Function('SUPPORTED_REPLAY_STORAGE_VERSIONS','REPLAY_WAIT_PRICE_VOLUME_VERSION','FORMAT','EXPORT_SCHEMA_VERSION',ts.transpileModule(code+'\nreturn {normalizeSession,unwrapImport};',{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText);
-const actual=evaluate(new Set([3,4]),'TEST','TRADING_HISTORICAL_REPLAY_AUDIT',1);
+const evaluate=new Function('SUPPORTED_REPLAY_STORAGE_VERSIONS','REPLAY_WAIT_PRICE_VOLUME_VERSION','FORMAT','EXPORT_SCHEMA_VERSION','isReadableReplayProjection','REPLAY_READABLE_PROJECTION_NOTICE',ts.transpileModule(code+'\nreturn {normalizeSession,unwrapImport};',{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText);
+const actual=evaluate(new Set([3,4]),'TEST','TRADING_HISTORICAL_REPLAY_AUDIT',1,isReadableReplayProjection,REPLAY_READABLE_PROJECTION_NOTICE);
 const valid={...base,startDate:'2024-01-02',frequency:'DAILY',runMode:'MANUAL',durationMonths:1,chunkDays:3,checkpoints:[],executions:[],signals:[]};
 assert.equal(has(actual.normalizeSession(valid)),false);
 for(const data of [{...valid,externalCashFlows:[flow]},{...valid,path:[{date:'2024-01-02',cashBenchmarkEur:1100,externalCashFlowEur:100}]},{...valid,summary:{totalExternalContributionsEur:100,totalExternalWithdrawalsEur:100}}]){

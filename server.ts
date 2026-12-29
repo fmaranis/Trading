@@ -7,6 +7,7 @@ import { alphaVantageRouter } from './server/alphaVantageRoutes';
 import { eodhdRouter } from './server/eodhdRoutes';
 import { alertAutomationRouter } from './server/alertAutomationRoutes';
 import { startDailyAlertScheduler } from './server/alertAutomation';
+import { isReadableReplayProjection, REPLAY_READABLE_PROJECTION_NOTICE } from './src/investment/decision/replayAuditValuationVersion';
 
 const HISTORICAL_AUDIT_FORMAT = 'TRADING_HISTORICAL_REPLAY_AUDIT';
 const HISTORICAL_AUDIT_SCHEMA_VERSION = 1;
@@ -46,6 +47,7 @@ function redactSecrets(value: unknown): unknown {
 
 function validateHistoricalAuditPayload(payload: any): void {
   if (!payload || typeof payload !== 'object') throw new Error('INVALID_AUDIT_PAYLOAD');
+  if (isReadableReplayProjection(payload)) throw new Error(REPLAY_READABLE_PROJECTION_NOTICE);
   if (payload?.metadata?.format !== HISTORICAL_AUDIT_FORMAT) throw new Error('INVALID_AUDIT_FORMAT');
   if (Number(payload?.metadata?.schemaVersion) !== HISTORICAL_AUDIT_SCHEMA_VERSION) throw new Error('UNSUPPORTED_AUDIT_SCHEMA');
   const session = payload.session;

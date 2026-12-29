@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
-import { REPLAY_AUDIT_VALUATION_VERSION as version, hasCurrentReplayAuditValuation as current } from '../src/investment/decision/replayAuditValuationVersion';
+import { REPLAY_AUDIT_VALUATION_VERSION as version, hasCurrentReplayAuditValuation as current, isReadableReplayProjection, REPLAY_READABLE_PROJECTION_NOTICE } from '../src/investment/decision/replayAuditValuationVersion';
 import { runDynamicReplayWithRotationExperiment } from '../src/investment/decision/replayRotationPolicyExperiment';
 import { createReplayCashBookCapture } from '../src/investment/decision/replayCashBookCapture';
 import { applyReplayAuditEngineValuation } from '../src/investment/decision/replayAuditEngineValuation';
@@ -43,7 +43,7 @@ const extract=(file:ts.SourceFile,names:string[])=>file.statements.filter(s=>ts.
 const code=extract(parse('src/components/HistoricalAuditJsonControls.tsx'),['finite','normalizeExecution','normalizePathPoint','extractTrendProtectionV2Counterfactual','extractStructuralCoreBenchmark','attachAuditExtensionsToSummary','normalizeSession','unwrapImport','buildPayload']);
 const configCode=extract(parse('src/components/HistoricalReplayProgressivePanel.tsx'),['sameConfiguration','savedCashMode','savedSimulationMode','savedPortfolioSource','initialPortfolioSignature']);
 const compile=(s:string)=>ts.transpileModule(s,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
-const functions=new Function('SUPPORTED_REPLAY_STORAGE_VERSIONS','REPLAY_WAIT_PRICE_VOLUME_VERSION','FORMAT','EXPORT_SCHEMA_VERSION','hasCurrentReplayAuditValuation',compile(code+'\n'+configCode+'\nreturn {normalizeSession,unwrapImport,buildPayload,sameConfiguration}'))(new Set([3,4]),'TEST','TRADING_HISTORICAL_REPLAY_AUDIT',1,current);
+const functions=new Function('SUPPORTED_REPLAY_STORAGE_VERSIONS','REPLAY_WAIT_PRICE_VOLUME_VERSION','FORMAT','EXPORT_SCHEMA_VERSION','hasCurrentReplayAuditValuation','isReadableReplayProjection','REPLAY_READABLE_PROJECTION_NOTICE',compile(code+'\n'+configCode+'\nreturn {normalizeSession,unwrapImport,buildPayload,sameConfiguration}'))(new Set([3,4]),'TEST','TRADING_HISTORICAL_REPLAY_AUDIT',1,current,isReadableReplayProjection,REPLAY_READABLE_PROJECTION_NOTICE);
 const base={startDate:'2024-01-02',frequency:'DAILY',runMode:'MANUAL',durationMonths:1,chunkDays:3,initialCapitalEur:1000,cashBenchmarkMode:'FIXED_USER_RATE',cashBenchmarkAnnualPct:3,simulationMode:'CUSTODIA_ENGINE',initialPortfolioSource:'ZERO',valuationRiskProfile:'MEDIUM',valuationHorizonYears:3,valuationTaxSettings:{contextConfirmed:true,priorSavingsTaxableBaseEur:5990},checkpoints:[],executions:[],path:[],signals:[]};
 for(const v of [3,4])for(const method of [undefined,version,'FUTURE']){
  const original={...base,version:v,...(method?{engineValuationVersion:method}:{})},norm=functions.normalizeSession(original);

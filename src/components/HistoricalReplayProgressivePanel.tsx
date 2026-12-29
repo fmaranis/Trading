@@ -6,7 +6,7 @@ import { ReplayCoreSelectionAuditPanel } from './ReplayCoreSelectionAuditPanel';
 import { buildReplayCoreSelectionReport, type ReplayCoreSelectionReport } from '../investment/decision/replayCoreSelectionAudit';
 import { createIndependentReplayCashAccumulator } from '../investment/decision/replayExternalCashFlows';
 import { replayStorageSnapshot, sameReplayStorage, writeReplayStorage, type ReplayStorageSnapshot, REPLAY_AUDIT_STORAGE_CHANGED } from '../investment/decision/replayAuditStorage';
-import { REPLAY_AUDIT_VALUATION_VERSION, REPLAY_AUDIT_VALUATION_LEGACY_NOTICE, hasCurrentReplayAuditValuation } from '../investment/decision/replayAuditValuationVersion';
+import { REPLAY_AUDIT_VALUATION_VERSION, REPLAY_AUDIT_VALUATION_LEGACY_NOTICE, hasCurrentReplayAuditValuation, isReadableReplayProjection, REPLAY_READABLE_PROJECTION_NOTICE } from '../investment/decision/replayAuditValuationVersion';
 import { replayAuditHasExternalFlows, REPLAY_AUDIT_FLOW_UNSUPPORTED } from '../investment/decision/replayAuditFlowBoundary';
 import { REPLAY_FISCAL_METHOD_NOTICE, replayWorkerFailurePresentation } from './replayFiscalPresentation';
 import { REPLAY_WAIT_PRICE_VOLUME_VERSION } from '../investment/decision/priceVolumeEvidence';
@@ -599,6 +599,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
     storageRef.current=replayStorageSnapshot();
     const saved = loadPersistedAudit();
     if (saved) {
+      if (isReadableReplayProjection(saved)) { setError(REPLAY_READABLE_PROJECTION_NOTICE); return; }
       if (replayAuditHasExternalFlows(saved)) { setError(REPLAY_AUDIT_FLOW_UNSUPPORTED); return; }
       const mode = savedCashMode(saved);
       const restoredSource = savedPortfolioSource(saved);
@@ -800,6 +801,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
     const storedSnapshot=replayStorageSnapshot();
     const storedRaw = storedSnapshot.current, legacyRaw = storedSnapshot.legacy;
     if (storedRaw !== null || legacyRaw !== null) {
+      if (isReadableReplayProjection(stored)) { setError(REPLAY_READABLE_PROJECTION_NOTICE); return; }
       if (!hasCurrentReplayAuditValuation(stored)) { setError(REPLAY_AUDIT_VALUATION_LEGACY_NOTICE); return; }
       if (!sameConfiguration(stored, config)) { setError('La configuración no coincide con la prueba guardada. Exporta la prueba y pulsa Nueva sesión para calcular otra.'); return; }
     }

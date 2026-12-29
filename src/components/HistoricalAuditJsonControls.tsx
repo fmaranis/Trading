@@ -1,5 +1,5 @@
 import { replayStorageSnapshot, writeReplayStorage } from '../investment/decision/replayAuditStorage';
-import { hasCurrentReplayAuditValuation } from '../investment/decision/replayAuditValuationVersion';
+import { hasCurrentReplayAuditValuation, isReadableReplayProjection, REPLAY_READABLE_PROJECTION_NOTICE } from '../investment/decision/replayAuditValuationVersion';
 import { replayAuditHasExternalFlows, REPLAY_AUDIT_FLOW_UNSUPPORTED } from '../investment/decision/replayAuditFlowBoundary';
 import { REPLAY_WAIT_PRICE_VOLUME_VERSION } from '../investment/decision/priceVolumeEvidence';
 import React, { useEffect, useRef, useState } from 'react';
@@ -103,6 +103,7 @@ function normalizeSession(raw: any): any {
 }
 
 function unwrapImport(parsed: any): any {
+  if (isReadableReplayProjection(parsed)) throw new Error(REPLAY_READABLE_PROJECTION_NOTICE);
   if (parsed?.metadata?.format === FORMAT && parsed?.session) {
     if (Number(parsed.metadata.schemaVersion) !== EXPORT_SCHEMA_VERSION) throw new Error(`Esquema de exportación no compatible: ${String(parsed.metadata.schemaVersion)}.`);
     return parsed.session;
@@ -120,7 +121,7 @@ function buildPayload(session: any) {
     metadata: {
       format: FORMAT, schemaVersion: EXPORT_SCHEMA_VERSION, replayStorageVersion: Number(session?.version), exportedAt: new Date().toISOString(),
       source: 'fmaranis/Trading · Replay histórico auditado',
-      note: 'Archivo autocontenido para auditoría, comparación, reimportación y lectura directa desde GitHub tras sincronizar el proyecto.'
+      ...(isReadableReplayProjection(session) ? {readableAuditVersion: 1, sourceFullReplayPath: 'validation-runs/latest-chatgpt-full.json', note: REPLAY_READABLE_PROJECTION_NOTICE} : {note: 'Archivo autocontenido para auditoría, comparación, reimportación y lectura directa desde GitHub tras sincronizar el proyecto.'})
     },
     session: attachAuditExtensionsToSummary(session)
   };
@@ -184,6 +185,7 @@ export const HistoricalAuditJsonControls: React.FC<Props> = ({ onImported }) => 
     setError(null); setMessage(null); setSavingProject(true);
     try {
       const session = currentSession();
+      if (isReadableReplayProjection(session)) throw new Error(REPLAY_READABLE_PROJECTION_NOTICE);
       syncAuditExtensions(session);
       const response = await fetch('/api/validation/historical-audit/save', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildPayload(session))
