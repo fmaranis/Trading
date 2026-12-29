@@ -9,6 +9,7 @@ import {CoreWinnerEightEvidence} from './CoreWinnerEightEvidence';
 import {CoreEconomicGapEvidence} from './CoreEconomicGapEvidence';
 import {CoreAccountingEvidence} from './CoreAccountingEvidence';
 import {CoreDrawdownEpisodeEvidence} from './CoreDrawdownEpisodeEvidence';
+import {CoreCausalReadinessNav91} from './CoreCausalReadinessNav91';
 import {CoreDirectionalCalendarEvidence} from './CoreDirectionalCalendarEvidence';
 type Result=ReturnType<typeof runCoreOracleResearch>;
 const today=()=>new Date().toISOString().slice(0,10);
@@ -106,6 +107,7 @@ export function CoreOracleResearchPanel(){
     <CoreDrawdownEpisodeEvidence/>
     <CoreIssuerCalendar2027 isins={dataset?.series.map(s=>s.isin)??[]} hold={hold} delay={delay} calendarDays={calendarDays}/>
     <CoreDirectionalCalendarEvidence/>
+    <CoreCausalReadinessNav91/>
     <button type="button" disabled={!dataset||busy||!start||!end} onClick={calculate} className="mt-3 rounded-lg border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-xs font-bold text-violet-200 disabled:opacity-40">{busy?'Calculando / leyendo…':'Comparar ambos caminos'}</button>{dataset&&busy&&<button type="button" onClick={invalidate} className="ml-2 mt-3 rounded-lg border border-slate-600 px-4 py-2 text-xs text-slate-200">Cancelar cálculo</button>}
     {error&&<p role="alert" className="mt-2 text-xs text-rose-300">{error}</p>}
     {result&&<div className="mt-4">
