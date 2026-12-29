@@ -1,0 +1,145 @@
+{
+  "scope": "SYNTHETIC_EXECUTOR_DIAGNOSTIC_NO_MARKET_REPLAY",
+  "results": [
+    {
+      "order": [
+        "A"
+      ],
+      "oneSidedRotationObserved": false,
+      "manualLines": [
+        {
+          "action": "SUBSCRIBE_FUND",
+          "sourceId": null,
+          "targetAssetId": "FUND_VANGUARD_GLOBAL",
+          "amountEur": 1850
+        },
+        {
+          "action": "TRANSFER_FUND",
+          "sourceId": "A",
+          "targetAssetId": "FUND_VANGUARD_GLOBAL",
+          "amountEur": 1000
+        }
+      ],
+      "plannedSales": 1,
+      "plannedContributionEur": 2850,
+      "plannedReserveEur": 150,
+      "sales": [
+        {
+          "asset": "A",
+          "executed": true,
+          "notionalEur": 1000,
+          "reason": "Synthetic isolated forced exit for executor test [CORE_ARCHITECTURE_V1:RETURN_TO_CORE] El capital liberado vuelve al core global sano seleccionado causalmente SYNTH_GLOBAL."
+        }
+      ],
+      "purchase": {
+        "executed": true,
+        "notionalEur": 2850
+      },
+      "finalCashEur": 150,
+      "totalTransferredEur": 1000,
+      "actualReplayCaptureParity": true
+    },
+    {
+      "order": [
+        "A",
+        "B"
+      ],
+      "oneSidedRotationObserved": true,
+      "manualLines": [
+        {
+          "action": "SUBSCRIBE_FUND",
+          "sourceId": null,
+          "targetAssetId": "FUND_VANGUARD_GLOBAL",
+          "amountEur": 1800
+        },
+        {
+          "action": "TRANSFER_FUND",
+          "sourceId": "A",
+          "targetAssetId": "FUND_VANGUARD_GLOBAL",
+          "amountEur": 1000
+        },
+        {
+          "action": "TRANSFER_FUND",
+          "sourceId": "B",
+          "targetAssetId": "FUND_VANGUARD_GLOBAL",
+          "amountEur": 1000
+        }
+      ],
+      "plannedSales": 2,
+      "plannedContributionEur": 3800,
+      "plannedReserveEur": 200,
+      "sales": [
+        {
+          "asset": "A",
+          "executed": false,
+          "notionalEur": 0,
+          "reason": "Synthetic isolated forced exit for executor test [CORE_ARCHITECTURE_V1:RETURN_TO_CORE] El capital liberado vuelve al core global sano seleccionado causalmente SYNTH_GLOBAL. Ejecución bloqueada: la rotación 1:1 es atómica y el challenger no era realmente ejecutable en la misma fecha; se conserva el incumbent y no se abre una plaza ficticia."
+        },
+        {
+          "asset": "B",
+          "executed": true,
+          "notionalEur": 1000,
+          "reason": "Synthetic isolated forced exit for executor test [CORE_ARCHITECTURE_V1:RETURN_TO_CORE] El capital liberado vuelve al core global sano seleccionado causalmente SYNTH_GLOBAL."
+        }
+      ],
+      "purchase": {
+        "executed": false,
+        "notionalEur": 0
+      },
+      "finalCashEur": 3000,
+      "totalTransferredEur": 0,
+      "actualReplayCaptureParity": true
+    },
+    {
+      "order": [
+        "B",
+        "A"
+      ],
+      "oneSidedRotationObserved": true,
+      "manualLines": [
+        {
+          "action": "SUBSCRIBE_FUND",
+          "sourceId": null,
+          "targetAssetId": "FUND_VANGUARD_GLOBAL",
+          "amountEur": 1800
+        },
+        {
+          "action": "TRANSFER_FUND",
+          "sourceId": "B",
+          "targetAssetId": "FUND_VANGUARD_GLOBAL",
+          "amountEur": 1000
+        },
+        {
+          "action": "TRANSFER_FUND",
+          "sourceId": "A",
+          "targetAssetId": "FUND_VANGUARD_GLOBAL",
+          "amountEur": 1000
+        }
+      ],
+      "plannedSales": 2,
+      "plannedContributionEur": 3800,
+      "plannedReserveEur": 200,
+      "sales": [
+        {
+          "asset": "B",
+          "executed": false,
+          "notionalEur": 0,
+          "reason": "Synthetic isolated forced exit for executor test [CORE_ARCHITECTURE_V1:RETURN_TO_CORE] El capital liberado vuelve al core global sano seleccionado causalmente SYNTH_GLOBAL. Ejecución bloqueada: la rotación 1:1 es atómica y el challenger no era realmente ejecutable en la misma fecha; se conserva el incumbent y no se abre una plaza ficticia."
+        },
+        {
+          "asset": "A",
+          "executed": true,
+          "notionalEur": 1000,
+          "reason": "Synthetic isolated forced exit for executor test [CORE_ARCHITECTURE_V1:RETURN_TO_CORE] El capital liberado vuelve al core global sano seleccionado causalmente SYNTH_GLOBAL."
+        }
+      ],
+      "purchase": {
+        "executed": false,
+        "notionalEur": 0
+      },
+      "finalCashEur": 3000,
+      "totalTransferredEur": 0,
+      "actualReplayCaptureParity": true
+    }
+  ]
+}
