@@ -388,3 +388,15 @@ export function assessAgainstCashBenchmark(input: {
     basis: 'ANNUALIZED_120_SESSION_MOMENTUM_PROXY'
   };
 }
+
+/** Detached ENGINE ledger for opt-in replay audit, never the PATH phase. */
+export function readReplayEngineCashLedger(){
+  const state=activeReplayCashContext
+  if(!state||state.phase!=='ENGINE')return null
+  const years=new Set([...state.interestByYear.keys(),...state.realizedGainByYear.keys()])
+  return {
+    bookedSavingsIncomeByYear:Object.fromEntries([...years].sort().map(year=>[year,(state.interestByYear.get(year)??0)+(state.realizedGainByYear.get(year)??0)])),
+    grossInterestEur:state.engineGrossInterestEur,
+    interestTaxEur:state.engineInterestTaxEur
+  }
+}

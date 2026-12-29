@@ -1,3 +1,4 @@
+import { beginReplayCashBookCapture, type ReplayCashBookCapture } from './replayCashBookCapture';
 import { replayChronologyError } from './replayChronologyDiagnostic';
 import { createReplaySynchronizedBatchQueue } from './replaySynchronizedBatchQueue';
 import { consumeReplayFiscalLots, deferredReplayFiscalLots, fiscalBasis, type ReplayFiscalLot } from './replayFiscalLots';
@@ -952,6 +953,8 @@ export class DynamicHistoricalReplayEngine {
     researchStaticBuyHold?: DynamicReplayResearchStaticBuyHold;
     /** Research-only: annotates existing signal rows; no changes to orders or wealth. */
     researchDecisionReachTrace?: boolean;
+    /** In-process audit only; omitted by all production callers. */
+    researchCashBookCapture?: ReplayCashBookCapture;
   }, researchEvaluate?: typeof PortfolioDecisionEngine.evaluate): DynamicHistoricalReplayResult {
     const evaluate = researchEvaluate ?? PortfolioDecisionEngine.evaluate.bind(PortfolioDecisionEngine);
     if (!(input.initialCapitalEur > 0)) throw new Error('El capital del replay dinámico debe ser > 0.');
@@ -995,6 +998,7 @@ export class DynamicHistoricalReplayEngine {
     let lastDecisionDate: string | null = null;
     let decisions = 0;
 
+    const cashBook = beginReplayCashBookCapture(input.researchCashBookCapture);
     const applyExternalFlow = (flow: DynamicReplayExternalCashFlow, appliedDate: string) => {
       if (flow.amountEur < 0 && cashEur + flow.amountEur < -0.01) {
         throw new Error(`REPLAY_EXTERNAL_WITHDRAWAL_EXCEEDS_CASH:${flow.date}:${Math.abs(flow.amountEur).toFixed(2)}`);
@@ -1023,6 +1027,7 @@ export class DynamicHistoricalReplayEngine {
         // zero-cash seed and the ordinary from-zero replay remain unchanged.
         seededDelayedCashAccounting = Boolean(input.initialPortfolio && seeded.cashEur > 0 && targetDate > input.startDate);
         lastCashDate = earlyExternalCashFlowAccounting || seededDelayedCashAccounting ? input.startDate : targetDate;
+        cashBook?.record(lastCashDate, 'INITIAL', cashEur);
       }
       while (nextExternalFlowIndex < normalizedExternalCashFlows.length && normalizedExternalCashFlows[nextExternalFlowIndex].date <= targetDate) {
         const flow = normalizedExternalCashFlows[nextExternalFlowIndex];
@@ -1032,8 +1037,10 @@ export class DynamicHistoricalReplayEngine {
           cashEur = accrued.cashEur;
           cashInterestEur += accrued.interestEur;
           lastCashDate = flowDate;
+          cashBook?.record(flowDate, 'ACCRUAL', cashEur);
         }
         applyExternalFlow(flow, flowDate);
+        cashBook?.record(flowDate, 'EXTERNAL_FLOW', cashEur);
         nextExternalFlowIndex++;
       }
       if (targetDate > lastCashDate) {
@@ -1041,12 +1048,14 @@ export class DynamicHistoricalReplayEngine {
         cashEur = accrued.cashEur;
         cashInterestEur += accrued.interestEur;
         lastCashDate = targetDate;
+        cashBook?.record(targetDate, 'ACCRUAL', cashEur);
       }
     };
 
     if (simulationMode === 'HOLD_ONLY') {
       firstDecisionDate = input.startDate;
       lastCashDate = input.startDate;
+      cashBook?.record(lastCashDate, 'INITIAL', cashEur);
       if (input.researchStaticBuyHold) {
         const plan = input.researchStaticBuyHold;
         const assets = Object.entries(plan.targetWeights);
@@ -1119,6 +1128,7 @@ export class DynamicHistoricalReplayEngine {
         }
         // Terminal liquidation is a frozen horizon rule. The prior trading
         // session is the sell signal; last common session OPEN is the fill.
+        cashBook?.record(entryDate, 'STATIC_BUY', cashEur);
         advanceCashTo(exitDate);
         for (const [assetId] of assets) {
           const holding = holdings.get(assetId)!;
@@ -1152,6 +1162,7 @@ export class DynamicHistoricalReplayEngine {
           });
           holdings.delete(assetId);
         }
+        cashBook?.record(exitDate, 'STATIC_EXIT', cashEur);
         if (cashEur < -0.01 || !Number.isFinite(cashEur)) {
           throw new Error('REPLAY_STATIC_BUY_HOLD_INVALID_TERMINAL_CASH');
         }
@@ -1161,6 +1172,7 @@ export class DynamicHistoricalReplayEngine {
         advanceCashTo(endDate);
       }
       if (!input.researchStaticBuyHold) decisionStates.push({ date: input.startDate, regime: 'HOLD_ONLY', method: 'SIN_MOTOR' });
+      cashBook?.record(endDate, 'FINAL', cashEur);
       const finalPortfolio = portfolioValue(input.dataset, holdings, cashEur, endDate);
       const finalValueEur = finalPortfolio.equityEur;
       const performance = cashFlowAdjustedPerformance({ finalValueEur, initialCapitalEur: input.initialCapitalEur, appliedFlows: appliedExternalCashFlows });
@@ -1170,6 +1182,7 @@ export class DynamicHistoricalReplayEngine {
         : allCashBenchmark(input.initialCapitalEur, cashBenchmarkAnnualPct, input.startDate, endDate);
       const equityPath = buildDailyEquityPath({ dataset: input.dataset, signals, initialCapitalEur: input.initialCapitalEur, cashBenchmarkAnnualPct, startDate: input.startDate, endDate, decisionStates, appliedExternalCashFlows });
       const deploymentHorizons = buildDeploymentHorizons({ path: equityPath, signals, initialCapitalEur: input.initialCapitalEur });
+      cashBook?.complete();
       return {
         requestedStartDate: input.startDate,
         startDate: input.startDate,
@@ -1705,6 +1718,7 @@ export class DynamicHistoricalReplayEngine {
           // A report must not credit tax deferral to a transfer that never completed.
           throw new Error('REPLAY_FISCAL_TRANSFER_UNCONSUMED_RESERVE');
         }
+        cashBook?.record(commonExecutionDate, 'BATCH', cashEur);
       }});
 
       signals.push(...planned.map(plan => plan.signal));
@@ -1716,6 +1730,7 @@ export class DynamicHistoricalReplayEngine {
     synchronizedBatches.flushThrough(endDate);
     advanceCashTo(endDate);
     const resultStartDate = input.initialPortfolio || earlyExternalCashFlowAccounting ? input.startDate : firstDecisionDate;
+    cashBook?.record(endDate, 'FINAL', cashEur);
     const finalPortfolio = portfolioValue(input.dataset, holdings, cashEur, endDate);
     const finalValueEur = finalPortfolio.equityEur;
     const performance = cashFlowAdjustedPerformance({ finalValueEur, initialCapitalEur: input.initialCapitalEur, appliedFlows: appliedExternalCashFlows });
@@ -1743,6 +1758,7 @@ export class DynamicHistoricalReplayEngine {
     const trendProtectionV1Counts = trendProtectionCounts(signals);
     const deploymentHorizons = buildDeploymentHorizons({ path: equityPath, signals, initialCapitalEur: input.initialCapitalEur });
 
+    cashBook?.complete();
     return {
       requestedStartDate: input.startDate, startDate: resultStartDate, endDate, frequency, initialCapitalEur: input.initialCapitalEur,
       ...(earlyExternalCashFlowAccounting || seededDelayedCashAccounting ? { firstCausalDecisionDate: firstDecisionDate } : {}),
