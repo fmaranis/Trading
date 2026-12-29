@@ -2,6 +2,7 @@
  * signal, or order dependencies. Imported NAV metadata is user-declared, NOT
  * broker confirmation or proof of information available before a trade. */
 import { EUR_ASSET_UNIVERSE } from '../decision/assetUniverse';
+import {calendarTransferGapNav120,summarizeCalendarTransferGapsNav120} from './coreOracleCalendarGapNav120';
 
 const BROAD = new Set(['GLOBAL_EQUITY', 'US_EQUITY', 'EUROPE_EQUITY', 'JAPAN_EQUITY', 'EMERGING_EQUITY']);
 export const oracleCatalogue = EUR_ASSET_UNIVERSE.filter(x => x.instrumentType === 'MUTUAL_FUND' && x.currency === 'EUR' && BROAD.has(x.category) && x.isin)
@@ -302,6 +303,20 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
     return {initialIsin:isins[o.initial],bestHoldIsin:isins[bestHoldIndex],totalFeesEur:euro(fees),finalEur:euro(wealth),rows};
   };
   const constrainedTrace=trace(opt),effortTrace=trace(opts[effortTradeoff.budget]);
+  // Only for the explicit natural-day model. Hold the selected path fixed;
+  // inspect the declared destination calendar without repricing anything.
+  const gapEvidence=(o:typeof opt)=>{
+    let k=o.initial;
+    const rows=o.events.map(e=>{
+      const row=calendarTransferGapNav120(isins[k],isins[e.destination],labels[e.exit],labels[e.entry],s.delay,[...funds[e.destination].values.keys()]);
+      k=e.destination;return row;
+    });
+    return {rows,summary:summarizeCalendarTransferGapsNav120(rows)};
+  };
+  const calendarTransferEvidence=s.timingUnit==='CALENDAR_DAYS'?{
+    scope:'DECLARED_DESTINATION_LABELS_NOT_EXECUTION' as const,
+    maximum:gapEvidence(opt),effort:gapEvidence(opts[effortTradeoff.budget])
+  }:undefined;
   const sensitivity=request.sensitivity?ORACLE_SENSITIVITY_LIMITS.holds.flatMap(minimumHold=>ORACLE_SENSITIVITY_LIMITS.delays.map(delay=>{
     const scenario={...s,minimumHold,delay};
     const options=minimumHold===s.minimumHold&&delay===s.delay?opts:constrained(v,scenario,labels);
@@ -310,6 +325,7 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
   })):null;
   return {
     patterns:previousLabelPatterns(v,isins,days.map(d=>d.winners)),frontier,effortTradeoff,sensitivity,constrainedTrace,effortTrace,
+    ...(calendarTransferEvidence?{calendarTransferEvidence}:{}),
     scope:'RETROSPECTIVE_RESEARCH_ONLY' as const, declaredSourceOnly:true, brokerHistoricalAvailabilityVerified:false, tradeAuthorized:false, causalPrediction:false, fiscalityIncluded:false,
     start,end,intervals:N,commonLabels:labels.length,excludedUnionLabels:union.filter(d=>!labels.includes(d)),
     coverage:{catalogueCount:oracleCatalogue.length,included:isins.map((isin,k)=>({isin,name:funds[k].name,sourceLabel:funds[k].sourceLabel,declaredSourceSha256:funds[k].sourceSha256,missingUnionLabels:union.filter(d=>!funds[k].values.has(d)).length})),missingCatalogue:oracleCatalogue.filter(x=>!isins.includes(x.isin))},
