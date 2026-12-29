@@ -1307,9 +1307,26 @@ export class DynamicHistoricalReplayEngine {
       });
 
       const plannedByAsset = new Map<string, PlannedSignal>();
-      const rotationIncumbentByChallenger = new Map<string, string>();
+      const legacyRotationIncumbentByChallenger = new Map<string, string>();
+      const rotationIncumbentsByChallenger = new Map<string, string[]>();
       for (const position of portfolioDecision.existingPositions) {
-        if (position.assetId && position.rotationChallengerAssetId) rotationIncumbentByChallenger.set(position.rotationChallengerAssetId, position.assetId);
+        if (position.assetId && position.rotationChallengerAssetId) legacyRotationIncumbentByChallenger.set(position.rotationChallengerAssetId, position.assetId);
+        if (position.assetId && position.rotationChallengerAssetId && (position.action === 'REDUCE' || position.action === 'EXIT')) {
+          const sources = rotationIncumbentsByChallenger.get(position.rotationChallengerAssetId) ?? [];
+          if (!sources.includes(position.assetId)) sources.push(position.assetId);
+          rotationIncumbentsByChallenger.set(position.rotationChallengerAssetId, sources);
+        }
+      }
+      // A shared destination is one atomic group, not an arbitrary last source.
+      const multiRotationGroups = new Map([...rotationIncumbentsByChallenger]
+        .filter(([, sources]) => !input.researchDirectSelector && sources.length > 1)
+        .map(([destination, sources]) => [destination, [...sources].sort()]));
+      const multiDestinationBySource = new Map([...multiRotationGroups]
+        .flatMap(([destination, sources]) => sources.map(source => [source, destination] as const)));
+      for (const [destination, sources] of rotationIncumbentsByChallenger) {
+        if (sources.some(source => multiDestinationBySource.has(source) && multiDestinationBySource.get(source) !== destination)) {
+          throw new Error('REPLAY_MULTI_SOURCE_ROTATION_CONFLICTING_DESTINATIONS');
+        }
       }
       const ensureAssessment = (assetId: string) => StrategyConsensusEngine.assess(dateGate.scan, assetId, cashBenchmarkAnnualPct);
       for (const contribution of portfolioDecision.contributions) {
@@ -1324,7 +1341,7 @@ export class DynamicHistoricalReplayEngine {
         const health = holding ? healthMap[contribution.assetId] : undefined;
         plannedByAsset.set(contribution.assetId, {
           assessment,
-          rotationPairAssetId: rotationIncumbentByChallenger.get(contribution.assetId) ?? null,
+          rotationPairAssetId: multiRotationGroups.has(contribution.assetId) ? null : legacyRotationIncumbentByChallenger.get(contribution.assetId) ?? null,
           signal: {
             id: `${decisionDate}_${contribution.assetId}_${holding ? 'ADD' : 'BUY'}`,
             signalDate: decisionDate,
@@ -1392,6 +1409,8 @@ export class DynamicHistoricalReplayEngine {
         if (!selectedItem) throw new Error(`REPLAY_DIRECT_SELECTOR_ASSET_NOT_IN_CATALOG:${selectedAssetId}`);
 
         plannedByAsset.clear();
+        multiRotationGroups.clear();
+        multiDestinationBySource.clear();
 
         for (const holding of holdings.values()) {
           if (holding.assetId === selectedAssetId) continue;
@@ -1571,7 +1590,56 @@ export class DynamicHistoricalReplayEngine {
         const blockedRotationSellIds = new Set<string>();
         const blockedRotationBuyIds = new Set<string>();
         const rotationSales = tradePlans.filter(plan => (plan.signal.action === 'REDUCE' || plan.signal.action === 'EXIT') && plan.rotationPairAssetId);
+        const destinationBuy = (destination: string) => tradePlans.find(plan =>
+          (plan.signal.action === 'BUY' || plan.signal.action === 'ADD') && plan.signal.assetId === destination
+        );
+        // Preview the entire group before any holdings or cash are mutated.
+        // Match the exact sale and execution rules used by the existing 1:1 path.
+        for (const [destination, sources] of multiRotationGroups) {
+          const buy = destinationBuy(destination);
+          let executable = Boolean(buy);
+          let availableAfterSales = cashEur;
+          for (const source of sources) {
+            const sale = rotationSales.find(plan => plan.signal.assetId === source && plan.rotationPairAssetId === destination);
+            const holding = holdings.get(source);
+            const bar = executionBarOnOrAfter(input.dataset, source, commonExecutionDate);
+            if (!sale || !holding || !bar || !(bar.open > 0)) { executable = false; continue; }
+            let units = sale.signal.action === 'EXIT'
+              ? holding.units : Math.min(holding.units, sale.signal.recommendedAmountEur / bar.open);
+            if (holding.instrumentType === 'ETF_ETC' && !holding.initialStateFractional) units = Math.floor(units + 1e-9);
+            if (!(units > 1e-12)) { executable = false; continue; }
+            const gross = units * bar.open;
+            const fee = holding.instrumentType === 'ETF_ETC' ? brokerCommission(gross) : 0;
+            if (holding.instrumentType === 'ETF_ETC' && !orderEconomicallyExecutable(gross, current.equityEur)) { executable = false; continue; }
+            const basisPreview = holding.units > 0 ? fiscalBasis(holding.fiscalLots) * (units / holding.units) : 0;
+            const conservativeTaxReserve = Math.max(0, gross - fee - basisPreview) * 0.30;
+            availableAfterSales += Math.max(0, gross - fee - conservativeTaxReserve);
+          }
+          if (executable && buy) {
+            const bar = executionBarOnOrAfter(input.dataset, destination, commonExecutionDate);
+            if (!bar || !(bar.open > 0)) executable = false;
+            else if (instrumentType(input.catalog, destination) === 'MUTUAL_FUND') {
+              executable = Math.min(buy.signal.recommendedAmountEur, availableAfterSales) / bar.open > 1e-12;
+            } else {
+              let units = Math.floor(Math.min(buy.signal.recommendedAmountEur, availableAfterSales) / bar.open + 1e-9);
+              let fee = units > 0 ? brokerCommission(units * bar.open) : 0;
+              while (units > 0 && units * bar.open + fee > availableAfterSales + 1e-9) {
+                units--; fee = units > 0 ? brokerCommission(units * bar.open) : 0;
+              }
+              executable = units > 0 && orderEconomicallyExecutable(units * bar.open, current.equityEur);
+            }
+          }
+          if (!executable) {
+            blockedRotationBuyIds.add(destination);
+            for (const source of sources) blockedRotationSellIds.add(source);
+            const reason = ' [REPLAY_MULTI_SOURCE_ROTATION_BLOCKED] Rotación agrupada bloqueada: uno o más orígenes o el destino no son ejecutables en la misma sesión; se conservan todos los orígenes.';
+            for (const sale of rotationSales.filter(plan => plan.rotationPairAssetId === destination)) sale.signal.reason += reason;
+            if (buy) buy.signal.reason += reason;
+          }
+        }
+        // Keep the existing singleton path, including cost and timing semantics.
         for (const salePlan of rotationSales) {
+          if (multiRotationGroups.has(salePlan.rotationPairAssetId!)) continue;
           const challengerAssetId = salePlan.rotationPairAssetId!;
           const challengerPlan = tradePlans.find(plan =>
             (plan.signal.action === 'BUY' || plan.signal.action === 'ADD')
@@ -1629,7 +1697,23 @@ export class DynamicHistoricalReplayEngine {
         }
 
         const executedSales: ExecutedSale[] = [];
-        for (const plan of tradePlans.filter(plan => plan.signal.action === 'REDUCE' || plan.signal.action === 'EXIT')) {
+        const salePlans = tradePlans.filter(plan => plan.signal.action === 'REDUCE' || plan.signal.action === 'EXIT');
+        // Keep unrelated sales in the existing order. Stabilize only source order
+        // inside each shared destination so input row order cannot alter its lots.
+        const orderedSales: PlannedSignal[] = [];
+        const emittedDestinations = new Set<string>();
+        for (const sale of salePlans) {
+          const destination = multiDestinationBySource.get(sale.signal.assetId);
+          if (!destination) orderedSales.push(sale);
+          else if (!emittedDestinations.has(destination)) {
+            emittedDestinations.add(destination);
+            for (const source of multiRotationGroups.get(destination)!) {
+              const member = salePlans.find(plan => plan.signal.assetId === source);
+              if (member) orderedSales.push(member);
+            }
+          }
+        }
+        for (const plan of orderedSales) {
           if (blockedRotationSellIds.has(plan.signal.assetId)) continue;
           const holding = holdings.get(plan.signal.assetId);
           const bar = executionBarOnOrAfter(input.dataset, plan.signal.assetId, commonExecutionDate);
@@ -1656,21 +1740,44 @@ export class DynamicHistoricalReplayEngine {
           executedSales.push({ plan, holdingType: holding.instrumentType, grossEur: gross, feeEur: fee, costBasisEur: basis, fiscalConsumed, realizedGainEur: realizedGain, transferPlannedEur: 0, transferRemainingEur: 0 });
         }
 
+        for (const [destination, sources] of multiRotationGroups) {
+          const sold = sources.filter(source => executedSales.some(sale => sale.plan.signal.assetId === source)).length;
+          if (blockedRotationBuyIds.has(destination) ? sold !== 0 : sold !== sources.length) {
+            throw new Error('REPLAY_MULTI_SOURCE_ROTATION_INCOMPLETE_SALES');
+          }
+        }
         const buyPlans = tradePlans.filter(plan => plan.signal.action === 'BUY' || plan.signal.action === 'ADD').sort((a, b) => {
-          const rotationRank = Number(Boolean(b.rotationPairAssetId)) - Number(Boolean(a.rotationPairAssetId));
+          const rotationRank = Number(Boolean(b.rotationPairAssetId || multiRotationGroups.has(b.signal.assetId))) - Number(Boolean(a.rotationPairAssetId || multiRotationGroups.has(a.signal.assetId)));
           if (rotationRank) return rotationRank;
           const typeA = instrumentType(input.catalog, a.signal.assetId), typeB = instrumentType(input.catalog, b.signal.assetId);
           if (typeA !== typeB) return typeA === 'MUTUAL_FUND' ? -1 : 1;
-          return b.signal.recommendedAmountEur - a.signal.recommendedAmountEur;
+          const amountRank = b.signal.recommendedAmountEur - a.signal.recommendedAmountEur;
+          if (amountRank) return amountRank;
+          const groupedA = multiRotationGroups.has(a.signal.assetId), groupedB = multiRotationGroups.has(b.signal.assetId);
+          // Stable total tie-break among grouped destinations; preserve legacy
+          // relative ordering among all ungrouped destinations.
+          return Number(groupedB) - Number(groupedA) || (groupedA && groupedB ? a.signal.assetId.localeCompare(b.signal.assetId) : 0);
         });
         const fundSales = executedSales.filter(sale => sale.holdingType === 'MUTUAL_FUND');
+        const legacyFundSales = fundSales.filter(sale => !multiDestinationBySource.has(sale.plan.signal.assetId));
+        // A grouped fund sale can defer tax only into its own fund destination.
+        // The preexisting legacy pool is unchanged for decisions without groups.
+        for (const [destination, sources] of multiRotationGroups) {
+          const buy = destinationBuy(destination);
+          if (!buy || blockedRotationBuyIds.has(destination) || instrumentType(input.catalog, destination) !== 'MUTUAL_FUND') continue;
+          let remaining = buy.signal.recommendedAmountEur;
+          for (const sale of fundSales.filter(sale => sources.includes(sale.plan.signal.assetId))) {
+            const paired = Math.min(sale.grossEur, Math.max(0, remaining));
+            sale.transferPlannedEur = paired; sale.transferRemainingEur = paired; sale.plan.signal.taxDeferredTransferEur = paired; remaining -= paired;
+          }
+        }
         const desiredFundBuyEur = buyPlans.filter(plan => {
-          if (blockedRotationBuyIds.has(plan.signal.assetId) || instrumentType(input.catalog, plan.signal.assetId) !== 'MUTUAL_FUND') return false;
+          if (multiRotationGroups.has(plan.signal.assetId) || blockedRotationBuyIds.has(plan.signal.assetId) || instrumentType(input.catalog, plan.signal.assetId) !== 'MUTUAL_FUND') return false;
           const bar = executionBarOnOrAfter(input.dataset, plan.signal.assetId, commonExecutionDate);
           return Boolean(bar && bar.open > 0 && plan.signal.recommendedAmountEur / bar.open > 1e-12);
         }).reduce((sum, plan) => sum + plan.signal.recommendedAmountEur, 0);
-        let remainingTransferPotential = Math.min(fundSales.reduce((sum, sale) => sum + sale.grossEur, 0), desiredFundBuyEur);
-        for (const sale of fundSales) {
+        let remainingTransferPotential = Math.min(legacyFundSales.reduce((sum, sale) => sum + sale.grossEur, 0), desiredFundBuyEur);
+        for (const sale of legacyFundSales) {
           const paired = Math.min(sale.grossEur, remainingTransferPotential);
           sale.transferPlannedEur = paired; sale.transferRemainingEur = paired; sale.plan.signal.taxDeferredTransferEur = paired; remainingTransferPotential -= paired;
         }
@@ -1684,6 +1791,16 @@ export class DynamicHistoricalReplayEngine {
           events.push({ id: `event_${signal.id}`, date: commonExecutionDate, type: signal.action as 'REDUCE' | 'EXIT', ticker: signal.ticker, amountEur: sale.grossEur, feeEur: sale.feeEur, taxEur: tax, realizedGainEur: sale.realizedGainEur, label: `${signal.action === 'EXIT' ? 'SALIR' : 'REDUCIR'} ${signal.ticker}`, detail: `${sale.grossEur.toFixed(2)} € vendidos · comisión ${sale.feeEur.toFixed(2)} € · ${sale.transferPlannedEur > 0 ? 'diferencia fiscal antes del diferimiento' : 'plusvalía realizada'} ${sale.realizedGainEur.toFixed(2)} € · reserva fiscal ${tax.toFixed(2)} €${sale.transferPlannedEur > 0 ? ` · ${sale.transferPlannedEur.toFixed(2)} € preparados para traspaso` : ''}.` });
         }
 
+        // Earmark actual group net proceeds, capped at its canonical target.
+        // This is a replay ledger partition, not a new order or real settlement.
+        const groupCashReserve = new Map<string, number>();
+        for (const [destination, sources] of multiRotationGroups) {
+          if (blockedRotationBuyIds.has(destination)) continue;
+          const buy = destinationBuy(destination)!;
+          const net = executedSales.filter(sale => sources.includes(sale.plan.signal.assetId))
+            .reduce((sum, sale) => sum + Math.max(0, sale.grossEur - sale.feeEur - sale.plan.signal.estimatedTaxEur), 0);
+          groupCashReserve.set(destination, Math.min(net, buy.signal.recommendedAmountEur));
+        }
         for (const plan of buyPlans) {
           if (blockedRotationBuyIds.has(plan.signal.assetId)) continue;
           const bar = executionBarOnOrAfter(input.dataset, plan.signal.assetId, commonExecutionDate);
@@ -1694,7 +1811,13 @@ export class DynamicHistoricalReplayEngine {
           // The deferred portion has already been excluded from the immediate tax reserve.
           // It is earmarked for the paired fund subscriptions, not unrelated ETF buys.
           const transferReserved = fundSales.reduce((sum, sale) => sum + sale.transferRemainingEur, 0);
-          const spendableCash = type === 'MUTUAL_FUND' ? cashEur : Math.max(0, cashEur - transferReserved);
+          const grouped = multiRotationGroups.has(plan.signal.assetId);
+          const otherGroupCash = [...groupCashReserve].filter(([destination]) => destination !== plan.signal.assetId).reduce((sum, [, amount]) => sum + amount, 0);
+          const legacyTransferReserved = legacyFundSales.reduce((sum, sale) => sum + sale.transferRemainingEur, 0);
+          // Own group's fiscal reserves are part of its net receipts and must
+          // not be subtracted twice. Other buyers cannot consume either reserve.
+          const spendableCash = Math.max(0, cashEur - otherGroupCash
+            - (grouped || type !== 'MUTUAL_FUND' ? legacyTransferReserved : 0));
           const desiredSpend = Math.min(plan.signal.recommendedAmountEur, spendableCash);
           let unitsToBuy = 0, fee = 0, spend = 0;
           if (type === 'MUTUAL_FUND') {
@@ -1716,6 +1839,7 @@ export class DynamicHistoricalReplayEngine {
             continue;
           }
           cashEur = Math.max(0, cashEur - spend);
+          groupCashReserve.delete(plan.signal.assetId);
           const nextHolding: Holding = existing ?? { assetId: plan.signal.assetId, ticker: plan.signal.ticker, instrumentType: type, units: 0, lots: [], fiscalLots: [] };
           const destinationFiscalLots: ReplayFiscalLot[] = [];
           if (plan.signal.action === 'ADD') positionHealthStateByAsset.delete(plan.signal.assetId);
@@ -1724,7 +1848,10 @@ export class DynamicHistoricalReplayEngine {
 
           if (type === 'MUTUAL_FUND') {
             let transferNeed = plan.signal.notionalEur;
-            for (const sale of fundSales) {
+            const eligibleFundSales = grouped
+              ? fundSales.filter(sale => multiDestinationBySource.get(sale.plan.signal.assetId) === plan.signal.assetId)
+              : legacyFundSales;
+            for (const sale of eligibleFundSales) {
               if (transferNeed <= 1e-9) break;
               const amount = Math.min(transferNeed, sale.transferRemainingEur);
               if (amount <= 1e-9) continue;
@@ -1743,6 +1870,15 @@ export class DynamicHistoricalReplayEngine {
           addLot(nextHolding, unitsToBuy, spend, commonExecutionDate, destinationFiscalLots.length ? destinationFiscalLots : undefined);
           holdings.set(nextHolding.assetId, nextHolding);
           events.push({ id: `event_${plan.signal.id}`, date: commonExecutionDate, type: plan.signal.action as 'BUY' | 'ADD', ticker: plan.signal.ticker, amountEur: plan.signal.notionalEur, feeEur: fee, taxEur: 0, realizedGainEur: 0, label: `${plan.signal.action === 'BUY' ? 'COMPRAR' : 'AÑADIR'} ${plan.signal.ticker}`, detail: `${plan.signal.notionalEur.toFixed(2)} € invertidos · comisión ${fee.toFixed(2)} €${plan.signal.taxDeferredTransferEur > 0 ? ` · ${plan.signal.taxDeferredTransferEur.toFixed(2)} € procedentes de traspaso fiscalmente diferido` : ''}.` });
+        }
+        for (const [destination, sources] of multiRotationGroups) {
+          const sold = sources.filter(source => executedSales.some(sale => sale.plan.signal.assetId === source)).length;
+          const bought = destinationBuy(destination)?.signal.executed === true;
+          if (blockedRotationBuyIds.has(destination) ? sold !== 0 || bought : sold !== sources.length || !bought) {
+            // Never return a report with a one-sided grouped rotation, including
+            // a late conflict between the reserves and available whole units.
+            throw new Error('REPLAY_MULTI_SOURCE_ROTATION_INCOMPLETE_GROUP');
+          }
         }
         if (fundSales.some(sale => sale.transferRemainingEur > 1e-7)) {
           // A report must not credit tax deferral to a transfer that never completed.
