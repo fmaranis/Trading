@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import urljoin,urlsplit
 from urllib.request import Request,urlopen
 BASES={'public':'https://custodia-trading.ai.studio','run':'https://custodia-gestor-de-inversi-n-conservadora-paper-t-66544674511.us-west1.run.app'}
-MARKERS=['ENGINE_BOOKED_CASH_V1','custodia-historical-audit-storage-v1','La prueba guardada cambió en otra pestaña','REPLAY_AUDIT_VALUATION_UNAVAILABLE','historicalReplayAudit.worker','CORE_ARCHITECTURE_V1']
+MARKERS=['ENGINE_BOOKED_CASH_V2','custodia-historical-audit-storage-v1','La prueba guardada cambió en otra pestaña','REPLAY_AUDIT_VALUATION_UNAVAILABLE','historicalReplayAudit.worker','CORE_ARCHITECTURE_V1']
 def request(url):
  try:
   with urlopen(Request(url,headers={'User-Agent':'Custodia-read-only-validation','Cache-Control':'no-cache'}),timeout=15) as r:
@@ -42,7 +42,7 @@ def verdict(report,expected=None):
  health=report.get('health',{});worker=report.get('worker',{})
  if health.get('http')!=200 or health.get('fields',{}).get('status')!='ok' or worker.get('http')!=200:return 'UNAVAILABLE_OR_UNVERIFIED_WORKER'
  wm=worker.get('markers',{})
- if not wm.get('ENGINE_BOOKED_CASH_V1') or not wm.get('REPLAY_AUDIT_VALUATION_UNAVAILABLE'):return 'LATEST_WORKER_MARKERS_ABSENT'
+ if not wm.get('ENGINE_BOOKED_CASH_V2') or not wm.get('REPLAY_AUDIT_VALUATION_UNAVAILABLE'):return 'LATEST_WORKER_MARKERS_ABSENT'
  assets=[v for k,v in report.items() if k.startswith('asset') and v.get('http')==200]
  if not any(x.get('markers',{}).get('custodia-historical-audit-storage-v1') for x in assets):return 'LATEST_STORAGE_MARKER_NOT_OBSERVED'
  sha=health.get('fields',{}).get('buildCommitSha');prov=health.get('fields',{}).get('buildProvenance')

@@ -67,7 +67,13 @@ function assertEvaluatorWiring(coreText:string,wrapperText:string,workerText:str
   need(forwarded.arguments.length===2&&compact(forwarded.arguments[1])==='researchEvaluate'&&ts.isObjectLiteralExpression(forwarded.arguments[0])&&forwarded.arguments[0].properties.some(x=>ts.isSpreadAssignment(x)&&compact(x.expression)==='input'),'WRAPPER_MUST_FORWARD_SAME_INPUT_AND_EXPLICIT_HOOK');
   need(compact(decl(a,'REPLAY_ROTATION_EXPERIMENT').initializer)==="'CORE_ARCHITECTURE_V1'asconst",'WORKER_MUST_KEEP_PRODUCTION_ARCHITECTURE');
   const workerCall=only(calls(a,'runDynamicReplayWithRotationExperiment'),'WORKER_CANONICAL_CALL');
-  need(workerCall.arguments.length===2&&compact(workerCall.arguments[0])==='input'&&compact(workerCall.arguments[1])==='REPLAY_ROTATION_EXPERIMENT','WORKER_MUST_NOT_PASS_RESEARCH_OVERRIDE');
+  need(workerCall.arguments.length===2&&compact(workerCall.arguments[1])==='REPLAY_ROTATION_EXPERIMENT','WORKER_MUST_NOT_PASS_RESEARCH_OVERRIDE');
+  const observed=workerCall.arguments[0];
+  need(ts.isObjectLiteralExpression(observed)&&observed.properties.length===2,'WORKER_ONLY_CANONICAL_INPUT_AND_CAPTURE');
+  if(!ts.isObjectLiteralExpression(observed))throw Error('WORKER_INPUT');
+  const [spread,capture]=observed.properties;
+  need(ts.isSpreadAssignment(spread)&&compact(spread.expression)==='input'&&ts.isPropertyAssignment(capture)&&compact(capture.name)==='researchCashBookCapture'&&compact(capture.initializer)==='valuationCapture','WORKER_ONLY_CANONICAL_INPUT_AND_CAPTURE');
+  need(compact(decl(a,'valuationCapture').initializer)==='createReplayCashBookCapture()','WORKER_CAPTURE_MUST_BE_FRESH');
   need(decl(a,'baseline').initializer===workerCall,'WORKER_BASELINE_MUST_USE_CANONICAL_ADAPTER');
   const legacy=only(all(r).filter(ts.isIfStatement).filter(x=>compact(x.expression)==="experiment==='CORE_ARCHITECTURE_V1'&&reentryFundingPolicy==='LEGACY'&&winnerProtectionPolicy==='LEGACY'"),'LEGACY_ARCHITECTURE_ROUTE');
   const canonical=only(calls(legacy,'evaluatePortfolioDecision'),'LEGACY_MUST_USE_SHARED_LIVE_EVALUATOR');
@@ -87,6 +93,9 @@ const mutants:[string,string,string,string][]=[
  [core.replace("if (simulationMode === 'HOLD_ONLY') {","if (simulationMode === 'HOLD_ONLY') { evaluate({} as any);"),wrapper,worker,rotation],
  [core,wrapper.replace('}, researchEvaluate);','});'),worker,rotation],
  [core,wrapper,worker.replace("const REPLAY_ROTATION_EXPERIMENT = 'CORE_ARCHITECTURE_V1'","const REPLAY_ROTATION_EXPERIMENT = 'BASELINE'"),rotation],
+ [core,wrapper,worker.replace('researchCashBookCapture: valuationCapture','researchCashBookCapture: valuationCapture, researchDirectSelector: {}'),rotation],
+ [core,wrapper,worker.replace('researchCashBookCapture: valuationCapture','researchCashBookCapture: undefined'),rotation],
+ [core,wrapper,worker.replace('createReplayCashBookCapture();','previousCapture;'),rotation],
  [core,wrapper,worker,rotation.replace('return evaluatePortfolioDecision(evaluationInput, { gateCounters, architectureCounters, onGated: recordCoreSelection });','return PortfolioDecisionEngine.evaluate(evaluationInput);')],
  [core,wrapper,worker,rotation.replace("options.winnerProtectionPolicy ?? 'LEGACY'","options.winnerProtectionPolicy ?? 'PHASE5_WINNER_PROTECTION_V2'")],
 ];
@@ -111,7 +120,7 @@ requireText(wrapper, 'DynamicReplaySimulationMode', 'PUBLIC_REPLAY_MUST_EXPORT_S
 requireText(wrapper, 'DynamicReplayInitialPortfolio', 'PUBLIC_REPLAY_MUST_EXPORT_INITIAL_PORTFOLIO');
 requireText(worker, "simulationMode: configuration.simulationMode ?? 'CUSTODIA_ENGINE'", 'WORKER_MUST_FORWARD_SIMULATION_MODE');
 requireText(worker, 'initialPortfolio: configuration.initialPortfolio', 'WORKER_MUST_FORWARD_INITIAL_PORTFOLIO');
-requireText(worker, 'runDynamicReplayWithRotationExperiment(input, REPLAY_ROTATION_EXPERIMENT)', 'WORKER_MUST_KEEP_EXISTING_CORE_GATE_REPLAY_PATH');
+requireText(worker, 'runDynamicReplayWithRotationExperiment({ ...input, researchCashBookCapture: valuationCapture }, REPLAY_ROTATION_EXPERIMENT)', 'WORKER_MUST_KEEP_EXISTING_CORE_GATE_REPLAY_PATH');
 requireText(worker, 'effectiveSeededStartDate', 'SEEDED_REPLAY_MUST_ALIGN_TO_A_REAL_MARKET_SESSION');
 requireText(worker, 'requiredIds.every(assetId => datesByAsset.get(assetId)?.has(date))', 'SEEDED_REPLAY_MUST_USE_A_COMMON_SESSION_FOR_ALL_INITIAL_ASSETS');
 requireText(worker, "if (!portfolio?.allocations.length) return requestedStartDate", 'ZERO_REPLAY_START_DATE_MUST_NOT_BE_NORMALIZED');

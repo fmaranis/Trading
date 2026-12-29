@@ -1742,10 +1742,19 @@ export class DynamicHistoricalReplayEngine {
     let staticFinal: number | null = null;
     let staticReturn: number | null = null;
     if (input.initialPortfolio) {
-      const holdStates: DecisionState[] = [{ date: input.startDate, regime: 'HOLD_ONLY', method: 'SIN_MOTOR' }];
-      const holdPath = buildDailyEquityPath({ dataset: input.dataset, signals: seeded.signals, initialCapitalEur: input.initialCapitalEur, cashBenchmarkAnnualPct, startDate: input.startDate, endDate, decisionStates: holdStates, appliedExternalCashFlows, preserveEarlyFlowDates: earlyExternalCashFlowAccounting });
-      staticFinal = holdPath.at(-1)?.equityEur ?? null;
-      staticReturn = staticFinal == null ? null : cashFlowAdjustedPerformance({ finalValueEur: staticFinal, initialCapitalEur: input.initialCapitalEur, appliedFlows: appliedExternalCashFlows }).returnPct;
+      // Passive comparison has its own original holdings and initial cash.
+      // Daily chart observations must not book interest/tax reinvestments;
+      // its only cash anchors are actual external flows, like HOLD_ONLY.
+      // Re-seed because the engine has already mutated its holdings and lots.
+      const passive = seedInitialPortfolio({ dataset: input.dataset, catalog: input.catalog, startDate: input.startDate, initialCapitalEur: input.initialCapitalEur, initialPortfolio: input.initialPortfolio });
+      const passiveCash = projectIndependentReplayCashBenchmark({
+        initialCapitalEur: passive.cashEur, annualPct: cashBenchmarkAnnualPct,
+        startDate: input.startDate, appliedFlows: appliedExternalCashFlows, dates: [endDate]
+      }).get(endDate)!;
+      staticFinal = portfolioValue(input.dataset, passive.holdings, passiveCash, endDate).equityEur;
+      staticReturn = normalizedExternalCashFlows.length
+        ? cashFlowAdjustedPerformance({ finalValueEur: staticFinal, initialCapitalEur: input.initialCapitalEur, appliedFlows: appliedExternalCashFlows }).returnPct
+        : (staticFinal / input.initialCapitalEur - 1) * 100;
     } else if (!normalizedExternalCashFlows.length) {
       const staticResult = HistoricalDecisionReplayEngine.run({ dataset: input.dataset, catalog: input.catalog, requestedDates: [input.startDate], initialCapitalEur: input.initialCapitalEur, riskProfile: input.riskProfile, horizonYears: input.horizonYears, cashBenchmarkAnnualPct, minimumBars }).cases[0] ?? null;
       staticFinal = staticResult?.finalValueEur ?? null;
