@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import { ORACLE_RESEARCH_FORMAT, oracleCatalogue, ORACLE_LIMITS, ORACLE_MAX_EFFORT_EUR, ORACLE_SENSITIVITY_LIMITS, inspectCoreOracleCoverage, coreOracleCoverageWindow, type OracleImportedDataset, type OracleRequest, type runCoreOracleResearch } from '../investment/research/coreOracleResearch';
+import { inspectFullCoreGlobalEpisodesNav130, ORACLE_RESEARCH_FORMAT, oracleCatalogue, ORACLE_LIMITS, ORACLE_MAX_EFFORT_EUR, ORACLE_SENSITIVITY_LIMITS, inspectCoreOracleCoverage, coreOracleCoverageWindow, type OracleImportedDataset, type OracleRequest, type runCoreOracleResearch } from '../investment/research/coreOracleResearch';
 
 import {readLocalCorePackageNav129} from '../investment/research/coreOracleLocalPackageNav129';
 import {CoreOraclePathChart} from './CoreOraclePathChart';
@@ -49,12 +49,13 @@ export function CoreOracleResearchPanel(){
   const [calendarDays,setCalendarDays]=useState(false);
   const [effort,setEffort]=useState('0');
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[result,setResult]=useState<Result|null>(null);
+  const [fullEpisodes,setFullEpisodes]=useState<ReturnType<typeof inspectFullCoreGlobalEpisodesNav130>|null>(null),[fullError,setFullError]=useState('');
   const worker=useRef<Worker|null>(null),generation=useRef(0);
   function invalidate(){generation.current++;worker.current?.terminate();worker.current=null;setResult(null);setBusy(false);setError('');}
   useEffect(()=>()=>{generation.current++;worker.current?.terminate();worker.current=null;},[]);
   const change=(setter:(v:string)=>void)=>(value:string)=>{invalidate();setter(value);};
   async function loadFiles(files:File[],packageMode=false){
-    invalidate();const gen=generation.current;setDataset(null);setCoverage(null);setStart('');setEnd('');setBusy(true);
+    invalidate();setFullEpisodes(null);setFullError('');const gen=generation.current;setDataset(null);setCoverage(null);setStart('');setEnd('');setBusy(true);
     try {
       const local=packageMode?await readLocalCorePackageNav129(files[0],oracleCatalogue.length):null;
       const loaded=await readCoreOracleCsvFiles(local?local.files:files);if(gen!==generation.current)return;
@@ -110,6 +111,16 @@ export function CoreOracleResearchPanel(){
       {window&&<><p className="mt-2">Ventana: {window.commonLabels} VL comunes · {window.intervals} intervalos · {window.excludedUnionLabels} etiquetas observadas que no comparten todos · intervalo natural máximo {window.longestCalendarGap??'N/D'} días.</p>{!window.exactEndpoints&&<p role="status" className="mt-2 text-amber-200">N/D: ambas fechas deben ser VL comunes exactos. No se extrapola ni se recorta la ventana.</p>}
         <div className="mt-2 overflow-x-auto"><table className="w-full text-left"><thead><tr>{['ISIN','Primer VL','Último VL','Etiquetas en ventana','Ausentes de la unión'].map(h=><th key={h} className="p-1">{h}</th>)}</tr></thead><tbody>{window.funds.map(f=><tr key={f.isin}>{[f.isin,f.first,f.last,f.labelsInWindow,f.missingUnionLabels].map((x,i)=><td key={i} className="border-t border-slate-700 p-1">{x}</td>)}</tr>)}</tbody></table></div></>}
     </details>}
+    {dataset&&coverage&&<section aria-label="Histórico completo de caídas Global" className="mt-3 rounded-lg border border-sky-700/60 p-3 text-xs text-slate-300">
+      <h4 className="font-bold text-white">Resistencia y rebote en todo el histórico</h4>
+      <p className="mt-1">Estudia todas las fechas VL comunes importadas ({coverage.commonLabels.length}), sin calcular caminos óptimos ni cambiar la ventana de simulación. No hay operaciones, capital ni costes en este análisis.</p>
+      <button type="button" disabled={busy} onClick={()=>{setFullError('');setFullEpisodes(null);try{setFullEpisodes(inspectFullCoreGlobalEpisodesNav130(dataset,today()));}catch(e){setFullError(e instanceof Error?e.message:'No se pudo analizar el histórico');}}} className="mt-2 rounded border border-sky-500/40 px-3 py-2 text-sky-200 disabled:opacity-40">Analizar todo el histórico (sin camino óptimo)</button>
+      {fullError&&<p role="alert" className="mt-2 text-rose-300">{fullError}</p>}
+      {fullEpisodes&&<div aria-label="Resultado de histórico completo NAV130" className="mt-2">
+        <p>{fullEpisodes.start} → {fullEpisodes.end} · {fullEpisodes.commonLabels} VL comunes · {fullEpisodes.funds} fondos · {fullEpisodes.excludedUnionLabels} etiquetas observadas no comunes excluidas.</p>
+        <CoreOracleGlobalEpisodesNav128 data={fullEpisodes.episodes}/>
+      </div>}
+    </section>}
     <CorePriorLabelEvidence/>
     <CoreWinnerEightEvidence/>
     <CoreEconomicGapEvidence/>
