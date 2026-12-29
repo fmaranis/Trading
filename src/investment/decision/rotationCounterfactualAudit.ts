@@ -1,10 +1,10 @@
-import type { MultiAssetDataset } from '../portfolioBacktesting/types';
+import type { MultiAssetDataset, MultiAssetDatasetItem } from '../portfolioBacktesting/types';
 import type { AssetUniverseItem } from './assetUniverse';
 import { brokerCommission } from './costAwareExecutionPolicy';
 import type { DynamicHistoricalReplayResult, DynamicReplaySignal } from './dynamicHistoricalReplay';
+import { buildReplayRotationExecutionReport } from './replayRotationExecutionReport';
 
 export type RotationCounterfactualHorizon = 'S5' | 'S20' | 'S60' | 'END';
-
 export interface RotationCounterfactualOutcome {
   date: string | null;
   incumbentPct: number | null;
@@ -13,186 +13,122 @@ export interface RotationCounterfactualOutcome {
   challengerVsIncumbentPp: number | null;
   coreVsIncumbentPp: number | null;
 }
-
+type Evidence = MultiAssetDatasetItem['provenance']['sourceType'];
+type AuditStatus = 'OBSERVED_PROXY'|'NO_VALID_TRACE'|'NO_LINKED_GROUP'|'SHARED_DESTINATION'|'INCOMPLETE_EXECUTION'|'UNSUPPORTED_FISCAL_SCOPE'|'MISSING_COMPARABLE_QUOTES'|'INVALID_COSTS';
 export interface RotationCounterfactualAudit {
-  version: 1;
+  version: 2;
+  status: AuditStatus;
   saleSignalId: string;
   signalDate: string;
   executionDate: string;
   incumbentAssetId: string;
   incumbentTicker: string;
-  challengerAssetId: string;
-  challengerTicker: string;
+  challengerSignalId: string | null;
+  challengerAssetId: string | null;
+  challengerTicker: string | null;
   coreAssetId: string | null;
   coreTicker: string | null;
   saleGrossEur: number;
   saleFeeEur: number;
   saleTaxEur: number;
+  evidence: Evidence | null;
   horizons: Record<RotationCounterfactualHorizon, RotationCounterfactualOutcome>;
   note: string;
 }
-
-const CORE_PRIORITY = [
-  'FUND_VANGUARD_GLOBAL',
-  'FUND_VANGUARD_ESG_DEVELOPED',
-  'EUNL',
-  'IWDA',
-  'SXR8',
-  'VUSA'
-] as const;
-
-const MARKER = '[ROTATION_CF_V1]';
-
-function dateOf(timestamp: string): string { return timestamp.slice(0, 10); }
-function finite(value: number): number | null { return Number.isFinite(value) ? value : null; }
-function itemFor(catalog: AssetUniverseItem[], assetId: string): AssetUniverseItem | null {
-  return catalog.find(item => item.assetId === assetId) ?? null;
-}
-function assetAvailableOn(dataset: MultiAssetDataset, assetId: string, date: string): boolean {
-  const asset = dataset.assets.find(row => row.assetId === assetId);
-  return Boolean(asset?.bars.some(bar => dateOf(bar.timestamp) <= date && bar.close > 0));
-}
-function chooseCoreAsset(dataset: MultiAssetDataset, catalog: AssetUniverseItem[], date: string): AssetUniverseItem | null {
-  for (const assetId of CORE_PRIORITY) {
-    const item = itemFor(catalog, assetId);
-    if (item && assetAvailableOn(dataset, assetId, date)) return item;
+const PRIORITY = ['FUND_VANGUARD_GLOBAL','FUND_VANGUARD_ESG_DEVELOPED','EUNL','IWDA','SXR8','VUSA'];
+const MARKER = '[ROTATION_CF_V2]';
+const baseReason = (s:string) => s.split(/\s*\[ROTATION_CF_V[12]\]/)[0];
+const positive = (v:number) => Number.isFinite(v) && v>0;
+const validCost = (v:number) => Number.isFinite(v) && v>=0;
+const dateOf = (s:string) => s.slice(0,10);
+const empty = ():RotationCounterfactualOutcome => ({date:null,incumbentPct:null,challengerPct:null,corePct:null,challengerVsIncumbentPp:null,coreVsIncumbentPp:null});
+const emptyHorizons = () => ({S5:empty(),S20:empty(),S60:empty(),END:empty()});
+type Bar = MultiAssetDatasetItem['bars'][number];
+type Series = { bars: Map<string,Bar>; evidence:Evidence };
+function series(dataset:MultiAssetDataset,assetId:string,start:string,end:string):Series|null {
+  const candidates=dataset.assets.filter(a=>a.assetId===assetId);
+  if(candidates.length!==1)return null;
+  const a=candidates[0];
+  if(a.currency!=='EUR'||!['REAL','STATIC_REFERENCE','SYNTHETIC'].includes(a.provenance?.sourceType))return null;
+  const bars=new Map<string,Bar>(),seen=new Set<string>();
+  for(const bar of a.bars){
+    const d=dateOf(bar.timestamp);
+    if(d<start||d>end)continue;
+    if(seen.has(d)||!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d))||new Date(d).toISOString().slice(0,10)!==d)return null;
+    seen.add(d);
+    if(positive(bar.close))bars.set(d,bar);
   }
-  return catalog
-    .filter(item => item.category === 'GLOBAL_EQUITY' && !item.assetId.startsWith('EQ_') && assetAvailableOn(dataset, item.assetId, date))
-    .sort((a, b) => a.assetId.localeCompare(b.assetId))[0] ?? null;
+  // Exact execution-day price only. Never shift a hypothetical entry to a later quote.
+  if(!bars.has(start)||!positive(bars.get(start)!.open))return null;
+  return {bars,evidence:a.provenance.sourceType};
 }
-function barsFrom(dataset: MultiAssetDataset, assetId: string, executionDate: string, endDate: string) {
-  const asset = dataset.assets.find(row => row.assetId === assetId);
-  if (!asset) return [];
-  return asset.bars
-    .filter(bar => dateOf(bar.timestamp) >= executionDate && dateOf(bar.timestamp) <= endDate && bar.close > 0)
-    .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
-}
-function routeReturnAt(input: {
-  dataset: MultiAssetDataset;
-  assetId: string;
-  executionDate: string;
-  endDate: string;
-  horizonSessions: number | null;
-  startingCapitalEur: number;
-  referenceGrossEur: number;
-  entryFeeEur: number;
-}): { date: string | null; pct: number | null } {
-  const bars = barsFrom(input.dataset, input.assetId, input.executionDate, input.endDate);
-  if (!bars.length || !(input.referenceGrossEur > 0) || !(input.startingCapitalEur >= 0)) return { date: null, pct: null };
-  const entry = bars[0];
-  const entryPrice = entry.open > 0 ? entry.open : entry.close;
-  if (!(entryPrice > 0)) return { date: null, pct: null };
-  const index = input.horizonSessions == null ? bars.length - 1 : input.horizonSessions;
-  if (index >= bars.length) return { date: null, pct: null };
-  const target = bars[index];
-  const investable = Math.max(0, input.startingCapitalEur - input.entryFeeEur);
-  const value = investable * (target.close / entryPrice);
-  return { date: dateOf(target.timestamp), pct: finite((value / input.referenceGrossEur - 1) * 100) };
-}
-function incumbentReturnAt(input: {
-  dataset: MultiAssetDataset;
-  assetId: string;
-  executionDate: string;
-  endDate: string;
-  horizonSessions: number | null;
-  grossEur: number;
-}): { date: string | null; pct: number | null } {
-  return routeReturnAt({
-    ...input,
-    startingCapitalEur: input.grossEur,
-    referenceGrossEur: input.grossEur,
-    entryFeeEur: 0
-  });
-}
-function actualEntryFee(signal: DynamicReplaySignal): number {
-  return Math.max(0, signal.feeEur || 0);
-}
-function hypotheticalCoreEntryFee(item: AssetUniverseItem, capitalEur: number): number {
-  return item.instrumentType === 'MUTUAL_FUND' ? 0 : brokerCommission(Math.max(0, capitalEur));
-}
-function challengerToken(reason: string): string | null {
-  return reason.match(/Rotación competitiva persistente 1:1:\s*([^\s]+)\s+aparece/i)?.[1] ?? null;
-}
-function matchesToken(item: AssetUniverseItem | null, signal: DynamicReplaySignal, token: string | null): boolean {
-  if (!token) return false;
-  const normalized = token.toUpperCase();
-  return signal.assetId.toUpperCase() === normalized
-    || signal.ticker.toUpperCase() === normalized
-    || item?.ticker?.toUpperCase() === normalized
-    || item?.isin?.toUpperCase() === normalized;
-}
-function pairedChallenger(sale: DynamicReplaySignal, result: DynamicHistoricalReplayResult, catalog: AssetUniverseItem[]): DynamicReplaySignal | null {
-  const token = challengerToken(sale.reason);
-  const executableBuys = result.signals.filter(signal =>
-    signal.executed
-    && (signal.action === 'BUY' || signal.action === 'ADD')
-    && signal.executionDate === sale.executionDate
-  );
-  const exact = executableBuys.find(signal => matchesToken(itemFor(catalog, signal.assetId), signal, token));
-  if (exact) return exact;
-  return executableBuys.find(signal => /Entrada por rotación persistente/i.test(signal.reason)) ?? null;
-}
-function outcome(input: {
-  dataset: MultiAssetDataset;
-  sale: DynamicReplaySignal;
-  challenger: DynamicReplaySignal;
-  core: AssetUniverseItem | null;
-  endDate: string;
-  horizonSessions: number | null;
-}): RotationCounterfactualOutcome {
-  const gross = input.sale.notionalEur;
-  const saleNet = Math.max(0, gross - input.sale.feeEur - input.sale.estimatedTaxEur);
-  const incumbent = incumbentReturnAt({ dataset: input.dataset, assetId: input.sale.assetId, executionDate: input.sale.executionDate!, endDate: input.endDate, horizonSessions: input.horizonSessions, grossEur: gross });
-  const challenger = routeReturnAt({ dataset: input.dataset, assetId: input.challenger.assetId, executionDate: input.sale.executionDate!, endDate: input.endDate, horizonSessions: input.horizonSessions, startingCapitalEur: saleNet, referenceGrossEur: gross, entryFeeEur: actualEntryFee(input.challenger) });
-  const coreFee = input.core ? hypotheticalCoreEntryFee(input.core, saleNet) : 0;
-  const core = input.core
-    ? routeReturnAt({ dataset: input.dataset, assetId: input.core.assetId, executionDate: input.sale.executionDate!, endDate: input.endDate, horizonSessions: input.horizonSessions, startingCapitalEur: saleNet, referenceGrossEur: gross, entryFeeEur: coreFee })
-    : { date: null, pct: null };
-  const date = incumbent.date ?? challenger.date ?? core.date;
-  return {
-    date,
-    incumbentPct: incumbent.pct,
-    challengerPct: challenger.pct,
-    corePct: core.pct,
-    challengerVsIncumbentPp: incumbent.pct == null || challenger.pct == null ? null : finite(challenger.pct - incumbent.pct),
-    coreVsIncumbentPp: incumbent.pct == null || core.pct == null ? null : finite(core.pct - incumbent.pct)
-  };
-}
-
-export function appendRotationCounterfactualAudit(input: {
-  result: DynamicHistoricalReplayResult;
-  dataset: MultiAssetDataset;
-  catalog: AssetUniverseItem[];
-}): DynamicHistoricalReplayResult {
-  for (const sale of input.result.signals) {
-    if (!sale.executed || sale.action !== 'EXIT' || !sale.executionDate || !/Rotación competitiva persistente 1:1/i.test(sale.reason)) continue;
-    const challenger = pairedChallenger(sale, input.result, input.catalog);
-    if (!challenger) continue;
-    const core = chooseCoreAsset(input.dataset, input.catalog, sale.executionDate);
-    const audit: RotationCounterfactualAudit = {
-      version: 1,
-      saleSignalId: sale.id,
-      signalDate: sale.signalDate,
-      executionDate: sale.executionDate,
-      incumbentAssetId: sale.assetId,
-      incumbentTicker: sale.ticker,
-      challengerAssetId: challenger.assetId,
-      challengerTicker: challenger.ticker,
-      coreAssetId: core?.assetId ?? null,
-      coreTicker: core?.ticker ?? null,
-      saleGrossEur: sale.notionalEur,
-      saleFeeEur: sale.feeEur,
-      saleTaxEur: sale.estimatedTaxEur,
-      horizons: {
-        S5: outcome({ dataset: input.dataset, sale, challenger, core, endDate: input.result.endDate, horizonSessions: 5 }),
-        S20: outcome({ dataset: input.dataset, sale, challenger, core, endDate: input.result.endDate, horizonSessions: 20 }),
-        S60: outcome({ dataset: input.dataset, sale, challenger, core, endDate: input.result.endDate, horizonSessions: 60 }),
-        END: outcome({ dataset: input.dataset, sale, challenger, core, endDate: input.result.endDate, horizonSessions: null })
-      },
-      note: 'Contrafactual diagnóstico: KEEP no vende; CHALLENGER y CORE descuentan comisión/impuesto de la venta y coste de entrada. El core se elige por prioridad fija de índice global, nunca por rentabilidad futura.'
-    };
-    sale.reason = `${sale.reason.replace(new RegExp(`\\s*\\${MARKER}.*$`), '')} ${MARKER}${JSON.stringify(audit)}`;
+function coreFor(dataset:MultiAssetDataset,catalog:AssetUniverseItem[],start:string,end:string,evidence:Evidence) {
+  const eligible=catalog.filter(i=>i.category==='GLOBAL_EQUITY'&&!i.assetId.startsWith('EQ_'));
+  const sorted=[...new Set([...PRIORITY,...eligible.map(i=>i.assetId).sort()])];
+  for(const id of sorted){
+    const item=catalog.find(i=>i.assetId===id);
+    // Choose using execution-day evidence only, not future data quality.
+    const entry=item?.currency==='EUR'?series(dataset,id,start,start):null;
+    if(item&&entry?.evidence===evidence)return {item,s:series(dataset,id,start,end)};
   }
-  return input.result;
+  return null;
+}
+function operationalFills(result:DynamicHistoricalReplayResult){
+  return result.signals.filter((s):s is DynamicReplaySignal & {executionDate:string}=>s.executed&&s.executionDate!==null&&['BUY','ADD','EXIT','REDUCE'].includes(s.action));
+}
+/** Annotates replay signals only after the actual executor has finished.
+ * No funding provenance, no projected order, no policy or return attribution. */
+export function appendRotationCounterfactualAudit(input:{result:DynamicHistoricalReplayResult;dataset:MultiAssetDataset;catalog:AssetUniverseItem[]}):DynamicHistoricalReplayResult {
+  const {result,dataset,catalog}=input;
+  const b={startDate:result.startDate,endDate:result.endDate,frequency:result.frequency,initialCapitalEur:result.initialCapitalEur,decisionCount:result.decisions};
+  const trace=buildReplayRotationExecutionReport(result.rotationExecutionAudit,b,{signals:result.signals,executions:operationalFills(result)});
+  const groups=trace?.entries.flatMap(r=>r.groups)??[];
+  for(const sale of result.signals){
+    // Retain original diagnostic scope: competitive full exits. Text selects
+    // eligibility only; it is NEVER evidence of who received the proceeds.
+    const reason=baseReason(sale.reason);
+    if(!sale.executed||sale.action!=='EXIT'||!sale.executionDate||! /Rotación competitiva persistente 1:1/i.test(reason))continue;
+    const g=groups.find(g=>g.sources.some(s=>s.signalId===sale.id));
+    const a:RotationCounterfactualAudit={version:2,status:'NO_VALID_TRACE',saleSignalId:sale.id,signalDate:sale.signalDate,executionDate:sale.executionDate,incumbentAssetId:sale.assetId,incumbentTicker:sale.ticker,challengerSignalId:null,challengerAssetId:null,challengerTicker:null,coreAssetId:null,coreTicker:null,saleGrossEur:sale.notionalEur,saleFeeEur:sale.feeEur,saleTaxEur:sale.estimatedTaxEur,evidence:null,horizons:emptyHorizons(),note:'Diagnóstico histórico, no atribución de fondos ni orden. N/D cuando falta evidencia.'};
+    const save=()=>{sale.reason=reason+' '+MARKER+JSON.stringify(a);};
+    if(!trace){save();continue;}
+    if(!g){a.status='NO_LINKED_GROUP';save();continue;}
+    if(g.mode!=='SINGLE_SOURCE'){a.status='SHARED_DESTINATION';save();continue;}
+    if(g.execution!=='ALL_EXECUTED'||g.preflight!=='PASSED'){a.status='INCOMPLETE_EXECUTION';save();continue;}
+    const buy=result.signals.find(s=>s.id===g.destination.signalId);
+    if(!buy){a.status='INCOMPLETE_EXECUTION';save();continue;}
+    a.challengerSignalId=buy.id;a.challengerAssetId=buy.assetId;a.challengerTicker=buy.ticker;
+    const gross=sale.notionalEur,net=gross-sale.feeEur-sale.estimatedTaxEur;
+    if(!positive(gross)||!validCost(sale.feeEur)||!validCost(sale.estimatedTaxEur)||!validCost(buy.feeEur)||!positive(net)||net<buy.feeEur){
+      a.status='INVALID_COSTS';save();continue;
+    }
+    // A deferred fund transfer cannot be represented as sale-and-rebuy
+    // with an assumed zero tax or with an alternative core's tax treatment.
+    if(sale.taxDeferredTransferEur!==0||buy.taxDeferredTransferEur!==0){
+      a.status='UNSUPPORTED_FISCAL_SCOPE';save();continue;
+    }
+    const start=sale.executionDate,end=result.endDate;
+    const x=series(dataset,sale.assetId,start,end),y=series(dataset,buy.assetId,start,end);
+    if(!x||!y||x.evidence!==y.evidence){a.status='MISSING_COMPARABLE_QUOTES';save();continue;}
+    const common=[...x.bars.keys()].filter(d=>y.bars.has(d)).sort();
+    if(common.length<2){a.status='MISSING_COMPARABLE_QUOTES';save();continue;}
+    const core=coreFor(dataset,catalog,start,end,x.evidence);
+    if(core){a.coreAssetId=core.item.assetId;a.coreTicker=core.item.ticker;}
+    a.evidence=x.evidence;a.status='OBSERVED_PROXY';
+    a.note='Comparación normalizada de la venta observada, no atribución de efectivo ni rentabilidad realizada: KEEP, CHALLENGER y CORE parten de apertura del mismo día (sin imputar deslizamiento); CHALLENGER descuenta venta, impuesto estimado y la comisión íntegra de la compra vinculada como supuesto, no como reparto demostrado; CORE usa comisión hipotética. Sin fiscalidad posterior ni costes de salida al horizonte. S5/20/60 son sesiones comunes posteriores a ejecución; END es el último cierre común observado, no necesariamente fin de simulación. CORE sólo si cotiza en esa misma fecha; no se rellena.';
+    for(const [h,n] of [['S5',5],['S20',20],['S60',60],['END',common.length-1]] as const){
+      const d=common[n];
+      if(!d)continue;
+      const keep=(x.bars.get(d)!.close/x.bars.get(start)!.open-1)*100;
+      const challenger=((net-buy.feeEur)*y.bars.get(d)!.close/y.bars.get(start)!.open/gross-1)*100;
+      const cb=core?.s?.bars.get(d);
+      const fee=core?(core.item.instrumentType==='MUTUAL_FUND'?0:brokerCommission(net)):0;
+      const corePct=core?.s&&cb&&net>=fee?((net-fee)*cb.close/core.s.bars.get(start)!.open/gross-1)*100:null;
+      if(!Number.isFinite(keep)||!Number.isFinite(challenger))continue;
+      const safeCore=corePct!==null&&Number.isFinite(corePct)?corePct:null;
+      a.horizons[h]={date:d,incumbentPct:keep,challengerPct:challenger,corePct:safeCore,challengerVsIncumbentPp:challenger-keep,coreVsIncumbentPp:safeCore===null?null:safeCore-keep};
+    }
+    save();
+  }
+  return result;
 }
