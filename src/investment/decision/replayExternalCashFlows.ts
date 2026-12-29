@@ -1,7 +1,9 @@
 import {
   activeReplayCashContextSnapshot,
   activeReplayCashTaxSettings,
-  isReplayCashContextActive
+  isReplayCashContextActive,
+  type CashBenchmarkMode,
+  type ReplayCashTaxSettings
 } from './cashBenchmark';
 import {
   accrueRemuneratedCashScenarioAfterTax,
@@ -122,9 +124,12 @@ export function createIndependentReplayCashAccumulator(input: {
   initialCapitalEur: number;
   annualPct: number;
   startDate: string;
+  /** Explicit settings for consumers outside the replay context (e.g. UI).
+   * Never inherit another account's accumulated interest or realised gains. */
+  cashSettings?: {mode: CashBenchmarkMode; fixedAnnualPct: number; tax: ReplayCashTaxSettings};
 }): IndependentReplayCashAccumulator {
-  const context = activeReplayCashContextSnapshot();
-  const taxSettings = activeReplayCashTaxSettings();
+  const context = input.cashSettings ?? activeReplayCashContextSnapshot();
+  const taxSettings = input.cashSettings ? {...input.cashSettings.tax} : activeReplayCashTaxSettings();
   const grossInterestByYear = new Map<string, number>();
   let cashEur = Math.max(0, input.initialCapitalEur);
   let cursor = input.startDate;
@@ -132,7 +137,7 @@ export function createIndependentReplayCashAccumulator(input: {
   const calculateTo = (date: string, interestByYear: Map<string, number>): number => {
     if (date < cursor) throw new Error(`REPLAY_INDEPENDENT_CASH_DATE_REGRESSION:${cursor}:${date}`);
     if (date === cursor) return cashEur;
-    if (isReplayCashContextActive() && context && taxSettings) {
+    if ((input.cashSettings || isReplayCashContextActive()) && context && taxSettings) {
       const accrued = accrueRemuneratedCashScenarioAfterTax({
         cashEur,
         mode: context.mode,

@@ -1,3 +1,4 @@
+import { createIndependentReplayCashAccumulator } from '../investment/decision/replayExternalCashFlows';
 import { replayStorageSnapshot, sameReplayStorage, writeReplayStorage, type ReplayStorageSnapshot, REPLAY_AUDIT_STORAGE_CHANGED } from '../investment/decision/replayAuditStorage';
 import { REPLAY_AUDIT_VALUATION_VERSION, REPLAY_AUDIT_VALUATION_LEGACY_NOTICE, hasCurrentReplayAuditValuation } from '../investment/decision/replayAuditValuationVersion';
 import { replayAuditHasExternalFlows, REPLAY_AUDIT_FLOW_UNSUPPORTED } from '../investment/decision/replayAuditFlowBoundary';
@@ -141,6 +142,7 @@ interface ReplaySummary {
   advantagePctPoints: number | null;
   taxMethod: DynamicHistoricalReplayResult['taxMethod'];
   initialPortfolioDate: string | null;
+  exactHoldUnavailableReason?: string;
   accountingStartDate?: string;
   firstCausalDecisionDate?: string;
 }
@@ -325,41 +327,45 @@ function buildPath(result: DynamicHistoricalReplayResult, scan: AssetUniverseSca
 function buildExactInitialHold(input: {
   scan: AssetUniverseScanResult;
   executions: AuditExecution[];
-  path: AuditPathPoint[];
   initialCapitalEur: number;
+  accountingStartDate: string;
   endDate: string;
-}): { finalEur: number | null; returnPct: number | null; firstDate: string | null } {
+  cashSettings?: {mode:CashBenchmarkMode;fixedAnnualPct:number;tax:ReturnType<typeof SpanishTaxSettingsService.load>};
+}): { finalEur: number | null; returnPct: number | null; firstDate: string | null; unavailableReason?: string } {
   const positive = input.executions
     .filter(operation => operation.unitsDelta > 0)
     .sort((a, b) => a.signalDate.localeCompare(b.signalDate) || a.executionDate.localeCompare(b.executionDate) || a.id.localeCompare(b.id));
   const firstSignalDate = positive[0]?.signalDate ?? null;
-  if (!firstSignalDate) return { finalEur: null, returnPct: null, firstDate: null };
-
+  const unavailable = (reason:string) => ({finalEur:null,returnPct:null,firstDate:firstSignalDate,unavailableReason:reason});
+  if (!firstSignalDate) return unavailable('No hay compras iniciales ejecutadas.');
+  const settings=input.cashSettings;
+  const validDate=(d:string)=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+  if (!settings || !['FIXED_USER_RATE','HISTORICAL_ECB_DFR_FLOOR_0'].includes(settings.mode) ||
+    !Number.isFinite(settings.fixedAnnualPct)||settings.fixedAnnualPct<0||settings.fixedAnnualPct>50||
+    !Number.isFinite(settings.tax.priorSavingsTaxableBaseEur)||settings.tax.priorSavingsTaxableBaseEur<0||typeof settings.tax.contextConfirmed!=='boolean')return unavailable('No constan los ajustes de efectivo y fiscalidad de esta prueba.');
+  if(!Number.isFinite(input.initialCapitalEur)||input.initialCapitalEur<=0||!validDate(input.accountingStartDate)||!validDate(input.endDate)||!validDate(firstSignalDate)||firstSignalDate<input.accountingStartDate||firstSignalDate>input.endDate)return unavailable('Fechas o capital inicial no verificables.');
   const initialBuys = positive.filter(operation => operation.signalDate === firstSignalDate);
+  if(new Set(initialBuys.map(o=>o.id)).size!==initialBuys.length||initialBuys.some(o=>!o.id||!o.assetId||!validDate(o.executionDate)||o.executionDate<firstSignalDate||o.executionDate>input.endDate||!Number.isFinite(o.unitsDelta)||!Number.isFinite(o.notionalEur)||o.notionalEur<=0||!Number.isFinite(o.feeEur)||o.feeEur<0))return unavailable('Operaciones iniciales incompletas o inconsistentes.');
+  // The comparison has its own cash and yearly interest ledger. Accounting
+  // begins at the actual engine start, not the first successful BUY signal.
+  // Never apply ratios from the independent all-cash comparator.
+  const account=createIndependentReplayCashAccumulator({initialCapitalEur:input.initialCapitalEur,annualPct:settings.fixedAnnualPct,startDate:input.accountingStartDate,cashSettings:settings});
   const executionDates = [...new Set(initialBuys.map(operation => operation.executionDate))].sort();
-  const benchmarkAtOrAfter = (date: string): number => input.path.find(point => point.date >= date)?.cashBenchmarkEur ?? input.path.at(-1)?.cashBenchmarkEur ?? input.initialCapitalEur;
-
-  let residualCash = input.initialCapitalEur;
-  let lastBenchmark = benchmarkAtOrAfter(firstSignalDate);
   for (const executionDate of executionDates) {
-    const benchmark = benchmarkAtOrAfter(executionDate);
-    if (lastBenchmark > 0) residualCash *= benchmark / lastBenchmark;
-    const spentOnDate = initialBuys
-      .filter(operation => operation.executionDate === executionDate)
-      .reduce((sum, operation) => sum + operation.notionalEur + operation.feeEur, 0);
-    residualCash = Math.max(0, residualCash - spentOnDate);
-    lastBenchmark = benchmark;
+    const available=account.advanceTo(executionDate);
+    const spentOnDate = initialBuys.filter(operation => operation.executionDate === executionDate).reduce((sum,operation)=>sum+operation.notionalEur+operation.feeEur,0);
+    if(!Number.isFinite(spentOnDate)||spentOnDate>available+Math.max(1e-8,available*1e-12))return unavailable('Las compras de la cohorte inicial no se pueden financiar sólo con su efectivo.');
+    // Local cash debit only; not an external contribution/withdrawal.
+    account.applyExternalFlow(-spentOnDate,executionDate);
   }
-  const benchmarkEnd = input.path.at(-1)?.cashBenchmarkEur ?? lastBenchmark;
-  if (lastBenchmark > 0) residualCash *= benchmarkEnd / lastBenchmark;
-
-  let finalEur = residualCash;
-  for (const operation of initialBuys) {
-    const price = latestPrice(input.scan, operation.assetId, input.endDate);
-    if (price == null) return { finalEur: null, returnPct: null, firstDate: firstSignalDate };
-    finalEur += Math.max(0, operation.unitsDelta) * price;
+  let finalEur=account.projectTo(input.endDate);
+  for(const operation of initialBuys){
+    const price=latestPrice(input.scan,operation.assetId,input.endDate);
+    if(price==null||!Number.isFinite(price)||price<=0)return unavailable('Falta una valoración final de la cohorte inicial.');
+    finalEur+=operation.unitsDelta*price;
   }
-  return { finalEur, returnPct: (finalEur / input.initialCapitalEur - 1) * 100, firstDate: firstSignalDate };
+  if(!Number.isFinite(finalEur))return unavailable('Valor final de la cohorte no verificable.');
+  return {finalEur,returnPct:(finalEur/input.initialCapitalEur-1)*100,firstDate:firstSignalDate};
 }
 
 function buildPositionSummaries(scan: AssetUniverseScanResult, executions: AuditExecution[], endDate: string): PositionSummary[] {
@@ -638,7 +644,9 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
       assetValuesEur
     };
     const nextCheckpoints = [...checkpointsRef.current.filter(item => item.requestedEndDate !== requestedEndDate), checkpoint].sort((a, b) => a.requestedEndDate.localeCompare(b.requestedEndDate));
-    const exactHold = buildExactInitialHold({ scan, executions: currentExecutions, path: nextPath, initialCapitalEur: result.initialCapitalEur, endDate: result.endDate });
+    const holdTax=configRef.current?.valuationTaxSettings;
+    const exactHold = buildExactInitialHold({ scan, executions: currentExecutions, initialCapitalEur: result.initialCapitalEur, accountingStartDate:result.startDate, endDate: result.endDate,
+      ...(holdTax?{cashSettings:{mode:result.cashBenchmarkMode,fixedAnnualPct:result.cashBenchmarkFixedAnnualPct,tax:holdTax}}:{}) });
     const exactHoldFinal = result.initialPortfolioSource && result.initialPortfolioSource !== 'ZERO' ? result.staticBuyHoldFinalEur : exactHold.finalEur;
     const exactHoldReturn = result.initialPortfolioSource && result.initialPortfolioSource !== 'ZERO' ? result.staticBuyHoldReturnPct : exactHold.returnPct;
     const exactHoldDate = result.initialPortfolioSource && result.initialPortfolioSource !== 'ZERO' ? result.startDate : exactHold.firstDate;
@@ -658,6 +666,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
       advantagePctPoints: exactHoldReturn == null ? null : result.totalReturnPct - exactHoldReturn,
       taxMethod: result.taxMethod,
       initialPortfolioDate: exactHoldDate,
+      ...((!result.initialPortfolioSource||result.initialPortfolioSource==='ZERO')&&exactHold.unavailableReason?{exactHoldUnavailableReason:exactHold.unavailableReason}:{}),
       ...(result.firstCausalDecisionDate ? { accountingStartDate: result.startDate, firstCausalDecisionDate: result.firstCausalDecisionDate } : {})
     };
     Object.assign(nextSummary, {
@@ -894,13 +903,13 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
       </div>
 
       {summary && <div className="rounded-xl border border-cyan-500/20 bg-cyan-950/10 p-4">
-        <div><b className="text-sm text-white">Resumen final del periodo · Motor vs mantener cartera inicial</b><div className="mt-1 text-[9px] text-slate-500">Con cartera manual/actual, “Mantener” usa exactamente esa cartera de partida y el mismo cash remunerado. Desde cero se conserva el benchmark anterior de cohorte inicial.</div></div>
+        <div><b className="text-sm text-white">Resumen final del periodo · Motor vs mantener cartera inicial</b><div className="mt-1 text-[9px] text-slate-500">Con cartera manual/actual, “Mantener” usa exactamente esa cartera de partida y el mismo cash remunerado. Desde cero se conserva la primera cohorte de compras ejecutadas, con su efectivo y fiscalidad independientes desde el inicio contable.</div></div>
         {summary.accountingStartDate && summary.firstCausalDecisionDate && summary.accountingStartDate < summary.firstCausalDecisionDate && (
           <div aria-label="Periodo contable y primera revisión" className="mt-2 text-[10px] text-cyan-200">Contabilidad desde {summary.accountingStartDate} · primera revisión causal {summary.firstCausalDecisionDate}. No hubo órdenes del motor antes de esa revisión.</div>
         )}
         <div className="mt-3 grid gap-3 md:grid-cols-3">
           <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3"><div className="text-[9px] uppercase text-emerald-300">{scenario.simulationMode === 'CUSTODIA_ENGINE' ? 'Seguir el motor' : 'Mantener sin motor'}</div><div className="mt-1 text-lg font-black text-white">{summary.engineFinalEur.toFixed(2)} €</div><div className={summary.engineReturnPct >= 0 ? 'text-emerald-300' : 'text-rose-300'}>{summary.engineProfitEur >= 0 ? '+' : ''}{summary.engineProfitEur.toFixed(2)} € · {summary.engineReturnPct >= 0 ? '+' : ''}{summary.engineReturnPct.toFixed(2)}%</div><div className="mt-2 text-[9px] text-slate-500">DD máx. -{summary.engineMaxDrawdownPct.toFixed(2)}% · comisiones {summary.engineFeesEur.toFixed(2)} € · impuestos ya soportados {summary.engineTaxEur.toFixed(2)} €</div></div>
-          <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-3"><div className="text-[9px] uppercase text-indigo-300">Cartera inicial · mantener</div><div className="mt-1 text-lg font-black text-white">{summary.exactHoldFinalEur == null ? 'N/D' : `${summary.exactHoldFinalEur.toFixed(2)} €`}</div><div className={(summary.exactHoldReturnPct ?? 0) >= 0 ? 'text-emerald-300' : 'text-rose-300'}>{summary.exactHoldProfitEur == null ? 'N/D' : `${summary.exactHoldProfitEur >= 0 ? '+' : ''}${summary.exactHoldProfitEur.toFixed(2)} € · ${summary.exactHoldReturnPct! >= 0 ? '+' : ''}${summary.exactHoldReturnPct!.toFixed(2)}%`}</div><div className="mt-2 text-[9px] text-slate-500">Fecha de partida: {summary.initialPortfolioDate ?? 'N/D'} · sin decisiones posteriores del motor.</div></div>
+          <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-3"><div className="text-[9px] uppercase text-indigo-300">Cartera inicial · mantener</div><div className="mt-1 text-lg font-black text-white">{summary.exactHoldFinalEur == null ? 'N/D' : `${summary.exactHoldFinalEur.toFixed(2)} €`}</div><div className={(summary.exactHoldReturnPct ?? 0) >= 0 ? 'text-emerald-300' : 'text-rose-300'}>{summary.exactHoldProfitEur == null ? 'N/D' : `${summary.exactHoldProfitEur >= 0 ? '+' : ''}${summary.exactHoldProfitEur.toFixed(2)} € · ${summary.exactHoldReturnPct! >= 0 ? '+' : ''}${summary.exactHoldReturnPct!.toFixed(2)}%`}</div><div className="mt-2 text-[9px] text-slate-500">Fecha de partida: {summary.initialPortfolioDate ?? 'N/D'} · sin decisiones posteriores del motor.</div>{summary.exactHoldUnavailableReason&&<p className="mt-2 text-[10px] text-amber-300">{summary.exactHoldUnavailableReason}</p>}</div>
           <div className="rounded-xl border border-fuchsia-500/20 bg-fuchsia-500/5 p-3"><div className="text-[9px] uppercase text-fuchsia-300">Diferencia total vs mantener cartera inicial</div><div className={`mt-1 text-lg font-black ${(summary.advantageEur ?? 0) >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>{summary.advantageEur == null ? 'N/D' : `${summary.advantageEur >= 0 ? '+' : ''}${summary.advantageEur.toFixed(2)} €`}</div><div className={(summary.advantagePctPoints ?? 0) >= 0 ? 'text-emerald-300' : 'text-rose-300'}>{summary.advantagePctPoints == null ? 'N/D' : `${summary.advantagePctPoints >= 0 ? '+' : ''}${summary.advantagePctPoints.toFixed(2)} pp`}</div><div className="mt-2 text-[9px] text-slate-500">Incluye decisiones posteriores del motor cuando está activado. La diferencia no equivale por sí sola a “alpha por mover”: incluye los efectos de asignación, ejecución, cash, comisiones y fiscalidad. Fiscalidad: {summary.taxMethod === 'CONFIGURED_PROGRESSIVE' ? 'escala configurada' : 'reserva conservadora 30%'}.</div></div>
         </div>
       </div>}
