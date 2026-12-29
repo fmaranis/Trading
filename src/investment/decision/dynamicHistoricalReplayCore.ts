@@ -1,3 +1,4 @@
+import { createReplayRotationExecutionAudit, type ReplayRotationExecutionAudit } from './replayRotationExecutionAudit';
 import { beginReplayCashBookCapture, type ReplayCashBookCapture } from './replayCashBookCapture';
 import { replayChronologyError } from './replayChronologyDiagnostic';
 import { createReplaySynchronizedBatchQueue } from './replaySynchronizedBatchQueue';
@@ -222,6 +223,8 @@ export interface DynamicHistoricalReplayResult {
   cashInterestEur: number;
   taxMethod: 'CONFIGURED_PROGRESSIVE' | 'CONSERVATIVE_MAX_RATE';
   operationalParity: 'CURRENT_IN_UNIVERSE_CHAIN' | 'HOLD_ONLY_NO_DECISIONS';
+  /** Optional actual rotation identity and execution observations, never policy. */
+  rotationExecutionAudit?: ReplayRotationExecutionAudit;
   signals: DynamicReplaySignal[];
   events: DynamicReplayEvent[];
   equityPath: DynamicReplayEquityPoint[];
@@ -985,12 +988,17 @@ export class DynamicHistoricalReplayEngine {
     researchDecisionReachTrace?: boolean;
     /** In-process audit only; omitted by all production callers. */
     researchCashBookCapture?: ReplayCashBookCapture;
+    /** Opt-in actual execution trace. No effect on the simulated economics. */
+    captureRotationExecutionAudit?: boolean;
   }, researchEvaluate?: typeof PortfolioDecisionEngine.evaluate): DynamicHistoricalReplayResult {
     const evaluate = researchEvaluate ?? PortfolioDecisionEngine.evaluate.bind(PortfolioDecisionEngine);
     if (!(input.initialCapitalEur > 0)) throw new Error('El capital del replay dinámico debe ser > 0.');
     const frequency = input.frequency ?? 'MONTHLY';
     const minimumBars = input.minimumBars ?? 252;
     const simulationMode = input.simulationMode ?? 'CUSTODIA_ENGINE';
+    if (input.captureRotationExecutionAudit && (simulationMode !== 'CUSTODIA_ENGINE' || input.researchDirectSelector)) {
+      throw new Error('REPLAY_ROTATION_AUDIT_REQUIRES_CANONICAL_EXECUTION');
+    }
     if (input.researchDirectSelector && simulationMode !== 'CUSTODIA_ENGINE') {
       throw new Error('REPLAY_DIRECT_SELECTOR_REQUIRES_CUSTODIA_ENGINE');
     }
@@ -1268,6 +1276,7 @@ export class DynamicHistoricalReplayEngine {
     }
 
     const synchronizedBatches = createReplaySynchronizedBatchQueue();
+    const rotationExecutionAudit = input.captureRotationExecutionAudit === true ? createReplayRotationExecutionAudit() : null;
     for (const requestedDate of requestedDecisionDates(input.dataset, input.startDate, endDate, frequency, input.explicitDecisionDates)) {
       const fullScan = buildHistoricalFullScan({ dataset: input.dataset, catalog: input.catalog, date: requestedDate, minimumBars });
       if (fullScan.accepted < 1) continue;
@@ -1576,6 +1585,8 @@ export class DynamicHistoricalReplayEngine {
       const tradePlans = planned.filter(plan => ['BUY', 'ADD', 'REDUCE', 'EXIT'].includes(plan.signal.action));
       const nextDates = tradePlans.map(plan => nextBarAfter(input.dataset, plan.signal.assetId, decisionDate)).filter(Boolean).map(bar => isoDate(bar!.timestamp));
       const commonExecutionDate = nextDates.length === tradePlans.length && nextDates.length ? [...nextDates].sort().at(-1)! : null;
+      const observedRotations = rotationExecutionAudit?.plan(decisionDate, liveDecision.asOfDate, commonExecutionDate,
+        rotationIncumbentsByChallenger, tradePlans);
 
       if (commonExecutionDate) {
         // A missing quote is handled by the existing non-executable-plan logic.
@@ -1629,6 +1640,7 @@ export class DynamicHistoricalReplayEngine {
               executable = units > 0 && orderEconomicallyExecutable(units * bar.open, current.equityEur);
             }
           }
+          observedRotations?.preflight(destination, executable);
           if (!executable) {
             blockedRotationBuyIds.add(destination);
             for (const source of sources) blockedRotationSellIds.add(source);
@@ -1687,6 +1699,7 @@ export class DynamicHistoricalReplayEngine {
             }
           }
 
+          observedRotations?.preflight(challengerAssetId, executablePair);
           if (!executablePair) {
             blockedRotationSellIds.add(salePlan.signal.assetId);
             blockedRotationBuyIds.add(challengerAssetId);
@@ -1959,6 +1972,7 @@ export class DynamicHistoricalReplayEngine {
       totalFeesEur, totalEstimatedTaxEur, totalTransferredEur, cashInterestEur,
       taxMethod: taxSettings.contextConfirmed ? 'CONFIGURED_PROGRESSIVE' : 'CONSERVATIVE_MAX_RATE',
       operationalParity: 'CURRENT_IN_UNIVERSE_CHAIN',
+      ...(rotationExecutionAudit ? {rotationExecutionAudit: rotationExecutionAudit.finish()} : {}),
       signals, events: events.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id)), equityPath,
       notes: [
         input.initialPortfolio
