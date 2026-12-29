@@ -41,7 +41,7 @@ const exactKeys = (r: Record<string,unknown>,keys:string[]) => { if (Object.keys
 const integer = (v: unknown,min:number,max:number,name:string):number => { if (typeof v !== 'number' || !Number.isSafeInteger(v) || v<min || v>max) throw new Error(name+' fuera de límites'); return v; };
 export interface OracleImportedSeries { isin:string; currency:'EUR'; sourceLabel:string; sourceSha256:string; observations:Array<{date:string;nav:string}>; }
 export interface OracleImportedDataset { format:typeof ORACLE_RESEARCH_FORMAT; series:OracleImportedSeries[]; }
-export interface OracleScenario { minimumHold:number; delay:number; maxSwitches:number; costBps:number; }
+export interface OracleScenario { minimumHold:number; delay:number; maxSwitches:number; costBps:number; timingUnit?:'COMMON_INTERVALS'|'CALENDAR_DAYS'; }
 export interface OracleRequest { start:string; end:string; asOf:string; capitalEur:string; scenario:OracleScenario; sensitivity?:boolean; effortEurPerSwitch?:number; }
 export const ORACLE_MAX_EFFORT_EUR = 10000;
 export const ORACLE_SENSITIVITY_LIMITS = { maxIntervals:132, maxFunds:4, maxSwitches:8, holds:[5,10,20,40,60], delays:[1,3,5,8] } as const;
@@ -90,8 +90,21 @@ type Exit = { score:Rat; changes:number; exit:number; entry:number; destination:
 const betterEntry=(a:Entry,b:Entry):boolean=>cmp(a.value,b.value)>0||(cmp(a.value,b.value)===0&&a.changes<b.changes);
 const betterExit=(x:Exit,y:Exit):boolean=>cmp(x.score,y.score)>0||(cmp(x.score,y.score)===0&&(x.changes<y.changes||(x.changes===y.changes&&(x.exit<y.exit||(x.exit===y.exit&&x.destination<y.destination)))));
 
-function constrained(prices:Rat[][], scenario:OracleScenario) {
-  const M=prices.length, N=prices[0].length-1, h=scenario.minimumHold, d=scenario.delay, B=scenario.maxSwitches;
+// Hypothetical calendar mode: a lower bound in natural days, executed
+// only at the first common observed VL label on/after that threshold.
+// Missing labels are not interpolated, and no broker timing is inferred.
+function timing(labels:string[],s:OracleScenario){
+  if(s.timingUnit!==undefined&&s.timingUnit!=='COMMON_INTERVALS'&&s.timingUnit!=='CALENDAR_DAYS')throw new Error('Unidad temporal de escenario inválida');
+  const N=labels.length-1,days=labels.map(d=>Date.parse(d+'T00:00:00Z')/86400000);
+  const next=(i:number,span:number)=>{
+    if(s.timingUnit!=='CALENDAR_DAYS')return Math.min(N+1,i+span);
+    let lo=i,hi=N+1;while(lo<hi){const mid=(lo+hi)>>1;if(days[mid]<days[i]+span)lo=mid+1;else hi=mid;}return lo;
+  };
+  return {exit:labels.map((_,i)=>next(i,s.minimumHold)),entry:labels.map((_,i)=>next(i,s.delay))};
+}
+function constrained(prices:Rat[][], scenario:OracleScenario, labels:string[]) {
+  const M=prices.length, N=prices[0].length-1, B=scenario.maxSwitches;
+  const times=timing(labels,scenario);
   const charge=rat(BigInt(10000-scenario.costBps),10000n);
   // Best terminal wealth conditional on entry at label t, fund k, and
   // remaining switch budget b. Exact suffix maxima over exit labels u.
@@ -113,7 +126,7 @@ function constrained(prices:Rat[][], scenario:OracleScenario) {
     for(let k=0;k<M;k++){
       const v=prices[k],suffix:Array<Exit|undefined>=new Array(N+1);
       for(let u=N-1;u>=0;u--){
-        let best=suffix[u+1];const e=u+d;
+        let best=suffix[u+1];const e=times.entry[u];
         if(e<N){
           const [first,second]=dests[e],j=first===k?second:first;
           const q=prev[j][e];const item={score:mul(mul(v[u],charge),q.value),changes:1+q.changes,exit:u,entry:e,destination:j};
@@ -122,7 +135,7 @@ function constrained(prices:Rat[][], scenario:OracleScenario) {
         suffix[u]=best;
       }
       layer.push(v.map((p,t)=>{
-        const hold={value:div(v[N],p),changes:0};const x=suffix[Math.min(N,t+h)];
+        const hold={value:div(v[N],p),changes:0};const x=suffix[Math.min(N,times.exit[t])];
         if(!x)return hold;
         const change:Entry={value:div(x.score,p),changes:x.changes,next:{exit:x.exit,entry:x.entry,destination:x.destination}};
         return betterEntry(change,hold)?change:hold;
@@ -142,7 +155,8 @@ function constrained(prices:Rat[][], scenario:OracleScenario) {
     return {initial,events,optimum:optimum.value};
   });
 }
-function evaluatePath(v:Rat[][],initial:number,events:Array<{exit:number;entry:number;destination:number}>,s:OracleScenario) {
+function evaluatePath(v:Rat[][],initial:number,events:Array<{exit:number;entry:number;destination:number}>,s:OracleScenario,labels:string[]) {
+  const times=timing(labels,s);
   const N=v[0].length-1;let capital=one,peak=one,dd=one,t=0,k=initial,cashIntervals=0;
   let holdIntervals:number[]=[];const track=(q:Rat)=>{if(cmp(q,peak)>0)peak=q;const rel=div(q,peak);if(cmp(rel,dd)<0)dd=rel;};
   for(const item of [...events,{exit:N,entry:N,destination:-1}]){
@@ -150,7 +164,7 @@ function evaluatePath(v:Rat[][],initial:number,events:Array<{exit:number;entry:n
     for(let i=t;i<item.exit;i++){capital=mul(capital,div(v[k][i+1],v[k][i]));track(capital);}
     holdIntervals.push(item.exit-t);
     if(item.destination!==-1){
-      if(item.exit-t<s.minimumHold||item.entry-item.exit!==s.delay||item.destination===k)throw new Error('Ruta incumple restricciones');
+      if(item.exit<times.exit[t]||item.entry!==times.entry[item.exit]||item.destination===k)throw new Error('Ruta incumple restricciones');
       capital=mul(capital,rat(BigInt(10000-s.costBps),10000n));track(capital);cashIntervals+=item.entry-item.exit;t=item.entry;k=item.destination;
     }
   }
@@ -237,13 +251,13 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
   const switches=chosen.reduce((n,k,t)=>n+Number(t>0&&k!==chosen[t-1]),0);
   const holds=v.map(p=>div(p[N],p[0]));let bestHold=holds[0];for(const q of holds)if(cmp(q,bestHold)>0)bestHold=q;
   const equalHold=div(holds.reduce(add,rat(0n)),rat(BigInt(holds.length)));
-  const opts=constrained(v,s),opt=opts[s.maxSwitches],path=evaluatePath(v,opt.initial,opt.events,s);
+  const opts=constrained(v,s,labels),opt=opts[s.maxSwitches],path=evaluatePath(v,opt.initial,opt.events,s,labels);
   if(cmp(path.capital,opt.optimum)!==0||cmp(opt.optimum,freeCash)>0||cmp(opt.optimum,bestHold)<0)throw new Error('Control interno del óptimo no superado');
   const euro=(q:Rat)=>decimal(mul(capital,q),2);
   const elapsedDays=(a:number,b:number)=>(Date.parse(labels[b]+'T00:00:00Z')-Date.parse(labels[a]+'T00:00:00Z'))/86400000;
   const makeFrontier=(options:ReturnType<typeof constrained>,scenario:OracleScenario)=>options.map((o,budget)=>{
-    const p=evaluatePath(v,o.initial,o.events,scenario),maximum=options[scenario.maxSwitches].optimum;
-    if(cmp(p.capital,o.optimum)!==0||cmp(o.optimum,bestHold)<0||cmp(o.optimum,freeCash)>0||o.events.length>budget||(budget>0&&cmp(o.optimum,options[budget-1].optimum)<0)||p.holdIntervals.reduce((sum,n)=>sum+n,0)+p.cashIntervals!==N||p.cashIntervals!==o.events.length*scenario.delay)throw new Error('Frontera inconsistente');
+    const p=evaluatePath(v,o.initial,o.events,scenario,labels),maximum=options[scenario.maxSwitches].optimum;
+    if(cmp(p.capital,o.optimum)!==0||cmp(o.optimum,bestHold)<0||cmp(o.optimum,freeCash)>0||o.events.length>budget||(budget>0&&cmp(o.optimum,options[budget-1].optimum)<0)||p.holdIntervals.reduce((sum,n)=>sum+n,0)+p.cashIntervals!==N||p.cashIntervals!==o.events.reduce((sum,e)=>sum+e.entry-e.exit,0))throw new Error('Frontera inconsistente');
     let previousEntry=0,cashCalendarDays=0;
     const completedHoldingCalendarDays=o.events.map(e=>{
       const days=elapsedDays(previousEntry,e.exit);cashCalendarDays+=elapsedDays(e.exit,e.entry);previousEntry=e.entry;return days;
@@ -264,6 +278,7 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
   // Audit the chosen paths at every common label, without changing the DP or
   // treating a cash interval as a fund return. Fee is applied at the exit label.
   const bestHoldIndex=holds.findIndex(q=>cmp(q,bestHold)===0);
+  const times=timing(labels,s);
   const trace=(o:typeof opt)=>{
     let wealth=one,fees=rat(0n),k=o.initial,eventIndex=0,entryLabel=0,cashUntil=0,observedCash=0;
     const rows=[];
@@ -271,7 +286,7 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
       const before=wealth;
       const event=o.events[eventIndex];let fee=rat(0n),transferTo:string|null=null;
       if(event?.exit===i){
-        if(i<cashUntil||i-entryLabel<s.minimumHold||event.destination===k||event.entry-i!==s.delay)throw new Error('Traza de traspaso inconsistente');
+        if(i<cashUntil||i<times.exit[entryLabel]||event.destination===k||event.entry!==times.entry[i])throw new Error('Traza de traspaso inconsistente');
         fee=mul(wealth,rat(BigInt(s.costBps),10000n));fees=add(fees,fee);
         wealth=mul(wealth,rat(BigInt(10000-s.costBps),10000n));
         transferTo=isins[event.destination];k=event.destination;entryLabel=event.entry;cashUntil=event.entry;eventIndex++;
@@ -282,14 +297,14 @@ export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
       wealth=mul(wealth,factor);
       rows.push({from:labels[i],to:labels[i+1],calendarDays:elapsedDays(i,i+1),fundIsin:inCash?null:isins[k],transferTo,openingEur:euro(before),feeEur:euro(fee),intervalReturnPct:decimal(pct(factor)),closingEur:euro(wealth),bestHoldEur:euro(div(v[bestHoldIndex][i+1],v[bestHoldIndex][0]))});
     }
-    const reviewed=evaluatePath(v,o.initial,o.events,s);
+    const reviewed=evaluatePath(v,o.initial,o.events,s,labels);
     if(cmp(wealth,o.optimum)!==0||eventIndex!==o.events.length||observedCash!==reviewed.cashIntervals)throw new Error('Traza no coincide con el óptimo');
     return {initialIsin:isins[o.initial],bestHoldIsin:isins[bestHoldIndex],totalFeesEur:euro(fees),finalEur:euro(wealth),rows};
   };
   const constrainedTrace=trace(opt),effortTrace=trace(opts[effortTradeoff.budget]);
   const sensitivity=request.sensitivity?ORACLE_SENSITIVITY_LIMITS.holds.flatMap(minimumHold=>ORACLE_SENSITIVITY_LIMITS.delays.map(delay=>{
     const scenario={...s,minimumHold,delay};
-    const options=minimumHold===s.minimumHold&&delay===s.delay?opts:constrained(v,scenario);
+    const options=minimumHold===s.minimumHold&&delay===s.delay?opts:constrained(v,scenario,labels);
     const points=makeFrontier(options,scenario),best=options[s.maxSwitches];
     return {minimumHold,delay,maxSwitches:s.maxSwitches,costBps:s.costBps,frontier:points,effortTradeoff:selectEffort(points),gainOverBestHoldEur:euro(add(best.optimum,rat(-bestHold.n,bestHold.d)))};
   })):null;
