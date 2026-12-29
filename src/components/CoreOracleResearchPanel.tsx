@@ -4,6 +4,7 @@ import { inspectFullCoreGlobalEpisodesNav130, ORACLE_RESEARCH_FORMAT, oracleCata
 import {readLocalCorePackageNav129} from '../investment/research/coreOracleLocalPackageNav129';
 import {CoreOraclePathChart} from './CoreOraclePathChart';
 import {CoreOracleGlobalEpisodesNav128} from './CoreOracleGlobalEpisodesNav128';
+import {CoreOracleRotationAdmissionNav134} from './CoreOracleRotationAdmissionNav134';
 import {CoreOracleHoldingSensitivityNav133} from './CoreOracleHoldingSensitivityNav133';
 import {CoreOracleLaggedCrossingNav132} from './CoreOracleLaggedCrossingNav132';
 import {CoreOracleGlobalEpisodeNav127} from './CoreOracleGlobalEpisodeNav127';
@@ -115,11 +116,12 @@ export function CoreOracleResearchPanel(){
     </details>}
     {dataset&&coverage&&<section aria-label="Histórico completo de caídas Global" className="mt-3 rounded-lg border border-sky-700/60 p-3 text-xs text-slate-300">
       <h4 className="font-bold text-white">Resistencia y rebote en todo el histórico</h4>
-      <p className="mt-1">Estudia todas las fechas VL comunes importadas ({coverage.commonLabels.length}), sin calcular caminos óptimos ni cambiar la ventana de simulación. No hay operaciones, capital ni costes en este análisis.</p>
+      <p className="mt-1">Estudia todas las fechas VL comunes importadas ({coverage.commonLabels.length}), sin calcular caminos óptimos ni cambiar la ventana de simulación. No hay operaciones reales ni cambios en la cartera; los ensayos de rotación aplican costes hipotéticos declarados.</p>
       <button type="button" disabled={busy} onClick={()=>{setFullError('');setFullEpisodes(null);try{setFullEpisodes(inspectFullCoreGlobalEpisodesNav130(dataset,today()));}catch(e){setFullError(e instanceof Error?e.message:'No se pudo analizar el histórico');}}} className="mt-2 rounded border border-sky-500/40 px-3 py-2 text-sky-200 disabled:opacity-40">Analizar todo el histórico (sin camino óptimo)</button>
       {fullError&&<p role="alert" className="mt-2 text-rose-300">{fullError}</p>}
       {fullEpisodes&&<div aria-label="Resultado de histórico completo NAV130" className="mt-2">
         <p>{fullEpisodes.start} → {fullEpisodes.end} · {fullEpisodes.commonLabels} VL comunes · {fullEpisodes.funds} fondos · {fullEpisodes.excludedUnionLabels} etiquetas observadas no comunes excluidas.</p>
+        <CoreOracleRotationAdmissionNav134 data={fullEpisodes.rotationAdmissionNav134}/>
         <CoreOracleGlobalEpisodesNav128 data={fullEpisodes.episodes}/>
         <CoreOracleLaggedCrossingNav132 data={fullEpisodes.laggedCrossingNav132}/>
         <CoreOracleHoldingSensitivityNav133 data={fullEpisodes.holdingSensitivityNav133}/>

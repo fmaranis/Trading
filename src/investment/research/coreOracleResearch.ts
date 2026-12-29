@@ -353,6 +353,87 @@ function describeHoldingSensitivityNav133(v:Rat[][],labels:string[],isins:string
   return {status:'AVAILABLE' as const,...assumption,signals:triggers.length,commonSignals:cohort,scenarios};
 }
 
+/** NAV134: research-only round-trip rotation. All hypotheses are fixed,
+ * including the return to core. No optimum search or live signal. */
+function roundTripWindowsNav134(triggers:ReturnType<typeof findObservableCrossings>,delay:number){
+ let busy=-1;return triggers.flatMap(t=>{
+  if(t.index<=busy)return [];
+  const sale=t.index+1,entry=sale+delay,exit=entry+20,back=exit+delay;
+  busy=back;return [{signal:t.index,sale,entry,exit,back}];
+ });
+}
+type RotationWindowNav134=ReturnType<typeof roundTripWindowsNav134>[number];
+function roundTripRatioNav134(v:Rat[][],g:number,k:number,w:RotationWindowNav134,costBps:number){
+ const fee=rat(BigInt(10000-costBps),10000n);
+ return mul(mul(fee,fee),div(v[k][w.exit],v[k][w.entry]));
+}
+function medianRationalNav134(values:Rat[]){
+ const s=[...values].sort(cmp),m=Math.floor(s.length/2);
+ return s.length%2?s[m]:mul(add(s[m-1],s[m]),rat(1n,2n));
+}
+function rotationPathNav134(v:Rat[][],g:number,windows:RotationWindowNav134[],destinations:ReadonlyMap<number,number>,costBps:number){
+ const fee=rat(BigInt(10000-costBps),10000n),events=new Map<number,{held:number;charge:boolean}>();
+ let planned=0;
+ for(const w of windows){
+  const k=destinations.get(w.signal);if(k===undefined)continue;planned++;
+  events.set(w.sale,{held:-1,charge:true});events.set(w.entry,{held:k,charge:false});
+  events.set(w.exit,{held:-1,charge:true});events.set(w.back,{held:g,charge:false});
+ }
+ let wealth=one,peak=one,worst=one,held=g,charges=0,cashIntervals=0;
+ for(let i=1;i<v[g].length;i++){
+  if(held<0)cashIntervals++;else wealth=mul(wealth,div(v[held][i],v[held][i-1]));
+  const e=events.get(i);if(e){if(e.charge){wealth=mul(wealth,fee);charges++;}held=e.held;}
+  if(cmp(wealth,peak)>0)peak=wealth;
+  const dd=div(wealth,peak);if(cmp(dd,worst)<0)worst=dd;
+ }
+ const keep=div(v[g].at(-1)!,v[g][0]);
+ return {returnPct:decimal(pct(wealth)),excessVsKeepPp:decimal(pairedEpisodePp(wealth,keep)),maxDrawdownPct:decimal(pct(worst)),plannedRotations:planned,
+  charges,cashIntervals,completedRotations:windows.filter(w=>destinations.has(w.signal)&&w.back<v[g].length).length,openAtEnd:held!==g||windows.some(w=>destinations.has(w.signal)&&w.sale<v[g].length&&w.back>=v[g].length)};
+}
+function describeRotationAdmissionNav134(v:Rat[][],labels:string[],isins:string[],funds:Array<{name:string}>,g:number){
+ const base={thresholdPct:'5.00',observationLag:1,holdingIntervals:20,baseDelay:3,baseCostBpsPerTransfer:10,minimumTraining:3,minimumIndependentTestCases:10,decision:'NOT_ADMITTED_RESEARCH_ONLY' as const};
+ if(g<0)return {status:'MISSING_GLOBAL_CSV' as const,...base};
+ const triggers=findObservableCrossings(v[g]);
+ if(!triggers.length)return {status:'NO_CROSSINGS' as const,...base};
+ const windows=roundTripWindowsNav134(triggers,3),selected=new Map<number,number>();
+ const decisions=windows.map(w=>{
+  // Strictly earlier completed observation windows; availability timestamps
+  // are not known, so even this label-based exercise is not operational.
+  const history=windows.filter(p=>p.back<w.signal);
+  let picked:number|undefined;
+  if(history.length>=base.minimumTraining){
+   const ranked=isins.flatMap((_,k)=>{
+    if(k===g)return [];
+    const excess=history.map(p=>pairedEpisodePp(roundTripRatioNav134(v,g,k,p,10),div(v[g][p.back],v[g][p.sale])));
+    const choice=history.map(p=>pairedEpisodePp(roundTripRatioNav134(v,g,k,p,10),roundTripRatioNav134(v,g,g,p,10)));
+    const m=medianRationalNav134(excess),c=medianRationalNav134(choice);
+    return cmp(m,rat(0n))>0&&cmp(c,rat(0n))>0&&excess.filter(x=>x.n>0n).length*3>=history.length*2&&choice.filter(x=>x.n>0n).length*3>=history.length*2?[{k,m}]:[];
+   }).sort((a,b)=>cmp(b.m,a.m));
+   if(ranked.length&&(ranked.length===1||cmp(ranked[0].m,ranked[1].m)>0))picked=ranked[0].k;
+  }
+  if(picked!==undefined)selected.set(w.signal,picked);
+  return {signal:labels[w.signal],training:history.length,selectedIsin:picked===undefined?null:isins[picked],complete:w.back<labels.length,
+   netExcessPp:picked===undefined||w.back>=labels.length?null:decimal(pairedEpisodePp(roundTripRatioNav134(v,g,picked,w,10),div(v[g][w.back],v[g][w.sale])))};
+ });
+ const keep=rotationPathNav134(v,g,[],new Map(),10);
+ const scenarioDefinitions=[{delay:3,costBps:10},{delay:5,costBps:20},{delay:8,costBps:30}];
+ const scenarios=scenarioDefinitions.map(({delay,costBps})=>{
+  const ws=roundTripWindowsNav134(triggers,delay);
+  const fixed=isins.map((isin,k)=>({isin,name:funds[k].name, ...rotationPathNav134(v,g,ws,new Map(ws.map(w=>[w.signal,k])),costBps)}));
+  // Stress replays freeze the base decisions, never retrain to the stress result.
+  return {delay,costBps,windows:ws.length,complete:ws.filter(w=>w.back<labels.length).length,policy:rotationPathNav134(v,g,ws,selected,costBps),fixed};
+ });
+ const baseCases=windows.filter(w=>w.back<labels.length);
+ const selectionRows=isins.map((isin,k)=>({isin,name:funds[k].name,higherThanKeep:baseCases.filter(w=>cmp(roundTripRatioNav134(v,g,k,w,10),div(v[g][w.back],v[g][w.sale]))>0).length,
+  versusKeep:episodeDifferenceDistribution(baseCases.map(w=>pairedEpisodePp(roundTripRatioNav134(v,g,k,w,10),div(v[g][w.back],v[g][w.sale])))),
+  higherThanReturnGlobal:baseCases.filter(w=>cmp(roundTripRatioNav134(v,g,k,w,10),roundTripRatioNav134(v,g,g,w,10))>0).length,
+  versusReturnGlobal:episodeDifferenceDistribution(baseCases.map(w=>pairedEpisodePp(roundTripRatioNav134(v,g,k,w,10),roundTripRatioNav134(v,g,g,w,10))))}));
+ const testCases=decisions.filter(x=>x.training>=base.minimumTraining&&x.complete).length;
+ return {status:'AVAILABLE' as const,...base,signals:triggers.length,completedBaseCases:baseCases.length,testCases,
+  sufficientCaseCount:testCases>=base.minimumIndependentTestCases,decisions,keep,scenarios,selectionRows,
+  gate:{operationalTimingVerified:false,pointInTimeUniverseVerified:false,independentHoldoutVerified:false,admitToMotor:false}};
+}
+
 /** Full common-label sample, no path search, investor capital, or route constraints.
  * The existing per-source row cap bounds intersection size by 10,000.
  * This intentionally leaves the 520-interval route budget unchanged. */
@@ -366,7 +447,8 @@ export function inspectFullCoreGlobalEpisodesNav130(input:unknown,asOf:string){
     excludedUnionLabels:union.length-labels.length,funds:isins.length,
     episodes:describeGlobalEpisodes(v,labels,isins,funds,isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN)),
     laggedCrossingNav132:describeLaggedCrossingNav132(v,labels,isins,funds,isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN)),
-    holdingSensitivityNav133:describeHoldingSensitivityNav133(v,labels,isins,funds,isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN))};
+    holdingSensitivityNav133:describeHoldingSensitivityNav133(v,labels,isins,funds,isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN)),
+    rotationAdmissionNav134:describeRotationAdmissionNav134(v,labels,isins,funds,isins.indexOf(CORE_ORACLE_FIXED_GLOBAL_ISIN))};
 }
 export function runCoreOracleResearch(input:unknown,request:OracleRequest) {
   const asOf=date(request.asOf),start=date(request.start),end=date(request.end);
