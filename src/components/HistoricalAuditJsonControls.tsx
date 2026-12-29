@@ -1,3 +1,4 @@
+import { hasCurrentReplayAuditValuation } from '../investment/decision/replayAuditValuationVersion';
 import { replayAuditHasExternalFlows, REPLAY_AUDIT_FLOW_UNSUPPORTED } from '../investment/decision/replayAuditFlowBoundary';
 import { REPLAY_WAIT_PRICE_VOLUME_VERSION } from '../investment/decision/priceVolumeEvidence';
 import React, { useEffect, useRef, useState } from 'react';
@@ -232,7 +233,7 @@ export const HistoricalAuditJsonControls: React.FC<Props> = ({ onImported }) => 
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(session)); localStorage.removeItem(LEGACY_STORAGE_KEY);
       syncAuditExtensions(session);
-      setMessage(`Prueba importada: ${session.checkpoints.length} checkpoints · ${session.executions.length} operaciones · ${session.path.length} sesiones. Los resultados ya están disponibles; para continuar calculando, usa “Preparar / reanudar”.`);
+      setMessage(`Prueba importada: ${session.checkpoints.length} checkpoints · ${session.executions.length} operaciones · ${session.path.length} sesiones. Los resultados ya están disponibles. ${hasCurrentReplayAuditValuation(session) ? 'Para continuar calculando, usa “Preparar / reanudar”.' : 'Valoración anterior: consulta y exportación disponibles; inicia una sesión nueva para recalcular.'}`);
       onImported?.();
     } catch (e: any) { setError(`No se pudo importar la prueba: ${e?.message || String(e)}`); }
     finally { if (fileRef.current) fileRef.current.value = ''; }

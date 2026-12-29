@@ -1,3 +1,6 @@
+import { createReplayCashBookCapture } from '../investment/decision/replayCashBookCapture';
+import { applyReplayAuditEngineValuation } from '../investment/decision/replayAuditEngineValuation';
+import { REPLAY_AUDIT_VALUATION_VERSION } from '../investment/decision/replayAuditValuationVersion';
 import { REPLAY_WAIT_PRICE_VOLUME_VERSION, summarizeReplayWaitPriceVolume } from '../investment/decision/priceVolumeEvidence';
 import { appendRotationCounterfactualAudit } from '../investment/decision/rotationCounterfactualAudit';
 import { hydrateDynamicPortfolioDiscoveryCatalog } from '../investment/decision/dynamicPortfolioDiscovery';
@@ -19,6 +22,7 @@ import type { SpanishTaxSettings } from '../investment/decision/spanishTaxModel'
 
 interface InitMessage {
   type: 'INIT';
+  engineValuationVersion: typeof REPLAY_AUDIT_VALUATION_VERSION;
   dataset: MultiAssetDataset;
   diagnosticDataset?: MultiAssetDataset;
   catalog: AssetUniverseItem[];
@@ -126,13 +130,17 @@ workerScope.onmessage = async (event: MessageEvent<IncomingMessage>) => {
     workerScope.postMessage({ type: 'RESET_DONE' }); return;
   }
   if (message.type === 'INIT') {
+    if (message.engineValuationVersion !== REPLAY_AUDIT_VALUATION_VERSION) {
+      configuration = null; sourceDataset = null;
+      workerScope.postMessage({ type: 'ERROR', error: 'REPLAY_AUDIT_VALUATION_VERSION_MISMATCH' }); return;
+    }
     const { dataset, type: _type, diagnosticDataset: _diagnosticDataset, ...rest } = message;
     // Workers cannot read the browser's localStorage-backed dynamic registry.
     // Hydrate the already-transferred replay catalogue so DYNAMIC_* stocks and
     // ETFs preserve their existing Yahoo identity inside the exact replay path.
     hydrateDynamicPortfolioDiscoveryCatalog(rest.catalog);
     sourceDataset = dataset; configuration = rest;
-    workerScope.postMessage({ type: 'READY', researchPriceVolumeVersion: REPLAY_WAIT_PRICE_VOLUME_VERSION, rotationExperiment: REPLAY_ROTATION_EXPERIMENT }); return;
+    workerScope.postMessage({ type: 'READY', engineValuationVersion: REPLAY_AUDIT_VALUATION_VERSION, researchPriceVolumeVersion: REPLAY_WAIT_PRICE_VOLUME_VERSION, rotationExperiment: REPLAY_ROTATION_EXPERIMENT }); return;
   }
   if (!configuration || !sourceDataset) {
     workerScope.postMessage({ type: 'ERROR', error: 'AUDIT_WORKER_NOT_INITIALIZED' }); return;
@@ -142,7 +150,8 @@ workerScope.onmessage = async (event: MessageEvent<IncomingMessage>) => {
     const dataset = truncateDataset(sourceDataset, message.endDate);
     const input = replayInput(dataset);
     const referenceInput = message.verifyEconomicParity ? structuredClone(input) : null;
-    const baseline = runDynamicReplayWithRotationExperiment(input, REPLAY_ROTATION_EXPERIMENT);
+    const valuationCapture = createReplayCashBookCapture();
+    const baseline = runDynamicReplayWithRotationExperiment({ ...input, researchCashBookCapture: valuationCapture }, REPLAY_ROTATION_EXPERIMENT);
     if (referenceInput) {
       if (input.simulationMode === 'HOLD_ONLY') throw new Error('PARITY_REQUIRES_CUSTODIA_ENGINE');
       if (!dataset.assets.length || dataset.assets.some(asset => asset.provenance?.sourceType !== 'REAL')) throw new Error('PARITY_REQUIRES_REAL_DATA');
@@ -166,9 +175,10 @@ workerScope.onmessage = async (event: MessageEvent<IncomingMessage>) => {
       if (mismatches.length) throw new Error('ECONOMIC_PARITY_FAIL:' + mismatches.join(','));
       baseline.notes.push('ECONOMIC_PARITY_PASS: mismo dataset REAL, señales, operaciones, patrimonio, comisiones y benchmarks; decisiones ' + baseline.decisions + ', capital final ' + baseline.finalValueEur);
     }
-    const result = input.simulationMode === 'HOLD_ONLY'
+    const audited = input.simulationMode === 'HOLD_ONLY'
       ? baseline
       : appendRotationCounterfactualAudit({ result: baseline, dataset, catalog: configuration.catalog });
+    const result = applyReplayAuditEngineValuation(audited, input, valuationCapture);
 
     // Diagnostic only: evaluate the complete original WAIT ledger before compaction.
     const researchPriceVolumeOutcomes = input.simulationMode === 'HOLD_ONLY' ? undefined
@@ -204,6 +214,7 @@ workerScope.onmessage = async (event: MessageEvent<IncomingMessage>) => {
 
     workerScope.postMessage({
       type: 'RESULT',
+      engineValuationVersion: REPLAY_AUDIT_VALUATION_VERSION,
       requestedEndDate: message.endDate,
       result: { ...result, ...(researchPriceVolumeOutcomes ? { researchPriceVolumeOutcomes } : {}) },
       rotationExperiment: REPLAY_ROTATION_EXPERIMENT,

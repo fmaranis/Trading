@@ -1,3 +1,4 @@
+import { REPLAY_AUDIT_VALUATION_VERSION, REPLAY_AUDIT_VALUATION_LEGACY_NOTICE, hasCurrentReplayAuditValuation } from '../investment/decision/replayAuditValuationVersion';
 import { replayAuditHasExternalFlows, REPLAY_AUDIT_FLOW_UNSUPPORTED } from '../investment/decision/replayAuditFlowBoundary';
 import { REPLAY_FISCAL_METHOD_NOTICE, replayWorkerFailurePresentation } from './replayFiscalPresentation';
 import { REPLAY_WAIT_PRICE_VOLUME_VERSION } from '../investment/decision/priceVolumeEvidence';
@@ -38,8 +39,8 @@ interface Props {
 type RunMode = 'MANUAL' | 'AUTO';
 type SessionStatus = 'IDLE' | 'LOADING_DATA' | 'READY' | 'RUNNING' | 'DONE';
 type WorkerResponse =
-  | { type: 'READY'; researchPriceVolumeVersion?: string }
-  | { type: 'RESULT'; requestedEndDate: string; result: DynamicHistoricalReplayResult }
+  | { type: 'READY'; engineValuationVersion?: string; researchPriceVolumeVersion?: string }
+  | { type: 'RESULT'; engineValuationVersion?: string; requestedEndDate: string; result: DynamicHistoricalReplayResult }
   | { type: 'ERROR'; error: string; requestedEndDate?: string }
   | { type: 'RESET_DONE' };
 
@@ -144,6 +145,10 @@ interface ReplaySummary {
 }
 
 interface AuditConfig {
+  engineValuationVersion?: string;
+  valuationRiskProfile?: InvestorRiskProfile;
+  valuationHorizonYears?: InvestmentHorizonYears;
+  valuationTaxSettings?: ReturnType<typeof SpanishTaxSettingsService.load>;
   startDate: string;
   frequency: DynamicReplayFrequency;
   runMode: RunMode;
@@ -251,7 +256,7 @@ function initialPortfolioSignature(portfolio?: DynamicReplayInitialPortfolio): s
   return JSON.stringify({ source: portfolio.source, cashEur: Number(portfolio.cashEur.toFixed(6)), allocations });
 }
 function sameConfiguration(saved: PersistedAudit | null, config: AuditConfig): boolean {
-  if (!saved) return false;
+  if (!saved || !hasCurrentReplayAuditValuation(saved) || !hasCurrentReplayAuditValuation(config)) return false;
   const mode = savedCashMode(saved);
   const sameRate = config.cashBenchmarkMode === 'HISTORICAL_ECB_DFR_FLOOR_0'
     ? true
@@ -267,6 +272,10 @@ function sameConfiguration(saved: PersistedAudit | null, config: AuditConfig): b
     && savedSimulationMode(saved) === config.simulationMode
     && savedPortfolioSource(saved) === config.initialPortfolioSource
     && initialPortfolioSignature(saved.initialPortfolio) === initialPortfolioSignature(config.initialPortfolio)
+    && saved.valuationRiskProfile === config.valuationRiskProfile
+    && saved.valuationHorizonYears === config.valuationHorizonYears
+    && saved.valuationTaxSettings?.contextConfirmed === config.valuationTaxSettings?.contextConfirmed
+    && saved.valuationTaxSettings?.priorSavingsTaxableBaseEur === config.valuationTaxSettings?.priorSavingsTaxableBaseEur
     && sameRate
   );
 }
@@ -289,7 +298,7 @@ function buildPath(result: DynamicHistoricalReplayResult, scan: AssetUniverseSca
   const lastPrice = new Map<string, number>();
   const out: AuditPathPoint[] = [];
 
-  if (!result.equityPath.length || result.equityPath[0].date > requestedStartDate) {
+  if ((!result.initialPortfolioSource || result.initialPortfolioSource === 'ZERO') && (!result.equityPath.length || result.equityPath[0].date > requestedStartDate)) {
     out.push({ date: requestedStartDate, equityEur: result.initialCapitalEur, cashEur: result.initialCapitalEur, investedEur: 0, cashBenchmarkEur: result.initialCapitalEur, regime: 'PRE_DECISION', method: 'N/D', assetValuesEur: {} });
   }
 
@@ -538,7 +547,8 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
       if (!saved.cashBenchmarkMode) setWarning('Esta sesión se creó antes de registrar el modo de cash y se conserva como TAE fija. Para usar BCE histórico prepara una sesión nueva.');
       setCheckpoints(saved.checkpoints ?? []); setExecutions(saved.executions ?? []); setPath(saved.path ?? []); setSignals(saved.signals ?? []); setSummary(saved.summary ?? null); setPositions(saved.positions ?? []);
       checkpointsRef.current = saved.checkpoints ?? []; executionsRef.current = saved.executions ?? []; pathRef.current = saved.path ?? []; signalsRef.current = saved.signals ?? [];
-      setMessage(`Hay ${saved.checkpoints?.length ?? 0} checkpoints guardados. Pulsa “Preparar / reanudar” para continuar.`);
+      if (!hasCurrentReplayAuditValuation(saved)) { setWarning(REPLAY_AUDIT_VALUATION_LEGACY_NOTICE); setMessage('Prueba anterior disponible para consulta y exportación.'); }
+      else setMessage(`Hay ${saved.checkpoints?.length ?? 0} checkpoints guardados. Pulsa “Preparar / reanudar” para continuar.`);
       return;
     }
     const legacy = loadLegacyAudit();
@@ -548,8 +558,8 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
       setScenario(DEFAULT_REPLAY_SCENARIO);
       setCheckpoints(legacy.checkpoints ?? []); setExecutions(legacy.executions ?? []);
       checkpointsRef.current = legacy.checkpoints ?? []; executionsRef.current = legacy.executions ?? [];
-      setWarning('La sesión legacy se conserva como TAE fija. Para usar BCE histórico se iniciará una sesión limpia.');
-      setMessage('He recuperado los checkpoints anteriores. La trayectoria completa aparecerá al calcular el siguiente tramo.');
+      setWarning(REPLAY_AUDIT_VALUATION_LEGACY_NOTICE);
+      setMessage('He recuperado los checkpoints anteriores; no se mezclarán con una valoración nueva.');
     }
   }, []);
 
@@ -684,6 +694,10 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
     if (finalDate <= startDate) { setError('La duración elegida no deja un periodo válido.'); return; }
 
     const config: AuditConfig = {
+      engineValuationVersion: REPLAY_AUDIT_VALUATION_VERSION,
+      valuationRiskProfile: riskProfile,
+      valuationHorizonYears: horizonYears,
+      valuationTaxSettings: SpanishTaxSettingsService.load(),
       startDate,
       frequency,
       runMode,
@@ -696,6 +710,12 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
       initialPortfolioSource: scenario.source,
       initialPortfolio: scenarioPortfolio
     };
+    const stored = loadPersistedAudit();
+    const storedRaw = localStorage.getItem(STORAGE_KEY), legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (storedRaw !== null || legacyRaw !== null) {
+      if (!hasCurrentReplayAuditValuation(stored)) { setError(REPLAY_AUDIT_VALUATION_LEGACY_NOTICE); return; }
+      if (!sameConfiguration(stored, config)) { setError('La configuración no coincide con la prueba guardada. Exporta la prueba y pulsa Nueva sesión para calcular otra.'); return; }
+    }
     setError(null); setWarning(days > 90 ? 'Has elegido un tramo grande; cada checkpoint puede tardar más.' : null); setStatus('LOADING_DATA'); setMessage('Descargando una sola vez el histórico REAL necesario…');
     try {
       const from = warmupDate(startDate);
@@ -710,6 +730,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
       setCoverage({ accepted: nextScan.accepted, scanned: nextScan.scanned, from }); scanRef.current = nextScan;
       const ends = buildChunkEnds(startDate, finalDate, days); setChunkEnds(ends); chunkEndsRef.current = ends;
 
+      if (storedRaw !== localStorage.getItem(STORAGE_KEY) || legacyRaw !== localStorage.getItem(LEGACY_STORAGE_KEY)) throw new Error('La prueba guardada cambió durante la preparación. Vuelve a abrir la sesión; no se ha sobrescrito.');
       const saved = loadPersistedAudit();
       const resume = sameConfiguration(saved, config);
       const restoredCheckpoints = resume ? (saved?.checkpoints ?? []).filter(item => ends.includes(item.requestedEndDate)) : [];
@@ -718,7 +739,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
       const restoredSignals = resume ? saved?.signals ?? [] : [];
       setCheckpoints(restoredCheckpoints); setExecutions(restoredExecutions); setPath(restoredPath); setSignals(restoredSignals); setSummary(resume ? saved?.summary ?? null : null); setPositions(resume ? saved?.positions ?? [] : []);
       checkpointsRef.current = restoredCheckpoints; executionsRef.current = restoredExecutions; pathRef.current = restoredPath; signalsRef.current = restoredSignals; configRef.current = config;
-      if (!resume) { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(LEGACY_STORAGE_KEY); }
+      // No implicit deletion or replacement of a saved audit.
 
       workerRef.current?.terminate();
       const worker = new Worker(new URL('../workers/historicalReplayAudit.worker.ts', import.meta.url), { type: 'module' });
@@ -726,6 +747,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
       worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
         const response = event.data;
         if (response.type === 'READY') {
+          if (!hasCurrentReplayAuditValuation(response)) { worker.terminate(); workerRef.current = null; setError('Versión de valoración incompatible. Actualiza la aplicación.'); setStatus('IDLE'); return; }
           if (config.simulationMode === 'CUSTODIA_ENGINE' && response.researchPriceVolumeVersion !== REPLAY_WAIT_PRICE_VOLUME_VERSION) {
             worker.terminate(); workerRef.current = null;
             setError('El proceso de replay no corresponde a la versión del diagnóstico precio-volumen. Actualiza la aplicación antes de ejecutar el cálculo.');
@@ -738,6 +760,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
           const simulationLabel = scenario.simulationMode === 'CUSTODIA_ENGINE' ? 'Motor Custodia' : 'Mantener cartera';
           setMessage(alreadyDone ? `La sesión ya contiene ${ends.length}/${ends.length} checkpoints.` : checkpointsRef.current.length ? `Reanudado: ${checkpointsRef.current.length}/${ends.length} checkpoints · ${pathRef.current.length} sesiones visibles.` : `Preparado: ${ends.length} checkpoints · ${sourceLabel} · ${simulationLabel} · cash ${cashLabel}.`);
         } else if (response.type === 'RESULT') {
+          if (!hasCurrentReplayAuditValuation(response)) { setError('Resultado de valoración incompatible; se conserva el último checkpoint.'); setStatus('READY'); setAutoRunning(false); autoRunningRef.current = false; return; }
           finishWorkerResult(response.requestedEndDate, response.result);
           const parity = response.result.notes.find(note => note.startsWith('ECONOMIC_PARITY_PASS:'));
           if (parity) setMessage(parity);
@@ -752,9 +775,9 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
       };
       worker.onerror = event => { setError(`El proceso aislado falló: ${event.message || 'WORKER_ERROR'}.`); setStatus('IDLE'); setAutoRunning(false); autoRunningRef.current = false; };
       worker.postMessage({
-        type: 'INIT', dataset: nextScan.acceptedDataset, catalog: EUR_PORTFOLIO_DISCOVERY_UNIVERSE.filter(asset => asset.currency === 'EUR'), startDate, frequency,
+        type: 'INIT', engineValuationVersion: REPLAY_AUDIT_VALUATION_VERSION, dataset: nextScan.acceptedDataset, catalog: EUR_PORTFOLIO_DISCOVERY_UNIVERSE.filter(asset => asset.currency === 'EUR'), startDate, frequency,
         initialCapitalEur: capital, riskProfile, horizonYears, cashBenchmarkMode, cashBenchmarkAnnualPct, minimumBars: 252,
-        taxSettings: SpanishTaxSettingsService.load(), simulationMode: scenario.simulationMode, initialPortfolio: scenarioPortfolio
+        taxSettings: config.valuationTaxSettings, simulationMode: scenario.simulationMode, initialPortfolio: scenarioPortfolio
       });
     } catch (e: any) { setError(e?.message || String(e)); setStatus('IDLE'); }
   };
@@ -764,6 +787,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
   const pauseAutomatic = () => { setAutoRunning(false); autoRunningRef.current = false; if (autoTimerRef.current != null) window.clearTimeout(autoTimerRef.current); autoTimerRef.current = null; setMessage(status === 'RUNNING' ? 'Pausa solicitada: terminará este tramo y no iniciará el siguiente.' : 'Ejecución automática pausada.'); };
   const cancelCurrentWorker = () => { workerRef.current?.terminate(); workerRef.current = null; setAutoRunning(false); autoRunningRef.current = false; setStatus('IDLE'); setMessage('Tramo cancelado. Los checkpoints anteriores siguen guardados.'); };
   const reset = () => {
+    if ((localStorage.getItem(STORAGE_KEY) !== null || localStorage.getItem(LEGACY_STORAGE_KEY) !== null) && !window.confirm('Se sustituirá la prueba guardada. Exporta su JSON antes si quieres conservarla. ¿Iniciar sesión nueva?')) return;
     workerRef.current?.terminate(); workerRef.current = null; if (autoTimerRef.current != null) window.clearTimeout(autoTimerRef.current); autoTimerRef.current = null; scanRef.current = null; configRef.current = null; chunkEndsRef.current = [];
     localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(LEGACY_STORAGE_KEY);
     setStatus('IDLE'); setAutoRunning(false); autoRunningRef.current = false; setScenario(DEFAULT_REPLAY_SCENARIO); setCashBenchmarkMode(DEFAULT_REPLAY_CASH_BENCHMARK_MODE); setCashBenchmarkAnnualPct(CashBenchmarkService.load()); setMessage(''); setError(null); setWarning(null); setCoverage(null); setChunkEnds([]); setCheckpoints([]); setExecutions([]); setPath([]); setSignals([]); setSummary(null); setPositions([]); setSelectedAssetId(null);
@@ -816,6 +840,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
 
     <ReplayInitialPortfolioControls value={scenario} disabled={controlsLocked} onChange={setScenario}/>
     <div className="mt-2 text-[9px] font-bold text-violet-300">ESCENARIO: {scenarioLabel}</div>
+    <p className="mt-2 text-[10px] text-slate-400">Las nuevas pruebas valoran el efectivo a partir de los movimientos contabilizados por el motor. La comparación con mantener cartera y el benchmark de efectivo conservan su propio cálculo.</p>
     {scenario.simulationMode === 'CUSTODIA_ENGINE' && <p className="mt-2 rounded-lg border border-amber-500/25 bg-amber-500/5 p-3 text-[11px] leading-relaxed text-amber-100" aria-label="Hipótesis fiscal del replay">{REPLAY_FISCAL_METHOD_NOTICE}</p>}
 
     <div className="mt-3 flex flex-wrap gap-2">
