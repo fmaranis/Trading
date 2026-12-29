@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CurrentOpportunityAlertsPanel } from '../src/components/CurrentOpportunityAlertsPanel';
+import { CoreAllocationOrigin, coreAllocationOrigins } from '../src/components/CoreAllocationOrigin';
+import { readFileSync } from 'node:fs';
 import type { AssetUniverseScanResult, InvestmentDecisionResult, PortfolioDecisionResult, ContributionRecommendation, PortfolioExecutionPlan } from '../src/investment/decision';
 
 // Pure synthetic rendering fixture only: no market/network calls or economic inference.
@@ -84,3 +86,30 @@ assert.ok(watchHtml.includes('Motivo no disponible en esta evaluación.'));
 assert.ok(!watchHtml.includes('No aparecer en vigilancia'));
 assert.ok(watchHtml.includes('Motivos de las posiciones en vigilancia'));
 console.log('NAV80 WATCH all 11 exact reasons, no invented orders, missing reason PASS');
+
+// Structural allocation is not the tactical timing signal, and the UI
+// never creates an order or changes its amount merely because of a marker.
+const topUp={...contribution,timingState:undefined,reason:'[CORE_ARCHITECTURE_V1:CORE_TOP_UP] Cash residual sobre reserva operativa 5%.'} as ContributionRecommendation;
+const topUpHtml=render({...portfolio,contributions:[topUp]});
+assert.ok(topUpHtml.includes('ASIGNACIÓN ESTRUCTURAL CORE'));
+assert.ok(topUpHtml.includes('Asignación de efectivo residual al core'));
+assert.ok(topUpHtml.includes('Timing táctico registrado: N/D'));
+assert.ok(topUpHtml.includes('HOY: INVERTIR 100.00 €'));
+assert.ok(!html.includes('Origen estructural de asignación'));
+const weakHtml=render({...portfolio,contributions:[{...topUp,reason:'[DYNAMIC_CORE_SELECTOR_V1:STRUCTURAL_TRANSFER] [CORE_ARCHITECTURE_V1:CORE_TOP_UP] al mejor clasificado, aunque no supera el filtro de salud'}]});
+assert.ok(weakHtml.includes('Sustitución estructural del core'));
+assert.ok(weakHtml.includes('El motivo registra que el sustituto no supera el filtro de salud'));
+const noExecution=render({...portfolio,contributions:[topUp]},{...plan,lines:[]});
+assert.ok(noExecution.includes('HOY: NO MOVER DINERO')&&!noExecution.includes('Origen estructural de asignación'));
+console.log('NAV142: structural origin vs tactical timing, amounts and absent execution unchanged PASS');
+
+const archived=JSON.parse(readFileSync('docs/REPLAY_EM_DISPOSITIONS_NAV141_2026-12-24.json','utf8')).decCoreAdd;
+const replayOrigin=renderToStaticMarkup(<CoreAllocationOrigin reason={archived.reason} timing={archived.timingState}/>);
+assert.ok(replayOrigin.includes('Timing táctico registrado: WAIT'));
+assert.ok(replayOrigin.includes('Asignación de efectivo residual al core'));
+assert.ok(renderToStaticMarkup(<CoreAllocationOrigin reason={archived.reason}/>).includes('Timing táctico registrado: N/D'));
+assert.deepEqual(coreAllocationOrigins('texto CORE_TOP_UP sin marcador'),[]);
+assert.equal(renderToStaticMarkup(<CoreAllocationOrigin reason={undefined} timing="WAIT"/>),'');
+const source=readFileSync('src/components/HistoricalReplayProgressivePanel.tsx','utf8');
+assert.ok(source.includes("(signal.action==='BUY'||signal.action==='ADD')&&<CoreAllocationOrigin reason={signal.reason} timing={signal.timingState}/>"));
+console.log('NAV142 historical exact archived origin and legacy N/D PASS');

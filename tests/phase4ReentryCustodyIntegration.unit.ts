@@ -37,7 +37,9 @@ assert.equal(
 
 // Architecture parity: Phase 4 layers on the existing replay wrapper; production
 // still reaches CORE_GATE_V1 + CORE_ARCHITECTURE_V1 through that same path.
-assert.match(workerSource, /runDynamicReplayWithRotationExperiment\(input,\s*REPLAY_ROTATION_EXPERIMENT\)/);
+// The NAV valuation capture adds only a researchCashBookCapture observer to
+// the same canonical input. Match that exact spread, not any arbitrary options.
+assert.match(workerSource, /runDynamicReplayWithRotationExperiment\(\{\s*\.\.\.input,\s*researchCashBookCapture:\s*valuationCapture\s*\},\s*REPLAY_ROTATION_EXPERIMENT\)/);
 assert.match(workerSource, /REPLAY_ROTATION_EXPERIMENT\s*=\s*'CORE_ARCHITECTURE_V1'/);
 assert.match(wrapperSource, /applyCoreGateV1\(/);
 assert.match(wrapperSource, /applyCoreArchitectureV1\(/);

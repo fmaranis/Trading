@@ -254,3 +254,21 @@ function result(existingCore?: 'EUNL' | 'FUND_VANGUARD_GLOBAL'): PortfolioDecisi
 }
 
 console.log('dynamicCoreSelectorV1.unit: PASS');
+
+// Document actual current behavior, NOT a new policy. The weak fallback
+// intended for structural transfer also reaches the residual-cash top-up,
+// because the architecture tests selected presence rather than healthy.
+{
+  const scenario = markHealth(input([candidate(vanguard,-10,false),candidate(eunl,-20,false)]),'EUNL','EXIT');
+  const base = result('EUNL'); // 8,000 incumbent + 2,000 existing cash.
+  const snapshot = selectDynamicCoreV1(scenario,base);
+  assert.equal(snapshot.candidateScores.find(x=>x.assetId===snapshot.selectedAssetId)?.healthy,false);
+  const actual = applyCoreArchitectureV1(scenario,base);
+  const dest=actual.contributions.find(x=>x.assetId==='FUND_VANGUARD_GLOBAL')!;
+  assert.match(dest.reason,/STRUCTURAL_TRANSFER/);
+  assert.match(dest.reason,/CORE_TOP_UP/);
+  assert.match(dest.reason,/aunque no supera el filtro de salud/);
+  assert.equal(dest.amountEur,9500);
+  assert.equal(actual.residualPlannedCashEur,500);
+}
+console.log('NAV142 weak replacement + residual cash: observed existing policy, no promotion or change');

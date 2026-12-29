@@ -1,5 +1,7 @@
 # Dynamic Core Selector V1
 
+> Nota de actualización NAV142 (29/12/2026): este documento describe el diseño inicial; el contrato actual contiene una excepción para un core roto con sustituto relativo débil, incluso si todos están débiles, y la selección puede recibir efectivo residual. Véase [NAV142](CORE_ALLOCATION_TIMING_NAV142.md) para el contraste ejecutado con el código actual.
+
 ## Purpose
 
 `DYNAMIC_CORE_SELECTOR_V1` removes fixed product preference from the production core-allocation path. Vanguard, EUNL, IWDA, VWCE or another explicitly admitted broad global core must not receive capital merely because its identifier appears first in a hard-coded list.

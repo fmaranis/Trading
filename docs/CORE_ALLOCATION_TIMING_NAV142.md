@@ -1,0 +1,17 @@
+# NAV142 — Diferencia entre timing de entrada y asignación del core
+
+El archivo de replay del 24/12/2026 muestra una aportación de 779,27 € decidida el 1/12/2022, ejecutada el 2/12 al ESG global IE00B5456744 aunque el timing registrado era WAIT. El valor final de ese lote fue 725,15 €. Es un ejemplo histórico, no prueba causal de que esperar hubiese sido mejor.
+
+## Contrato productivo actual
+
+El motor base aplica el filtro de entrada y el tamaño de starter/build. Después, la arquitectura del core selecciona un activo global por evidencia, consenso, comparación frente al efectivo y salud; no consulta un veto táctico de timing. `CORE_TOP_UP` coloca el excedente sobre la reserva operativa del perfil (8%, 5%, 3% para riesgo bajo/medio/alto). El preexistente también permite `RETURN_TO_CORE` y `STRUCTURAL_TRANSFER`. Una aportación puede contener varios orígenes, por tanto su importe total no se descompone a partir de texto de la razón.
+
+Hay una segunda distinción importante detectada al contrastar la documentación anterior con el código: cuando un core roto tiene un sustituto clasificado por evidencia pero todos están débiles, el selector puede elegir el mejor relativo aun sin superar salud. El mero hecho de existir selección también permite top-up residual; no existe un veto adicional de salud en este paso. La prueba sintética fijada en el estado actual verifica 8.000 € de posición inicial y 2.000 € en cash: si ambos core están débiles, la transferencia a mejor relativo y el top-up combinan 9.500 € dejando 500 € de reserva. No se presenta esto como buen timing, ni como recomendación de cambiar la cartera. El objetivo de ese contrato previo es no salir automáticamente del mercado, pero añadir efectivo nuevo a un core débil merece una comparación separada y causal fuera de muestra.
+
+## Presentación
+
+Se identifican sólo los marcadores versionados que ya registra el motor. La tarjeta de compra mostrará asignación estructural y su origen (residual, retorno de capital o transferencia); el timing registrado se presenta separadamente (o N/D si falta). Si el motivo explícito indica que el sustituto no supera el filtro de salud, se muestra esa limitación. También se identifica la señal histórica BUY/ADD con marcador, sin reconstruir datos ausentes ni alterar importes o estados. La ejecución sigue siendo exclusivamente la del plan canónico existente.
+
+No se cambia un umbral de selección, la política, un aviso operativo, la orden, la persistencia, la fiscalidad ni el cálculo. La decisión sobre esperar en un core débil necesita comparar de forma causal y preregistrada el mantenimiento de posición existente, el traslado estructural y la asignación de efectivo realmente disponible; valorar costes, tiempo, fiscalidad y exposición fuera de muestra. No reoptimizar el periodo ya examinado.
+
+Verificación: pruebas de selector, arquitectura, renderizado SSR, replay histórico, captura NAV140, paridad económica y fiscalidad. El guard Phase 4 tenía una expresión obsoleta en la versión anterior: exigía pasar `input` directamente al replay aunque el worker ya añade el observador `researchCashBookCapture: valuationCapture`. Se verificó byte a byte que el worker y la política estaban intactos y se ajustó el guard únicamente a la llamada exacta con ese observador, conservando el bloqueo explícito de políticas experimentales en producción. La prueba vuelve a pasar sin modificar el motor. Prueba real de navegador en escritorio y móvil con fixtures sintéticos: 8/8 cada uno, sin solicitudes externas ni excepciones.

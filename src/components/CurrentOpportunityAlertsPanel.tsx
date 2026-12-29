@@ -14,6 +14,7 @@ import {
   type PortfolioPositionDecision
 } from '../investment/decision';
 import { AlertAutomationStatusPanel } from './AlertAutomationStatusPanel';
+import { CoreAllocationOrigin, coreAllocationOrigins } from './CoreAllocationOrigin';
 
 interface Props {
   scan: AssetUniverseScanResult;
@@ -217,7 +218,8 @@ export const CurrentOpportunityAlertsPanel: React.FC<Props> = ({ scan, candidate
         const candidate = scan.candidates.find(row => row.asset.assetId === contribution.assetId);
         const isin = resolveSecurityIsin(contribution.ticker, candidate?.asset.isin);
         const inspectKey = candidate?.asset.instrumentType === 'MUTUAL_FUND' ? (isin ?? contribution.ticker) : contribution.ticker;
-        const label = alert ? levelLabel(alert.level) : contribution.positionStage === 'ROTATION_ENTRY' ? 'ROTACIÓN CANÓNICA' : 'ASIGNACIÓN CORE';
+        const structural = coreAllocationOrigins(contribution.reason).length > 0;
+        const label = structural ? 'ASIGNACIÓN ESTRUCTURAL CORE' : alert ? levelLabel(alert.level) : contribution.positionStage === 'ROTATION_ENTRY' ? 'ROTACIÓN CANÓNICA' : 'ASIGNACIÓN CORE';
         return <article key={contribution.assetId} className={`rounded-xl border p-4 ${levelClass(alert?.level)}`}>
           <button type="button" disabled={!onInspectAsset} onClick={() => onInspectAsset?.(inspectKey)} className="touch-target block w-full rounded-lg text-left disabled:cursor-default">
             <div className="text-[9px] font-black uppercase opacity-70">#{index + 1} · COMPRAR AHORA · {label}</div>
@@ -231,6 +233,7 @@ export const CurrentOpportunityAlertsPanel: React.FC<Props> = ({ scan, candidate
             <div className="mt-3 grid grid-cols-2 gap-2 text-[10px]"><span>Timing <b>{contribution.timingState ?? 'N/D'}</b></span><span>Tramo <b>{contribution.positionStage ?? 'N/D'}</b></span><span>Consenso <b>{alert == null ? 'N/D' : `${alert.consensusScore >= 0 ? '+' : ''}${alert.consensusScore}`}</b></span><span>vs cash <b>{line.excessReturnVsCashPctPoints != null ? `${line.excessReturnVsCashPctPoints >= 0 ? '+' : ''}${line.excessReturnVsCashPctPoints.toFixed(1)} pp` : 'N/D'}</b></span></div>
             {onInspectAsset && <div className="mt-3 flex items-center gap-1 text-[10px] font-bold text-cyan-200"><BarChart3 className="h-3.5 w-3.5"/>Abrir ficha, gráfica y señales →</div>}
           </button>
+          <CoreAllocationOrigin reason={contribution.reason} timing={contribution.timingState}/>
           <details className="mt-3 text-[10px]"><summary className="touch-target flex cursor-pointer items-center font-bold opacity-80">Por qué y cómo se obtiene el importe</summary><div className="mt-2 space-y-1 opacity-70">{alert?.reasons.map(reason => <div key={reason}>• {reason}</div>)}<div>• {contribution.reason}</div><div>• Ejecución: {line.instruction}</div></div></details>
           <a href="#register-real-purchase" className="touch-target mt-3 flex w-full items-center justify-center gap-1 rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-3 py-2 text-[10px] font-bold text-emerald-100"><CheckCircle2 className="h-3.5 w-3.5"/>Registrar compra ejecutada</a>
         </article>;
