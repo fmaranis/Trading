@@ -313,7 +313,13 @@ check('1036 volume evidence stays inside opt-in audit of one production decision
 });
 
 check('1037 actionable zero-order explanation reuses product gate without a parallel recommendation', () => {
-  assert.match(interactive, /setCandidateGate\(gate\); setScan\(gate\.scan\)/);
+  assert.match(interactive, /setCandidateGate\(gate\); setScan\(\{ scan: gate\.scan, rawScan, cashRevision, cashBenchmarkAnnualPct \}\)/);
+  assert.match(interactive, /scanReceipt\?\.rawScan === rawScan/);
+  assert.match(interactive, /scanReceipt\.cashRevision === cashRevision/);
+  assert.match(interactive, /scanReceipt\.cashBenchmarkAnnualPct === cashBenchmarkAnnualPct/);
+  assert.match(interactive, /storedCandidateGate\?\.scan === scan/);
+  for (const binding of ['decisionReceipt?.scan === scan','decisionReceipt.capital === capital','decisionReceipt.riskProfile === riskProfile','decisionReceipt.horizon === horizon','decisionReceipt.cashRevision === cashRevision','decisionReceipt.cashBenchmarkAnnualPct === cashBenchmarkAnnualPct']) assert.ok(interactive.includes(binding),binding);
+  assert.match(interactive, /setResult\(\{ result: next, scan, capital, riskProfile, horizon, cashRevision, cashBenchmarkAnnualPct: CashBenchmarkService\.load\(\) \}\)/);
   assert.match(interactive, /candidateGate=\{candidateGate\}/);
   assert.match(marketDashboard, /<CurrentOpportunityAlertsPanel scan=\{scan\} candidateGate=\{candidateGate\}/);
   assert.match(alerts, /candidateGate: PortfolioCandidateGateResult \| null/);

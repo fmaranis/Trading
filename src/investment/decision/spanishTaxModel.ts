@@ -153,6 +153,29 @@ export function normalizeStoredTaxLots(parsed: unknown): Record<string, TrackedT
   } catch { return {}; }
 }
 
+export interface FifoCostBasisResult { costBasisEur: number | null; precision: 'FIFO_TRACKED' | 'UNKNOWN' }
+
+/** A complete ledger must reconcile in BOTH directions before a partial sale.
+ * Do not deduplicate equivalent lots or interpret explicit zero cost as missing. */
+export function reconciledFifoCostBasis(lots: readonly TrackedTaxLot[], totalCurrentShares: number, sharesToSell: number): FifoCostBasisResult {
+  const unknown: FifoCostBasisResult = { costBasisEur: null, precision: 'UNKNOWN' };
+  if (!Number.isFinite(totalCurrentShares) || !Number.isFinite(sharesToSell) || totalCurrentShares < 0 || sharesToSell < 0 || sharesToSell > totalCurrentShares + 1e-8) return unknown;
+  if (sharesToSell === 0) return { costBasisEur: 0, precision: 'FIFO_TRACKED' };
+  if (lots.some(lot => !Number.isFinite(lot.shares) || lot.shares <= 0 || !Number.isFinite(lot.acquisitionCostEur) || lot.acquisitionCostEur < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(lot.acquisitionDate))) return unknown;
+  const ordered = [...lots].sort((a, b) => a.acquisitionDate.localeCompare(b.acquisitionDate));
+  const trackedShares = ordered.reduce((sum, lot) => sum + lot.shares, 0);
+  if (!Number.isFinite(trackedShares) || Math.abs(totalCurrentShares - trackedShares) > 1e-8 || trackedShares + 1e-8 < sharesToSell) return unknown;
+  let remaining = sharesToSell;
+  let cost = 0;
+  for (const lot of ordered) {
+    if (remaining <= 1e-9) break;
+    const used = Math.min(remaining, lot.shares);
+    cost += lot.acquisitionCostEur * (used / lot.shares);
+    remaining -= used;
+  }
+  return remaining <= 1e-8 && Number.isFinite(cost) ? { costBasisEur: cost, precision: 'FIFO_TRACKED' } : unknown;
+}
+
 export class TaxLotLedgerService {
   static loadAll(): Record<string, TrackedTaxLot[]> {
     if (typeof window === 'undefined') return {};
@@ -171,23 +194,8 @@ export class TaxLotLedgerService {
     window.localStorage.setItem(TAX_LOTS_STORAGE_KEY, JSON.stringify(all));
   }
 
-  static fifoCostBasis(ticker: string, totalCurrentShares: number, sharesToSell: number): { costBasisEur: number | null; precision: 'FIFO_TRACKED' | 'UNKNOWN' } {
-    const shares = Math.max(0, sharesToSell);
-    if (shares <= 0) return { costBasisEur: 0, precision: 'FIFO_TRACKED' };
-    const lots = this.lots(ticker).filter(l => l.shares > 0).sort((a, b) => a.acquisitionDate.localeCompare(b.acquisitionDate));
-    const trackedShares = lots.reduce((sum, lot) => sum + lot.shares, 0);
-    const untrackedShares = Math.max(0, totalCurrentShares - trackedShares);
-    if (untrackedShares > 1e-8 || trackedShares + 1e-8 < shares) return { costBasisEur: null, precision: 'UNKNOWN' };
-
-    let remaining = shares;
-    let cost = 0;
-    for (const lot of lots) {
-      if (remaining <= 1e-9) break;
-      const used = Math.min(remaining, lot.shares);
-      cost += lot.acquisitionCostEur * (used / lot.shares);
-      remaining -= used;
-    }
-    return remaining <= 1e-8 ? { costBasisEur: cost, precision: 'FIFO_TRACKED' } : { costBasisEur: null, precision: 'UNKNOWN' };
+  static fifoCostBasis(ticker: string, totalCurrentShares: number, sharesToSell: number): FifoCostBasisResult {
+    return reconciledFifoCostBasis(this.lots(ticker), totalCurrentShares, sharesToSell);
   }
 
   static recordSell(ticker: string, totalSharesBefore: number, sharesSold: number): void {

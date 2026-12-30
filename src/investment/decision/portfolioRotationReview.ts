@@ -8,6 +8,7 @@ import {
   estimateFundPositionRealizedGain,
   SpanishTaxSettingsService,
   TaxLotLedgerService,
+  reconciledFifoCostBasis,
   type SpanishTaxSettings,
   type TaxAwareRotationAssessment,
   type TrackedTaxLot
@@ -47,29 +48,6 @@ function sourceAnnualProxy(health: PortfolioPositionHealthSnapshot, cashBenchmar
 function bestDestination(scan: AssetUniverseScanResult, cashBenchmarkAnnualPct: number): CurrentOpportunityAlert | null {
   return CurrentOpportunityAlertEngine.evaluate(scan, cashBenchmarkAnnualPct)
     .find(alert => alert.level === 'HIGH_CONVICTION' || alert.level === 'GOOD_ENTRY') ?? null;
-}
-
-function fifoCostBasisFromLots(
-  lots: TrackedTaxLot[],
-  totalCurrentShares: number,
-  sharesToSell: number
-): { costBasisEur: number | null; precision: 'FIFO_TRACKED' | 'UNKNOWN' } {
-  const shares = Math.max(0, sharesToSell);
-  if (shares <= 0) return { costBasisEur: 0, precision: 'FIFO_TRACKED' };
-  const ordered = lots.filter(lot => lot.shares > 0).sort((a, b) => a.acquisitionDate.localeCompare(b.acquisitionDate));
-  const trackedShares = ordered.reduce((sum, lot) => sum + lot.shares, 0);
-  const untrackedShares = Math.max(0, totalCurrentShares - trackedShares);
-  if (untrackedShares > 1e-8 || trackedShares + 1e-8 < shares) return { costBasisEur: null, precision: 'UNKNOWN' };
-
-  let remaining = shares;
-  let cost = 0;
-  for (const lot of ordered) {
-    if (remaining <= 1e-9) break;
-    const used = Math.min(remaining, lot.shares);
-    cost += lot.acquisitionCostEur * (used / lot.shares);
-    remaining -= used;
-  }
-  return remaining <= 1e-8 ? { costBasisEur: cost, precision: 'FIFO_TRACKED' } : { costBasisEur: null, precision: 'UNKNOWN' };
 }
 
 export class PortfolioRotationReviewEngine {
@@ -138,9 +116,9 @@ export class PortfolioRotationReviewEngine {
       const sharesToSell = unitValue && unitValue > 0 ? Math.min(sourceHolding.shares, Math.max(1, Math.floor(amountEur / unitValue))) : 0;
       if (sharesToSell > 0 && unitValue) {
         const notional = sharesToSell * unitValue;
-        const suppliedLots = input.privateContext?.taxLotsByTicker?.[sourceHolding.ticker.toUpperCase()];
-        const basis = suppliedLots
-          ? fifoCostBasisFromLots(suppliedLots, sourceHolding.shares, sharesToSell)
+        const suppliedLedger = input.privateContext?.taxLotsByTicker;
+        const basis = suppliedLedger != null
+          ? reconciledFifoCostBasis(suppliedLedger[sourceHolding.ticker.trim().toUpperCase()] ?? [], sourceHolding.shares, sharesToSell)
           : TaxLotLedgerService.fifoCostBasis(sourceHolding.ticker, sourceHolding.shares, sharesToSell);
         realizedGainEur = basis.costBasisEur == null ? null : Math.max(0, notional - basis.costBasisEur);
         feesEur += brokerCommission(notional);

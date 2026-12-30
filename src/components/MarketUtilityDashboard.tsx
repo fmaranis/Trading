@@ -22,6 +22,7 @@ import {
   type PortfolioExecutionPlan,
   type PortfolioPositionHealthResult
 } from '../investment/decision';
+import { applyCurrentCashFundingReview } from '../investment/decision/executionFundingReview';
 import { portfolioForLiveValuation } from '../investment/decision/liveFundValuation';
 import { downloadJsonFile } from '../jsonDownload';
 import { CurrentOpportunityAlertsPanel } from './CurrentOpportunityAlertsPanel';
@@ -41,7 +42,7 @@ interface Props {
   view?: 'HOME' | 'PORTFOLIO';
 }
 
-function applyBrokerAvailabilityOverlay(plan: PortfolioExecutionPlan, scan: AssetUniverseScanResult): PortfolioExecutionPlan {
+export function applyBrokerAvailabilityOverlay(plan: PortfolioExecutionPlan, scan: AssetUniverseScanResult): PortfolioExecutionPlan {
   let blocked = 0;
   const lines = plan.lines.map(line => {
     if (!['BUY_ETF', 'SUBSCRIBE_FUND', 'TRANSFER_FUND'].includes(line.action)) return line;
@@ -196,7 +197,7 @@ export const MarketUtilityDashboard: React.FC<Props> = ({ scan, candidateGate, d
       taxSettings: SpanishTaxSettingsService.load(),
       currentValueByKey
     });
-    return applyBrokerAvailabilityOverlay(taxAware, scan);
+    return applyCurrentCashFundingReview(applyBrokerAvailabilityOverlay(taxAware, scan), valuationPortfolio, portfolioDecision);
   }, [valuationPortfolio, scan, decision.asOfDate, decision.horizonYears, portfolioDecision, cashBenchmarkAnnualPct, positionHealth, taxRevision, brokerRevision]);
 
   return <section className="space-y-4">

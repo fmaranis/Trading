@@ -135,13 +135,13 @@ export const InteractiveInvestmentDecisionCenter: React.FC<{ workspace?: Workspa
   const [riskProfile, setRiskProfile] = useState<InvestorRiskProfile>('MEDIUM');
   const [horizon, setHorizon] = useState<InvestmentHorizonYears>(3);
   const [rawScan, setRawScan] = useState<AssetUniverseScanResult | null>(null);
-  const [scan, setScan] = useState<AssetUniverseScanResult | null>(null);
-  const [candidateGate, setCandidateGate] = useState<PortfolioCandidateGateResult | null>(null);
-  const [positionHealth, setPositionHealth] = useState<PortfolioPositionHealthResult | null>(null);
+  const [scanReceipt, setScan] = useState<{ scan: AssetUniverseScanResult; rawScan: AssetUniverseScanResult; cashRevision: number; cashBenchmarkAnnualPct: number } | null>(null);
+  const [storedCandidateGate, setCandidateGate] = useState<PortfolioCandidateGateResult | null>(null);
+  const [positionHealthReceipt, setPositionHealth] = useState<{ result: PortfolioPositionHealthResult; scan: AssetUniverseScanResult; portfolioRevision: number; cashRevision: number; cashBenchmarkAnnualPct: number; portfolioFingerprint: string } | null>(null);
   const [positionHealthLoading, setPositionHealthLoading] = useState(false);
   const [portfolioRevision, setPortfolioRevision] = useState(0);
   const [cashRevision, setCashRevision] = useState(0);
-  const [result, setResult] = useState<InvestmentDecisionResult | null>(null);
+  const [decisionReceipt, setResult] = useState<{ result: InvestmentDecisionResult; scan: AssetUniverseScanResult; capital: number; riskProfile: InvestorRiskProfile; horizon: InvestmentHorizonYears; cashRevision: number; cashBenchmarkAnnualPct: number } | null>(null);
   const [marketLoading, setMarketLoading] = useState(false);
   const marketRefreshInFlight = useRef(false);
   const [error, setError] = useState<string | null>(null);
@@ -156,6 +156,28 @@ export const InteractiveInvestmentDecisionCenter: React.FC<{ workspace?: Workspa
   const [alphaLoading, setAlphaLoading] = useState(false);
   const [alphaError, setAlphaError] = useState<string | null>(null);
   const cashBenchmarkAnnualPct = CashBenchmarkService.load();
+  // Gate and decision are separate calculations: neither may retain authority
+  // after its current market, deployable cash, risk, horizon or TAE changes.
+  const scan = scanReceipt?.rawScan === rawScan
+    && scanReceipt.cashRevision === cashRevision
+    && scanReceipt.cashBenchmarkAnnualPct === cashBenchmarkAnnualPct
+    ? scanReceipt.scan : null;
+  const candidateGate = scan && storedCandidateGate?.scan === scan ? storedCandidateGate : null;
+  const result = decisionReceipt?.scan === scan
+    && decisionReceipt.capital === capital
+    && decisionReceipt.riskProfile === riskProfile
+    && decisionReceipt.horizon === horizon
+    && decisionReceipt.cashRevision === cashRevision
+    && decisionReceipt.cashBenchmarkAnnualPct === cashBenchmarkAnnualPct
+    ? decisionReceipt.result : null;
+  // Bind the receipt before the next effect runs; an earlier health result
+  // must not render a plan or register a purchase for a newer account revision.
+  const positionHealth = positionHealthReceipt?.scan === scan
+    && positionHealthReceipt.portfolioRevision === portfolioRevision
+    && positionHealthReceipt.cashRevision === cashRevision
+    && positionHealthReceipt.cashBenchmarkAnnualPct === cashBenchmarkAnnualPct
+    && positionHealthReceipt.portfolioFingerprint === JSON.stringify(UserPortfolioService.load())
+    ? positionHealthReceipt.result : null;
 
   const inspectAsset = (symbolOrIsin: string) => {
     const clean = symbolOrIsin.trim().toUpperCase();
@@ -240,8 +262,9 @@ export const InteractiveInvestmentDecisionCenter: React.FC<{ workspace?: Workspa
 
   useEffect(() => {
     if (!rawScan) return;
-    const gate = PortfolioCandidateGate.apply(rawScan, CashBenchmarkService.load(), 12);
-    setCandidateGate(gate); setScan(gate.scan);
+    const cashBenchmarkAnnualPct = CashBenchmarkService.load();
+    const gate = PortfolioCandidateGate.apply(rawScan, cashBenchmarkAnnualPct, 12);
+    setCandidateGate(gate); setScan({ scan: gate.scan, rawScan, cashRevision, cashBenchmarkAnnualPct });
   }, [rawScan, cashRevision]);
 
   useEffect(() => {
@@ -265,8 +288,11 @@ export const InteractiveInvestmentDecisionCenter: React.FC<{ workspace?: Workspa
     let active = true;
     setPositionHealth(null);
     setPositionHealthLoading(true);
-    PortfolioPositionHealthService.evaluate(UserPortfolioService.load(), scan, CashBenchmarkService.load())
-      .then(value => { if (active) setPositionHealth(value); })
+    const portfolio = UserPortfolioService.load();
+    const cashBenchmarkAnnualPct = CashBenchmarkService.load();
+    const portfolioFingerprint = JSON.stringify(portfolio);
+    PortfolioPositionHealthService.evaluate(portfolio, scan, cashBenchmarkAnnualPct)
+      .then(result => { if (active) setPositionHealth({ result, scan, portfolioRevision, cashRevision, cashBenchmarkAnnualPct, portfolioFingerprint }); })
       .catch(() => { if (active) setPositionHealth(null); })
       .finally(() => { if (active) setPositionHealthLoading(false); });
     return () => { active = false; };
@@ -280,7 +306,7 @@ export const InteractiveInvestmentDecisionCenter: React.FC<{ workspace?: Workspa
           ? InvestmentDecisionEngine.decide(scan.dataset, { capitalEur: capital, riskProfile, horizonYears: horizon })
           : decisionWithZeroDeployableCapital(scan, riskProfile, horizon)
         : cashOnlyDecision(scan, capital, riskProfile, horizon);
-      setResult(next); setLocalRevision(v => v + 1); setError(null);
+      setResult({ result: next, scan, capital, riskProfile, horizon, cashRevision, cashBenchmarkAnnualPct: CashBenchmarkService.load() }); setLocalRevision(v => v + 1); setError(null);
     } catch (e: any) { setResult(null); setError(e?.message || String(e)); }
   }, [scan, capital, riskProfile, horizon, cashRevision]);
 
@@ -306,6 +332,7 @@ export const InteractiveInvestmentDecisionCenter: React.FC<{ workspace?: Workspa
         <div className="mt-2 flex flex-wrap gap-2 text-[9px] text-slate-500"><span>Mercado: {lastMarketRefresh ?? 'pendiente'} · recalculo #{localRevision}</span>{candidateGate && <><span>· descubrimiento {rawScan?.accepted ?? 0} válidos</span><span>· superan cash+consenso {candidateGate.eligibleCount}</span><span>· asignador {candidateGate.selectedCount}</span></>}{positionHealthLoading && <span>· cerrando salud de posiciones…</span>}</div>
       </section>
 
+      {rawScan && !result && !marketLoading && !error && <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-4 text-sm text-cyan-100"><b>Recalculando la decisión…</b><div className="mt-1 text-[11px] text-slate-400">Se actualizará el plan con los parámetros actuales; la recomendación anterior no está disponible.</div></div>}
       {scan && result && positionHealthLoading && <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-4 text-sm text-cyan-100"><b>Finalizando la decisión…</b><div className="mt-1 text-[11px] text-slate-400">La oportunidad y el sizing ya están calculados, pero la pantalla no mostrará órdenes hasta reconciliar la salud de las posiciones actuales.</div></div>}
 
       {scan && result && !positionHealthLoading && positionHealth == null && <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-100"><b>Decisión operativa bloqueada.</b><div className="mt-1 text-[11px] text-slate-300">No se ha podido cerrar la evaluación de salud de la cartera. Se conservan los datos de mercado, pero no se muestran compras, ventas ni rotaciones como decisión final.</div></div>}

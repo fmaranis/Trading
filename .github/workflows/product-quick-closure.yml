@@ -125,5 +125,7 @@ jobs:
           npx --no-install tsx tests/portfolioAlertCashParityNav153.unit.ts
           npx --no-install tsx tests/portfolioAlertPlanBoundaryNav155.unit.ts
           npx --no-install tsx tests/portfolioAlertPrivateHistoryParityNav158.unit.ts
+          npx --no-install tsx tests/fifoReconciliationNav159.candidate.unit.ts
+          npx --no-install tsx tests/rotationFundingNav160.candidate.unit.ts
           npx --no-install tsx tests/privateUserSecurity.unit.ts
           npx --no-install tsx tests/decisionArchitectureParity.unit.ts

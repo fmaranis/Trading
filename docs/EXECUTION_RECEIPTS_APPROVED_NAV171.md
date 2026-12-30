@@ -1,0 +1,5 @@
+# NAV171 — approved execution safeguards
+
+User approved the exact NAV164 combined candidate on 2026-12-30. Applied cleanly to NAV170 (no change to NAV156, allocation rules, sealed protocols or real trading). The three controls: FIFO quantity/cost reconciliation; prohibit presenting a purchase dependent on unrecorded sale proceeds as executable; bind displayed decision/review receipts to the current portfolio, cash and controls. All later NAV167–170 workflow tests retained.
+
+Actual regression: 73/76 suites PASS; three pre-existing frozen-seal failures identical byte-for-byte after normalizing the checkout path. Both previously absent candidate tests PASS. Typecheck and production build PASS. Prior isolated Chromium tests NAV164 cover receipt identity and visible stale blocks. No orders or external market calls. Web deployment not confirmed.
