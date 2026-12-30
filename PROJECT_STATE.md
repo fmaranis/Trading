@@ -4438,3 +4438,6 @@ Verificación local: ejecución real del escritor y proyector con identidad, bas
 
 ## 27/12/2026 — NAV54: etiqueta de histórico directo en avisos
 Las posiciones monitorizadas fuera del universo pueden acreditar su última etiqueta histórica por evidencia directa consistente; de otro modo permanecen N/D. Es una mejora de presentación del aviso, sin cambio de acción, importe, motor, recibo ni horario. Véase [NAV54](docs/NAV54_DIRECT_POSITION_HISTORY_EVIDENCE.md) para contrato y pruebas sintéticas. No acredita fecha de publicación, operación o entrega real.
+
+## 30/12/2026 — NAV182: importación retrospectiva independiente del escenario
+Cambiar capital u otro parámetro no descarta en silencio una lectura local de históricos válida. Generaciones separadas de lectura y cálculo, cancelación explícita, y fuente más reciente preservada. No cambia el oráculo, el motor, el protocolo de muestras, ni la política de rotación. Ver [NAV182](docs/NAV182_LECTURA_HISTORICOS_INDEPENDIENTE.md).

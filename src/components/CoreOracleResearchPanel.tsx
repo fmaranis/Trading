@@ -56,28 +56,31 @@ export function CoreOracleResearchPanel(){
   const [sensitivity,setSensitivity]=useState(false);
   const [calendarDays,setCalendarDays]=useState(false);
   const [effort,setEffort]=useState('0');
-  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[result,setResult]=useState<Result|null>(null);
+  const [calculating,setBusy]=useState(false),[importing,setImporting]=useState(false),[error,setError]=useState(''),[result,setResult]=useState<Result|null>(null);
+  const busy=calculating||importing;
   const [fullEpisodes,setFullEpisodes]=useState<ReturnType<typeof inspectFullCoreGlobalEpisodesNav130>|null>(null),[fullError,setFullError]=useState('');
   const [staticAllocation,setStaticAllocation]=useState<ReturnType<typeof inspectStaticCoreAllocationNav137>|null>(null),[staticError,setStaticError]=useState('');
-  const worker=useRef<Worker|null>(null),generation=useRef(0);
+  const worker=useRef<Worker|null>(null),generation=useRef(0),importGeneration=useRef(0),importingRef=useRef(false);
   function invalidate(){generation.current++;worker.current?.terminate();worker.current=null;setResult(null);setBusy(false);setError('');}
-  useEffect(()=>()=>{generation.current++;worker.current?.terminate();worker.current=null;},[]);
+  useEffect(()=>()=>{generation.current++;importGeneration.current++;importingRef.current=false;worker.current?.terminate();worker.current=null;},[]);
+  function cancelImport(){importGeneration.current++;importingRef.current=false;setImporting(false);setError('');}
   const change=(setter:(v:string)=>void)=>(value:string)=>{invalidate();setter(value);};
   async function loadFiles(files:File[],packageMode=false){
-    invalidate();setFullEpisodes(null);setFullError('');setStaticAllocation(null);setStaticError('');const gen=generation.current;setDataset(null);setCoverage(null);setStart('');setEnd('');setBusy(true);
+    invalidate();setFullEpisodes(null);setFullError('');setStaticAllocation(null);setStaticError('');const gen=++importGeneration.current;importingRef.current=true;setDataset(null);setCoverage(null);setStart('');setEnd('');setImporting(true);
     try {
       const local=packageMode?await readLocalCorePackageNav129(files[0],oracleCatalogue.length):null;
-      const loaded=await readCoreOracleCsvFiles(local?local.files:files);if(gen!==generation.current)return;
+      if(gen!==importGeneration.current)return;
+      const loaded=await readCoreOracleCsvFiles(local?local.files:files);if(gen!==importGeneration.current)return;
       if(local)loaded.series=loaded.series.map(s=>({...s,sourceLabel:local.labels.get(s.isin)??s.sourceLabel}));
       const evidence=inspectCoreOracleCoverage(loaded,today()),common=evidence.commonLabels;
       if(common.length<2)throw new Error('No hay dos fechas VL comunes');
       setDataset(loaded);setCoverage(evidence);setStart(common[Math.max(0,common.length-128)]);setEnd(common.at(-1)!);
-    }catch(e){if(gen===generation.current)setError(e instanceof Error?e.message:'No se pudo leer el CSV');}
-    finally{if(gen===generation.current)setBusy(false);}
+    }catch(e){if(gen===importGeneration.current)setError(e instanceof Error?e.message:'No se pudo leer el CSV');}
+    finally{if(gen===importGeneration.current){importingRef.current=false;setImporting(false);}}
   }
   const window=useMemo(()=>coverage?coreOracleCoverageWindow(coverage,start,end):null,[coverage,start,end]);
   function calculate(){
-    if(!dataset||busy)return;
+    if(!dataset||busy||importingRef.current||worker.current)return;
     if(!window?.exactEndpoints){setError('N/D: ambas fechas deben ser VL comunes exactos');return;}
     invalidate();const gen=generation.current;setBusy(true);
     if(![hold,delay,budget,cost,effort].every(v=>/^\d+$/.test(v))){setError('Introduce números enteros en los controles de escenario');setBusy(false);return;}
@@ -90,7 +93,7 @@ export function CoreOracleResearchPanel(){
         done();
       };
       w.onerror=()=>{if(gen===generation.current)setError('No se pudo ejecutar el cálculo local');done();};w.postMessage({dataset,request});
-    }catch(e){setError(e instanceof Error?e.message:'No se pudo iniciar el cálculo');setBusy(false);}
+    }catch(e){worker.current?.terminate();worker.current=null;setError(e instanceof Error?e.message:'No se pudo iniciar el cálculo');setBusy(false);}
   }
   const metrics=(heading:string,final:string,ret:string,switches:number,dd:string,extra?:string)=><div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3"><h4 className="text-xs font-bold text-slate-200">{heading}</h4><div className="mt-2 text-xl font-bold text-white">{fmt(final)} €</div><div className="text-xs text-slate-300">{fmt(ret)} % · {switches} cambios · DD {fmt(dd)} %</div>{extra&&<p className="mt-2 text-xs text-amber-200">{extra}</p>}</div>;
   return <section className="mt-5 rounded-2xl border border-violet-500/30 bg-slate-900 p-4" aria-label="Camino óptimo retrospectivo">
@@ -105,8 +108,8 @@ export function CoreOracleResearchPanel(){
     <div className="mt-2 text-xs text-slate-400">Cobertura declarada: {dataset?.series.length??0}/{oracleCatalogue.length} fondos del catálogo. Selección inicial: últimas 128 etiquetas comunes; puedes cambiar las fechas. Presupuesto: {ORACLE_LIMITS.maxSelectedIntervals} intervalos por cálculo. Los periodos largos pueden tardar más.</div>
     {coverage&&<button type="button" disabled={busy} onClick={()=>{invalidate();const common=coverage.commonLabels;setStart(common[Math.max(0,common.length-1-ORACLE_LIMITS.maxSelectedIntervals)]);setEnd(common.at(-1)!);setSensitivity(false);}} className="mt-2 text-xs text-violet-300 underline disabled:opacity-40">Seleccionar últimos {Math.min(ORACLE_LIMITS.maxSelectedIntervals,coverage.commonLabels.length-1)} intervalos comunes (sin matriz)</button>}
     <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-      <label className="text-xs text-slate-400">Desde<input aria-label="Desde VL común" type="date" value={start} onChange={e=>change(setStart)(e.target.value)} className="mt-1 w-full rounded border border-slate-700 bg-slate-950 p-2 text-white"/></label>
-      <label className="text-xs text-slate-400">Hasta<input aria-label="Hasta VL común" type="date" value={end} onChange={e=>change(setEnd)(e.target.value)} className="mt-1 w-full rounded border border-slate-700 bg-slate-950 p-2 text-white"/></label>
+      <label className="text-xs text-slate-400">Desde<input aria-label="Desde VL común" type="date" disabled={importing||!dataset} value={start} onChange={e=>change(setStart)(e.target.value)} className="mt-1 w-full rounded border border-slate-700 bg-slate-950 p-2 text-white"/></label>
+      <label className="text-xs text-slate-400">Hasta<input aria-label="Hasta VL común" type="date" disabled={importing||!dataset} value={end} onChange={e=>change(setEnd)(e.target.value)} className="mt-1 w-full rounded border border-slate-700 bg-slate-950 p-2 text-white"/></label>
       <label className="text-xs text-slate-400">Capital €<input aria-label="Capital de investigación" type="number" min="0.01" value={capital} onChange={e=>change(setCapital)(e.target.value)} className="mt-1 w-full rounded border border-slate-700 bg-slate-950 p-2 text-white"/></label>
       <label className="text-xs text-slate-400">Unidad de permanencia y demora<select aria-label="Unidad temporal del camino óptimo" value={calendarDays?'calendar':'intervals'} onChange={e=>{invalidate();setCalendarDays(e.target.value==='calendar');}} className="mt-1 w-full rounded border border-slate-700 bg-slate-950 p-2 text-white"><option value="intervals">Intervalos de VL común</option><option value="calendar">Días naturales (mínimo)</option></select></label>
       {num(calendarDays?'Permanencia mínima (días naturales)':'Permanencia mínima (intervalos)',hold,change(setHold),1,260)}
@@ -148,7 +151,7 @@ export function CoreOracleResearchPanel(){
     <CoreIssuerCalendar2027 isins={dataset?.series.map(s=>s.isin)??[]} hold={hold} delay={delay} calendarDays={calendarDays}/>
     <CoreDirectionalCalendarEvidence/>
     <CoreCausalReadinessNav91/>
-    <button type="button" disabled={!dataset||busy||!start||!end} onClick={calculate} className="mt-3 rounded-lg border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-xs font-bold text-violet-200 disabled:opacity-40">{busy?'Calculando / leyendo…':'Comparar ambos caminos'}</button>{dataset&&busy&&<button type="button" onClick={invalidate} className="ml-2 mt-3 rounded-lg border border-slate-600 px-4 py-2 text-xs text-slate-200">Cancelar cálculo</button>}
+    <button type="button" disabled={!dataset||busy||!start||!end} onClick={calculate} className="mt-3 rounded-lg border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-xs font-bold text-violet-200 disabled:opacity-40">{importing?'Leyendo históricos…':calculating?'Calculando…':'Comparar ambos caminos'}</button>{importing&&<button type="button" onClick={cancelImport} className="ml-2 mt-3 rounded-lg border border-slate-600 px-4 py-2 text-xs text-slate-200">Cancelar lectura</button>}{dataset&&calculating&&<button type="button" onClick={invalidate} className="ml-2 mt-3 rounded-lg border border-slate-600 px-4 py-2 text-xs text-slate-200">Cancelar cálculo</button>}
     {error&&<p role="alert" className="mt-2 text-xs text-rose-300">{error}</p>}
     {result&&<div className="mt-4">
       <div className="grid gap-3 sm:grid-cols-2">{metrics('Ideal por intervalo VL común, siempre invertido',result.ideal.finalEur,result.ideal.returnPct,result.ideal.switches,result.ideal.maxDrawdownPct,'Sin costes ni demoras; conoce cada ganador. Entre empates exactos, el mínimo de cambios.')}{metrics('Restringido por permanencia y traspaso',result.constrained.finalEur,result.constrained.returnPct,result.constrained.switches,result.constrained.maxDrawdownPct,`${result.constrained.cashIntervals} intervalos VL · ${result.frontier.at(-1)!.cashCalendarDays} días naturales en efectivo sin remuneración. Puede superar al ideal invertido por conocer las caídas futuras.`)}</div>
