@@ -6,6 +6,7 @@ import {CoreOraclePathChart} from './CoreOraclePathChart';
 import {CoreOracleGlobalEpisodesNav128} from './CoreOracleGlobalEpisodesNav128';
 import {CoreOracleStaticAllocationNav137} from './CoreOracleStaticAllocationNav137';
 import {CoreOraclePartialRotationNav136} from './CoreOraclePartialRotationNav136';
+import {CoreOracleSavedConclusionNav176} from './CoreOracleSavedConclusionNav176';
 import {CoreOracleRotationCoverageNav135} from './CoreOracleRotationCoverageNav135';
 import {CoreOracleRotationAdmissionNav134} from './CoreOracleRotationAdmissionNav134';
 import {CoreOracleHoldingSensitivityNav133} from './CoreOracleHoldingSensitivityNav133';
@@ -94,6 +95,7 @@ export function CoreOracleResearchPanel(){
   return <section className="mt-5 rounded-2xl border border-violet-500/30 bg-slate-900 p-4" aria-label="Camino óptimo retrospectivo">
     <h3 className="text-sm font-bold text-white">Camino óptimo retrospectivo · investigación</h3>
     <p className="mt-1 text-xs text-amber-200">Conoce el futuro: no reproduce órdenes ejecutables, no genera señales ni cambia el motor. Los plazos y costes son hipótesis, no condiciones del bróker. No incluye fiscalidad.</p>
+    <CoreOracleSavedConclusionNav176/>
     <p className="mt-2 text-xs text-slate-400">Importa CSV locales del catálogo core con nombre ISIN.csv y cabecera date,nav_eur. Metadatos de origen y divisa declarados, no verificados por Custodia. No se suben ni se guardan.</p>
     <input aria-label="Importar CSV de indexados core" type="file" accept=".csv,text/csv" multiple onChange={(e:React.ChangeEvent<HTMLInputElement>)=>{const input:HTMLInputElement=e.currentTarget;const files=Array.from(input.files??[]);input.value='';void loadFiles(files);}} className="mt-2 block w-full text-xs text-slate-300"/>
     <label className="mt-2 block text-xs text-slate-300">O cargar un único paquete JSON de históricos locales (2–8 CSV incorporados)<input aria-label="Importar paquete local de indexados core" type="file" accept=".json,application/json" onChange={e=>{const input=e.currentTarget;const f=input.files?.[0];input.value='';if(f)void loadFiles([f],true)}} className="mt-1 block w-full text-xs text-slate-300"/></label>
