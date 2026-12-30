@@ -553,6 +553,12 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
   const [chunkDays, setChunkDays] = useState(30);
   const [initialCapital, setInitialCapital] = useState(() => Math.max(1, capitalEur).toFixed(2));
   const [scenario, setScenario] = useState<ReplayScenarioDraft>(DEFAULT_REPLAY_SCENARIO);
+  const [portfolioValuationPending, setPortfolioValuationPending] = useState(false);
+  const portfolioValuationPendingRef = useRef(false);
+  const onPortfolioValuationPending = React.useCallback((pending:boolean)=>{
+    portfolioValuationPendingRef.current=pending; setPortfolioValuationPending(pending);
+  },[]);
+
   const [cashBenchmarkMode, setCashBenchmarkMode] = useState<CashBenchmarkMode>(DEFAULT_REPLAY_CASH_BENCHMARK_MODE);
   const [cashBenchmarkAnnualPct, setCashBenchmarkAnnualPct] = useState(() => CashBenchmarkService.load());
   const [status, setStatus] = useState<SessionStatus>('IDLE');
@@ -770,7 +776,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
   };
 
   const prepare = async () => {
-    if (status === 'LOADING_DATA' || status === 'RUNNING') return;
+    if (portfolioValuationPendingRef.current || status === 'LOADING_DATA' || status === 'RUNNING') return;
     if (replayAuditHasExternalFlows(loadPersistedAudit()) || replayAuditHasExternalFlows(loadLegacyAudit())) { setError(REPLAY_AUDIT_FLOW_UNSUPPORTED); return; }
     const scenarioPortfolio: DynamicReplayInitialPortfolio | undefined = scenario.source === 'ZERO' ? undefined : {
       source: scenario.source,
@@ -904,6 +910,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
   const pauseAutomatic = () => { setAutoRunning(false); autoRunningRef.current = false; if (autoTimerRef.current != null) window.clearTimeout(autoTimerRef.current); autoTimerRef.current = null; setMessage(status === 'RUNNING' ? 'Pausa solicitada: terminará este tramo y no iniciará el siguiente.' : 'Ejecución automática pausada.'); };
   const cancelCurrentWorker = () => { pendingRunRef.current=null;workerRef.current?.terminate(); workerRef.current = null; setAutoRunning(false); autoRunningRef.current = false; setStatus('IDLE'); setMessage('Tramo cancelado. Los checkpoints anteriores siguen guardados.'); };
   const reset = async () => {
+    if (portfolioValuationPendingRef.current) return;
     const expected=replayStorageSnapshot();
     if(storageRef.current&&!sameReplayStorage(storageRef.current,expected)){setError(REPLAY_AUDIT_STORAGE_CHANGED);return;}
     if ((expected.current !== null || expected.legacy !== null) && !window.confirm('Se sustituirá la prueba guardada. Exporta su JSON antes si quieres conservarla. ¿Iniciar sesión nueva?')) return;
@@ -958,20 +965,20 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
       <label className="text-[10px] text-sky-300">Cuenta remunerada · % TAE<input type="number" min="0" max="50" step="0.1" value={cashBenchmarkAnnualPct} disabled={controlsLocked || cashBenchmarkMode === 'HISTORICAL_ECB_DFR_FLOOR_0'} onChange={e => updateCashBenchmark(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-sky-500/30 bg-slate-950 px-3 py-2 text-xs font-bold text-sky-100 disabled:opacity-60"/><span className="mt-1 block text-[8px] text-slate-600">{cashBenchmarkMode === 'HISTORICAL_ECB_DFR_FLOOR_0' ? 'No se usa: la tasa varía por fecha.' : 'Constante durante este replay.'}</span></label>
     </div>
 
-    <ReplayInitialPortfolioControls value={scenario} disabled={controlsLocked} onChange={setScenario}/>
+    <ReplayInitialPortfolioControls value={scenario} disabled={controlsLocked} onChange={setScenario} onLoadingCurrentChange={onPortfolioValuationPending}/>
     <div className="mt-2 text-[9px] font-bold text-violet-300">ESCENARIO: {scenarioLabel}</div>
     <p className="mt-2 text-[10px] text-slate-400">Las nuevas pruebas valoran el efectivo a partir de los movimientos contabilizados por el motor. La comparación con mantener cartera y el benchmark de efectivo conservan su propio cálculo.</p>
     {scenario.simulationMode === 'CUSTODIA_ENGINE' && <p className="mt-2 rounded-lg border border-amber-500/25 bg-amber-500/5 p-3 text-[11px] leading-relaxed text-amber-100" aria-label="Hipótesis fiscal del replay">{REPLAY_FISCAL_METHOD_NOTICE}</p>}
 
     <div className="mt-3 flex flex-wrap gap-2">
       <label className="flex items-center gap-2 text-xs text-slate-400"><input type="checkbox" checked={verifyEconomicParity} disabled={controlsLocked || scenario.simulationMode === 'HOLD_ONLY'} onChange={e => setVerifyEconomicParity(e.target.checked)}/>Verificar equivalencia económica (solo último tramo; cálculo adicional)</label>
-      {status === 'IDLE' && <button type="button" onClick={() => void prepare()} className="flex min-h-11 items-center gap-2 rounded-xl border border-fuchsia-500/30 bg-fuchsia-500/10 px-4 py-2 text-xs font-bold text-fuchsia-100"><PlayCircle className="h-4 w-4"/>Preparar / reanudar</button>}
+      {status === 'IDLE' && <button type="button" onClick={() => void prepare()} disabled={portfolioValuationPending} className="flex min-h-11 items-center gap-2 rounded-xl border border-fuchsia-500/30 bg-fuchsia-500/10 px-4 py-2 text-xs font-bold text-fuchsia-100"><PlayCircle className="h-4 w-4"/>{portfolioValuationPending ? 'Valorando cartera…' : 'Preparar / reanudar'}</button>}
       {status === 'LOADING_DATA' && <button disabled className="flex min-h-11 items-center gap-2 rounded-xl border border-fuchsia-500/20 px-4 py-2 text-xs text-fuchsia-200 opacity-70"><Loader2 className="h-4 w-4 animate-spin"/>Cargando histórico REAL…</button>}
       {status === 'READY' && runMode === 'MANUAL' && <button type="button" onClick={runNextChunk} className="flex min-h-11 items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-bold text-emerald-100"><PlayCircle className="h-4 w-4"/>Ejecutar siguiente tramo</button>}
       {status === 'READY' && runMode === 'AUTO' && !autoRunning && <button type="button" onClick={startAutomatic} className="flex min-h-11 items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-bold text-emerald-100"><PlayCircle className="h-4 w-4"/>Iniciar / continuar automático</button>}
       {runMode === 'AUTO' && autoRunning && <button type="button" onClick={pauseAutomatic} className="flex min-h-11 items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs font-bold text-amber-100"><Pause className="h-4 w-4"/>Pausar automático</button>}
       {status === 'RUNNING' && <button type="button" onClick={cancelCurrentWorker} className="flex min-h-11 items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-bold text-rose-100"><Square className="h-4 w-4"/>Cancelar tramo actual</button>}
-      <button type="button" onClick={reset} disabled={status === 'LOADING_DATA' || status === 'RUNNING'} className="flex min-h-11 items-center gap-2 rounded-xl border border-slate-700 bg-slate-950 px-4 py-2 text-xs font-bold text-slate-300 disabled:opacity-40"><RotateCcw className="h-4 w-4"/>Nueva sesión</button>
+      <button type="button" onClick={reset} disabled={portfolioValuationPending || status === 'LOADING_DATA' || status === 'RUNNING'} className="flex min-h-11 items-center gap-2 rounded-xl border border-slate-700 bg-slate-950 px-4 py-2 text-xs font-bold text-slate-300 disabled:opacity-40"><RotateCcw className="h-4 w-4"/>Nueva sesión</button>
     </div>
 
     {total > 0 && <div className="mt-3 rounded-lg border border-fuchsia-500/15 bg-slate-950/60 p-3"><div className="flex items-center justify-between gap-3 text-[10px] text-slate-400"><span>{message}</span><b className="shrink-0 font-mono text-fuchsia-200">{completed}/{total}</b></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-800"><div className="h-full bg-fuchsia-500 transition-all" style={{ width: `${progressPct}%` }}/></div></div>}

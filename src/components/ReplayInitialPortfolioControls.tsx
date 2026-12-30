@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   AssetUniverseScanner,
   EUR_PORTFOLIO_DISCOVERY_UNIVERSE,
@@ -27,6 +27,7 @@ interface Props {
   value: ReplayScenarioDraft;
   disabled?: boolean;
   onChange: (value: ReplayScenarioDraft) => void;
+  onLoadingCurrentChange?: (loading: boolean) => void;
 }
 
 function isoDate(date: Date): string { return date.toISOString().slice(0, 10); }
@@ -62,7 +63,7 @@ function assetSearchText(asset: (typeof EUR_PORTFOLIO_DISCOVERY_UNIVERSE)[number
   return normalizeSearch([asset.ticker, asset.isin ?? '', asset.name, asset.assetId].join(' '));
 }
 
-export const ReplayInitialPortfolioControls: React.FC<Props> = ({ value, disabled = false, onChange }) => {
+export const ReplayInitialPortfolioControls: React.FC<Props> = ({ value, disabled = false, onChange, onLoadingCurrentChange }) => {
   const [assetToAdd, setAssetToAdd] = useState(EUR_PORTFOLIO_DISCOVERY_UNIVERSE[0]?.assetId ?? '');
   const [assetSearch, setAssetSearch] = useState('');
   const [amountToAdd, setAmountToAdd] = useState('1000');
@@ -72,6 +73,24 @@ export const ReplayInitialPortfolioControls: React.FC<Props> = ({ value, disable
   const [marketSearching, setMarketSearching] = useState(false);
   const [marketSearchError, setMarketSearchError] = useState<string | null>(null);
   const [marketRevision, setMarketRevision] = useState(0);
+  const sourceRequestRef = useRef(0);
+  const activeSourceRequestRef = useRef<number|null>(null);
+  const mountedRef = useRef(false);
+  const latestRef = useRef({ value, disabled, onChange, onLoadingCurrentChange });
+  useLayoutEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; sourceRequestRef.current++; activeSourceRequestRef.current=null; latestRef.current.onLoadingCurrentChange?.(false); };
+  }, []);
+  useLayoutEffect(() => {
+    const previous=latestRef.current.value;
+    latestRef.current = { value, disabled, onChange, onLoadingCurrentChange };
+    if (activeSourceRequestRef.current!==null && (disabled || previous.source!==value.source ||
+        previous.cashEur!==value.cashEur || JSON.stringify(previous.allocations)!==JSON.stringify(value.allocations))) {
+      sourceRequestRef.current++; activeSourceRequestRef.current=null;
+      setLoadingCurrent(false); onLoadingCurrentChange?.(false);
+    }
+  }, [value, disabled, onChange, onLoadingCurrentChange]);
+
 
   const invested = useMemo(() => value.allocations.reduce((sum, row) => sum + Math.max(0, Number(row.amountEur) || 0), 0), [value.allocations]);
   const total = Math.max(0, value.cashEur) + invested;
@@ -84,18 +103,29 @@ export const ReplayInitialPortfolioControls: React.FC<Props> = ({ value, disable
   }, [assetSearch, marketRevision]);
 
   const setSource = async (source: DynamicReplayInitialPortfolioSource) => {
+    if (!mountedRef.current || latestRef.current.disabled) return;
+    const generation = ++sourceRequestRef.current;
+    const initial = latestRef.current.value;
+    const stillCurrent = () => mountedRef.current && sourceRequestRef.current === generation;
+    const sameDraft = () => {
+      const current = latestRef.current.value;
+      return stillCurrent() && !latestRef.current.disabled && current.source === initial.source &&
+        current.cashEur === initial.cashEur && JSON.stringify(current.allocations) === JSON.stringify(initial.allocations);
+    };
     if (source === 'ZERO') {
       setLoadError(null);
-      onChange({ ...value, source: 'ZERO', cashEur: 0, allocations: [] });
+      activeSourceRequestRef.current=null; setLoadingCurrent(false); latestRef.current.onLoadingCurrentChange?.(false);
+      latestRef.current.onChange({ ...latestRef.current.value, source: 'ZERO', cashEur: 0, allocations: [] });
       return;
     }
     if (source === 'MANUAL') {
       setLoadError(null);
-      onChange({ ...value, source: 'MANUAL' });
+      activeSourceRequestRef.current=null; setLoadingCurrent(false); latestRef.current.onLoadingCurrentChange?.(false);
+      latestRef.current.onChange({ ...latestRef.current.value, source: 'MANUAL' });
       return;
     }
 
-    setLoadingCurrent(true);
+    activeSourceRequestRef.current=generation; setLoadingCurrent(true); latestRef.current.onLoadingCurrentChange?.(true);
     setLoadError(null);
     try {
       const portfolio = UserPortfolioService.load();
@@ -132,16 +162,17 @@ export const ReplayInitialPortfolioControls: React.FC<Props> = ({ value, disable
         allocations.push({ assetId: asset.assetId, amountEur: amount });
       }
       if (missing.length) throw new Error(`No puedo reproducir con valor actual estas posiciones: ${missing.join(', ')}.`);
-      onChange({
+      if (!sameDraft()) return;
+      latestRef.current.onChange({
         source: 'CURRENT_PORTFOLIO',
-        simulationMode: value.simulationMode,
+        simulationMode: latestRef.current.value.simulationMode,
         cashEur: Math.max(0, Number(portfolio.cashEur) || 0),
         allocations: normalizeAllocations(allocations)
       });
     } catch (error: any) {
-      setLoadError(error?.message || String(error));
+      if (sameDraft()) setLoadError(error?.message || String(error));
     } finally {
-      setLoadingCurrent(false);
+      if (stillCurrent()) { activeSourceRequestRef.current=null; setLoadingCurrent(false); latestRef.current.onLoadingCurrentChange?.(false); }
     }
   };
 
@@ -214,25 +245,25 @@ export const ReplayInitialPortfolioControls: React.FC<Props> = ({ value, disable
 
     {value.source !== 'ZERO' && <>
       <div className="mt-3 grid gap-3 lg:grid-cols-[180px_minmax(260px,1fr)_minmax(320px,1.2fr)_150px_auto] lg:items-end">
-        <label className="text-[10px] text-slate-400">Cash inicial (€)<input type="number" min="0" step="100" value={value.cashEur} disabled={disabled} onChange={e => onChange({ ...value, cashEur: Math.max(0, Number(e.target.value) || 0) })} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white disabled:opacity-60"/></label>
-        <label className="text-[10px] text-slate-400">Descubiertos / catálogo<select value={assetToAdd} disabled={disabled} onChange={e => setAssetToAdd(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white disabled:opacity-60">{EUR_PORTFOLIO_DISCOVERY_UNIVERSE.filter(asset => asset.currency === 'EUR').map(asset => <option key={asset.assetId} value={asset.assetId}>{asset.ticker} · {asset.name}{asset.isin ? ` · ${asset.isin}` : ''}</option>)}</select></label>
+        <label className="text-[10px] text-slate-400">Cash inicial (€)<input type="number" min="0" step="100" value={value.cashEur} disabled={disabled || loadingCurrent} onChange={e => onChange({ ...value, cashEur: Math.max(0, Number(e.target.value) || 0) })} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white disabled:opacity-60"/></label>
+        <label className="text-[10px] text-slate-400">Descubiertos / catálogo<select value={assetToAdd} disabled={disabled || loadingCurrent} onChange={e => setAssetToAdd(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white disabled:opacity-60">{EUR_PORTFOLIO_DISCOVERY_UNIVERSE.filter(asset => asset.currency === 'EUR').map(asset => <option key={asset.assetId} value={asset.assetId}>{asset.ticker} · {asset.name}{asset.isin ? ` · ${asset.isin}` : ''}</option>)}</select></label>
         <div className="relative text-[10px] text-slate-400">Buscar nombre, ticker o ISIN
-          <div className="mt-1 flex gap-2"><input type="text" value={assetSearch} disabled={disabled} onChange={e => { setAssetSearch(e.target.value); setMarketResults([]); setMarketSearchError(null); }} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void searchOpenMarket(); } }} placeholder="Cualquier ISIN, ticker o nombre" className="min-w-0 flex-1 rounded-lg border border-cyan-500/30 bg-slate-950 px-3 py-2 text-xs text-white placeholder:text-slate-700 disabled:opacity-60"/><button type="button" disabled={disabled || marketSearching || assetSearch.trim().length < 2} onClick={() => void searchOpenMarket()} className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 text-[9px] font-bold text-cyan-100 disabled:opacity-40">{marketSearching ? 'Buscando…' : 'Buscar mercado'}</button></div>
+          <div className="mt-1 flex gap-2"><input type="text" value={assetSearch} disabled={disabled || loadingCurrent} onChange={e => { setAssetSearch(e.target.value); setMarketResults([]); setMarketSearchError(null); }} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void searchOpenMarket(); } }} placeholder="Cualquier ISIN, ticker o nombre" className="min-w-0 flex-1 rounded-lg border border-cyan-500/30 bg-slate-950 px-3 py-2 text-xs text-white placeholder:text-slate-700 disabled:opacity-60"/><button type="button" disabled={disabled || loadingCurrent || marketSearching || assetSearch.trim().length < 2} onClick={() => void searchOpenMarket()} className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 text-[9px] font-bold text-cyan-100 disabled:opacity-40">{marketSearching ? 'Buscando…' : 'Buscar mercado'}</button></div>
           {assetSearch.trim() && (searchResults.length > 0 || marketResults.length > 0 || marketSearchError) && <div className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-lg border border-slate-700 bg-slate-950 shadow-2xl">
-            {searchResults.map(asset => <button key={`local-${asset.assetId}`} type="button" disabled={disabled} onClick={() => chooseSearchResult(asset.assetId)} className="block w-full border-b border-slate-800 px-3 py-2 text-left hover:bg-slate-900 disabled:opacity-50"><b className="text-cyan-200">{asset.ticker}</b><span className="ml-2 text-slate-300">{asset.name}</span>{asset.isin && <div className="font-mono text-[9px] text-slate-600">ISIN {asset.isin}</div>}<div className="text-[8px] text-slate-600">Catálogo / descubierto previamente</div></button>)}
-            {marketResults.map(candidate => <button key={`market-${candidate.symbol}`} type="button" disabled={disabled || !candidate.usableInEurEngine} onClick={() => chooseMarketResult(candidate)} className="block w-full border-b border-slate-800 px-3 py-2 text-left hover:bg-slate-900 disabled:opacity-45"><b className="text-emerald-200">{candidate.symbol}</b><span className="ml-2 text-slate-300">{candidate.name}</span><div className="text-[8px] text-slate-500">Yahoo LIVE · {candidate.quoteType} · {candidate.currency ?? 'divisa N/D'} · {candidate.historyBars3y} sesiones/3a{candidate.usableInEurEngine ? '' : ' · NO compatible: no EUR'}</div></button>)}
+            {searchResults.map(asset => <button key={`local-${asset.assetId}`} type="button" disabled={disabled || loadingCurrent} onClick={() => chooseSearchResult(asset.assetId)} className="block w-full border-b border-slate-800 px-3 py-2 text-left hover:bg-slate-900 disabled:opacity-50"><b className="text-cyan-200">{asset.ticker}</b><span className="ml-2 text-slate-300">{asset.name}</span>{asset.isin && <div className="font-mono text-[9px] text-slate-600">ISIN {asset.isin}</div>}<div className="text-[8px] text-slate-600">Catálogo / descubierto previamente</div></button>)}
+            {marketResults.map(candidate => <button key={`market-${candidate.symbol}`} type="button" disabled={disabled || loadingCurrent || !candidate.usableInEurEngine} onClick={() => chooseMarketResult(candidate)} className="block w-full border-b border-slate-800 px-3 py-2 text-left hover:bg-slate-900 disabled:opacity-45"><b className="text-emerald-200">{candidate.symbol}</b><span className="ml-2 text-slate-300">{candidate.name}</span><div className="text-[8px] text-slate-500">Yahoo LIVE · {candidate.quoteType} · {candidate.currency ?? 'divisa N/D'} · {candidate.historyBars3y} sesiones/3a{candidate.usableInEurEngine ? '' : ' · NO compatible: no EUR'}</div></button>)}
             {marketSearchError && <div className="p-3 text-[9px] text-amber-200">{marketSearchError}</div>}
           </div>}
         </div>
-        <label className="text-[10px] text-slate-400">Importe (€)<input type="number" min="0" step="100" value={amountToAdd} disabled={disabled} onChange={e => setAmountToAdd(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white disabled:opacity-60"/></label>
-        <button type="button" disabled={disabled || !assetToAdd || !(Number(amountToAdd) > 0)} onClick={addAsset} className="min-h-10 rounded-lg border border-violet-500/30 bg-violet-500/10 px-3 py-2 text-[10px] font-bold text-violet-100 disabled:opacity-40">Añadir al replay</button>
+        <label className="text-[10px] text-slate-400">Importe (€)<input type="number" min="0" step="100" value={amountToAdd} disabled={disabled || loadingCurrent} onChange={e => setAmountToAdd(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white disabled:opacity-60"/></label>
+        <button type="button" disabled={disabled || loadingCurrent || !assetToAdd || !(Number(amountToAdd) > 0)} onClick={addAsset} className="min-h-10 rounded-lg border border-violet-500/30 bg-violet-500/10 px-3 py-2 text-[10px] font-bold text-violet-100 disabled:opacity-40">Añadir al replay</button>
       </div>
       <div className="mt-2 text-[9px] text-slate-500">Primero busca en el catálogo y en los instrumentos ya descubiertos. “Buscar mercado” consulta Yahoo en vivo y valida histórico REAL. Los instrumentos nuevos en EUR se guardan localmente y pasan al mismo scanner/replay; no se inventa un proxy silencioso.</div>
 
       <div className="mt-3 overflow-x-auto rounded-lg border border-slate-800">
         <table className="w-full min-w-[640px] text-[10px]"><thead className="bg-slate-950 text-slate-500"><tr><th className="p-2 text-left">Activo inicial</th><th className="p-2 text-right">€ al iniciar</th><th className="p-2 text-right">Acción</th></tr></thead><tbody>
           {value.allocations.length === 0 && <tr><td colSpan={3} className="p-3 text-center text-slate-600">Sin posiciones iniciales. Puedes dejar todo en cash o añadir activos.</td></tr>}
-          {value.allocations.map(row => <tr key={row.assetId} className="border-t border-slate-800"><td className="p-2 text-slate-300">{catalogueName(row.assetId)}</td><td className="p-2 text-right"><input type="number" min="0" step="100" value={row.amountEur} disabled={disabled} onChange={e => onChange({ ...value, allocations: value.allocations.map(item => item.assetId === row.assetId ? { ...item, amountEur: Math.max(0, Number(e.target.value) || 0) } : item).filter(item => item.amountEur > 0) })} className="w-36 rounded border border-slate-700 bg-slate-950 px-2 py-1 text-right text-white disabled:opacity-60"/></td><td className="p-2 text-right"><button type="button" disabled={disabled} onClick={() => onChange({ ...value, allocations: value.allocations.filter(item => item.assetId !== row.assetId) })} className="rounded border border-rose-500/25 px-2 py-1 text-rose-200 disabled:opacity-40">Quitar</button></td></tr>)}
+          {value.allocations.map(row => <tr key={row.assetId} className="border-t border-slate-800"><td className="p-2 text-slate-300">{catalogueName(row.assetId)}</td><td className="p-2 text-right"><input type="number" min="0" step="100" value={row.amountEur} disabled={disabled || loadingCurrent} onChange={e => onChange({ ...value, allocations: value.allocations.map(item => item.assetId === row.assetId ? { ...item, amountEur: Math.max(0, Number(e.target.value) || 0) } : item).filter(item => item.amountEur > 0) })} className="w-36 rounded border border-slate-700 bg-slate-950 px-2 py-1 text-right text-white disabled:opacity-60"/></td><td className="p-2 text-right"><button type="button" disabled={disabled || loadingCurrent} onClick={() => onChange({ ...value, allocations: value.allocations.filter(item => item.assetId !== row.assetId) })} className="rounded border border-rose-500/25 px-2 py-1 text-rose-200 disabled:opacity-40">Quitar</button></td></tr>)}
         </tbody></table>
       </div>
       <div className="mt-2 text-[9px] text-slate-500">Al elegir una fecha histórica se mantienen los euros definidos por posición y se recalculan las unidades con el precio REAL disponible en esa fecha. Después puedes editar, quitar o añadir posiciones antes de calcular.</div>
