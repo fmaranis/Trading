@@ -1,0 +1,20 @@
+# NAV162 — Componente padre y cierre de recomendaciones obsoletas
+
+**Candidato no activado**. Base main 9cc3840c2291247982187be9407009b0a18d3714. Se aplicó íntegro el parche NAV161 conjunto (SHA da1a505770a1bda7eeeed5ac7eaa1480cfc2f217e3fdd677730651d7aafc6bfa, siete postarchivos exactos). Montaje Chromium del **InteractiveInvestmentDecisionCenter** real, con escaneo sintético y entregas de salud diferidas bajo control del test; motor, gate, planificación, fiscalidad, broker, Dashboard y formulario reales. Precios/carteras ficticios, no datos reales; no se ejecutó ni registró una compra/venta real. El recibo de una venta ficticia se obtuvo con el servicio puro, no una operación externa. Las consultas locales de estado y configuración pública de avisos fueron interceptadas en memoria; ninguna petición real fuera del servidor local.
+
+## Hallazgo reproducido
+
+La versión padre original oculta el plan mientras evalúa salud y descarta promesas antiguas. Los 56 estados estabilizados (28 × dos tamaños: 1280×900 y 390×900) fueron correctos, incluidas recepciones fuera de orden, cambios de saldo y TAE, actualización de mercado, venta aún no liquidada, traspaso independiente, destino no disponible, liquidación ficticia y restauración. Sin embargo, un MutationObserver iniciado *antes* del evento detectó en 18 transiciones (9 por tamaño) un commit DOM que todavía contenía la decisión anterior a la actualización de cartera/TAE, ocho con formulario de compra presente. No se afirma que todas esas transiciones fueran pintadas o accionables físicamente; es una inconsistencia comprobada en DOM, no una operación cursada.
+
+## Corrección aislada
+
+El parche `docs/research/HEALTH_RECEIPT_NAV162.patch` SHA256 306f2d9a450e5e63699f41f8f4af191f2e70cb0d3e6d5310ea5a76c3962ab2b2 modifica exclusivamente el padre: antes de mostrar la salud exige el mismo objeto scan, revisiones de cartera/TAE, TAE concreta y serialización exacta de cartera evaluada. Se mantiene la cancelación de promesas viejas y el nombre del setter que verifica el guard estático. El resultado previo no puede satisfacer la identidad de la evaluación nueva antes de ejecutar el siguiente efecto de React. La huella se usa sólo en memoria, no se escribe ni se exporta. Sin cambios en selección, umbrales, política o registro de operaciones; NAV156 alias estructural permanece inactivo. Parche independiente aplicable tras NAV161.
+
+## Resultado
+- Original: 18 observaciones DOM transitorias obsoletas de 74 muestras de mutación.
+- Candidato: 0/74. 132 comprobaciones de interfaz, dos tamaños, 56 estados estabilizados idénticos al original. No reaparecen órdenes antiguas al resolver recibos fuera de orden ni durante actualización de mercado. Confirmación previa de compra se borra al volver a aparecer.
+- Ejecución: efectivo nuevo 1900; financiación mezclada 5975 teóricos, 0 ejecutables; REDUCE válido, 4000 teóricos y venta REDUCIR 50% visible, compra bloqueada; tras recepción ficticia de 3995,20, compra recalculada 3595,44; transferencia 3000 + compra 1750 independiente; salida estructural ordinaria y dos orígenes sin liquidar, compras bloqueadas; veto broker preservado.
+- Original SHA256 4ec82504f4d876ff1451ccd7dba8aee53c889e306202381bc0254e58baed02d3; candidato 496a4a4683d8dbbfa878f33c89cdc785ddc3705dc28222e698dd748891e25d7b. Los 56 registros sin campos diagnósticos son exactos entre A/B; no se modifica resultado económico. Una primera prueba del observador falló por escape de la cadena JS y se corrigió antes de registrar resultados. Las dos consultas de alertas se interceptaron en memoria, sin uso de cuenta real.
+- ProductSurfaceClosureV1, 8 suites focales (FIFO/financiación/arquitectura/salud/registro/fiscal/rotación), tsc y build comprobados; no activación técnica ni publicación de la web. 
+
+Separar corrección de integridad temporal de la decisión y política de rotación. Siguiente: probar identidad de decisión/riesgo/horizonte si cambian coincidiendo con recibos de salud, y distinguir EXIT estructural vs salida competitiva. No plantear operación real.

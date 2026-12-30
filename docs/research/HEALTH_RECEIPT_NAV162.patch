@@ -1,0 +1,40 @@
+--- a/src/components/InteractiveInvestmentDecisionCenter.tsx
++++ b/src/components/InteractiveInvestmentDecisionCenter.tsx
+@@ -137,7 +137,7 @@
+   const [rawScan, setRawScan] = useState<AssetUniverseScanResult | null>(null);
+   const [scan, setScan] = useState<AssetUniverseScanResult | null>(null);
+   const [candidateGate, setCandidateGate] = useState<PortfolioCandidateGateResult | null>(null);
+-  const [positionHealth, setPositionHealth] = useState<PortfolioPositionHealthResult | null>(null);
++  const [positionHealthReceipt, setPositionHealth] = useState<{ result: PortfolioPositionHealthResult; scan: AssetUniverseScanResult; portfolioRevision: number; cashRevision: number; cashBenchmarkAnnualPct: number; portfolioFingerprint: string } | null>(null);
+   const [positionHealthLoading, setPositionHealthLoading] = useState(false);
+   const [portfolioRevision, setPortfolioRevision] = useState(0);
+   const [cashRevision, setCashRevision] = useState(0);
+@@ -156,6 +156,14 @@
+   const [alphaLoading, setAlphaLoading] = useState(false);
+   const [alphaError, setAlphaError] = useState<string | null>(null);
+   const cashBenchmarkAnnualPct = CashBenchmarkService.load();
++  // Bind the receipt before the next effect runs; an earlier health result
++  // must not render a plan or register a purchase for a newer account revision.
++  const positionHealth = positionHealthReceipt?.scan === scan
++    && positionHealthReceipt.portfolioRevision === portfolioRevision
++    && positionHealthReceipt.cashRevision === cashRevision
++    && positionHealthReceipt.cashBenchmarkAnnualPct === cashBenchmarkAnnualPct
++    && positionHealthReceipt.portfolioFingerprint === JSON.stringify(UserPortfolioService.load())
++    ? positionHealthReceipt.result : null;
+ 
+   const inspectAsset = (symbolOrIsin: string) => {
+     const clean = symbolOrIsin.trim().toUpperCase();
+@@ -265,8 +273,11 @@
+     let active = true;
+     setPositionHealth(null);
+     setPositionHealthLoading(true);
+-    PortfolioPositionHealthService.evaluate(UserPortfolioService.load(), scan, CashBenchmarkService.load())
+-      .then(value => { if (active) setPositionHealth(value); })
++    const portfolio = UserPortfolioService.load();
++    const cashBenchmarkAnnualPct = CashBenchmarkService.load();
++    const portfolioFingerprint = JSON.stringify(portfolio);
++    PortfolioPositionHealthService.evaluate(portfolio, scan, cashBenchmarkAnnualPct)
++      .then(result => { if (active) setPositionHealth({ result, scan, portfolioRevision, cashRevision, cashBenchmarkAnnualPct, portfolioFingerprint }); })
+       .catch(() => { if (active) setPositionHealth(null); })
+       .finally(() => { if (active) setPositionHealthLoading(false); });
+     return () => { active = false; };
