@@ -39,6 +39,8 @@ interface ReplayCashContextState {
   mode: CashBenchmarkMode;
   fixedAnnualPct: number;
   currentDate: string;
+  /** Last rate-assessment date; independent of chronological cash bookings. */
+  assessmentDate: string;
   taxSettings: ReplayCashTaxSettings;
   phase: 'ENGINE' | 'PATH';
   engineGrossInterestEur: number;
@@ -192,6 +194,7 @@ export function beginReplayCashContext(input: {
     mode: input.mode,
     fixedAnnualPct: sanitizeRate(input.fixedAnnualPct),
     currentDate: input.startDate.slice(0, 10),
+    assessmentDate: input.startDate.slice(0, 10),
     taxSettings: {
       priorSavingsTaxableBaseEur: Math.max(0, Number(input.taxSettings?.priorSavingsTaxableBaseEur) || 0),
       contextConfirmed: Boolean(input.taxSettings?.contextConfirmed)
@@ -251,6 +254,7 @@ export function beginIndependentReplayCashPath(date: string): void {
   if (!state) return;
   state.phase = 'PATH';
   state.currentDate = date.slice(0, 10);
+  state.assessmentDate = state.currentDate;
   state.pathGrossInterestEur = 0;
   state.pathInterestTaxEur = 0;
   state.interestByYear.clear();
@@ -267,16 +271,20 @@ export function setActiveReplayCashDate(date: string): void {
     state.realizedGainByYear.clear();
   }
   state.currentDate = normalized;
+  state.assessmentDate = normalized;
 }
 
 export function resolveReplayAwareCashBenchmarkAnnualPct(fallbackAnnualPct: number, date?: string): number {
   const state = activeReplayCashContext;
   if (!state) return sanitizeRate(fallbackAnnualPct);
-  if (date) setActiveReplayCashDate(date);
+  // A causal market scan can legitimately refer to the prior observed close
+  // (weekend, holiday or missing quote). Rate assessment must preserve that
+  // date without rewinding, clearing or switching the actual cash ledger.
+  if (date) state.assessmentDate = date.slice(0, 10);
   return resolveCashBenchmarkAnnualPct({
     mode: state.mode,
     fixedAnnualPct: state.fixedAnnualPct,
-    date: state.currentDate
+    date: state.assessmentDate
   });
 }
 
