@@ -98,6 +98,7 @@ jobs:
           npx --no-install tsx tests/replayAuditStorage.unit.ts
           npx --no-install tsx tests/replayChunkReceipt.unit.ts
           npx --no-install tsx tests/replayAssessmentClockNav172.unit.ts
+          npx --no-install tsx tests/replayMixedCalendarNav173.unit.ts
       - name: Historical replay export invariants (fixture-only; no replay)
         run: node tests/historicalReplayEvidenceAudit.unit.mjs
       - name: Historical instrument identity and PIT integration (fixture-only)

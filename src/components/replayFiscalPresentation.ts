@@ -3,7 +3,7 @@ import { readReplayChronologyDiagnostic, replayChronologyCode } from '../investm
 export const REPLAY_FISCAL_METHOD_NOTICE = 'En los nuevos cálculos, el traspaso entre fondos se simula en el mismo día y el coste y la fecha fiscales de origen se conservan, separados de la entrada de mercado. No se ha comprobado que cada traspaso sea elegible ni el plazo real de ejecución. Los resultados guardados anteriormente no se recalculan al abrirlos.';
 const fiscalDiagnostics: Readonly<Record<string, string>> = Object.freeze({
   REPLAY_EXECUTION_BATCH_DATE_MISMATCH: 'Los activos de este cambio no tienen valoración ejecutable en la misma fecha. No se puede financiar una compra con una venta posterior.',
-  REPLAY_EXECUTION_DECISION_OVERLAP: 'La siguiente decisión llega antes de que pueda completarse el cambio anterior. No se pueden anticipar sus compras, ventas o efectivo.',
+  REPLAY_EXECUTION_DECISION_OVERLAP: 'La siguiente decisión llega antes de que pueda completarse el cambio anterior. No se pueden anticipar sus compras, ventas o efectivo. Puedes repetir con una frecuencia de revisión más espaciada, por ejemplo semanal; no es el mismo cálculo y puede volver a detenerse si persiste el conflicto.',
   REPLAY_FISCAL_TRANSFER_ROTATION_CASH_CONFLICT: 'Dos operaciones necesitan el mismo efectivo: una rotación y un traspaso entre fondos. No se puede contabilizar una compra que no está financiada.',
   REPLAY_FISCAL_TRANSFER_UNCONSUMED_RESERVE: 'Quedó efectivo reservado para un traspaso sin su correspondiente compra. No se puede reconocer el diferimiento fiscal de ese importe.',
   REPLAY_FISCAL_LOT_UNITS_NOT_COVERED: 'Los lotes fiscales no cubren todas las unidades que se pretenden vender.',
