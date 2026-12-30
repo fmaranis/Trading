@@ -1,0 +1,7 @@
+# NAV174 · Recibo de la cartera inicial del replay
+
+El panel ya verificaba identidad del tramo, fechas, capital, frecuencia y origen de la cartera. NAV173 aceptaba un resultado recibido de trabajador alterado que mantenía 1.000 EUR pero cambiaba su reparto inicial de 500/200 a 400/300 (300 EUR de efectivo); también aceptaba una asignación inicial inventada en una simulación desde cero. Ambas mutaciones se reproducen sobre el trabajador real y datos sintéticos, no son observaciones de producción.
+
+Se vincula cada asignación inicial esperada con el identificador de activo, importe, cierre disponible en la fecha efectiva de arranque y unidades resultantes, sin cambiar el cálculo. La recepción requiere exactamente el conjunto de señales iniciales ejecutadas, sin duplicados, con fecha, precio, cantidad, peso, importe y costes/impuestos de la asignación comprobados; el orden de las señales no importa. En efectivo puro no puede aparecer una asignación de cartera. Los datos iniciales permanecen estado de partida y no órdenes del motor; una cartera inválida o no conciliable se rechaza en vez de aceptar el resultado.
+
+Prueba reproducible: `npx --no-install tsx tests/replayInitialAllocationReceiptNav174.unit.ts` (trabajador real CUSTODIA/HOLD_ONLY, ZERO/MANUAL/CURRENT_PORTFOLIO, cartera con activos y todo efectivo, calendarios alternos, 110 comprobaciones). No cambiar política de inversión, datos de mercado, estrategia o ejecución. No se modifican archivos archivados.
