@@ -76,10 +76,22 @@ export const ReplayInitialPortfolioControls: React.FC<Props> = ({ value, disable
   const sourceRequestRef = useRef(0);
   const activeSourceRequestRef = useRef<number|null>(null);
   const mountedRef = useRef(false);
+  const marketRequestRef = useRef(0);
+  const activeMarketRequestRef = useRef<number|null>(null);
+  const marketQueryRef = useRef('');
+  const invalidateMarketSearch = () => {
+    marketRequestRef.current++; activeMarketRequestRef.current=null;
+    setMarketSearching(false); setMarketResults([]); setMarketSearchError(null);
+  };
+  const updateMarketSearch = (query: string) => {
+    marketQueryRef.current=query;
+    setAssetSearch(query);
+    invalidateMarketSearch();
+  };
   const latestRef = useRef({ value, disabled, onChange, onLoadingCurrentChange });
   useLayoutEffect(() => {
     mountedRef.current = true;
-    return () => { mountedRef.current = false; sourceRequestRef.current++; activeSourceRequestRef.current=null; latestRef.current.onLoadingCurrentChange?.(false); };
+    return () => { mountedRef.current = false; sourceRequestRef.current++; activeSourceRequestRef.current=null; latestRef.current.onLoadingCurrentChange?.(false); marketRequestRef.current++; activeMarketRequestRef.current=null; };
   }, []);
   useLayoutEffect(() => {
     const previous=latestRef.current.value;
@@ -90,6 +102,9 @@ export const ReplayInitialPortfolioControls: React.FC<Props> = ({ value, disable
       setLoadingCurrent(false); onLoadingCurrentChange?.(false);
     }
   }, [value, disabled, onChange, onLoadingCurrentChange]);
+  useLayoutEffect(() => {
+    invalidateMarketSearch();
+  }, [value.source, disabled, loadingCurrent]);
 
 
   const invested = useMemo(() => value.allocations.reduce((sum, row) => sum + Math.max(0, Number(row.amountEur) || 0), 0), [value.allocations]);
@@ -188,32 +203,36 @@ export const ReplayInitialPortfolioControls: React.FC<Props> = ({ value, disable
   const chooseSearchResult = (assetId: string) => {
     setAssetToAdd(assetId);
     const asset = EUR_PORTFOLIO_DISCOVERY_UNIVERSE.find(item => item.assetId === assetId);
-    setAssetSearch(asset ? `${asset.ticker}${asset.isin ? ` · ${asset.isin}` : ''} · ${asset.name}` : assetId);
-    setMarketResults([]);
-    setMarketSearchError(null);
+    updateMarketSearch(asset ? `${asset.ticker}${asset.isin ? ` · ${asset.isin}` : ''} · ${asset.name}` : assetId);
   };
   const searchOpenMarket = async () => {
-    const query = assetSearch.trim();
-    if (query.length < 2) return;
+    const query = marketQueryRef.current.trim();
+    const source = latestRef.current.value.source;
+    if (!mountedRef.current || latestRef.current.disabled || activeSourceRequestRef.current!==null ||
+        source==='ZERO' || query.length < 2 || activeMarketRequestRef.current!==null) return;
+    const generation = ++marketRequestRef.current;
+    activeMarketRequestRef.current=generation;
+    const stillCurrent = () => mountedRef.current && marketRequestRef.current===generation;
+    const canPresent = () => stillCurrent() && !latestRef.current.disabled && activeSourceRequestRef.current===null &&
+      latestRef.current.value.source===source && marketQueryRef.current.trim()===query;
     setMarketSearching(true); setMarketSearchError(null); setMarketResults([]);
     try {
       const response = await fetch(`/api/alerts/asset-discovery/search?q=${encodeURIComponent(query)}`);
       const payload = await response.json().catch(() => null);
+      if (!canPresent()) return;
       if (!response.ok) throw new Error(payload?.error || `MARKET_DISCOVERY_HTTP_${response.status}`);
       const results = Array.isArray(payload?.results) ? payload.results as LiveDiscoveredAsset[] : [];
       setMarketResults(results);
       if (!results.length) setMarketSearchError('Yahoo no devolvió instrumentos con histórico utilizable para esa búsqueda.');
-    } catch (error: any) { setMarketSearchError(error?.message || String(error)); }
-    finally { setMarketSearching(false); }
+    } catch (error: any) { if (canPresent()) setMarketSearchError(error?.message || String(error)); }
+    finally { if (stillCurrent()) { activeMarketRequestRef.current=null; setMarketSearching(false); } }
   };
   const chooseMarketResult = (candidate: LiveDiscoveredAsset) => {
     try {
       const asset = registerLiveDiscoveredAsset(candidate);
       setMarketRevision(value => value + 1);
       setAssetToAdd(asset.assetId);
-      setAssetSearch(`${asset.ticker}${asset.isin ? ` · ${asset.isin}` : ''} · ${asset.name}`);
-      setMarketResults([]);
-      setMarketSearchError(null);
+      updateMarketSearch(`${asset.ticker}${asset.isin ? ` · ${asset.isin}` : ''} · ${asset.name}`);
     } catch (error: any) { setMarketSearchError(error?.message || String(error)); }
   };
 
@@ -246,9 +265,9 @@ export const ReplayInitialPortfolioControls: React.FC<Props> = ({ value, disable
     {value.source !== 'ZERO' && <>
       <div className="mt-3 grid gap-3 lg:grid-cols-[180px_minmax(260px,1fr)_minmax(320px,1.2fr)_150px_auto] lg:items-end">
         <label className="text-[10px] text-slate-400">Cash inicial (€)<input type="number" min="0" step="100" value={value.cashEur} disabled={disabled || loadingCurrent} onChange={e => onChange({ ...value, cashEur: Math.max(0, Number(e.target.value) || 0) })} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white disabled:opacity-60"/></label>
-        <label className="text-[10px] text-slate-400">Descubiertos / catálogo<select value={assetToAdd} disabled={disabled || loadingCurrent} onChange={e => setAssetToAdd(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white disabled:opacity-60">{EUR_PORTFOLIO_DISCOVERY_UNIVERSE.filter(asset => asset.currency === 'EUR').map(asset => <option key={asset.assetId} value={asset.assetId}>{asset.ticker} · {asset.name}{asset.isin ? ` · ${asset.isin}` : ''}</option>)}</select></label>
+        <label className="text-[10px] text-slate-400">Descubiertos / catálogo<select value={assetToAdd} disabled={disabled || loadingCurrent} onChange={e => { setAssetToAdd(e.target.value); invalidateMarketSearch(); }} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white disabled:opacity-60">{EUR_PORTFOLIO_DISCOVERY_UNIVERSE.filter(asset => asset.currency === 'EUR').map(asset => <option key={asset.assetId} value={asset.assetId}>{asset.ticker} · {asset.name}{asset.isin ? ` · ${asset.isin}` : ''}</option>)}</select></label>
         <div className="relative text-[10px] text-slate-400">Buscar nombre, ticker o ISIN
-          <div className="mt-1 flex gap-2"><input type="text" value={assetSearch} disabled={disabled || loadingCurrent} onChange={e => { setAssetSearch(e.target.value); setMarketResults([]); setMarketSearchError(null); }} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void searchOpenMarket(); } }} placeholder="Cualquier ISIN, ticker o nombre" className="min-w-0 flex-1 rounded-lg border border-cyan-500/30 bg-slate-950 px-3 py-2 text-xs text-white placeholder:text-slate-700 disabled:opacity-60"/><button type="button" disabled={disabled || loadingCurrent || marketSearching || assetSearch.trim().length < 2} onClick={() => void searchOpenMarket()} className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 text-[9px] font-bold text-cyan-100 disabled:opacity-40">{marketSearching ? 'Buscando…' : 'Buscar mercado'}</button></div>
+          <div className="mt-1 flex gap-2"><input type="text" value={assetSearch} disabled={disabled || loadingCurrent} onChange={e => updateMarketSearch(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void searchOpenMarket(); } }} placeholder="Cualquier ISIN, ticker o nombre" className="min-w-0 flex-1 rounded-lg border border-cyan-500/30 bg-slate-950 px-3 py-2 text-xs text-white placeholder:text-slate-700 disabled:opacity-60"/><button type="button" disabled={disabled || loadingCurrent || marketSearching || assetSearch.trim().length < 2} onClick={() => void searchOpenMarket()} className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 text-[9px] font-bold text-cyan-100 disabled:opacity-40">{marketSearching ? 'Buscando…' : 'Buscar mercado'}</button></div>
           {assetSearch.trim() && (searchResults.length > 0 || marketResults.length > 0 || marketSearchError) && <div className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-lg border border-slate-700 bg-slate-950 shadow-2xl">
             {searchResults.map(asset => <button key={`local-${asset.assetId}`} type="button" disabled={disabled || loadingCurrent} onClick={() => chooseSearchResult(asset.assetId)} className="block w-full border-b border-slate-800 px-3 py-2 text-left hover:bg-slate-900 disabled:opacity-50"><b className="text-cyan-200">{asset.ticker}</b><span className="ml-2 text-slate-300">{asset.name}</span>{asset.isin && <div className="font-mono text-[9px] text-slate-600">ISIN {asset.isin}</div>}<div className="text-[8px] text-slate-600">Catálogo / descubierto previamente</div></button>)}
             {marketResults.map(candidate => <button key={`market-${candidate.symbol}`} type="button" disabled={disabled || loadingCurrent || !candidate.usableInEurEngine} onClick={() => chooseMarketResult(candidate)} className="block w-full border-b border-slate-800 px-3 py-2 text-left hover:bg-slate-900 disabled:opacity-45"><b className="text-emerald-200">{candidate.symbol}</b><span className="ml-2 text-slate-300">{candidate.name}</span><div className="text-[8px] text-slate-500">Yahoo LIVE · {candidate.quoteType} · {candidate.currency ?? 'divisa N/D'} · {candidate.historyBars3y} sesiones/3a{candidate.usableInEurEngine ? '' : ' · NO compatible: no EUR'}</div></button>)}
