@@ -1,6 +1,7 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import { inspectStaticCoreAllocationNav137, inspectFullCoreGlobalEpisodesNav130, ORACLE_RESEARCH_FORMAT, oracleCatalogue, ORACLE_LIMITS, ORACLE_MAX_EFFORT_EUR, ORACLE_SENSITIVITY_LIMITS, inspectCoreOracleCoverage, coreOracleCoverageWindow, type OracleImportedDataset, type OracleRequest, type runCoreOracleResearch } from '../investment/research/coreOracleResearch';
 
+import type {CoreOracleHistoryKind,CoreOracleHistoryResponse} from '../workers/coreOracleHistoryResearch.worker';
 import {readLocalCorePackageNav129} from '../investment/research/coreOracleLocalPackageNav129';
 import {CoreOraclePathChart} from './CoreOraclePathChart';
 import {CoreOracleGlobalEpisodesNav128} from './CoreOracleGlobalEpisodesNav128';
@@ -57,16 +58,18 @@ export function CoreOracleResearchPanel(){
   const [calendarDays,setCalendarDays]=useState(false);
   const [effort,setEffort]=useState('0');
   const [calculating,setBusy]=useState(false),[importing,setImporting]=useState(false),[error,setError]=useState(''),[result,setResult]=useState<Result|null>(null);
-  const busy=calculating||importing;
+  const [historyKind,setHistoryKind]=useState<CoreOracleHistoryKind|null>(null);
+  const busy=calculating||importing||historyKind!==null;
   const [fullEpisodes,setFullEpisodes]=useState<ReturnType<typeof inspectFullCoreGlobalEpisodesNav130>|null>(null),[fullError,setFullError]=useState('');
   const [staticAllocation,setStaticAllocation]=useState<ReturnType<typeof inspectStaticCoreAllocationNav137>|null>(null),[staticError,setStaticError]=useState('');
-  const worker=useRef<Worker|null>(null),generation=useRef(0),importGeneration=useRef(0),importingRef=useRef(false);
+  const worker=useRef<Worker|null>(null),generation=useRef(0),importGeneration=useRef(0),importingRef=useRef(false),historyWorker=useRef<Worker|null>(null),historyGeneration=useRef(0);
   function invalidate(){generation.current++;worker.current?.terminate();worker.current=null;setResult(null);setBusy(false);setError('');}
-  useEffect(()=>()=>{generation.current++;importGeneration.current++;importingRef.current=false;worker.current?.terminate();worker.current=null;},[]);
+  useEffect(()=>()=>{generation.current++;importGeneration.current++;historyGeneration.current++;importingRef.current=false;worker.current?.terminate();worker.current=null;historyWorker.current?.terminate();historyWorker.current=null;},[]);
+  function cancelHistory(){historyGeneration.current++;historyWorker.current?.terminate();historyWorker.current=null;setHistoryKind(null);}
   function cancelImport(){importGeneration.current++;importingRef.current=false;setImporting(false);setError('');}
   const change=(setter:(v:string)=>void)=>(value:string)=>{invalidate();setter(value);};
   async function loadFiles(files:File[],packageMode=false){
-    invalidate();setFullEpisodes(null);setFullError('');setStaticAllocation(null);setStaticError('');const gen=++importGeneration.current;importingRef.current=true;setDataset(null);setCoverage(null);setStart('');setEnd('');setImporting(true);
+    invalidate();cancelHistory();setFullEpisodes(null);setFullError('');setStaticAllocation(null);setStaticError('');const gen=++importGeneration.current;importingRef.current=true;setDataset(null);setCoverage(null);setStart('');setEnd('');setImporting(true);
     try {
       const local=packageMode?await readLocalCorePackageNav129(files[0],oracleCatalogue.length):null;
       if(gen!==importGeneration.current)return;
@@ -80,7 +83,7 @@ export function CoreOracleResearchPanel(){
   }
   const window=useMemo(()=>coverage?coreOracleCoverageWindow(coverage,start,end):null,[coverage,start,end]);
   function calculate(){
-    if(!dataset||busy||importingRef.current||worker.current)return;
+    if(!dataset||busy||importingRef.current||worker.current||historyWorker.current)return;
     if(!window?.exactEndpoints){setError('N/D: ambas fechas deben ser VL comunes exactos');return;}
     invalidate();const gen=generation.current;setBusy(true);
     if(![hold,delay,budget,cost,effort].every(v=>/^\d+$/.test(v))){setError('Introduce números enteros en los controles de escenario');setBusy(false);return;}
@@ -94,6 +97,30 @@ export function CoreOracleResearchPanel(){
       };
       w.onerror=()=>{if(gen===generation.current)setError('No se pudo ejecutar el cálculo local');done();};w.postMessage({dataset,request});
     }catch(e){worker.current?.terminate();worker.current=null;setError(e instanceof Error?e.message:'No se pudo iniciar el cálculo');setBusy(false);}
+  }
+  function analyzeHistory(kind:CoreOracleHistoryKind){
+    if(!dataset||busy||importingRef.current||worker.current||historyWorker.current)return;
+    const gen=++historyGeneration.current;
+    const fail=(message:string)=>{if(kind==='FULL_EPISODES')setFullError(message);else setStaticError(message);};
+    if(kind==='FULL_EPISODES'){setFullError('');setFullEpisodes(null);}else{setStaticError('');setStaticAllocation(null);}
+    setHistoryKind(kind);
+    try {
+      const w=new Worker(new URL('../workers/coreOracleHistoryResearch.worker.ts',import.meta.url),{type:'module'});historyWorker.current=w;
+      const done=()=>{w.terminate();if(historyWorker.current===w)historyWorker.current=null;if(gen===historyGeneration.current)setHistoryKind(null);};
+      w.onmessage=(event:MessageEvent<CoreOracleHistoryResponse>)=>{
+        if(gen===historyGeneration.current){
+          const data=event.data;
+          if(!data||data.kind!==kind)fail('Respuesta incompatible del análisis histórico');
+          else if(data.ok===false)fail(data.error);
+          else if(data.kind==='FULL_EPISODES')setFullEpisodes(data.result);
+          else setStaticAllocation(data.result);
+        }
+        done();
+      };
+      w.onerror=()=>{if(gen===historyGeneration.current)fail('No se pudo ejecutar el análisis local');done();};
+      w.onmessageerror=()=>{if(gen===historyGeneration.current)fail('No se pudo leer el resultado local');done();};
+      w.postMessage({kind,dataset,asOf:today()});
+    }catch(e){historyWorker.current?.terminate();historyWorker.current=null;fail(e instanceof Error?e.message:'No se pudo iniciar el análisis');setHistoryKind(null);}
   }
   const metrics=(heading:string,final:string,ret:string,switches:number,dd:string,extra?:string)=><div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3"><h4 className="text-xs font-bold text-slate-200">{heading}</h4><div className="mt-2 text-xl font-bold text-white">{fmt(final)} €</div><div className="text-xs text-slate-300">{fmt(ret)} % · {switches} cambios · DD {fmt(dd)} %</div>{extra&&<p className="mt-2 text-xs text-amber-200">{extra}</p>}</div>;
   return <section className="mt-5 rounded-2xl border border-violet-500/30 bg-slate-900 p-4" aria-label="Camino óptimo retrospectivo">
@@ -128,8 +155,9 @@ export function CoreOracleResearchPanel(){
     {dataset&&coverage&&<section aria-label="Histórico completo de caídas Global" className="mt-3 rounded-lg border border-sky-700/60 p-3 text-xs text-slate-300">
       <h4 className="font-bold text-white">Resistencia y rebote en todo el histórico</h4>
       <p className="mt-1">Estudia todas las fechas VL comunes importadas ({coverage.commonLabels.length}), sin calcular caminos óptimos ni cambiar la ventana de simulación. No hay operaciones reales ni cambios en la cartera; los ensayos de rotación aplican costes hipotéticos declarados.</p>
-      <button type="button" disabled={busy} onClick={()=>{setFullError('');setFullEpisodes(null);try{setFullEpisodes(inspectFullCoreGlobalEpisodesNav130(dataset,today()));}catch(e){setFullError(e instanceof Error?e.message:'No se pudo analizar el histórico');}}} className="mt-2 rounded border border-sky-500/40 px-3 py-2 text-sky-200 disabled:opacity-40">Analizar todo el histórico (sin camino óptimo)</button>
-      <div className="mt-2"><button type="button" disabled={busy} onClick={()=>{setStaticError('');setStaticAllocation(null);try{setStaticAllocation(inspectStaticCoreAllocationNav137(dataset,today()));}catch(e){setStaticError(e instanceof Error?e.message:'No se pudo analizar la asignación estática');}}} className="rounded border border-emerald-500/40 px-3 py-2 text-emerald-200 disabled:opacity-40">Comparar diversificación inicial sin traspasos</button></div>
+      <button type="button" disabled={busy} onClick={()=>analyzeHistory('FULL_EPISODES')} className="mt-2 rounded border border-sky-500/40 px-3 py-2 text-sky-200 disabled:opacity-40">{historyKind==='FULL_EPISODES'?'Analizando todo el histórico…':'Analizar todo el histórico (sin camino óptimo)'}</button>
+      <div className="mt-2"><button type="button" disabled={busy} onClick={()=>analyzeHistory('STATIC_ALLOCATION')} className="rounded border border-emerald-500/40 px-3 py-2 text-emerald-200 disabled:opacity-40">{historyKind==='STATIC_ALLOCATION'?'Analizando diversificación…':'Comparar diversificación inicial sin traspasos'}</button></div>
+      {historyKind&&<div role="status" className="mt-2 text-sky-200">Análisis local en curso. Puedes seguir usando la aplicación. <button type="button" onClick={cancelHistory} className="rounded border border-slate-600 px-3 py-2 text-slate-200">Cancelar análisis histórico</button></div>}
       {staticError&&<p role="alert" className="mt-2 text-rose-300">{staticError}</p>}
       {staticAllocation&&<CoreOracleStaticAllocationNav137 data={staticAllocation}/>}
       {fullError&&<p role="alert" className="mt-2 text-rose-300">{fullError}</p>}
@@ -151,7 +179,7 @@ export function CoreOracleResearchPanel(){
     <CoreIssuerCalendar2027 isins={dataset?.series.map(s=>s.isin)??[]} hold={hold} delay={delay} calendarDays={calendarDays}/>
     <CoreDirectionalCalendarEvidence/>
     <CoreCausalReadinessNav91/>
-    <button type="button" disabled={!dataset||busy||!start||!end} onClick={calculate} className="mt-3 rounded-lg border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-xs font-bold text-violet-200 disabled:opacity-40">{importing?'Leyendo históricos…':calculating?'Calculando…':'Comparar ambos caminos'}</button>{importing&&<button type="button" onClick={cancelImport} className="ml-2 mt-3 rounded-lg border border-slate-600 px-4 py-2 text-xs text-slate-200">Cancelar lectura</button>}{dataset&&calculating&&<button type="button" onClick={invalidate} className="ml-2 mt-3 rounded-lg border border-slate-600 px-4 py-2 text-xs text-slate-200">Cancelar cálculo</button>}
+    <button type="button" disabled={!dataset||busy||!start||!end} onClick={calculate} className="mt-3 rounded-lg border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-xs font-bold text-violet-200 disabled:opacity-40">{importing?'Leyendo históricos…':calculating?'Calculando…':historyKind?'Análisis histórico en curso':'Comparar ambos caminos'}</button>{importing&&<button type="button" onClick={cancelImport} className="ml-2 mt-3 rounded-lg border border-slate-600 px-4 py-2 text-xs text-slate-200">Cancelar lectura</button>}{dataset&&calculating&&<button type="button" onClick={invalidate} className="ml-2 mt-3 rounded-lg border border-slate-600 px-4 py-2 text-xs text-slate-200">Cancelar cálculo</button>}
     {error&&<p role="alert" className="mt-2 text-xs text-rose-300">{error}</p>}
     {result&&<div className="mt-4">
       <div className="grid gap-3 sm:grid-cols-2">{metrics('Ideal por intervalo VL común, siempre invertido',result.ideal.finalEur,result.ideal.returnPct,result.ideal.switches,result.ideal.maxDrawdownPct,'Sin costes ni demoras; conoce cada ganador. Entre empates exactos, el mínimo de cambios.')}{metrics('Restringido por permanencia y traspaso',result.constrained.finalEur,result.constrained.returnPct,result.constrained.switches,result.constrained.maxDrawdownPct,`${result.constrained.cashIntervals} intervalos VL · ${result.frontier.at(-1)!.cashCalendarDays} días naturales en efectivo sin remuneración. Puede superar al ideal invertido por conocer las caídas futuras.`)}</div>
