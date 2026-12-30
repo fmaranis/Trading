@@ -1,3 +1,4 @@
+import { buildReplayChunkReceipt, replayChunkReceiptMatches, type ReplayChunkReceipt } from '../investment/decision/replayChunkReceipt';
 import { buildStructuralCoreBenchmarkReceipt, type StructuralCoreBenchmarkReceipt } from '../investment/decision/replayStructuralCoreBenchmarkReceipt';
 import { ReplayRotationExecutionAuditPanel } from './ReplayRotationExecutionAuditPanel';
 import { rotationCounterfactualDisplayReason } from '../investment/decision/replayRotationCounterfactualPresentation';
@@ -49,8 +50,8 @@ type RunMode = 'MANUAL' | 'AUTO';
 type SessionStatus = 'IDLE' | 'LOADING_DATA' | 'READY' | 'RUNNING' | 'DONE';
 type WorkerResponse =
   | { type: 'READY'; engineValuationVersion?: string; researchPriceVolumeVersion?: string }
-  | { type: 'RESULT'; engineValuationVersion?: string; requestedEndDate: string; result: DynamicHistoricalReplayResult }
-  | { type: 'ERROR'; error: string; requestedEndDate?: string }
+  | { type: 'RESULT'; engineValuationVersion?: string; requestedEndDate: string; runId?: number; result: DynamicHistoricalReplayResult }
+  | { type: 'ERROR'; error: string; requestedEndDate?: string; runId?: number }
   | { type: 'RESET_DONE' };
 
 interface AuditExecution {
@@ -572,6 +573,8 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
 
   const workerRef = useRef<Worker | null>(null);
+  const runSerialRef=useRef(0);
+  const pendingRunRef=useRef<{receipt:ReplayChunkReceipt;processing:boolean}|null>(null);
   const scanRef = useRef<AssetUniverseScanResult | null>(null);
   const checkpointsRef = useRef<AuditCheckpoint[]>([]);
   const executionsRef = useRef<AuditExecution[]>([]);
@@ -589,7 +592,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
   useEffect(() => { signalsRef.current = signals; }, [signals]);
   useEffect(() => { autoRunningRef.current = autoRunning; }, [autoRunning]);
   useEffect(() => { if (scenario.source === 'ZERO') setInitialCapital(Math.max(1, capitalEur).toFixed(2)); }, [capitalEur, scenario.source]);
-  useEffect(() => () => { workerRef.current?.terminate(); workerRef.current=null; if (autoTimerRef.current != null) window.clearTimeout(autoTimerRef.current); }, []);
+  useEffect(() => () => { pendingRunRef.current=null; workerRef.current?.terminate(); workerRef.current=null; if (autoTimerRef.current != null) window.clearTimeout(autoTimerRef.current); }, []);
   useEffect(()=>{const changed=(e:StorageEvent)=>{if(e.storageArea===localStorage&&(e.key===STORAGE_KEY||e.key===LEGACY_STORAGE_KEY||e.key===null)&&storageRef.current&&!sameReplayStorage(storageRef.current,replayStorageSnapshot()))setWarning(REPLAY_AUDIT_STORAGE_CHANGED);};window.addEventListener('storage',changed);return()=>window.removeEventListener('storage',changed)},[]);
   useEffect(() => {
     const sync = () => { if (status === 'IDLE') setCashBenchmarkAnnualPct(CashBenchmarkService.load()); };
@@ -649,11 +652,13 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
     return chunkEndsRef.current.find(date => !done.has(date)) ?? null;
   };
   const postRun = (endDate: string) => {
-    if (!workerRef.current) return;
+    if (!workerRef.current||pendingRunRef.current||!configRef.current||!scanRef.current) return;
     if (!storageRef.current || !sameReplayStorage(storageRef.current,replayStorageSnapshot())) { setError(REPLAY_AUDIT_STORAGE_CHANGED); setStatus('IDLE'); setAutoRunning(false); autoRunningRef.current=false; workerRef.current.terminate(); workerRef.current=null; return; }
+    const receipt=buildReplayChunkReceipt(++runSerialRef.current,endDate,configRef.current,scanRef.current.acceptedDataset);
+    pendingRunRef.current={receipt,processing:false};
     setError(null); setStatus('RUNNING');
     setMessage(`Calculando tramo hasta ${endDate}. La interfaz permanece separada del cálculo.`);
-    workerRef.current.postMessage({ type: 'RUN', endDate, verifyEconomicParity: verifyEconomicParity && endDate === chunkEndsRef.current[chunkEndsRef.current.length - 1] });
+    workerRef.current.postMessage({ type: 'RUN', endDate, runId:receipt.runId, verifyEconomicParity: verifyEconomicParity && endDate === chunkEndsRef.current[chunkEndsRef.current.length - 1] });
   };
   const scheduleNextAuto = () => {
     if (!autoRunningRef.current) return;
@@ -663,7 +668,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
     autoTimerRef.current = window.setTimeout(() => { if (autoRunningRef.current) postRun(next); }, AUTO_PAUSE_MS);
   };
 
-  const finishWorkerResult = async (requestedEndDate: string, result: DynamicHistoricalReplayResult) => {
+  const finishWorkerResult = async (requestedEndDate: string, result: DynamicHistoricalReplayResult, origin:Worker, transaction:NonNullable<typeof pendingRunRef.current>) => {
     const scan = scanRef.current;
     if (!scan) { setError('Se perdió el dataset REAL de la sesión. Prepara de nuevo.'); setStatus('IDLE'); setAutoRunning(false); autoRunningRef.current = false; return; }
     if (replayAuditHasExternalFlows(result)) { setError(REPLAY_AUDIT_FLOW_UNSUPPORTED); setStatus('READY'); setAutoRunning(false); autoRunningRef.current = false; return; }
@@ -748,6 +753,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
       setError(e instanceof Error?e.message:String(e)); setStatus('IDLE'); setAutoRunning(false); autoRunningRef.current=false;
       workerRef.current?.terminate(); workerRef.current=null; return false;
     }
+    if(workerRef.current!==origin||pendingRunRef.current!==transaction)return false;
     setExecutions(currentExecutions); setSignals(currentSignals); setPath(nextPath); setCheckpoints(nextCheckpoints); setSummary(nextSummary); setPositions(nextPositions);
     executionsRef.current = currentExecutions; signalsRef.current = currentSignals; pathRef.current = nextPath; checkpointsRef.current = nextCheckpoints;
 
@@ -833,6 +839,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
       checkpointsRef.current = restoredCheckpoints; executionsRef.current = restoredExecutions; pathRef.current = restoredPath; signalsRef.current = restoredSignals; configRef.current = config; storageRef.current=storedSnapshot;
       // No implicit deletion or replacement of a saved audit.
 
+      pendingRunRef.current=null;
       workerRef.current?.terminate();
       const worker = new Worker(new URL('../workers/historicalReplayAudit.worker.ts', import.meta.url), { type: 'module' });
       workerRef.current = worker;
@@ -840,6 +847,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
         if(workerRef.current!==worker)return;
         const response = event.data;
         if (response.type === 'READY') {
+          if(pendingRunRef.current)return;
           if (!hasCurrentReplayAuditValuation(response)) { worker.terminate(); workerRef.current = null; setError('Versión de valoración incompatible. Actualiza la aplicación.'); setStatus('IDLE'); return; }
           if (config.simulationMode === 'CUSTODIA_ENGINE' && response.researchPriceVolumeVersion !== REPLAY_WAIT_PRICE_VOLUME_VERSION) {
             worker.terminate(); workerRef.current = null;
@@ -853,13 +861,28 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
           const simulationLabel = scenario.simulationMode === 'CUSTODIA_ENGINE' ? 'Motor Custodia' : 'Mantener cartera';
           setMessage(alreadyDone ? `La sesión ya contiene ${ends.length}/${ends.length} checkpoints.` : checkpointsRef.current.length ? `Reanudado: ${checkpointsRef.current.length}/${ends.length} checkpoints · ${pathRef.current.length} sesiones visibles.` : `Preparado: ${ends.length} checkpoints · ${sourceLabel} · ${simulationLabel} · cash ${cashLabel}.`);
         } else if (response.type === 'RESULT') {
-          if (!hasCurrentReplayAuditValuation(response)) { setError('Resultado de valoración incompatible; se conserva el último checkpoint.'); setStatus('READY'); setAutoRunning(false); autoRunningRef.current = false; return; }
-          const accepted=await finishWorkerResult(response.requestedEndDate, response.result);
+          const pending=pendingRunRef.current;
+          if(!pending||pending.processing)return;
+          if(response.runId!=null&&response.runId!==pending.receipt.runId)return;
+          if(!hasCurrentReplayAuditValuation(response)||!replayChunkReceiptMatches(pending.receipt,response)){
+            pendingRunRef.current=null; setError('Resultado no corresponde al tramo solicitado; se conserva el último checkpoint.');setStatus('READY');setAutoRunning(false);autoRunningRef.current=false;return;
+          }
+          pending.processing=true;
+          let accepted;
+          try{accepted=await finishWorkerResult(response.requestedEndDate,response.result,worker,pending);}
+          finally{if(pendingRunRef.current===pending)pendingRunRef.current=null;}
           if(!accepted||workerRef.current!==worker)return;
           const parity = response.result.notes.find(note => note.startsWith('ECONOMIC_PARITY_PASS:'));
           if (parity) setMessage(parity);
         }
         else if (response.type === 'ERROR') {
+          const pending=pendingRunRef.current;
+          if(pending&&(pending.processing||(response.runId!=null&&response.runId!==pending.receipt.runId)))return;
+          if(!pending&&response.requestedEndDate!=null)return;
+          if(pending&&(response.runId!==pending.receipt.runId||response.requestedEndDate!==pending.receipt.requestedEndDate)){
+            pendingRunRef.current=null;setError('Respuesta de error no corresponde al tramo solicitado; se conserva el último checkpoint.');setStatus('READY');setAutoRunning(false);autoRunningRef.current=false;return;
+          }
+          pendingRunRef.current=null;
           const failure = replayWorkerFailurePresentation(response.error, response.requestedEndDate, checkpointsRef.current.at(-1)?.endDate);
           setError(failure.error); setMessage(failure.progress); setStatus('READY');
           setAutoRunning(false); autoRunningRef.current = false;
@@ -867,7 +890,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
           autoTimerRef.current = null;
         }
       };
-      worker.onerror = event => { setError(`El proceso aislado falló: ${event.message || 'WORKER_ERROR'}.`); setStatus('IDLE'); setAutoRunning(false); autoRunningRef.current = false; };
+      worker.onerror = event => { if(workerRef.current!==worker)return;pendingRunRef.current=null;setError(`El proceso aislado falló: ${event.message || 'WORKER_ERROR'}.`); setStatus('IDLE'); setAutoRunning(false); autoRunningRef.current = false; };
       worker.postMessage({
         type: 'INIT', engineValuationVersion: REPLAY_AUDIT_VALUATION_VERSION, dataset: nextScan.acceptedDataset, catalog: EUR_PORTFOLIO_DISCOVERY_UNIVERSE.filter(asset => asset.currency === 'EUR'), startDate, frequency,
         initialCapitalEur: capital, riskProfile, horizonYears, cashBenchmarkMode, cashBenchmarkAnnualPct, minimumBars: 252,
@@ -879,12 +902,12 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
   const runNextChunk = () => { if (status !== 'READY' || !workerRef.current) return; const next = nextPendingEnd(); if (!next) { setStatus('DONE'); return; } postRun(next); };
   const startAutomatic = () => { if (status !== 'READY' || !workerRef.current) return; setAutoRunning(true); autoRunningRef.current = true; const next = nextPendingEnd(); if (!next) { setStatus('DONE'); setAutoRunning(false); autoRunningRef.current = false; return; } postRun(next); };
   const pauseAutomatic = () => { setAutoRunning(false); autoRunningRef.current = false; if (autoTimerRef.current != null) window.clearTimeout(autoTimerRef.current); autoTimerRef.current = null; setMessage(status === 'RUNNING' ? 'Pausa solicitada: terminará este tramo y no iniciará el siguiente.' : 'Ejecución automática pausada.'); };
-  const cancelCurrentWorker = () => { workerRef.current?.terminate(); workerRef.current = null; setAutoRunning(false); autoRunningRef.current = false; setStatus('IDLE'); setMessage('Tramo cancelado. Los checkpoints anteriores siguen guardados.'); };
+  const cancelCurrentWorker = () => { pendingRunRef.current=null;workerRef.current?.terminate(); workerRef.current = null; setAutoRunning(false); autoRunningRef.current = false; setStatus('IDLE'); setMessage('Tramo cancelado. Los checkpoints anteriores siguen guardados.'); };
   const reset = async () => {
     const expected=replayStorageSnapshot();
     if(storageRef.current&&!sameReplayStorage(storageRef.current,expected)){setError(REPLAY_AUDIT_STORAGE_CHANGED);return;}
     if ((expected.current !== null || expected.legacy !== null) && !window.confirm('Se sustituirá la prueba guardada. Exporta su JSON antes si quieres conservarla. ¿Iniciar sesión nueva?')) return;
-    workerRef.current?.terminate(); workerRef.current = null; if (autoTimerRef.current != null) window.clearTimeout(autoTimerRef.current); autoTimerRef.current = null; scanRef.current = null; configRef.current = null; chunkEndsRef.current = [];
+    pendingRunRef.current=null;workerRef.current?.terminate(); workerRef.current = null; if (autoTimerRef.current != null) window.clearTimeout(autoTimerRef.current); autoTimerRef.current = null; scanRef.current = null; configRef.current = null; chunkEndsRef.current = [];
     try { await writeReplayStorage(expected,null,true); } catch(e) { setError(e instanceof Error?e.message:String(e)); setStatus('IDLE'); return; }
     storageRef.current=null;
     setStatus('IDLE'); setAutoRunning(false); autoRunningRef.current = false; setScenario(DEFAULT_REPLAY_SCENARIO); setCashBenchmarkMode(DEFAULT_REPLAY_CASH_BENCHMARK_MODE); setCashBenchmarkAnnualPct(CashBenchmarkService.load()); setMessage(''); setError(null); setWarning(null); setCoverage(null); setChunkEnds([]); setCheckpoints([]); setExecutions([]); setPath([]); setSignals([]); setSummary(null); setPositions([]); setSelectedAssetId(null);

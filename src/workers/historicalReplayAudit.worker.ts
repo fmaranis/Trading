@@ -39,7 +39,7 @@ interface InitMessage {
   initialPortfolio?: DynamicReplayInitialPortfolio;
 }
 
-interface RunMessage { type: 'RUN'; endDate: string; verifyEconomicParity?: boolean; }
+interface RunMessage { type: 'RUN'; endDate: string; runId?: number; verifyEconomicParity?: boolean; }
 interface ResetMessage { type: 'RESET'; }
 type IncomingMessage = InitMessage | RunMessage | ResetMessage;
 
@@ -144,7 +144,7 @@ workerScope.onmessage = async (event: MessageEvent<IncomingMessage>) => {
     workerScope.postMessage({ type: 'READY', engineValuationVersion: REPLAY_AUDIT_VALUATION_VERSION, researchPriceVolumeVersion: REPLAY_WAIT_PRICE_VOLUME_VERSION, rotationExperiment: REPLAY_ROTATION_EXPERIMENT }); return;
   }
   if (!configuration || !sourceDataset) {
-    workerScope.postMessage({ type: 'ERROR', error: 'AUDIT_WORKER_NOT_INITIALIZED' }); return;
+    workerScope.postMessage({ type: 'ERROR', error: 'AUDIT_WORKER_NOT_INITIALIZED', requestedEndDate: message.endDate, ...(message.runId==null?{}:{runId:message.runId}) }); return;
   }
 
   try {
@@ -217,6 +217,7 @@ workerScope.onmessage = async (event: MessageEvent<IncomingMessage>) => {
       type: 'RESULT',
       engineValuationVersion: REPLAY_AUDIT_VALUATION_VERSION,
       requestedEndDate: message.endDate,
+      ...(message.runId==null?{}:{runId:message.runId}),
       result: { ...result, ...(researchPriceVolumeOutcomes ? { researchPriceVolumeOutcomes } : {}) },
       rotationExperiment: REPLAY_ROTATION_EXPERIMENT,
       trendProtectionV2Counterfactual: false,
@@ -230,6 +231,6 @@ workerScope.onmessage = async (event: MessageEvent<IncomingMessage>) => {
       retainedSignalCount: result.signals.length
     });
   } catch (error: any) {
-    workerScope.postMessage({ type: 'ERROR', error: error?.message || String(error), requestedEndDate: message.endDate });
+    workerScope.postMessage({ type: 'ERROR', error: error?.message || String(error), requestedEndDate: message.endDate, ...(message.runId==null?{}:{runId:message.runId}) });
   }
 };
