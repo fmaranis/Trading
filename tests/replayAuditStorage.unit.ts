@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import {installReplaySessionStorageFallback} from '../src/replaySessionStorageFallback';
-import {replayStorageSnapshot as snap,writeReplayStorage as write,sameReplayStorage,REPLAY_AUDIT_STORAGE_KEY as key,REPLAY_AUDIT_LEGACY_KEY as legacy} from '../src/investment/decision/replayAuditStorage';
+import {replayStorageSnapshot as snap,writeReplayStorage as write,sameReplayStorage,REPLAY_AUDIT_STORAGE_KEY as key,REPLAY_AUDIT_LEGACY_KEY as legacy,REPLAY_AUDIT_STORAGE_COMMITTED_EVENT as committedEvent} from '../src/investment/decision/replayAuditStorage';
 const durable=new Map<string,string>();let quota=false;
 class MockStorage{
  getItem(k:string){return durable.get(k)??null}
  setItem(k:string,v:string){if(quota&&k===key)throw new DOMException('test quota','QuotaExceededError');durable.set(k,v)}
  removeItem(k:string){durable.delete(k)}
 }
+const notifications:{type:string;current:string|null}[]=[];
 const storage=new MockStorage(), listeners:((e:unknown)=>void)[]=[];
-Object.assign(globalThis,{Storage:MockStorage,localStorage:storage,window:{localStorage:storage,addEventListener:(_name:string,fn:(e:unknown)=>void)=>listeners.push(fn)}});
+Object.assign(globalThis,{Storage:MockStorage,localStorage:storage,window:{localStorage:storage,addEventListener:(_name:string,fn:(e:unknown)=>void)=>listeners.push(fn),dispatchEvent:(e:Event)=>{notifications.push({type:e.type,current:storage.getItem(key)});return true}}});
 let queue=Promise.resolve();let locks=0;
 const nav={locks:{request:(_n:string,fn:()=>unknown)=>{locks++;const job=queue.then(fn);queue=job.then(()=>undefined,()=>undefined);return job}}};
 Object.defineProperty(globalThis,'navigator',{value:nav,configurable:true});
@@ -23,4 +24,5 @@ quota=false;const s=snap();const saved=await write(s,'new accepted',true);eq(sav
 eq(sameReplayStorage(snap(),saved.snapshot),true);eq(sameReplayStorage(snap(),s),false);
 const stale=snap();durable.set(key,'changed before reset');await assert.rejects(write(stale,null,true),/otra pestaña/);n++;eq(snap().current,'changed before reset');await write(snap(),null,true);eq(snap(),{current:null,legacy:null});
 Object.defineProperty(globalThis,'navigator',{value:{},configurable:true});await assert.rejects(write(snap(),'no lock'),/navegador/);n++;eq(snap().current,null);assert(locks>=8);n++;
+eq(notifications,[{type:committedEvent,current:'versioned first'},{type:committedEvent,current:'memory-only'},{type:committedEvent,current:'new accepted'},{type:committedEvent,current:null}]);
 console.log('NAV113 storage',n,'checks PASS; participating writers serialized, quota fallback never hides new durable contents');

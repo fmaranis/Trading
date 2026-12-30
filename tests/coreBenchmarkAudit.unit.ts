@@ -9,6 +9,8 @@ function source(relativePath: string): string {
 const worker = source('src/workers/historicalReplayAudit.worker.ts');
 const auditControls = source('src/components/HistoricalAuditJsonControls.tsx');
 const replayPublic = source('src/investment/decision/dynamicHistoricalReplay.ts');
+const progressive = source('src/components/HistoricalReplayProgressivePanel.tsx');
+assert.match(progressive,/const nextSummary: ReplaySummary = \{\s*structuralCoreBenchmark: buildStructuralCoreBenchmarkReceipt\(result\)/);
 
 assert.match(replayPublic, /structuralCoreBenchmarkFinalEur/);
 assert.match(replayPublic, /structuralCoreBenchmarkStartDate/);
@@ -40,6 +42,7 @@ assert.match(auditControls, /new Set\(\[3, 4\]\)/);
 
 
 /** Actual worker route on synthetic bars, mock message transport only. */
+import {buildStructuralCoreBenchmarkReceipt} from '../src/investment/decision/replayStructuralCoreBenchmarkReceipt';
 import {REPLAY_AUDIT_VALUATION_VERSION} from '../src/investment/decision/replayAuditValuationVersion';
 import {buildReplayRotationExecutionReport} from '../src/investment/decision/replayRotationExecutionReport';
 import type {AssetUniverseItem} from '../src/investment/decision/assetUniverse';
@@ -69,6 +72,12 @@ for(const simulationMode of ['CUSTODIA_ENGINE','HOLD_ONLY']){
  assert.ok(Math.abs(r.structuralCoreBenchmarkFinalEur-benchmark)<1e-10);
  assert.ok(Math.abs(r.structuralCoreBenchmarkReturnPct-(benchmark/base.initialCapitalEur-1)*100)<1e-10);
  assert.equal(r.structuralCoreBenchmarkMaxDrawdownPct,0);
+ const receipt=buildStructuralCoreBenchmarkReceipt(r);
+ assert.ok(Math.abs((receipt.finalEur??0)-benchmark)<1e-10);
+ const carrier=r.signals.find((s:any)=>s.auditExtensions?.structuralCoreBenchmark);
+ if(carrier)assert.deepEqual(receipt,(carrier as any).auditExtensions.structuralCoreBenchmark);
+ assert.deepEqual(buildStructuralCoreBenchmarkReceipt({...r,signals:[]}),receipt);
+ assert.equal(buildStructuralCoreBenchmarkReceipt({...r,structuralCoreBenchmarkFinalEur:null}).available,false);
  console.log('actual worker',simulationMode,'synthetic benchmark',benchmark,'forward risk retired');
  if(simulationMode==='CUSTODIA_ENGINE'){
   assert.equal(r.rotationExecutionAudit.schema,'ACTUAL_ROTATION_EXECUTION_V1');

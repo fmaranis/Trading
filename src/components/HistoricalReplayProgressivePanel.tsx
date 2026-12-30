@@ -1,3 +1,4 @@
+import { buildStructuralCoreBenchmarkReceipt, type StructuralCoreBenchmarkReceipt } from '../investment/decision/replayStructuralCoreBenchmarkReceipt';
 import { ReplayRotationExecutionAuditPanel } from './ReplayRotationExecutionAuditPanel';
 import { rotationCounterfactualDisplayReason } from '../investment/decision/replayRotationCounterfactualPresentation';
 import { buildReplayRotationExecutionReport, type ReplayRotationExecutionReport } from '../investment/decision/replayRotationExecutionReport';
@@ -135,6 +136,7 @@ interface PositionSummary {
 }
 
 interface ReplaySummary {
+  structuralCoreBenchmark?: StructuralCoreBenchmarkReceipt;
   coreSelectionReport?: ReplayCoreSelectionReport;
   rotationExecutionReport?: ReplayRotationExecutionReport;
   researchPriceVolumeOutcomes?: DynamicHistoricalReplayResult['researchPriceVolumeOutcomes'];
@@ -707,6 +709,7 @@ export const HistoricalReplayProgressivePanel: React.FC<Props> = ({ capitalEur, 
     const exactHoldReturn = result.initialPortfolioSource && result.initialPortfolioSource !== 'ZERO' ? result.staticBuyHoldReturnPct : exactHold.returnPct;
     const exactHoldDate = result.initialPortfolioSource && result.initialPortfolioSource !== 'ZERO' ? result.startDate : exactHold.firstDate;
     const nextSummary: ReplaySummary = {
+      structuralCoreBenchmark: buildStructuralCoreBenchmarkReceipt(result),
       endDate: result.endDate,
       engineFinalEur: result.finalValueEur,
       engineProfitEur: result.finalValueEur - result.initialCapitalEur,

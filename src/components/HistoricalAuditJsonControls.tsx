@@ -1,4 +1,4 @@
-import { replayStorageSnapshot, writeReplayStorage } from '../investment/decision/replayAuditStorage';
+import { replayStorageSnapshot, writeReplayStorage, REPLAY_AUDIT_STORAGE_COMMITTED_EVENT } from '../investment/decision/replayAuditStorage';
 import { hasCurrentReplayAuditValuation, isReadableReplayProjection, REPLAY_READABLE_PROJECTION_NOTICE } from '../investment/decision/replayAuditValuationVersion';
 import { replayAuditHasExternalFlows, REPLAY_AUDIT_FLOW_UNSUPPORTED } from '../investment/decision/replayAuditFlowBoundary';
 import { REPLAY_WAIT_PRICE_VOLUME_VERSION } from '../investment/decision/priceVolumeEvidence';
@@ -12,7 +12,6 @@ const STORAGE_KEY = 'historical_progressive_audit_v3';
 const FORMAT = 'TRADING_HISTORICAL_REPLAY_AUDIT';
 const EXPORT_SCHEMA_VERSION = 1;
 const SUPPORTED_REPLAY_STORAGE_VERSIONS = new Set([3, 4]);
-const AUDIT_BROADCAST_CHANNEL = 'historical-replay-audit-v3';
 
 function finite(value: unknown, fallback = 0): number {
   const parsed = Number(value);
@@ -149,17 +148,22 @@ export const HistoricalAuditJsonControls: React.FC<Props> = ({ onImported }) => 
   };
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) syncAuditExtensions(normalizeSession(JSON.parse(raw)));
-    } catch { setCounterfactual(null); setStructuralCoreBenchmark(null); }
-    if (typeof BroadcastChannel === 'undefined') return;
-    const channel = new BroadcastChannel(AUDIT_BROADCAST_CHANNEL);
-    channel.onmessage = event => {
-      if (event.data?.type === 'TREND_PROTECTION_V2_COUNTERFACTUAL' && event.data?.counterfactual) setCounterfactual(event.data.counterfactual);
-      if (event.data?.type === 'STRUCTURAL_CORE_BENCHMARK' && event.data?.benchmark) setStructuralCoreBenchmark(event.data.benchmark);
+    const refreshCommitted = () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        syncAuditExtensions(raw ? normalizeSession(JSON.parse(raw)) : null);
+      } catch { setCounterfactual(null); setStructuralCoreBenchmark(null); }
     };
-    return () => channel.close();
+    const storageChanged = (event: StorageEvent) => {
+      if (event.storageArea === localStorage && (event.key === STORAGE_KEY || event.key === null)) refreshCommitted();
+    };
+    refreshCommitted();
+    window.addEventListener(REPLAY_AUDIT_STORAGE_COMMITTED_EVENT, refreshCommitted);
+    window.addEventListener('storage', storageChanged);
+    return () => {
+      window.removeEventListener(REPLAY_AUDIT_STORAGE_COMMITTED_EVENT, refreshCommitted);
+      window.removeEventListener('storage', storageChanged);
+    };
   }, []);
 
   const exportSession = () => {
@@ -273,7 +277,7 @@ export const HistoricalAuditJsonControls: React.FC<Props> = ({ onImported }) => 
 
     {structuralCoreBenchmark && <div className={`mt-3 rounded-xl border p-3 ${benchmarkAvailable ? (benchmarkBeats ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-amber-500/30 bg-amber-500/5') : 'border-rose-500/30 bg-rose-500/10'}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div><b className="text-xs text-white">Benchmark obligatorio · Motor vs 100% core global</b><div className="mt-1 text-[9px] text-slate-500">Compra inicial y mantener el core global estructural durante todo el mismo periodo. No interviene en las decisiones del motor.</div></div>
+        <div><b className="text-xs text-white">Benchmark obligatorio · Motor vs 100% core global</b><div className="mt-1 text-[9px] text-slate-500">Compra inicial y mantener el core global estructural durante todo el mismo periodo. No interviene en las decisiones del motor.</div>{structuralCoreBenchmark.startDate && structuralCoreBenchmark.endDate && <div className="mt-1 text-[9px] text-slate-400">Periodo observado del core: {structuralCoreBenchmark.startDate} → {structuralCoreBenchmark.endDate}</div>}</div>
         <span className={`rounded-full border px-2 py-1 text-[9px] font-black ${!benchmarkAvailable ? 'border-rose-500/30 text-rose-200' : benchmarkBeats ? 'border-emerald-500/30 text-emerald-200' : 'border-amber-500/30 text-amber-200'}`}>{!benchmarkAvailable ? 'BENCHMARK N/D' : benchmarkBeats ? 'MOTOR > CORE' : 'CORE ≥ MOTOR'}</span>
       </div>
       <div className="mt-3 grid gap-2 md:grid-cols-4">
