@@ -841,6 +841,7 @@ async function asyncPrerequisiteError(job: JobDefinition): Promise<string | null
 }
 
 function prerequisiteDetail(reason: string): string {
+  if (reason === 'FRED_API_KEY_REQUIRED') return 'Falta FRED_API_KEY en el backend local. No se han lanzado guards, descargas ni cálculos.';
   if (reason === 'EODHD_API_KEY_REQUIRED') {
     return 'Falta EODHD_API_KEY en el backend local. No se han lanzado guards, descargas ni cálculos.';
   }
@@ -915,7 +916,9 @@ async function runJob(job: JobDefinition): Promise<void> {
 }
 
 async function publicJob(job: JobDefinition) {
-  const blockedReason = await asyncPrerequisiteError(job);
+  const blockedReason = !isRemoteTimesFmValidationJob(job) && process.env.NODE_ENV === 'production'
+    ? 'RESEARCH_VALIDATION_LOCAL_ONLY'
+    : await asyncPrerequisiteError(job);
   const local = stateFor(job.id);
   let resolved: JobState = local;
   let runnerReachable: boolean | null = null;

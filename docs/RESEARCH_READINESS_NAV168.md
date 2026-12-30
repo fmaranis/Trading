@@ -1,0 +1,6 @@
+# NAV168 — disponibilidad de investigación en la web publicada
+Base: 4148b4af4e15bc40150faa634be937937b237235. CI NAV167 52679792366 PASS.
+
+La ruta GET de jobs declaraba readyToRun=true para el cierre rápido y F6 R3 si los requisitos de proveedor estaban presentes, mientras POST /run rechazaba esos mismos jobs locales bajo NODE_ENV=production con 403 RESEARCH_VALIDATION_LOCAL_ONLY. Se reprodujo mediante el router real Express, en localhost, con credenciales exclusivamente ficticias. El test previo falla true !== false. La corrección refleja la misma condición en GET y la explica en el Centro de validación; no elimina el veto POST ni modifica el job, los sellos, la política o la excepción remota TimesFM. También corrige el diagnóstico específico de FRED faltante, que antes devolvía una explicación de token GitHub.
+
+Prueba HTTP real: producción GET/POST para ambos jobs; local listo, falta FRED, falta token, 0 solicitudes salientes. Guard researchValidationRuntime PASS. 71/74 suites existentes PASS y tres fallos de sellos preexistentes con salida idéntica (F4 R3, F5 y F6 R3), dos candidatos inactivos no integrados. Sin collector, mercado ni ejecución financiera. El archivo congelado R3 sigue siendo la recuperación exacta NAV166; no se ha ejecutado. El navegador publicado permanece sin verificar en este SHA.

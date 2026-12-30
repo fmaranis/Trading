@@ -85,6 +85,10 @@ jobs:
           grep -rlF --include='*.js' 'Candidatos realmente evaluados por los filtros de entrada' dist/assets > /tmp/trading-gate-explanation.txt
       - name: Product surface contracts
         run: npx --no-install tsx tests/productSurfaceClosureV1.unit.ts
+      - name: Research readiness (local HTTP fixture, no provider calls)
+        run: |
+          npx --no-install tsx tests/researchValidationRuntime.unit.ts
+          npx --no-install tsx tests/researchValidationReadiness.unit.ts
       - name: Production decision architecture
         run: |
           npx --no-install tsx tests/coreArchitectureV1.unit.ts

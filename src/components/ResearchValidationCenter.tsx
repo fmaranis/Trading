@@ -507,6 +507,8 @@ function resultSummary(result: any): React.ReactNode {
 }
 
 function blockedMessage(reason: string | null | undefined): string | null {
+  if (reason === 'RESEARCH_VALIDATION_LOCAL_ONLY') return 'Esta validación se ejecuta en el backend local, no en la web publicada. Aquí puedes consultar la evidencia existente.';
+  if (reason === 'FRED_API_KEY_REQUIRED') return 'Falta FRED_API_KEY en el backend local. La validación no arrancará sin esa fuente.';
   if (reason === 'QUALITY_FF_DURABLE_GITHUB_TOKEN_REQUIRED' || reason === 'DURABLE_GITHUB_TOKEN_REQUIRED') {
     return 'Falta GITHUB_REPLAY_SYNC_TOKEN en el backend. El job no arrancará hasta que la persistencia durable esté disponible.';
   }
