@@ -91,13 +91,20 @@ function normalizeCashFlow(entry: any): PortfolioCashFlowHistoryEntry | null {
   };
 }
 
+/** Exact browser normalization shared by authenticated private alert snapshots. */
+export function normalizeStoredExecutionHistory(parsed: unknown): PortfolioExecutionHistoryEntry[] {
+  try {
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map(normalize).filter(Boolean).sort((a, b) => a!.appliedAt.localeCompare(b!.appliedAt)) as PortfolioExecutionHistoryEntry[];
+  } catch { return []; }
+}
+
 export class PortfolioExecutionHistoryService {
   static load(): PortfolioExecutionHistoryEntry[] {
     if (typeof window === 'undefined') return [];
     try {
       const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '[]');
-      if (!Array.isArray(parsed)) return [];
-      return parsed.map(normalize).filter(Boolean).sort((a, b) => a!.appliedAt.localeCompare(b!.appliedAt)) as PortfolioExecutionHistoryEntry[];
+      return normalizeStoredExecutionHistory(parsed);
     } catch { return []; }
   }
 

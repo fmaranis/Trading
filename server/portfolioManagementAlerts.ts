@@ -8,8 +8,8 @@ import {
 import { applyStrategicCoreShortTermProtection } from '../src/investment/decision/strategicCorePolicy';
 import { PortfolioCandidateGate } from '../src/investment/decision/portfolioCandidateGate';
 import { migrateUserPortfolioState, type UserPortfolioState } from '../src/investment/decision/userPortfolio';
-import type { PortfolioExecutionHistoryEntry } from '../src/investment/decision/portfolioExecutionHistory';
-import type { TrackedTaxLot } from '../src/investment/decision/spanishTaxModel';
+import { normalizeStoredExecutionHistory, type PortfolioExecutionHistoryEntry } from '../src/investment/decision/portfolioExecutionHistory';
+import { normalizeStoredTaxLots, type TrackedTaxLot } from '../src/investment/decision/spanishTaxModel';
 import { portfolioAlertEvidenceDate } from './portfolioAlertEvidenceDate';
 import { firebaseAdminConfigured, firebaseAdminServices } from './firebaseAdmin';
 import { notifyTelegramPortfolioManagement, notifyTelegramPortfolioDaily, telegramPrivatePortfolioConfigured, portfolioDailyRowKey, managementEventKey, alertAssetIdentity, type PortfolioDailyRow, type ManagementEvent, type TelegramDeliveryReceipt } from './telegramNotifier';
@@ -65,28 +65,6 @@ export function resolvePortfolioAlertUid(): string | null {
     .map(value => value.trim())
     .filter(Boolean);
   return bootstrapUids.length === 1 ? bootstrapUids[0] : null;
-}
-
-function normalizeExecutionHistory(raw: unknown): PortfolioExecutionHistoryEntry[] {
-  if (!Array.isArray(raw)) return [];
-  return raw.filter((entry: any) => entry && typeof entry === 'object' && typeof entry.id === 'string' && typeof entry.appliedAt === 'string') as PortfolioExecutionHistoryEntry[];
-}
-
-function normalizeTaxLots(raw: unknown): Record<string, TrackedTaxLot[]> {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
-  const result: Record<string, TrackedTaxLot[]> = {};
-  for (const [ticker, lots] of Object.entries(raw as Record<string, unknown>)) {
-    if (!Array.isArray(lots)) continue;
-    const normalized = lots
-      .map((lot: any) => ({
-        shares: Math.max(0, Number(lot?.shares) || 0),
-        acquisitionDate: String(lot?.acquisitionDate ?? ''),
-        acquisitionCostEur: Math.max(0, Number(lot?.acquisitionCostEur) || 0)
-      }))
-      .filter(lot => lot.shares > 0 && /^\d{4}-\d{2}-\d{2}$/.test(lot.acquisitionDate));
-    if (normalized.length) result[ticker.trim().toUpperCase()] = normalized;
-  }
-  return result;
 }
 
 function parseCashBenchmark(values: Record<string, unknown>, fallback: number): number {
@@ -312,8 +290,8 @@ export async function runPortfolioManagementAlerts(input: {
     if (portfolio.holdings.length !== rawPortfolio.holdings.length || (portfolio.funds?.length ?? 0) !== rawPortfolio.funds.length) {
       return recordUnavailable('PORTFOLIO_STATE_INVALID');
     }
-    const executionHistory = normalizeExecutionHistory(parseStoredJson<unknown>(values, 'custodia_portfolio_execution_history_v1', []));
-    const taxLots = normalizeTaxLots(parseStoredJson<unknown>(values, 'custodia_spanish_tax_lots_v1', {}));
+    const executionHistory = normalizeStoredExecutionHistory(parseStoredJson<unknown>(values, 'custodia_portfolio_execution_history_v1', []));
+    const taxLots = normalizeStoredTaxLots(parseStoredJson<unknown>(values, 'custodia_spanish_tax_lots_v1', {}));
     const cashBenchmarkAnnualPct = parseCashBenchmark(values, input.defaultCashBenchmarkAnnualPct);
     const health = await deps.evaluate({ portfolio, scan: input.scan, cashBenchmarkAnnualPct, executionHistory, taxLots });
     const expectedEntries: [string,string][] = [

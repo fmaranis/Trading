@@ -141,15 +141,23 @@ export function estimateSpanishTaxOnCashInterest(
 
 function normalizeTicker(ticker: string): string { return ticker.trim().toUpperCase(); }
 
+/** Use the same decoded ledger for browser and authenticated alert snapshots.
+ * Retain the existing browser interpretation, including last-key precedence
+ * and fail-closed empty ledger on a malformed member. No inferred tax lots. */
+export function normalizeStoredTaxLots(parsed: unknown): Record<string, TrackedTaxLot[]> {
+  try {
+    if (!parsed || typeof parsed !== 'object') return {};
+    return Object.fromEntries(Object.entries(parsed as Record<string, any[]>).map(([ticker, rawLots]) => [normalizeTicker(ticker), (Array.isArray(rawLots) ? rawLots : [])
+        .map(lot => ({ shares: Math.max(0, Number(lot.shares) || 0), acquisitionDate: String(lot.acquisitionDate || ''), acquisitionCostEur: Math.max(0, Number(lot.acquisitionCostEur) || 0) }))
+        .filter(lot => lot.shares > 0 && /^\d{4}-\d{2}-\d{2}$/.test(lot.acquisitionDate))])) as Record<string, TrackedTaxLot[]>;
+  } catch { return {}; }
+}
+
 export class TaxLotLedgerService {
   static loadAll(): Record<string, TrackedTaxLot[]> {
     if (typeof window === 'undefined') return {};
     try {
-      const parsed = JSON.parse(window.localStorage.getItem(TAX_LOTS_STORAGE_KEY) ?? '{}');
-      if (!parsed || typeof parsed !== 'object') return {};
-      return Object.fromEntries(Object.entries(parsed as Record<string, any[]>).map(([ticker, rawLots]) => [normalizeTicker(ticker), (Array.isArray(rawLots) ? rawLots : [])
-        .map(lot => ({ shares: Math.max(0, Number(lot.shares) || 0), acquisitionDate: String(lot.acquisitionDate || ''), acquisitionCostEur: Math.max(0, Number(lot.acquisitionCostEur) || 0) }))
-        .filter(lot => lot.shares > 0 && /^\d{4}-\d{2}-\d{2}$/.test(lot.acquisitionDate))])) as Record<string, TrackedTaxLot[]>;
+      return normalizeStoredTaxLots(JSON.parse(window.localStorage.getItem(TAX_LOTS_STORAGE_KEY) ?? '{}'));
     } catch { return {}; }
   }
 
