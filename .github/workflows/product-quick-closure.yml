@@ -96,6 +96,7 @@ jobs:
           npx --no-install tsx tests/replayCoreSelectionAuditNav140.unit.ts
           npx --no-install tsx tests/coreBenchmarkAudit.unit.ts
           npx --no-install tsx tests/replayAuditStorage.unit.ts
+          npx --no-install tsx tests/replayImportLifecycleNav177.unit.ts
           npx --no-install tsx tests/replayChunkReceipt.unit.ts
           npx --no-install tsx tests/replayAssessmentClockNav172.unit.ts
           npx --no-install tsx tests/replayMixedCalendarNav173.unit.ts

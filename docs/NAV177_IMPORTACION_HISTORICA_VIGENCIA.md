@@ -1,0 +1,7 @@
+# NAV177 — Vigencia de la importación de una prueba histórica
+
+30/12/2026. En el handler real anterior, una lectura File.text() lenta seleccionada primero podía terminar tras una segunda importación y sustituir la nueva prueba: la prueba dirigida reprodujo old en vez de new. La instantánea del almacenamiento se obtenía después de leer; un cierre del módulo o una importación más reciente no invalidaban el callback ni la escritura pendiente del lock.
+
+La importación conserva una generación propia y captura ambas claves al comenzar. Si cambian antes de acabar la lectura, se rechaza la sustitución; el CAS existente permanece dentro del lock y valida la generación justo antes de escribir. Una lectura antigua no abre confirmación, no limpia la selección nueva ni sustituye mensajes/estado. Desmontar invalida; una escritura que ya terminó no se revierte. Cancelar o rechazar una confirmación mantiene la prueba. No se toca el normalizador, carrier, fiscalidad, motor, política ni autorización de operaciones.
+
+Verificación: NAV176 CI 52717455803 SUCCESS. Se ejecutó el handler real extraído del AST y almacenamiento/lock real con fixtures controlados: 19 comprobaciones dirigidas, baseline falla; once suites enfocadas pasan, TypeScript y bundle de producción correctos. Intento de navegador cloud para visualizar NAV176 en servidor Vite local: ERR_CONNECTION_REFUSED; la pantalla no se declara probada visualmente en esta tanda. Sin llamadas de mercado, cuentas nuevas o datos privados.

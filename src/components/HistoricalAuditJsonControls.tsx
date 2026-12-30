@@ -1,4 +1,4 @@
-import { replayStorageSnapshot, writeReplayStorage, REPLAY_AUDIT_STORAGE_COMMITTED_EVENT } from '../investment/decision/replayAuditStorage';
+import { replayStorageSnapshot, sameReplayStorage, writeReplayStorage, REPLAY_AUDIT_STORAGE_CHANGED, REPLAY_AUDIT_STORAGE_COMMITTED_EVENT } from '../investment/decision/replayAuditStorage';
 import { hasCurrentReplayAuditValuation, isReadableReplayProjection, REPLAY_READABLE_PROJECTION_NOTICE } from '../investment/decision/replayAuditValuationVersion';
 import { replayAuditHasExternalFlows, REPLAY_AUDIT_FLOW_UNSUPPORTED } from '../investment/decision/replayAuditFlowBoundary';
 import { REPLAY_WAIT_PRICE_VOLUME_VERSION } from '../investment/decision/priceVolumeEvidence';
@@ -128,6 +128,8 @@ function buildPayload(session: any) {
 
 export const HistoricalAuditJsonControls: React.FC<Props> = ({ onImported }) => {
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const importGeneration = useRef(0);
+  const importAlive = useRef(true);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [savingProject, setSavingProject] = useState(false);
@@ -148,6 +150,7 @@ export const HistoricalAuditJsonControls: React.FC<Props> = ({ onImported }) => 
   };
 
   useEffect(() => {
+    importAlive.current = true;
     const refreshCommitted = () => {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -161,6 +164,8 @@ export const HistoricalAuditJsonControls: React.FC<Props> = ({ onImported }) => 
     window.addEventListener(REPLAY_AUDIT_STORAGE_COMMITTED_EVENT, refreshCommitted);
     window.addEventListener('storage', storageChanged);
     return () => {
+      importAlive.current = false;
+      importGeneration.current++;
       window.removeEventListener(REPLAY_AUDIT_STORAGE_COMMITTED_EVENT, refreshCommitted);
       window.removeEventListener('storage', storageChanged);
     };
@@ -227,22 +232,28 @@ export const HistoricalAuditJsonControls: React.FC<Props> = ({ onImported }) => 
   };
 
   const importFile = async (file: File | null) => {
-    if (!file) return;
+    if (!file || !importAlive.current) return;
+    const generation = ++importGeneration.current;
+    const isCurrent = () => importAlive.current && importGeneration.current === generation;
     setError(null); setMessage(null);
     try {
+      const started = replayStorageSnapshot();
       if (!file.name.toLowerCase().endsWith('.json')) throw new Error('Selecciona un archivo .json exportado por la prueba histórica.');
       const session = normalizeSession(unwrapImport(JSON.parse(await file.text())));
+      if (!isCurrent()) return;
       if (replayAuditHasExternalFlows(session)) throw new Error(REPLAY_AUDIT_FLOW_UNSUPPORTED);
       const existing = replayStorageSnapshot();
+      if (!sameReplayStorage(started,existing)) throw new Error(REPLAY_AUDIT_STORAGE_CHANGED);
       if ((existing.current !== null || existing.legacy !== null) && (existing.current !== JSON.stringify(session) || existing.legacy !== null) && !window.confirm('Ya existe una prueba histórica guardada en este navegador. ¿Quieres sustituirla por la prueba importada?')) {
         setMessage('Importación cancelada; la prueba actual no se ha modificado.'); return;
       }
-      const written=await writeReplayStorage(existing,JSON.stringify(session),true);
+      const written=await writeReplayStorage(existing,JSON.stringify(session),true,isCurrent);
+      if (!isCurrent()) return;
       syncAuditExtensions(session);
       setMessage(`Prueba importada${written.memoryOnly?' solo en esta pestaña; expórtala antes de cerrarla':''}: ${session.checkpoints.length} checkpoints · ${session.executions.length} operaciones · ${session.path.length} sesiones. Los resultados ya están disponibles. ${hasCurrentReplayAuditValuation(session) ? 'Para continuar calculando, usa “Preparar / reanudar”.' : 'Valoración anterior: consulta y exportación disponibles; inicia una sesión nueva para recalcular.'}`);
       onImported?.();
-    } catch (e: any) { setError(`No se pudo importar la prueba: ${e?.message || String(e)}`); }
-    finally { if (fileRef.current) fileRef.current.value = ''; }
+    } catch (e: any) { if (isCurrent()) setError(`No se pudo importar la prueba: ${e?.message || String(e)}`); }
+    finally { if (isCurrent() && fileRef.current) fileRef.current.value = ''; }
   };
 
   const baselineReturn = counterfactual == null ? null : finite(counterfactual.totalReturnPct) - finite(counterfactual.deltaVsCurrentPolicy?.returnPctPoints);
