@@ -1,0 +1,86 @@
+--- a/src/components/InteractiveInvestmentDecisionCenter.tsx
++++ b/src/components/InteractiveInvestmentDecisionCenter.tsx
+@@ -135,13 +135,13 @@
+   const [riskProfile, setRiskProfile] = useState<InvestorRiskProfile>('MEDIUM');
+   const [horizon, setHorizon] = useState<InvestmentHorizonYears>(3);
+   const [rawScan, setRawScan] = useState<AssetUniverseScanResult | null>(null);
+-  const [scan, setScan] = useState<AssetUniverseScanResult | null>(null);
+-  const [candidateGate, setCandidateGate] = useState<PortfolioCandidateGateResult | null>(null);
++  const [scanReceipt, setScan] = useState<{ scan: AssetUniverseScanResult; rawScan: AssetUniverseScanResult; cashRevision: number; cashBenchmarkAnnualPct: number } | null>(null);
++  const [storedCandidateGate, setCandidateGate] = useState<PortfolioCandidateGateResult | null>(null);
+   const [positionHealthReceipt, setPositionHealth] = useState<{ result: PortfolioPositionHealthResult; scan: AssetUniverseScanResult; portfolioRevision: number; cashRevision: number; cashBenchmarkAnnualPct: number; portfolioFingerprint: string } | null>(null);
+   const [positionHealthLoading, setPositionHealthLoading] = useState(false);
+   const [portfolioRevision, setPortfolioRevision] = useState(0);
+   const [cashRevision, setCashRevision] = useState(0);
+-  const [result, setResult] = useState<InvestmentDecisionResult | null>(null);
++  const [decisionReceipt, setResult] = useState<{ result: InvestmentDecisionResult; scan: AssetUniverseScanResult; capital: number; riskProfile: InvestorRiskProfile; horizon: InvestmentHorizonYears; cashRevision: number; cashBenchmarkAnnualPct: number } | null>(null);
+   const [marketLoading, setMarketLoading] = useState(false);
+   const marketRefreshInFlight = useRef(false);
+   const [error, setError] = useState<string | null>(null);
+@@ -156,6 +156,20 @@
+   const [alphaLoading, setAlphaLoading] = useState(false);
+   const [alphaError, setAlphaError] = useState<string | null>(null);
+   const cashBenchmarkAnnualPct = CashBenchmarkService.load();
++  // Gate and decision are separate calculations: neither may retain authority
++  // after its current market, deployable cash, risk, horizon or TAE changes.
++  const scan = scanReceipt?.rawScan === rawScan
++    && scanReceipt.cashRevision === cashRevision
++    && scanReceipt.cashBenchmarkAnnualPct === cashBenchmarkAnnualPct
++    ? scanReceipt.scan : null;
++  const candidateGate = scan && storedCandidateGate?.scan === scan ? storedCandidateGate : null;
++  const result = decisionReceipt?.scan === scan
++    && decisionReceipt.capital === capital
++    && decisionReceipt.riskProfile === riskProfile
++    && decisionReceipt.horizon === horizon
++    && decisionReceipt.cashRevision === cashRevision
++    && decisionReceipt.cashBenchmarkAnnualPct === cashBenchmarkAnnualPct
++    ? decisionReceipt.result : null;
+   // Bind the receipt before the next effect runs; an earlier health result
+   // must not render a plan or register a purchase for a newer account revision.
+   const positionHealth = positionHealthReceipt?.scan === scan
+@@ -248,8 +262,9 @@
+ 
+   useEffect(() => {
+     if (!rawScan) return;
+-    const gate = PortfolioCandidateGate.apply(rawScan, CashBenchmarkService.load(), 12);
+-    setCandidateGate(gate); setScan(gate.scan);
++    const cashBenchmarkAnnualPct = CashBenchmarkService.load();
++    const gate = PortfolioCandidateGate.apply(rawScan, cashBenchmarkAnnualPct, 12);
++    setCandidateGate(gate); setScan({ scan: gate.scan, rawScan, cashRevision, cashBenchmarkAnnualPct });
+   }, [rawScan, cashRevision]);
+ 
+   useEffect(() => {
+@@ -291,7 +306,7 @@
+           ? InvestmentDecisionEngine.decide(scan.dataset, { capitalEur: capital, riskProfile, horizonYears: horizon })
+           : decisionWithZeroDeployableCapital(scan, riskProfile, horizon)
+         : cashOnlyDecision(scan, capital, riskProfile, horizon);
+-      setResult(next); setLocalRevision(v => v + 1); setError(null);
++      setResult({ result: next, scan, capital, riskProfile, horizon, cashRevision, cashBenchmarkAnnualPct: CashBenchmarkService.load() }); setLocalRevision(v => v + 1); setError(null);
+     } catch (e: any) { setResult(null); setError(e?.message || String(e)); }
+   }, [scan, capital, riskProfile, horizon, cashRevision]);
+ 
+@@ -317,6 +332,7 @@
+         <div className="mt-2 flex flex-wrap gap-2 text-[9px] text-slate-500"><span>Mercado: {lastMarketRefresh ?? 'pendiente'} · recalculo #{localRevision}</span>{candidateGate && <><span>· descubrimiento {rawScan?.accepted ?? 0} válidos</span><span>· superan cash+consenso {candidateGate.eligibleCount}</span><span>· asignador {candidateGate.selectedCount}</span></>}{positionHealthLoading && <span>· cerrando salud de posiciones…</span>}</div>
+       </section>
+ 
++      {rawScan && !result && !marketLoading && !error && <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-4 text-sm text-cyan-100"><b>Recalculando la decisión…</b><div className="mt-1 text-[11px] text-slate-400">Se actualizará el plan con los parámetros actuales; la recomendación anterior no está disponible.</div></div>}
+       {scan && result && positionHealthLoading && <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-4 text-sm text-cyan-100"><b>Finalizando la decisión…</b><div className="mt-1 text-[11px] text-slate-400">La oportunidad y el sizing ya están calculados, pero la pantalla no mostrará órdenes hasta reconciliar la salud de las posiciones actuales.</div></div>}
+ 
+       {scan && result && !positionHealthLoading && positionHealth == null && <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-100"><b>Decisión operativa bloqueada.</b><div className="mt-1 text-[11px] text-slate-300">No se ha podido cerrar la evaluación de salud de la cartera. Se conservan los datos de mercado, pero no se muestran compras, ventas ni rotaciones como decisión final.</div></div>}
+--- a/tests/productSurfaceClosureV1.unit.ts
++++ b/tests/productSurfaceClosureV1.unit.ts
+@@ -313,7 +313,13 @@
+ });
+ 
+ check('1037 actionable zero-order explanation reuses product gate without a parallel recommendation', () => {
+-  assert.match(interactive, /setCandidateGate\(gate\); setScan\(gate\.scan\)/);
++  assert.match(interactive, /setCandidateGate\(gate\); setScan\(\{ scan: gate\.scan, rawScan, cashRevision, cashBenchmarkAnnualPct \}\)/);
++  assert.match(interactive, /scanReceipt\?\.rawScan === rawScan/);
++  assert.match(interactive, /scanReceipt\.cashRevision === cashRevision/);
++  assert.match(interactive, /scanReceipt\.cashBenchmarkAnnualPct === cashBenchmarkAnnualPct/);
++  assert.match(interactive, /storedCandidateGate\?\.scan === scan/);
++  for (const binding of ['decisionReceipt?.scan === scan','decisionReceipt.capital === capital','decisionReceipt.riskProfile === riskProfile','decisionReceipt.horizon === horizon','decisionReceipt.cashRevision === cashRevision','decisionReceipt.cashBenchmarkAnnualPct === cashBenchmarkAnnualPct']) assert.ok(interactive.includes(binding),binding);
++  assert.match(interactive, /setResult\(\{ result: next, scan, capital, riskProfile, horizon, cashRevision, cashBenchmarkAnnualPct: CashBenchmarkService\.load\(\) \}\)/);
+   assert.match(interactive, /candidateGate=\{candidateGate\}/);
+   assert.match(marketDashboard, /<CurrentOpportunityAlertsPanel scan=\{scan\} candidateGate=\{candidateGate\}/);
+   assert.match(alerts, /candidateGate: PortfolioCandidateGateResult \| null/);
