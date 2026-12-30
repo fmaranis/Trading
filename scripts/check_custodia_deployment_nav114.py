@@ -6,7 +6,8 @@ from pathlib import Path
 from urllib.parse import urljoin,urlsplit
 from urllib.request import Request,urlopen
 BASES={'public':'https://custodia-trading.ai.studio','run':'https://custodia-gestor-de-inversi-n-conservadora-paper-t-66544674511.us-west1.run.app'}
-MARKERS=['ENGINE_BOOKED_CASH_V5','custodia-historical-audit-storage-v1','La prueba guardada cambió en otra pestaña','REPLAY_AUDIT_VALUATION_UNAVAILABLE','historicalReplayAudit.worker','CORE_ARCHITECTURE_V1']
+CORE_ORACLE_UI_MARKERS=['¿Qué ocurrió con el motor en la prueba anterior?','Cancelar lectura']
+MARKERS=['ENGINE_BOOKED_CASH_V5','custodia-historical-audit-storage-v1','La prueba guardada cambió en otra pestaña','REPLAY_AUDIT_VALUATION_UNAVAILABLE','historicalReplayAudit.worker','CORE_ARCHITECTURE_V1']+CORE_ORACLE_UI_MARKERS
 def request(url):
  try:
   with urlopen(Request(url,headers={'User-Agent':'Custodia-read-only-validation','Cache-Control':'no-cache'}),timeout=15) as r:
@@ -38,6 +39,13 @@ def check(base):
     ww,body=request(wu);out['worker']=ww
     if ww.get('http')==200:mark(ww,body)
  return out
+def core_oracle_ui_status(report):
+ assets=[v for k,v in report.items() if k.startswith('asset') and v.get('http')==200]
+ if not assets:return 'PUBLIC_MAIN_UNAVAILABLE'
+ found={m:any(a.get('markers',{}).get(m) is True for a in assets) for m in CORE_ORACLE_UI_MARKERS}
+ if all(found.values()):return 'CORE_ORACLE_UI_MARKERS_PRESENT'
+ if all(any(m in a.get('markers',{}) for a in assets) for m in CORE_ORACLE_UI_MARKERS):return 'CORE_ORACLE_UI_MARKERS_ABSENT_OR_PARTIAL'
+ return 'CORE_ORACLE_UI_MARKERS_NOT_CHECKED'
 def verdict(report,expected=None):
  health=report.get('health',{});worker=report.get('worker',{})
  if health.get('http')!=200 or health.get('fields',{}).get('status')!='ok' or worker.get('http')!=200:return 'UNAVAILABLE_OR_UNVERIFIED_WORKER'
@@ -45,6 +53,8 @@ def verdict(report,expected=None):
  if not wm.get('ENGINE_BOOKED_CASH_V5') or not wm.get('REPLAY_AUDIT_VALUATION_UNAVAILABLE'):return 'LATEST_WORKER_MARKERS_ABSENT'
  assets=[v for k,v in report.items() if k.startswith('asset') and v.get('http')==200]
  if not any(x.get('markers',{}).get('custodia-historical-audit-storage-v1') for x in assets):return 'LATEST_STORAGE_MARKER_NOT_OBSERVED'
+ ui=core_oracle_ui_status(report)
+ if ui!='CORE_ORACLE_UI_MARKERS_PRESENT':return ui
  sha=health.get('fields',{}).get('buildCommitSha');prov=health.get('fields',{}).get('buildProvenance')
  identity=report.get('identity',{}).get('fields',{})
  return 'EXACT_SHA_AND_MARKERS' if expected and sha==expected and identity.get('commitSha')==expected and prov in ['GITHUB_CI_SHA','CLEAN_GIT_HEAD'] else 'MARKERS_PRESENT_SHA_UNVERIFIED_OR_DIFFERENT'
@@ -54,5 +64,5 @@ if __name__=='__main__':
  if args.evidence_dir:reports={k:json.loads((args.evidence_dir/(k+'.json')).read_text()) for k in BASES}
  else:
   with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:reports=dict(zip(BASES,ex.map(check,BASES.values())))
- result={k:{'verdict':verdict(v,args.expected),'observations':v} for k,v in reports.items()}
+ result={k:{'verdict':verdict(v,args.expected),'coreOracleUiStatus':core_oracle_ui_status(v),'observations':v} for k,v in reports.items()}
  print(json.dumps(result,ensure_ascii=False,indent=2));raise SystemExit(0 if all(v['verdict']=='EXACT_SHA_AND_MARKERS' for v in result.values()) else 1)
