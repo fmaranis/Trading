@@ -1,0 +1,53 @@
+import assert from'node:assert/strict';
+import {buildReplayChunkReceipt,replayChunkReceiptMatches} from '../src/investment/decision/replayChunkReceipt';
+import {REPLAY_AUDIT_VALUATION_VERSION} from '../src/investment/decision/replayAuditValuationVersion';
+import type {AssetUniverseItem} from '../src/investment/decision/assetUniverse';
+import type {MultiAssetDataset} from '../src/investment/portfolioBacktesting/types';
+const messages:any[]=[];let requests=0;globalThis.fetch=async()=>{requests++;throw Error('NETWORK_DISABLED')};
+const scope={onmessage:null as any,postMessage:(msg:unknown)=>messages.push(msg)};
+Object.defineProperty(globalThis,'self',{value:scope,configurable:true});
+Object.defineProperty(globalThis,'BroadcastChannel',{value:undefined,configurable:true});
+await import('../src/workers/historicalReplayAudit.worker');
+const date=(i:number)=>new Date(Date.UTC(2020,0,i+1)).toISOString().slice(0,10);
+const core:AssetUniverseItem={assetId:'FUND_VANGUARD_GLOBAL',ticker:'SYNTH_GLOBAL',isin:'SYNTH_GLOBAL',name:'Synthetic Global',currency:'EUR',category:'GLOBAL_EQUITY',instrumentType:'MUTUAL_FUND'};
+const dataset:MultiAssetDataset={timeframe:'1d',assets:[{...core,bars:Array.from({length:310},(_,i)=>({timestamp:date(i)+'T00:00:00Z',open:40+i/10,high:40+i/10,low:40+i/10,close:40+i/10,volume:1000})),provenance:{sourceType:'REAL',provider:'SYNTHETIC_TEST_ONLY',symbol:core.ticker,datasetFingerprint:'NAV170',isReproducible:true}}]};
+const config={startDate:date(300),frequency:'MONTHLY' as const,initialCapitalEur:1000,cashBenchmarkMode:'FIXED_USER_RATE' as const,cashBenchmarkAnnualPct:0,valuationTaxSettings:{contextConfirmed:false,priorSavingsTaxableBaseEur:0}};
+
+const second:AssetUniverseItem={...core,assetId:'FUND_SYNTH_2',ticker:'SYNTH_2',isin:'SYNTH_2',name:'Synthetic 2',category:'EUROPE_EQUITY'};
+const mk=(item:AssetUniverseItem,gaps:number[])=>({...dataset.assets[0],...item,bars:dataset.assets[0].bars.filter((_,i)=>!gaps.includes(i)).map(b=>({...b,open:b.open*2,high:b.high*2,low:b.low*2,close:b.close*2})),provenance:{...dataset.assets[0].provenance,symbol:item.ticker}});
+const mixed:MultiAssetDataset={...dataset,assets:[mk(core,[300]),mk(second,[301])]};
+
+let n=0,id=0;
+for(const mode of ['HOLD_ONLY','CUSTODIA_ENGINE'] as const)for(const source of ['ZERO','MANUAL'] as const)for(const rate of [0,5])for(const contextConfirmed of [false,true])for(const cashBenchmarkMode of ['FIXED_USER_RATE','HISTORICAL_ECB_DFR_FLOOR_0'] as const){
+ const initialPortfolio=source==='ZERO'?undefined:{source,cashEur:300,allocations:[{assetId:core.assetId,amountEur:500},{assetId:second.assetId,amountEur:200}]};
+ const cfg={...config,simulationMode:mode,initialPortfolioSource:source,initialPortfolio,cashBenchmarkMode,cashBenchmarkAnnualPct:rate,valuationTaxSettings:{contextConfirmed,priorSavingsTaxableBaseEur:contextConfirmed?5990:0}};
+ await scope.onmessage({data:{...cfg,type:'INIT',engineValuationVersion:REPLAY_AUDIT_VALUATION_VERSION,dataset:mixed,catalog:[core,second],riskProfile:'MEDIUM',horizonYears:3,minimumBars:252,taxSettings:cfg.valuationTaxSettings}});
+ const runId=++id,requestedEndDate=date(312),receipt=buildReplayChunkReceipt(runId,requestedEndDate,cfg,mixed);
+ await scope.onmessage({data:{type:'RUN',runId,endDate:requestedEndDate,verifyEconomicParity:mode==='CUSTODIA_ENGINE'}});
+ const response=messages.at(-1),r=response.result;
+ assert.equal(response.type,'RESULT',source+' '+mode+' '+rate+' '+contextConfirmed+' '+cashBenchmarkMode+' '+response.error);
+ assert.ok(replayChunkReceiptMatches(receipt,response));n++;
+ const path=r.equityPath;assert.ok(path.length>3);n++;
+ const check=(patch:any,label:string)=>{assert.equal(replayChunkReceiptMatches(receipt,{...response,result:{...r,...patch}}),false,label);n++;};
+ const mutate=(i:number,patch:any)=>path.map((point:any,j:number)=>i===j?{...point,...patch}:point);
+ check({finalValueEur:r.finalValueEur+50},'terminal final mismatch');
+ check({totalReturnPct:r.totalReturnPct+1},'return mismatch');
+ check({allCashFinalEur:r.allCashFinalEur+20},'terminal cash benchmark mismatch');
+ check({allCashReturnPct:r.allCashReturnPct+1},'benchmark return mismatch');
+ check({decisionPathMaxDrawdownPct:r.decisionPathMaxDrawdownPct+1},'drawdown mismatch');
+ check({equityPath:[]},'empty path');
+ check({equityPath:path.slice(1)},'missing first observation');
+ check({equityPath:path.filter((_:any,i:number)=>i!==1)},'missing interior observation');
+ check({equityPath:path.slice(0,-1)},'missing terminal observation');
+ check({equityPath:[path[0],...path]},'duplicated date');
+ check({equityPath:[path[1],path[0],...path.slice(2)]},'unordered');
+ check({equityPath:mutate(0,{date:date(299)})},'outside start');
+ check({equityPath:mutate(1,{date:'2020-99-99'})},'invalid date');
+ check({equityPath:mutate(1,{cashEur:-10})},'negative cash');
+ check({equityPath:mutate(1,{equityEur:path[1].equityEur+10})},'equity not reconciled');
+ check({equityPath:mutate(1,{investedEur:NaN})},'nonfinite holding value');
+ check({equityPath:mutate(1,{cashBenchmarkEur:Infinity})},'nonfinite benchmark');
+ check({equityPath:mutate(path.length-1,{cashEur:path.at(-1).cashEur+10,equityEur:path.at(-1).equityEur+10})},'path terminal inconsistent');
+ await scope.onmessage({data:{type:'RESET'}});assert.equal(messages.at(-1).type,'RESET_DONE');
+}
+assert.equal(requests,0);console.log('NAV175 actual worker observed calendar/path terminal receipt',n,'checks; no market requests');
