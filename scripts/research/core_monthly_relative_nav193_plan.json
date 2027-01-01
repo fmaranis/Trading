@@ -1,0 +1,22 @@
+{
+  "scope": "EXPLORATORY_CONSUMED_SAMPLE_NOT_ADMISSION",
+  "sourceSha256": "7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5",
+  "benchmark": "IE00B03HD191",
+  "knowledgeLagLabels": 3,
+  "lookbackLabels": 126,
+  "review": "first common label of calendar month after initial common warmup",
+  "saleExecution": "next common label after decision",
+  "initialCapitalEUR": 10000,
+  "initialPosition": "benchmark, at common valuation index 129; no entry fee for any arm",
+  "policies": [
+    {"name":"MOMENTUM_0_20","marginPP":0,"minHoldLabels":20,"mode":"relative"},
+    {"name":"MOMENTUM_5_20","marginPP":5,"minHoldLabels":20,"mode":"relative"},
+    {"name":"MOMENTUM_5_60","marginPP":5,"minHoldLabels":60,"mode":"relative"},
+    {"name":"DEFENSIVE_5_60","marginPP":5,"minHoldLabels":60,"mode":"defensive"}
+  ],
+  "executionScenarios": [{"name":"IDEAL","cashLabels":0,"feeBpPerLeg":0},{"name":"BASE","cashLabels":3,"feeBpPerLeg":10},{"name":"STRESS_5","cashLabels":5,"feeBpPerLeg":20},{"name":"STRESS_8","cashLabels":8,"feeBpPerLeg":30}],
+  "relativeRule":"Select highest positive trailing return only if exceeds incumbent by strictly more than margin; on tie retain incumbent when tied, otherwise ISIN order. No action when all negative.",
+  "defensiveRule":"If global trailing return negative, select highest positive return only if exceeds incumbent and Global by strictly more than margin; otherwise keep incumbent. If Global trailing return nonnegative, return to Global. Min hold applies to all switches.",
+  "cash":"no interest; fees deducted separately at sale and buy; no extra liquidation at final mark",
+  "constraints":"no calendar interpolation, no real publication timestamps or historical broker entitlements, no tax model or actionable promotion; stress scenarios are hypotheses; all arms reported, no optimization on consumed sample"
+}
