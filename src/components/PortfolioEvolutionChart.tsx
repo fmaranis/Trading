@@ -231,7 +231,16 @@ export async function reconstructPortfolioEvolution(funds: FundPosition[], holdi
         labels.push(`Aportación inferida para ejecutar operación: +${external.toFixed(2)} €`);
       }
       cashEur += event.cashDeltaEur;
-      units.set(event.key, Math.max(0, (units.get(event.key) ?? 0) + event.unitsDelta));
+      const previousUnits = units.get(event.key) ?? 0;
+      const nextUnits = previousUnits + event.unitsDelta;
+      // A long-only history cannot justify proceeds from more units than it
+      // contains. Preserve the existing nonnegative diagnostic valuation, but
+      // prevent reconciliation even if the ending account totals happen to fit.
+      const roundoff = 8 * Number.EPSILON * Math.max(1, Math.abs(previousUnits), Math.abs(event.unitsDelta));
+      if (nextUnits < -roundoff) {
+        warnings.push(`${date} · ${event.key}: salida con unidades superiores al saldo reconstruido; revisar compras, lotes y orden de la fecha.`);
+      }
+      units.set(event.key, Math.max(0, nextUnits));
       labels.push(event.label);
     }
 
@@ -296,7 +305,7 @@ export const PortfolioEvolutionChart: React.FC<Props> = ({ scan, funds, holdings
     {error && <div className="mt-3 rounded-lg border border-rose-500/20 bg-rose-500/5 p-3 text-[10px] text-rose-200">{error}</div>}
     {(last && !evidenceReconciled || result && !last) && <div role="alert" className="mt-3 rounded-lg border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-100">
       <b>HISTÓRICO NO CONCILIADO · rentabilidad N/D</b>
-      {last && result.warnings.length === 0 ? <p className="mt-2">Liquidez reconstruida: {last.cashEur.toFixed(2)} €; liquidez actual registrada: {registeredLiquidityEur.toFixed(2)} €; diferencia: {cashReconciliationGapEur?.toFixed(2) ?? 'N/D'} €. Inversión reconstruida: {last.investedEur.toFixed(2)} €; valor actual: {currentInvestedEur?.toFixed(2) ?? 'N/D'} €.</p> : <p className="mt-2">Faltan series o datos históricos de identidad/divisa comprobables. No se expresa un importe histórico incompleto en euros.</p>}
+      {last && result.warnings.length === 0 ? <p className="mt-2">Liquidez reconstruida: {last.cashEur.toFixed(2)} €; liquidez actual registrada: {registeredLiquidityEur.toFixed(2)} €; diferencia: {cashReconciliationGapEur?.toFixed(2) ?? 'N/D'} €. Inversión reconstruida: {last.investedEur.toFixed(2)} €; valor actual: {currentInvestedEur?.toFixed(2) ?? 'N/D'} €.</p> : <p className="mt-2">Hay incidencias en los movimientos, unidades o precios históricos. Consulta «Precisión de la reconstrucción» para ver qué falta comprobar. No se muestra un importe histórico incompleto.</p>}
       {result.warnings.length === 0 && inferredContributionsEur >= 0.005 && <p className="mt-2">La reconstrucción necesitó {inferredContributionsEur.toFixed(2)} € de financiación inferida para compras anteriores. No es una aportación externa acreditada.</p>}
       <p className="mt-2">El patrimonio actual se muestra arriba en Mi cartera real. No se publican aquí capital histórico, beneficio ni rentabilidad reconstruidos hasta conciliar fechas, movimientos y posiciones. No se modifica ninguna posición ni movimiento guardado.</p>
     </div>}

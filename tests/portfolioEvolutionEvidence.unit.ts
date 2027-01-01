@@ -70,6 +70,23 @@ try {
   assertCheck(result.points.at(-1)?.cashEur===300,'same-day sale can balance signed cash without inventing funds');
   assertCheck(result.warnings.some(w=>w.includes('retirada sin financiación acreditada')),'same-day order is not proven by a date only');
   assertCheck(listedCalls===0,'new cash cases reuse synthetic verified scan, no external requests');
+  // A sale cannot create proceeds from unrecorded titles, even when the
+  // closing holding and cash happen to match the separately registered totals.
+  PortfolioCashFlowHistoryService.load=()=>[flow('deposit',date,1000,'BASELINE')];
+  PortfolioExecutionHistoryService.load=()=>[trade('buy','BUY_ETF',date,1000),{...trade('sell','SELL_ETF',saleDate,1800),shares:12}];
+  result=await reconstructPortfolioEvolution([],[],listedScan);last=result.points.at(-1)!;
+  assertCheck(last.cashEur===1800 && last.investedEur===0,'closing totals can match despite 2 missing shares');
+  assertCheck(result.warnings.some(w=>w.includes('unidades superiores al saldo reconstruido') && w.includes(ticker)),'oversale cannot silently reconcile with matching closing totals');
+  PortfolioExecutionHistoryService.load=()=>[trade('buy','BUY_ETF',date,1000),trade('sell','SELL_ETF',saleDate,1500)];
+  result=await reconstructPortfolioEvolution([],[],listedScan);
+  assertCheck(result.warnings.length===0 && result.points.at(-1)?.cashEur===1500,'exact sale remains reconciliable');
+  PortfolioExecutionHistoryService.load=()=>[{...trade('buy','BUY_ETF',date,1000),shares:10.1},{...trade('sell1','SELL_ETF',saleDate,150),shares:1.1},{...trade('sell2','SELL_ETF',saleDate,1350),shares:9}];
+  result=await reconstructPortfolioEvolution([],[],listedScan);
+  assertCheck(result.warnings.length===0 && result.points.at(-1)?.investedEur===0,'floating-point residual is not an oversale');
+  PortfolioExecutionHistoryService.load=()=>[trade('buy','BUY_ETF',date,1000),{...trade('sell','SELL_ETF',saleDate,1500),shares:10.00001}];
+  result=await reconstructPortfolioEvolution([],[],listedScan);
+  assertCheck(result.warnings.some(w=>w.includes('unidades superiores al saldo reconstruido')),'tiny but real excess is not hidden by rounding');
+  assertCheck(listedCalls===0,'all share-balance cases use synthetic data only');
 } finally {
   FundMarketDataService.history=original;
   HistoricalMarketDataService.getHistoricalBars=originalListed;
