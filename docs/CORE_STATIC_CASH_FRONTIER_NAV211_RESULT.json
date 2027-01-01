@@ -1,0 +1,948 @@
+{
+  "schema": "NAV211_FIXED_INITIAL_CASH_V1",
+  "checks": 81348,
+  "rows": [
+    {
+      "cohort": "NAV82_EXTENDED",
+      "cashInitialPct": 0,
+      "cashAPR": 0,
+      "endEUR": 38865.261606,
+      "deltaEUR": 0,
+      "drawdownPct": -33.75722,
+      "benchmarkDDPct": -33.75722,
+      "peak": "2020-02-19",
+      "trough": "2020-03-23",
+      "recovered": "2021-01-07",
+      "benchmarkEpisode": {
+        "peak": "2020-02-19",
+        "trough": "2020-03-23",
+        "recovered": "2021-01-07",
+        "portfolioLossPct": -33.75722,
+        "portfolioReboundPct": 51.611669,
+        "benchmarkReboundPct": 51.611669,
+        "reboundCapturePct": 100
+      },
+      "dominatesDynamic": [
+        "NAV203",
+        "NAV204"
+      ],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 0,
+          "endEUR": 33066.901438,
+          "drawdownPct": -33.75722,
+          "trades": 20
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 0,
+          "endEUR": 33388.872621,
+          "drawdownPct": -33.75722,
+          "trades": 23
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_EXTENDED",
+      "cashInitialPct": 0,
+      "cashAPR": 2.5,
+      "endEUR": 38865.261606,
+      "deltaEUR": 0,
+      "drawdownPct": -33.75722,
+      "benchmarkDDPct": -33.75722,
+      "peak": "2020-02-19",
+      "trough": "2020-03-23",
+      "recovered": "2021-01-07",
+      "benchmarkEpisode": {
+        "peak": "2020-02-19",
+        "trough": "2020-03-23",
+        "recovered": "2021-01-07",
+        "portfolioLossPct": -33.75722,
+        "portfolioReboundPct": 51.611669,
+        "benchmarkReboundPct": 51.611669,
+        "reboundCapturePct": 100
+      },
+      "dominatesDynamic": [
+        "NAV203",
+        "NAV204"
+      ],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 2.5,
+          "endEUR": 33728.75234,
+          "drawdownPct": -33.75722,
+          "trades": 20
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 2.5,
+          "endEUR": 33929.097649,
+          "drawdownPct": -33.75722,
+          "trades": 23
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_EXTENDED",
+      "cashInitialPct": 5,
+      "cashAPR": 0,
+      "endEUR": 37421.998526,
+      "deltaEUR": -1443.26308,
+      "drawdownPct": -32.793701,
+      "benchmarkDDPct": -33.75722,
+      "peak": "2020-02-19",
+      "trough": "2020-03-23",
+      "recovered": "2021-01-07",
+      "benchmarkEpisode": {
+        "peak": "2020-02-19",
+        "trough": "2020-03-23",
+        "recovered": "2021-01-07",
+        "portfolioLossPct": -32.793701,
+        "portfolioReboundPct": 49.419715,
+        "benchmarkReboundPct": 51.611669,
+        "reboundCapturePct": 95.752986
+      },
+      "dominatesDynamic": [
+        "NAV203",
+        "NAV204"
+      ],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 0,
+          "endEUR": 33066.901438,
+          "drawdownPct": -33.75722,
+          "trades": 20
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 0,
+          "endEUR": 33388.872621,
+          "drawdownPct": -33.75722,
+          "trades": 23
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_EXTENDED",
+      "cashInitialPct": 5,
+      "cashAPR": 2.5,
+      "endEUR": 37596.219451,
+      "deltaEUR": -1269.042156,
+      "drawdownPct": -32.657221,
+      "benchmarkDDPct": -33.75722,
+      "peak": "2020-02-19",
+      "trough": "2020-03-23",
+      "recovered": "2021-01-07",
+      "benchmarkEpisode": {
+        "peak": "2020-02-19",
+        "trough": "2020-03-23",
+        "recovered": "2021-01-07",
+        "portfolioLossPct": -32.657221,
+        "portfolioReboundPct": 49.220633,
+        "benchmarkReboundPct": 51.611669,
+        "reboundCapturePct": 95.367256
+      },
+      "dominatesDynamic": [
+        "NAV203",
+        "NAV204"
+      ],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 2.5,
+          "endEUR": 33728.75234,
+          "drawdownPct": -33.75722,
+          "trades": 20
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 2.5,
+          "endEUR": 33929.097649,
+          "drawdownPct": -33.75722,
+          "trades": 23
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_EXTENDED",
+      "cashInitialPct": 10,
+      "cashAPR": 0,
+      "endEUR": 35978.735446,
+      "deltaEUR": -2886.526161,
+      "drawdownPct": -31.78565,
+      "benchmarkDDPct": -33.75722,
+      "peak": "2020-02-19",
+      "trough": "2020-03-23",
+      "recovered": "2021-01-07",
+      "benchmarkEpisode": {
+        "peak": "2020-02-19",
+        "trough": "2020-03-23",
+        "recovered": "2021-01-07",
+        "portfolioLossPct": -31.78565,
+        "portfolioReboundPct": 47.192735,
+        "benchmarkReboundPct": 51.611669,
+        "reboundCapturePct": 91.43811
+      },
+      "dominatesDynamic": [
+        "NAV203",
+        "NAV204"
+      ],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 0,
+          "endEUR": 33066.901438,
+          "drawdownPct": -33.75722,
+          "trades": 20
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 0,
+          "endEUR": 33388.872621,
+          "drawdownPct": -33.75722,
+          "trades": 23
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_EXTENDED",
+      "cashInitialPct": 10,
+      "cashAPR": 2.5,
+      "endEUR": 36327.177295,
+      "deltaEUR": -2538.084312,
+      "drawdownPct": -31.515626,
+      "benchmarkDDPct": -33.75722,
+      "peak": "2020-02-19",
+      "trough": "2020-03-23",
+      "recovered": "2021-01-07",
+      "benchmarkEpisode": {
+        "peak": "2020-02-19",
+        "trough": "2020-03-23",
+        "recovered": "2021-01-07",
+        "portfolioLossPct": -31.515626,
+        "portfolioReboundPct": 46.820401,
+        "benchmarkReboundPct": 51.611669,
+        "reboundCapturePct": 90.716697
+      },
+      "dominatesDynamic": [
+        "NAV203",
+        "NAV204"
+      ],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 2.5,
+          "endEUR": 33728.75234,
+          "drawdownPct": -33.75722,
+          "trades": 20
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 2.5,
+          "endEUR": 33929.097649,
+          "drawdownPct": -33.75722,
+          "trades": 23
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_EXTENDED",
+      "cashInitialPct": 20,
+      "cashAPR": 0,
+      "endEUR": 33092.209285,
+      "deltaEUR": -5773.052321,
+      "drawdownPct": -29.623009,
+      "benchmarkDDPct": -33.75722,
+      "peak": "2020-02-19",
+      "trough": "2020-03-23",
+      "recovered": "2021-01-07",
+      "benchmarkEpisode": {
+        "peak": "2020-02-19",
+        "trough": "2020-03-23",
+        "recovered": "2021-01-07",
+        "portfolioLossPct": -29.623009,
+        "portfolioReboundPct": 42.630287,
+        "benchmarkReboundPct": 51.611669,
+        "reboundCapturePct": 82.598156
+      },
+      "dominatesDynamic": [
+        "NAV203"
+      ],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 0,
+          "endEUR": 33066.901438,
+          "drawdownPct": -33.75722,
+          "trades": 20
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 0,
+          "endEUR": 33388.872621,
+          "drawdownPct": -33.75722,
+          "trades": 23
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_EXTENDED",
+      "cashInitialPct": 20,
+      "cashAPR": 2.5,
+      "endEUR": 33789.092983,
+      "deltaEUR": -5076.168624,
+      "drawdownPct": -29.097838,
+      "benchmarkDDPct": -33.75722,
+      "peak": "2020-02-19",
+      "trough": "2020-03-23",
+      "recovered": "2021-01-07",
+      "benchmarkEpisode": {
+        "peak": "2020-02-19",
+        "trough": "2020-03-23",
+        "recovered": "2021-01-07",
+        "portfolioLossPct": -29.097838,
+        "portfolioReboundPct": 41.992141,
+        "benchmarkReboundPct": 51.611669,
+        "reboundCapturePct": 81.361718
+      },
+      "dominatesDynamic": [
+        "NAV203"
+      ],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 2.5,
+          "endEUR": 33728.75234,
+          "drawdownPct": -33.75722,
+          "trades": 20
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 2.5,
+          "endEUR": 33929.097649,
+          "drawdownPct": -33.75722,
+          "trades": 23
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_EXTENDED",
+      "cashInitialPct": 30,
+      "cashAPR": 0,
+      "endEUR": 30205.683125,
+      "deltaEUR": -8659.578482,
+      "drawdownPct": -27.240104,
+      "benchmarkDDPct": -33.75722,
+      "peak": "2020-02-19",
+      "trough": "2020-03-23",
+      "recovered": "2021-01-07",
+      "benchmarkEpisode": {
+        "peak": "2020-02-19",
+        "trough": "2020-03-23",
+        "recovered": "2021-01-07",
+        "portfolioLossPct": -27.240104,
+        "portfolioReboundPct": 37.917219,
+        "benchmarkReboundPct": 51.611669,
+        "reboundCapturePct": 73.466368
+      },
+      "dominatesDynamic": [],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 0,
+          "endEUR": 33066.901438,
+          "drawdownPct": -33.75722,
+          "trades": 20
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 0,
+          "endEUR": 33388.872621,
+          "drawdownPct": -33.75722,
+          "trades": 23
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_EXTENDED",
+      "cashInitialPct": 30,
+      "cashAPR": 2.5,
+      "endEUR": 31251.008671,
+      "deltaEUR": -7614.252935,
+      "drawdownPct": -26.482233,
+      "benchmarkDDPct": -33.75722,
+      "peak": "2020-02-19",
+      "trough": "2020-03-23",
+      "recovered": "2021-01-07",
+      "benchmarkEpisode": {
+        "peak": "2020-02-19",
+        "trough": "2020-03-23",
+        "recovered": "2021-01-07",
+        "portfolioLossPct": -26.482233,
+        "portfolioReboundPct": 37.126456,
+        "benchmarkReboundPct": 51.611669,
+        "reboundCapturePct": 71.934229
+      },
+      "dominatesDynamic": [],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 2.5,
+          "endEUR": 33728.75234,
+          "drawdownPct": -33.75722,
+          "trades": 20
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 2.5,
+          "endEUR": 33929.097649,
+          "drawdownPct": -33.75722,
+          "trades": 23
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_EXTENDED",
+      "cashInitialPct": 50,
+      "cashAPR": 0,
+      "endEUR": 24432.630803,
+      "deltaEUR": -14432.630803,
+      "drawdownPct": -21.663639,
+      "benchmarkDDPct": -33.75722,
+      "peak": "2020-02-19",
+      "trough": "2020-03-23",
+      "recovered": "2021-01-07",
+      "benchmarkEpisode": {
+        "peak": "2020-02-19",
+        "trough": "2020-03-23",
+        "recovered": "2021-01-07",
+        "portfolioLossPct": -21.663639,
+        "portfolioReboundPct": 28.008369,
+        "benchmarkReboundPct": 51.611669,
+        "reboundCapturePct": 54.267512
+      },
+      "dominatesDynamic": [],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 0,
+          "endEUR": 33066.901438,
+          "drawdownPct": -33.75722,
+          "trades": 20
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 0,
+          "endEUR": 33388.872621,
+          "drawdownPct": -33.75722,
+          "trades": 23
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_EXTENDED",
+      "cashInitialPct": 50,
+      "cashAPR": 2.5,
+      "endEUR": 26174.840047,
+      "deltaEUR": -12690.421559,
+      "drawdownPct": -20.551807,
+      "benchmarkDDPct": -33.75722,
+      "peak": "2020-02-19",
+      "trough": "2020-03-23",
+      "recovered": "2020-12-28",
+      "benchmarkEpisode": {
+        "peak": "2020-02-19",
+        "trough": "2020-03-23",
+        "recovered": "2021-01-07",
+        "portfolioLossPct": -20.551807,
+        "portfolioReboundPct": 27.281065,
+        "benchmarkReboundPct": 51.611669,
+        "reboundCapturePct": 52.858326
+      },
+      "dominatesDynamic": [],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 2.5,
+          "endEUR": 33728.75234,
+          "drawdownPct": -33.75722,
+          "trades": 20
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 2.5,
+          "endEUR": 33929.097649,
+          "drawdownPct": -33.75722,
+          "trades": 23
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_COMMON",
+      "cashInitialPct": 0,
+      "cashAPR": 0,
+      "endEUR": 24221.622118,
+      "deltaEUR": 0,
+      "drawdownPct": -20.304115,
+      "benchmarkDDPct": -20.304115,
+      "peak": "2025-02-19",
+      "trough": "2025-04-21",
+      "recovered": "2025-10-06",
+      "benchmarkEpisode": {
+        "peak": "2025-02-19",
+        "trough": "2025-04-21",
+        "recovered": "2025-10-06",
+        "portfolioLossPct": -20.304115,
+        "portfolioReboundPct": 25.533049,
+        "benchmarkReboundPct": 25.533049,
+        "reboundCapturePct": 100
+      },
+      "dominatesDynamic": [
+        "NAV204"
+      ],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 0,
+          "endEUR": 23070.307166,
+          "drawdownPct": -19.722383,
+          "trades": 10
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 0,
+          "endEUR": 23088.163361,
+          "drawdownPct": -20.304115,
+          "trades": 11
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_COMMON",
+      "cashInitialPct": 0,
+      "cashAPR": 2.5,
+      "endEUR": 24221.622118,
+      "deltaEUR": 0,
+      "drawdownPct": -20.304115,
+      "benchmarkDDPct": -20.304115,
+      "peak": "2025-02-19",
+      "trough": "2025-04-21",
+      "recovered": "2025-10-06",
+      "benchmarkEpisode": {
+        "peak": "2025-02-19",
+        "trough": "2025-04-21",
+        "recovered": "2025-10-06",
+        "portfolioLossPct": -20.304115,
+        "portfolioReboundPct": 25.533049,
+        "benchmarkReboundPct": 25.533049,
+        "reboundCapturePct": 100
+      },
+      "dominatesDynamic": [
+        "NAV204"
+      ],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 2.5,
+          "endEUR": 23283.482926,
+          "drawdownPct": -19.680284,
+          "trades": 10
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 2.5,
+          "endEUR": 23253.562443,
+          "drawdownPct": -20.304115,
+          "trades": 11
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_COMMON",
+      "cashInitialPct": 5,
+      "cashAPR": 0,
+      "endEUR": 23510.541012,
+      "deltaEUR": -711.081106,
+      "drawdownPct": -19.783113,
+      "benchmarkDDPct": -20.304115,
+      "peak": "2025-02-19",
+      "trough": "2025-04-21",
+      "recovered": "2025-10-06",
+      "benchmarkEpisode": {
+        "peak": "2025-02-19",
+        "trough": "2025-04-21",
+        "recovered": "2025-10-06",
+        "portfolioLossPct": -19.783113,
+        "portfolioReboundPct": 24.716294,
+        "benchmarkReboundPct": 25.533049,
+        "reboundCapturePct": 96.801184
+      },
+      "dominatesDynamic": [
+        "NAV204"
+      ],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 0,
+          "endEUR": 23070.307166,
+          "drawdownPct": -19.722383,
+          "trades": 10
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 0,
+          "endEUR": 23088.163361,
+          "drawdownPct": -20.304115,
+          "trades": 11
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_COMMON",
+      "cashInitialPct": 5,
+      "cashAPR": 2.5,
+      "endEUR": 23598.246718,
+      "deltaEUR": -623.3754,
+      "drawdownPct": -19.708943,
+      "benchmarkDDPct": -20.304115,
+      "peak": "2025-02-19",
+      "trough": "2025-04-21",
+      "recovered": "2025-10-06",
+      "benchmarkEpisode": {
+        "peak": "2025-02-19",
+        "trough": "2025-04-21",
+        "recovered": "2025-10-06",
+        "portfolioLossPct": -19.708943,
+        "portfolioReboundPct": 24.656775,
+        "benchmarkReboundPct": 25.533049,
+        "reboundCapturePct": 96.568082
+      },
+      "dominatesDynamic": [
+        "NAV204"
+      ],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 2.5,
+          "endEUR": 23283.482926,
+          "drawdownPct": -19.680284,
+          "trades": 10
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 2.5,
+          "endEUR": 23253.562443,
+          "drawdownPct": -20.304115,
+          "trades": 11
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_COMMON",
+      "cashInitialPct": 10,
+      "cashAPR": 0,
+      "endEUR": 22799.459906,
+      "deltaEUR": -1422.162212,
+      "drawdownPct": -19.234712,
+      "benchmarkDDPct": -20.304115,
+      "peak": "2025-02-19",
+      "trough": "2025-04-21",
+      "recovered": "2025-10-06",
+      "benchmarkEpisode": {
+        "peak": "2025-02-19",
+        "trough": "2025-04-21",
+        "recovered": "2025-10-06",
+        "portfolioLossPct": -19.234712,
+        "portfolioReboundPct": 23.867969,
+        "benchmarkReboundPct": 25.533049,
+        "reboundCapturePct": 93.478727
+      },
+      "dominatesDynamic": [],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 0,
+          "endEUR": 23070.307166,
+          "drawdownPct": -19.722383,
+          "trades": 10
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 0,
+          "endEUR": 23088.163361,
+          "drawdownPct": -20.304115,
+          "trades": 11
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_COMMON",
+      "cashInitialPct": 10,
+      "cashAPR": 2.5,
+      "endEUR": 22974.871317,
+      "deltaEUR": -1246.750801,
+      "drawdownPct": -19.086506,
+      "benchmarkDDPct": -20.304115,
+      "peak": "2025-02-19",
+      "trough": "2025-04-21",
+      "recovered": "2025-10-06",
+      "benchmarkEpisode": {
+        "peak": "2025-02-19",
+        "trough": "2025-04-21",
+        "recovered": "2025-10-06",
+        "portfolioLossPct": -19.086506,
+        "portfolioReboundPct": 23.754151,
+        "benchmarkReboundPct": 25.533049,
+        "reboundCapturePct": 93.03296
+      },
+      "dominatesDynamic": [],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 2.5,
+          "endEUR": 23283.482926,
+          "drawdownPct": -19.680284,
+          "trades": 10
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 2.5,
+          "endEUR": 23253.562443,
+          "drawdownPct": -20.304115,
+          "trades": 11
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_COMMON",
+      "cashInitialPct": 20,
+      "cashAPR": 0,
+      "endEUR": 21377.297694,
+      "deltaEUR": -2844.324424,
+      "drawdownPct": -18.046587,
+      "benchmarkDDPct": -20.304115,
+      "peak": "2025-02-19",
+      "trough": "2025-04-21",
+      "recovered": "2025-10-06",
+      "benchmarkEpisode": {
+        "peak": "2025-02-19",
+        "trough": "2025-04-21",
+        "recovered": "2025-10-06",
+        "portfolioLossPct": -18.046587,
+        "portfolioReboundPct": 22.068994,
+        "benchmarkReboundPct": 25.533049,
+        "reboundCapturePct": 86.433057
+      },
+      "dominatesDynamic": [],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 0,
+          "endEUR": 23070.307166,
+          "drawdownPct": -19.722383,
+          "trades": 10
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 0,
+          "endEUR": 23088.163361,
+          "drawdownPct": -20.304115,
+          "trades": 11
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_COMMON",
+      "cashInitialPct": 20,
+      "cashAPR": 2.5,
+      "endEUR": 21728.120516,
+      "deltaEUR": -2493.501602,
+      "drawdownPct": -17.751987,
+      "benchmarkDDPct": -20.304115,
+      "peak": "2025-02-19",
+      "trough": "2025-04-21",
+      "recovered": "2025-10-06",
+      "benchmarkEpisode": {
+        "peak": "2025-02-19",
+        "trough": "2025-04-21",
+        "recovered": "2025-10-06",
+        "portfolioLossPct": -17.751987,
+        "portfolioReboundPct": 21.864947,
+        "benchmarkReboundPct": 25.533049,
+        "reboundCapturePct": 85.633907
+      },
+      "dominatesDynamic": [],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 2.5,
+          "endEUR": 23283.482926,
+          "drawdownPct": -19.680284,
+          "trades": 10
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 2.5,
+          "endEUR": 23253.562443,
+          "drawdownPct": -20.304115,
+          "trades": 11
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_COMMON",
+      "cashInitialPct": 30,
+      "cashAPR": 0,
+      "endEUR": 19955.135483,
+      "deltaEUR": -4266.486635,
+      "drawdownPct": -16.718807,
+      "benchmarkDDPct": -20.304115,
+      "peak": "2025-02-19",
+      "trough": "2025-04-21",
+      "recovered": "2025-10-06",
+      "benchmarkEpisode": {
+        "peak": "2025-02-19",
+        "trough": "2025-04-21",
+        "recovered": "2025-10-06",
+        "portfolioLossPct": -16.718807,
+        "portfolioReboundPct": 20.119299,
+        "benchmarkReboundPct": 25.533049,
+        "reboundCapturePct": 78.797088
+      },
+      "dominatesDynamic": [],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 0,
+          "endEUR": 23070.307166,
+          "drawdownPct": -19.722383,
+          "trades": 10
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 0,
+          "endEUR": 23088.163361,
+          "drawdownPct": -20.304115,
+          "trades": 11
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_COMMON",
+      "cashInitialPct": 30,
+      "cashAPR": 2.5,
+      "endEUR": 20481.369715,
+      "deltaEUR": -3740.252403,
+      "drawdownPct": -16.282868,
+      "benchmarkDDPct": -20.304115,
+      "peak": "2025-02-19",
+      "trough": "2025-04-21",
+      "recovered": "2025-10-06",
+      "benchmarkEpisode": {
+        "peak": "2025-02-19",
+        "trough": "2025-04-21",
+        "recovered": "2025-10-06",
+        "portfolioLossPct": -16.282868,
+        "portfolioReboundPct": 19.854849,
+        "benchmarkReboundPct": 25.533049,
+        "reboundCapturePct": 77.761372
+      },
+      "dominatesDynamic": [],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 2.5,
+          "endEUR": 23283.482926,
+          "drawdownPct": -19.680284,
+          "trades": 10
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 2.5,
+          "endEUR": 23253.562443,
+          "drawdownPct": -20.304115,
+          "trades": 11
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_COMMON",
+      "cashInitialPct": 50,
+      "cashAPR": 0,
+      "endEUR": 17110.811059,
+      "deltaEUR": -7110.811059,
+      "drawdownPct": -13.532668,
+      "benchmarkDDPct": -20.304115,
+      "peak": "2025-02-19",
+      "trough": "2025-04-21",
+      "recovered": "2025-10-06",
+      "benchmarkEpisode": {
+        "peak": "2025-02-19",
+        "trough": "2025-04-21",
+        "recovered": "2025-10-06",
+        "portfolioLossPct": -13.532668,
+        "portfolioReboundPct": 15.685049,
+        "benchmarkReboundPct": 25.533049,
+        "reboundCapturePct": 61.430381
+      },
+      "dominatesDynamic": [],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 0,
+          "endEUR": 23070.307166,
+          "drawdownPct": -19.722383,
+          "trades": 10
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 0,
+          "endEUR": 23088.163361,
+          "drawdownPct": -20.304115,
+          "trades": 11
+        }
+      ]
+    },
+    {
+      "cohort": "NAV82_COMMON",
+      "cashInitialPct": 50,
+      "cashAPR": 2.5,
+      "endEUR": 17987.868113,
+      "deltaEUR": -6233.754005,
+      "drawdownPct": -12.850245,
+      "benchmarkDDPct": -20.304115,
+      "peak": "2025-02-19",
+      "trough": "2025-04-21",
+      "recovered": "2025-10-02",
+      "benchmarkEpisode": {
+        "peak": "2025-02-19",
+        "trough": "2025-04-21",
+        "recovered": "2025-10-06",
+        "portfolioLossPct": -12.850245,
+        "portfolioReboundPct": 15.422379,
+        "benchmarkReboundPct": 25.533049,
+        "reboundCapturePct": 60.401636
+      },
+      "dominatesDynamic": [],
+      "previous": [
+        {
+          "study": "NAV203",
+          "cashYieldPct": 2.5,
+          "endEUR": 23283.482926,
+          "drawdownPct": -19.680284,
+          "trades": 10
+        },
+        {
+          "study": "NAV204",
+          "cashYieldPct": 2.5,
+          "endEUR": 23253.562443,
+          "drawdownPct": -20.304115,
+          "trades": 11
+        }
+      ]
+    }
+  ]
+}

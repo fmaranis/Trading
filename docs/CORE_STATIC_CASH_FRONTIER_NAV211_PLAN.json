@@ -1,0 +1,35 @@
+{
+  "schema": "NAV211_FIXED_INITIAL_CASH_V1",
+  "scope": "Previously consumed NAV82 marks; not independent, no advice or motor",
+  "startCapitalEUR": 10000,
+  "weights": [
+    0,
+    5,
+    10,
+    20,
+    30,
+    50
+  ],
+  "cashAPR": [
+    0,
+    2.5
+  ],
+  "cohorts": [
+    {
+      "name": "NAV82_EXTENDED",
+      "start": "2014-11-18",
+      "count": 3121,
+      "exclude": "IE00BKV0W243"
+    },
+    {
+      "name": "NAV82_COMMON",
+      "start": "2020-06-09",
+      "count": 1689,
+      "exclude": null
+    }
+  ],
+  "end": "2026-12-24",
+  "cashAccrual": "ACT/365 compound hypothetical cash, no tax",
+  "method": "Fixed initial shares and fixed initial cash, no subsequent operations, no fees; compare common-value-date NAV203 and NAV204 base delay3 fee25bp; report frontier domination and worst benchmark peak/trough/recovery episode; benchmark recovery date same ending point for capture rather than optimize",
+  "benchmark": "IE00B03HD191"
+}
