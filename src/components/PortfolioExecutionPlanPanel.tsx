@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BarChart3, Check, ClipboardList, Save } from 'lucide-react';
 import {
   getMyInvestorAvailability,
@@ -12,6 +12,9 @@ import {
   type PortfolioStateExecutionReceipt,
   type SpanishTaxSettings
 } from '../investment/decision';
+
+type SettlementDraft = { amount: string; shares: string; fee: string };
+type SettlementConfirmation = { plan: PortfolioExecutionPlan; line: PortfolioExecutionPlan['lines'][number]; draft: SettlementDraft };
 
 interface Props {
   scan: AssetUniverseScanResult;
@@ -59,10 +62,23 @@ export const PortfolioExecutionPlanPanel: React.FC<Props> = ({ scan, executionPl
   const [taxSettings, setTaxSettings] = useState<SpanishTaxSettings>(() => SpanishTaxSettingsService.load());
   const [lastExecution, setLastExecution] = useState<PortfolioStateExecutionReceipt | null>(null);
   const [executionError, setExecutionError] = useState<string | null>(null);
-  const [brokerConfirmedLineId, setBrokerConfirmedLineId] = useState<string | null>(null);
-  const [settlementDrafts, setSettlementDrafts] = useState<Record<string, { amount: string; shares: string; fee: string }>>({});
+  const [brokerConfirmation, setBrokerConfirmation] = useState<SettlementConfirmation | null>(null);
+  const brokerConfirmedLineId = brokerConfirmation?.line.id ?? null;
+  const [settlementDrafts, setSettlementDrafts] = useState<Record<string, SettlementDraft>>({});
+  const activeConfirmation = useRef<SettlementConfirmation | null>(null);
+  const currentPlan = useRef(plan);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    currentPlan.current = plan;
+    return () => { activeConfirmation.current = null; };
+  }, [plan]);
+
+  useLayoutEffect(() => {
+    // Replace the previous plan and its settlement authority together,
+    // before the new plan can be interacted with.
+    activeConfirmation.current = null;
+    setBrokerConfirmation(null);
+    setSettlementDrafts({});
     setPlan(PortfolioExecutionPlanService.save(executionPlan));
   }, [executionPlan]);
 
@@ -75,12 +91,24 @@ export const PortfolioExecutionPlanPanel: React.FC<Props> = ({ scan, executionPl
     shares: line.shares == null ? '' : String(line.shares),
     fee: line.estimatedFeeEur == null ? '0' : line.estimatedFeeEur.toFixed(2)
   };
-  const editSettlement = (line: PortfolioExecutionPlan['lines'][number], patch: Partial<{ amount: string; shares: string; fee: string }>) => {
+  const clearConfirmation = () => {
+    activeConfirmation.current = null;
+    setBrokerConfirmation(null);
+  };
+  const confirmSettlement = (line: PortfolioExecutionPlan['lines'][number], checked: boolean) => {
+    if (currentPlan.current !== plan || line.status !== 'PENDING') return;
+    if (!checked) { clearConfirmation(); return; }
+    const confirmation = { plan, line, draft: { ...settlementDraft(line) } };
+    activeConfirmation.current = confirmation;
+    setBrokerConfirmation(confirmation);
+  };
+  const editSettlement = (line: PortfolioExecutionPlan['lines'][number], patch: Partial<SettlementDraft>) => {
+    if (currentPlan.current !== plan) return;
+    clearConfirmation();
     setSettlementDrafts(previous => ({
       ...previous,
       [line.id]: { ...settlementDraft(line), ...patch }
     }));
-    setBrokerConfirmedLineId(null);
   };
 
   const saveTaxSettings = () => {
@@ -99,16 +127,27 @@ export const PortfolioExecutionPlanPanel: React.FC<Props> = ({ scan, executionPl
       if (!['SELL_ETF', 'REDEEM_FUND', 'TRANSFER_FUND'].includes(line.action)) {
         throw new Error('Registra compras y suscripciones en el formulario de compra ejecutada.');
       }
-      const draft = settlementDraft(line);
+      const confirmation = brokerConfirmation;
+      if (!confirmation || activeConfirmation.current !== confirmation ||
+          currentPlan.current !== confirmation.plan || confirmation.line !== line ||
+          line.status !== 'PENDING') return;
+      const asset = assetForLine(line);
+      if (line.action === 'TRANSFER_FUND' && asset && getMyInvestorAvailability(asset).status === 'USER_CONFIRMED_UNAVAILABLE') {
+        clearConfirmation();
+        throw new Error('El fondo de destino está marcado como no disponible en MyInvestor.');
+      }
+      const draft = confirmation.draft;
       const actualLine: PortfolioExecutionPlan['lines'][number] = {
         ...line,
         amountEur: Number(draft.amount),
         shares: line.action === 'SELL_ETF' ? Number(draft.shares) : line.shares,
         estimatedFeeEur: line.action === 'SELL_ETF' ? Number(draft.fee) : line.estimatedFeeEur
       };
+      // Consume before any local portfolio/history/tax-lot write. A callback
+      // retained from an older render cannot borrow a new explicit confirmation.
+      clearConfirmation();
       const receipt = PortfolioStateExecutionService.execute(actualLine);
       setLastExecution(receipt);
-      setBrokerConfirmedLineId(null);
       setSettlementDrafts(previous => { const next = { ...previous }; delete next[line.id]; return next; });
       setPlan(previous => ({ ...previous, lines: previous.lines.map(row => row.id === line.id ? { ...row, status: 'DONE' } : row) }));
     } catch (error: any) {
@@ -121,8 +160,8 @@ export const PortfolioExecutionPlanPanel: React.FC<Props> = ({ scan, executionPl
     || (!!line.targetIsin && c.asset.isin?.toUpperCase() === line.targetIsin.toUpperCase())
     || (!!line.targetTicker && c.asset.ticker.toUpperCase() === line.targetTicker.toUpperCase())
   )?.asset;
-  const markUnavailable = (key: string) => { ManualMyInvestorAvailabilityService.set(key, 'UNAVAILABLE'); setAvailabilityRevision(value => value + 1); };
-  const resetAvailability = (key: string) => { ManualMyInvestorAvailabilityService.remove(key); setAvailabilityRevision(value => value + 1); };
+  const markUnavailable = (key: string) => { clearConfirmation(); ManualMyInvestorAvailabilityService.set(key, 'UNAVAILABLE'); setAvailabilityRevision(value => value + 1); };
+  const resetAvailability = (key: string) => { clearConfirmation(); ManualMyInvestorAvailabilityService.remove(key); setAvailabilityRevision(value => value + 1); };
   void availabilityRevision;
 
   const headline = actionable.length > 0
@@ -163,7 +202,7 @@ export const PortfolioExecutionPlanPanel: React.FC<Props> = ({ scan, executionPl
       const inspectKey = line.instrumentType === 'MUTUAL_FUND' ? (line.targetIsin ?? line.sourceIsin ?? line.targetTicker ?? null) : (line.targetTicker ?? line.targetIsin ?? null);
       return <article key={line.id} className={`rounded-xl border p-4 ${line.status === 'DONE' ? 'border-emerald-500/20 bg-emerald-500/5 opacity-70' : 'border-slate-800 bg-slate-950/70'}`}>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="font-mono text-xs text-slate-500">{index + 1}</span><span className={`rounded-full border px-2 py-1 text-[10px] font-bold ${actionClass(line.action)}`}>{actionLabel(line.action, displayTicker)}</span>{line.status === 'DONE' && <span className="rounded-full border border-emerald-500/25 px-2 py-1 text-[9px] font-bold text-emerald-200">REGISTRADA</span>}</div><div className="mt-2 text-sm font-semibold text-white">{line.instruction}</div><details className="mt-2"><summary className="touch-target flex cursor-pointer items-center text-[10px] text-slate-500">Por qué</summary><div className="mt-1 text-[10px] text-slate-500">{line.rationale}</div></details></div>{line.status === 'PENDING' && <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">{inspectKey && onInspectAsset && <button type="button" onClick={() => onInspectAsset(inspectKey)} className="touch-target flex items-center justify-center gap-1 rounded-lg border border-cyan-500/30 px-3 py-2 text-[10px] font-bold text-cyan-200"><BarChart3 className="h-3 w-3"/>Ver gráfica</button>}{isPurchase && <a href="#register-real-purchase" className="touch-target flex items-center justify-center rounded-lg border border-emerald-500/30 px-3 py-2 text-[10px] font-bold text-emerald-200">Registrar importe real de compra</a>}{canApply && <div className="flex flex-col gap-2">
-          <label className="flex max-w-64 items-start gap-2 text-[10px] text-slate-300"><input type="checkbox" checked={brokerConfirmedLineId === line.id} onChange={event => setBrokerConfirmedLineId(event.target.checked ? line.id : null)} className="mt-0.5"/>He comprobado que MyInvestor ya ha ejecutado esta operación y estos importes son los reales.</label>
+          <label className="flex max-w-64 items-start gap-2 text-[10px] text-slate-300"><input type="checkbox" checked={brokerConfirmedLineId === line.id} onChange={event => confirmSettlement(line, event.target.checked)} className="mt-0.5"/>He comprobado que MyInvestor ya ha ejecutado esta operación y estos importes son los reales.</label>
           <button type="button" disabled={brokerConfirmedLineId !== line.id} onClick={() => applyLine(line)} className="touch-target flex items-center justify-center gap-1 rounded-lg bg-emerald-600 px-3 py-2 text-[10px] font-bold text-white disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"><Check className="h-3 w-3"/>Registrar operación ejecutada</button>
         </div>}</div>}</div>
         <div className="mt-3 flex flex-wrap gap-2 text-[10px]">{line.targetTicker && <span className="rounded-lg bg-slate-900 px-2 py-1 font-mono">Ticker {line.targetTicker}</span>}{line.targetIsin && <span className="rounded-lg bg-slate-900 px-2 py-1 font-mono text-cyan-200">ISIN {line.targetIsin}</span>}{line.amountEur != null && <span className="rounded-lg bg-slate-900 px-2 py-1">{line.amountEur.toFixed(2)} €</span>}{line.shares != null && <span className="rounded-lg bg-slate-900 px-2 py-1">{line.shares} títulos</span>}{line.estimatedFeeEur != null && <span className="rounded-lg bg-slate-900 px-2 py-1">comisión {line.estimatedFeeEur.toFixed(2)} €</span>}</div>

@@ -1,0 +1,11 @@
+# NAV192 — confirmation bound to the exact sale or fund movement
+
+The detailed execution panel retained a broker confirmation indexed only by line ID. NAV190 prevented duplicate storage of a previously recorded line, but did not prevent the first unauthorized use of an obsolete confirmation. In isolated Chromium with an actual synthetic portfolio we reproduced:
+- A confirmed sale, then a changed amount, then invocation of the old callback: the old EUR 200 amount was booked, even after the checkbox was visibly cleared (cash EUR 299 instead of untouched EUR 100).
+- Replacement of the plan by a new plan with the same line ID but 3 instead of 2 titles: the new operation inherited the previous checked box and could be recorded without a new confirmation.
+
+The explicit checkbox now binds the actual draft, line object and plan to a unique in-memory confirmation. Edits, another confirmation, unchecking, plan replacement, marking broker availability, and closing the panel invalidate the previous confirmation before stale callbacks can write. The matching confirmation is consumed before the existing ledger service; old callbacks cannot use fresh confirmation. The existing broker availability rule is checked again for fund transfers, and only pending sales, redemptions and transfers remain eligible. The real purchase form and its NAV191 protection are unchanged. Plan replacement resets stale actual-settlement drafts.
+
+Tests exercise the real panel and actual local portfolio/history/tax-lot services, with synthetic fixtures only. Two baseline defects reproduced; 39 checks per 1280 and 390 widths (78 total), including exact unchanged local storage, fresh valid sale, same-ID replacement, different fund confirmation, marked-unavailable transfer, successful transfer/redemption, discarded callback after close, no outside requests/page errors/horizontal overflow. The permanent product guard verifies the new token and synchronous consumption, without removing the requirement to check MyInvestor.
+
+No new decision, execution authorization, change to broker/tax policy, live trading, real data or market request. Existing ledger NAV190 remains the persistent exact-ID protection; no cross-tab or historical repair claim.

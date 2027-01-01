@@ -362,6 +362,13 @@ check('1039 both manual portfolio registration paths require explicit broker con
   assert.match(execution, /if \(brokerConfirmedLineId !== line\.id\)/);
   assert.match(execution, /disabled=\{brokerConfirmedLineId !== line\.id\}/);
   assert.match(execution, /He comprobado que MyInvestor ya ha ejecutado esta operación/);
+  assert.match(execution, /activeConfirmation\.current !== confirmation/);
+  assert.match(execution, /currentPlan\.current !== confirmation\.plan/);
+  assert.match(execution, /const draft = confirmation\.draft/);
+  const applyCode=execution.slice(execution.indexOf('const applyLine ='));
+  const settlementConsume=applyCode.indexOf('clearConfirmation();',applyCode.indexOf('const actualLine:'));
+  assert.ok(settlementConsume >= 0 && settlementConsume < applyCode.indexOf('PortfolioStateExecutionService.execute(actualLine)'));
+
 });
 
 check('1040 lack of accepted REAL quotes cannot masquerade as no investment opportunity', () => {
@@ -379,7 +386,7 @@ check('1041 detailed execution records actual settlements and buys use the singl
   assert.match(execution, /shares: line\.action === 'SELL_ETF' \? Number\(draft\.shares\)/);
   assert.match(execution, /estimatedFeeEur: line\.action === 'SELL_ETF' \? Number\(draft\.fee\)/);
   assert.match(execution, /PortfolioStateExecutionService\.execute\(actualLine\)/);
-  assert.match(execution, /setBrokerConfirmedLineId\(null\);/);
+  assert.match(execution, /const clearConfirmation = \(\) => \{\s*activeConfirmation\.current = null;\s*setBrokerConfirmation\(null\);/);
   assert.match(execution, /href="#register-real-purchase"/);
   assert.match(execution, /onChange=\{event => editSettlement\(line,/);
   assert.match(execution, /La estimación fiscal del plan puede cambiar con la ejecución real/);
