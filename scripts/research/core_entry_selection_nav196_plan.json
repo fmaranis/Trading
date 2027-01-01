@@ -1,0 +1,18 @@
+{
+ "schema":"NAV196_ENTRY_CHOICE_PLAN",
+ "scope":"EXPLORATORY_CONSUMED_SAMPLE_NOT_ADMISSION",
+ "sourceSha256":"7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5",
+ "benchmark":"IE00B03HD191",
+ "prior195Sha256":"001808ba1059eaf1de8067fb40d026bc0ca743a74a0b4f5068cd1d01cd9a1374",
+ "decision":"First common label each calendar month after 255 labels of warmup; observations at signal minus 3 common labels. Cohorts independently funded in cash; no sale or previous position. Hold 12/24/36 calendar months from execution date, ending first common label on/after anniversary. Only cohorts mature under all lag scenarios included; no intermediate rotation.",
+ "rules":[
+ {"name":"ENTRY_STRENGTH_ALL","universe":"ALL","kind":"STRENGTH","marginPP":5},
+ {"name":"ENTRY_LOW_DD_ALL","universe":"ALL","kind":"LOW_DD","marginPP":3},
+ {"name":"ENTRY_STRENGTH_GLOBAL_ESG","universe":"GLOBAL_ESG","kind":"STRENGTH","marginPP":3},
+ {"name":"ENTRY_LOW_DD_GLOBAL_ESG","universe":"GLOBAL_ESG","kind":"LOW_DD","marginPP":3}
+ ],
+ "strength":"Lookback 252 labels, ends at observation; choose largest strictly positive return if it exceeds global by strictly more than margin; otherwise global. No knowledge of next labels.",
+ "lowDD":"Lookback 252 labels, choose least negative maximum drawdown among funds whose trailing return is positive and at least global trailing return, only when drawdown is better by strictly more than margin. Otherwise global. Tie ISIN ordering.",
+ "scenarios":[{"name":"IDEAL","lagLabels":0,"entryFeeBP":0},{"name":"BASE","lagLabels":3,"entryFeeBP":10},{"name":"STRESS5","lagLabels":5,"entryFeeBP":20},{"name":"STRESS8","lagLabels":8,"entryFeeBP":30}],
+ "comparators":"Identical execution date and entry fee for Global and every fixed holding, no liquidation/exit fees, no interest on cash prior to execution. Compare matched annual gain, paired excess return, worst/median, win fraction, drawdown; report nonoverlapping cohorts as robustness context, not independent samples. All funds as static comparators, not ex-post recommendation. No activation without genuine independent PIT sample; all samples previously consumed; real clocks, broker and fiscality unverified."
+}
