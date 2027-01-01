@@ -1,0 +1,2447 @@
+{
+  "schema": "NAV207_ANNUAL_CONTRIBUTION_HISTORICAL",
+  "planSHA256": "56a11ed9b649377b4307ac442c2fd1d3ec080555418a1fa14ee8b9365b47213e",
+  "checks": 2035,
+  "rows": [
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "GLOBAL",
+      "totalContributedEUR": 40000,
+      "terminalEUR": 63427.23647975914,
+      "differenceVsGlobalEUR": 0,
+      "annualIRRPct": 6.571145775958575,
+      "annualTWRPct": 6.180450875431354,
+      "yearEndMaxDrawdownPct": -38.93803800000002,
+      "feesEUR": 0,
+      "buys": 11,
+      "endingUSAWeightPct": 0
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "USA",
+      "totalContributedEUR": 40000,
+      "terminalEUR": 65607.52875154756,
+      "differenceVsGlobalEUR": 2180.292271788421,
+      "annualIRRPct": 7.044479922670444,
+      "annualTWRPct": 5.613566753238475,
+      "yearEndMaxDrawdownPct": -37.8946,
+      "feesEUR": 0,
+      "buys": 11,
+      "endingUSAWeightPct": 100
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "EUROPE",
+      "totalContributedEUR": 40000,
+      "terminalEUR": 63487.53536639866,
+      "differenceVsGlobalEUR": 60.29888663951715,
+      "annualIRRPct": 6.584466063956784,
+      "annualTWRPct": 7.0098798701274,
+      "yearEndMaxDrawdownPct": -43.7,
+      "feesEUR": 0,
+      "buys": 11,
+      "endingUSAWeightPct": 0
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "EUROZONE",
+      "totalContributedEUR": 40000,
+      "terminalEUR": 59942.592571974,
+      "differenceVsGlobalEUR": -3484.6439077851464,
+      "annualIRRPct": 5.777708997585174,
+      "annualTWRPct": 6.61850611093191,
+      "yearEndMaxDrawdownPct": -44.709999999999994,
+      "feesEUR": 0,
+      "buys": 11,
+      "endingUSAWeightPct": 0
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "FIXED",
+      "totalContributedEUR": 40000,
+      "terminalEUR": 63863.29493411683,
+      "differenceVsGlobalEUR": 436.05845435768424,
+      "annualIRRPct": 6.667172966717027,
+      "annualTWRPct": 6.08142323713885,
+      "yearEndMaxDrawdownPct": -38.7413163332186,
+      "feesEUR": 0,
+      "buys": 22,
+      "endingUSAWeightPct": 20.546239845354094
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "DEFICIT",
+      "totalContributedEUR": 40000,
+      "terminalEUR": 63896.16654216156,
+      "differenceVsGlobalEUR": 468.9300624024181,
+      "annualIRRPct": 6.6743837351683215,
+      "annualTWRPct": 6.0821029222400735,
+      "yearEndMaxDrawdownPct": -38.7096992,
+      "feesEUR": 0,
+      "buys": 22,
+      "endingUSAWeightPct": 20.610837438423648
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "GLOBAL",
+      "totalContributedEUR": 40000,
+      "terminalEUR": 63268.668388559745,
+      "differenceVsGlobalEUR": 0,
+      "annualIRRPct": 6.5360534155955445,
+      "annualTWRPct": 6.129511126281995,
+      "yearEndMaxDrawdownPct": -38.9671447674661,
+      "feesEUR": 100,
+      "buys": 11,
+      "endingUSAWeightPct": 0
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "USA",
+      "totalContributedEUR": 40000,
+      "terminalEUR": 65443.509929668704,
+      "differenceVsGlobalEUR": 2174.841541108959,
+      "annualIRRPct": 7.009453245294573,
+      "annualTWRPct": 5.560953475784558,
+      "yearEndMaxDrawdownPct": -37.928389444723656,
+      "feesEUR": 100,
+      "buys": 11,
+      "endingUSAWeightPct": 100
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "EUROPE",
+      "totalContributedEUR": 40000,
+      "terminalEUR": 63328.81652798266,
+      "differenceVsGlobalEUR": 60.14813942291221,
+      "annualIRRPct": 6.54937560179193,
+      "annualTWRPct": 6.960362041405044,
+      "yearEndMaxDrawdownPct": -43.71073906347591,
+      "feesEUR": 100,
+      "buys": 11,
+      "endingUSAWeightPct": 0
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "EUROZONE",
+      "totalContributedEUR": 40000,
+      "terminalEUR": 59792.736090544066,
+      "differenceVsGlobalEUR": -3475.9322980156794,
+      "annualIRRPct": 5.742498279180886,
+      "annualTWRPct": 6.569507695735566,
+      "yearEndMaxDrawdownPct": -44.71970522204403,
+      "feesEUR": 100,
+      "buys": 11,
+      "endingUSAWeightPct": 0
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "FIXED",
+      "totalContributedEUR": 40000,
+      "terminalEUR": 63703.636696781534,
+      "differenceVsGlobalEUR": 434.9683082217889,
+      "annualIRRPct": 6.632094225782403,
+      "annualTWRPct": 6.030168672505543,
+      "yearEndMaxDrawdownPct": -38.77125812601848,
+      "feesEUR": 100,
+      "buys": 22,
+      "endingUSAWeightPct": 20.546239845354094
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "DEFICIT",
+      "totalContributedEUR": 40000,
+      "terminalEUR": 63736.42612580617,
+      "differenceVsGlobalEUR": 467.75773724642204,
+      "annualIRRPct": 6.639306010856949,
+      "annualTWRPct": 6.030838517775883,
+      "yearEndMaxDrawdownPct": -38.73969480136895,
+      "feesEUR": 100,
+      "buys": 22,
+      "endingUSAWeightPct": 20.610837438423644
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "GLOBAL",
+      "totalContributedEUR": 28000,
+      "terminalEUR": 38521.66247864167,
+      "differenceVsGlobalEUR": 0,
+      "annualIRRPct": 6.728102282712978,
+      "annualTWRPct": 2.9090272273600393,
+      "yearEndMaxDrawdownPct": -38.938038,
+      "feesEUR": 0,
+      "buys": 7,
+      "endingUSAWeightPct": 0
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "USA",
+      "totalContributedEUR": 28000,
+      "terminalEUR": 42525.097371999465,
+      "differenceVsGlobalEUR": 4003.434893357793,
+      "annualIRRPct": 8.822787874341575,
+      "annualTWRPct": 4.564657622173773,
+      "yearEndMaxDrawdownPct": -37.8946,
+      "feesEUR": 0,
+      "buys": 7,
+      "endingUSAWeightPct": 100
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "EUROPE",
+      "totalContributedEUR": 28000,
+      "terminalEUR": 35718.72992732438,
+      "differenceVsGlobalEUR": -2802.9325513172953,
+      "annualIRRPct": 5.131463935583314,
+      "annualTWRPct": 1.2263299581980247,
+      "yearEndMaxDrawdownPct": -43.7,
+      "feesEUR": 0,
+      "buys": 7,
+      "endingUSAWeightPct": 0
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "EUROZONE",
+      "totalContributedEUR": 28000,
+      "terminalEUR": 33378.472563478404,
+      "differenceVsGlobalEUR": -5143.189915163268,
+      "annualIRRPct": 3.7015165293033614,
+      "annualTWRPct": -0.19584493702372585,
+      "yearEndMaxDrawdownPct": -44.71000000000001,
+      "feesEUR": 0,
+      "buys": 7,
+      "endingUSAWeightPct": 0
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "JAPAN",
+      "totalContributedEUR": 28000,
+      "terminalEUR": 31805.442620730144,
+      "differenceVsGlobalEUR": -6716.219857911528,
+      "annualIRRPct": 2.68385826707237,
+      "annualTWRPct": -1.1951433793197075,
+      "yearEndMaxDrawdownPct": -36.080546999999996,
+      "feesEUR": 0,
+      "buys": 7,
+      "endingUSAWeightPct": 0
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "FIXED",
+      "totalContributedEUR": 28000,
+      "terminalEUR": 39322.349457313234,
+      "differenceVsGlobalEUR": 800.6869786715615,
+      "annualIRRPct": 7.163429763339291,
+      "annualTWRPct": 3.2536634919294594,
+      "yearEndMaxDrawdownPct": -38.72472106934699,
+      "feesEUR": 0,
+      "buys": 14,
+      "endingUSAWeightPct": 21.628970780681865
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "DEFICIT",
+      "totalContributedEUR": 28000,
+      "terminalEUR": 39313.12767536518,
+      "differenceVsGlobalEUR": 791.465196723504,
+      "annualIRRPct": 7.15846518081552,
+      "annualTWRPct": 3.252837422661936,
+      "yearEndMaxDrawdownPct": -38.7096992,
+      "feesEUR": 0,
+      "buys": 14,
+      "endingUSAWeightPct": 20.610837438423644
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "GLOBAL",
+      "totalContributedEUR": 28000,
+      "terminalEUR": 38425.35832244506,
+      "differenceVsGlobalEUR": 0,
+      "annualIRRPct": 6.675150631288506,
+      "annualTWRPct": 2.834335248794484,
+      "yearEndMaxDrawdownPct": -39.12643365055598,
+      "feesEUR": 70,
+      "buys": 7,
+      "endingUSAWeightPct": 0
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "USA",
+      "totalContributedEUR": 28000,
+      "terminalEUR": 42418.78462856947,
+      "differenceVsGlobalEUR": 3993.4263061244055,
+      "annualIRRPct": 8.769677616455851,
+      "annualTWRPct": 4.489199795694443,
+      "yearEndMaxDrawdownPct": -38.08725381083079,
+      "feesEUR": 70,
+      "buys": 7,
+      "endingUSAWeightPct": 100
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "EUROPE",
+      "totalContributedEUR": 28000,
+      "terminalEUR": 35629.43310250606,
+      "differenceVsGlobalEUR": -2795.925219939003,
+      "annualIRRPct": 5.07860898176723,
+      "annualTWRPct": 1.1516576511108712,
+      "yearEndMaxDrawdownPct": -43.73191282527132,
+      "feesEUR": 70,
+      "buys": 7,
+      "endingUSAWeightPct": 0
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "EUROZONE",
+      "totalContributedEUR": 28000,
+      "terminalEUR": 33295.02638206971,
+      "differenceVsGlobalEUR": -5130.331940375356,
+      "annualIRRPct": 3.6487295826601707,
+      "annualTWRPct": -0.2704998019316118,
+      "yearEndMaxDrawdownPct": -44.74014274873084,
+      "feesEUR": 70,
+      "buys": 7,
+      "endingUSAWeightPct": 0
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "JAPAN",
+      "totalContributedEUR": 28000,
+      "terminalEUR": 31725.929014178317,
+      "differenceVsGlobalEUR": -6699.429308266746,
+      "annualIRRPct": 2.6311086396463623,
+      "annualTWRPct": -1.2696563672168426,
+      "yearEndMaxDrawdownPct": -36.2816069934253,
+      "feesEUR": 70,
+      "buys": 7,
+      "endingUSAWeightPct": 0
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "FIXED",
+      "totalContributedEUR": 28000,
+      "terminalEUR": 39224.04358366995,
+      "differenceVsGlobalEUR": 798.685261224884,
+      "annualIRRPct": 7.110448060902764,
+      "annualTWRPct": 3.178815044688643,
+      "yearEndMaxDrawdownPct": -38.91397527626744,
+      "feesEUR": 70,
+      "buys": 14,
+      "endingUSAWeightPct": 21.62897078068187
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "DEFICIT",
+      "totalContributedEUR": 28000,
+      "terminalEUR": 39214.844856176765,
+      "differenceVsGlobalEUR": 789.4865337317024,
+      "annualIRRPct": 7.105483829830506,
+      "annualTWRPct": 3.177994895491021,
+      "yearEndMaxDrawdownPct": -38.898999803314226,
+      "feesEUR": 70,
+      "buys": 14,
+      "endingUSAWeightPct": 20.610837438423644
+    }
+  ],
+  "detail": [
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "GLOBAL",
+      "trace": [
+        {
+          "year": 2003,
+          "contribution": 10000,
+          "portfolioEUR": 11059.999999999998,
+          "netFeesEUR": 0,
+          "twr": 1.1059999999999999,
+          "usaWeight": 0
+        },
+        {
+          "year": 2004,
+          "contribution": 3000,
+          "portfolioEUR": 14917.66,
+          "netFeesEUR": 0,
+          "twr": 1.1734660000000001,
+          "usaWeight": 0
+        },
+        {
+          "year": 2005,
+          "contribution": 3000,
+          "portfolioEUR": 22549.37511,
+          "netFeesEUR": 0,
+          "twr": 1.476806961,
+          "usaWeight": 0
+        },
+        {
+          "year": 2006,
+          "contribution": 3000,
+          "portfolioEUR": 27376.155430365,
+          "netFeesEUR": 0,
+          "twr": 1.5823986587115,
+          "usaWeight": 0
+        },
+        {
+          "year": 2007,
+          "contribution": 3000,
+          "portfolioEUR": 29786.85801501592,
+          "netFeesEUR": 0,
+          "twr": 1.5517001247324969,
+          "usaWeight": 0
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 20416.37648595041,
+          "netFeesEUR": 0,
+          "twr": 0.9662436676709255,
+          "usaWeight": 0
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 29382.86921457058,
+          "netFeesEUR": 0,
+          "twr": 1.2124425541934776,
+          "usaWeight": 0
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 38580.95038223939,
+          "netFeesEUR": 0,
+          "twr": 1.4445040590661091,
+          "usaWeight": 0
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 40487.37138718649,
+          "netFeesEUR": 0,
+          "twr": 1.4065136023126703,
+          "usaWeight": 0
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 49475.58242720207,
+          "netFeesEUR": 0,
+          "twr": 1.6001905253511248,
+          "usaWeight": 0
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 63427.23647975914,
+          "netFeesEUR": 0,
+          "twr": 1.9341502879919048,
+          "usaWeight": 0
+        }
+      ]
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "USA",
+      "trace": [
+        {
+          "year": 2003,
+          "contribution": 10000,
+          "portfolioEUR": 10620.000000000002,
+          "netFeesEUR": 0,
+          "twr": 1.0620000000000003,
+          "usaWeight": 1
+        },
+        {
+          "year": 2004,
+          "contribution": 3000,
+          "portfolioEUR": 13889.676,
+          "netFeesEUR": 0,
+          "twr": 1.0830276,
+          "usaWeight": 1
+        },
+        {
+          "year": 2005,
+          "contribution": 3000,
+          "portfolioEUR": 20255.7884268,
+          "netFeesEUR": 0,
+          "twr": 1.29887500068,
+          "usaWeight": 1
+        },
+        {
+          "year": 2006,
+          "contribution": 3000,
+          "portfolioEUR": 23888.34587200896,
+          "netFeesEUR": 0,
+          "twr": 1.3342044006984959,
+          "usaWeight": 1
+        },
+        {
+          "year": 2007,
+          "contribution": 3000,
+          "portfolioEUR": 25409.486849048466,
+          "netFeesEUR": 0,
+          "twr": 1.2608231586600787,
+          "usaWeight": 1
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 18670.71475719465,
+          "netFeesEUR": 0,
+          "twr": 0.8286129798714037,
+          "usaWeight": 1
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 26323.417215564346,
+          "netFeesEUR": 0,
+          "twr": 1.0065161866497943,
+          "usaWeight": 1
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 35774.5690029885,
+          "netFeesEUR": 0,
+          "twr": 1.227949747712749,
+          "usaWeight": 1
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 40546.56680642508,
+          "netFeesEUR": 0,
+          "twr": 1.2840670511832217,
+          "usaWeight": 1
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 49268.58568478933,
+          "netFeesEUR": 0,
+          "twr": 1.452793461708697,
+          "usaWeight": 1
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 65607.52875154756,
+          "netFeesEUR": 0,
+          "twr": 1.8235463531367564,
+          "usaWeight": 1
+        }
+      ]
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "EUROPE",
+      "trace": [
+        {
+          "year": 2003,
+          "contribution": 10000,
+          "portfolioEUR": 11490,
+          "netFeesEUR": 0,
+          "twr": 1.149,
+          "usaWeight": 0
+        },
+        {
+          "year": 2004,
+          "contribution": 3000,
+          "portfolioEUR": 16220.106,
+          "netFeesEUR": 0,
+          "twr": 1.2861906,
+          "usaWeight": 0
+        },
+        {
+          "year": 2005,
+          "contribution": 3000,
+          "portfolioEUR": 24178.893347999998,
+          "netFeesEUR": 0,
+          "twr": 1.6180277748,
+          "usaWeight": 0
+        },
+        {
+          "year": 2006,
+          "contribution": 3000,
+          "portfolioEUR": 32497.8027762036,
+          "netFeesEUR": 0,
+          "twr": 1.9346758103283601,
+          "usaWeight": 0
+        },
+        {
+          "year": 2007,
+          "contribution": 3000,
+          "portfolioEUR": 36410.096307552034,
+          "netFeesEUR": 0,
+          "twr": 1.9843969786537992,
+          "usaWeight": 0
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 22187.884221151795,
+          "netFeesEUR": 0,
+          "twr": 1.1172154989820888,
+          "usaWeight": 0
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 33122.06775081461,
+          "netFeesEUR": 0,
+          "twr": 1.4691383811614467,
+          "usaWeight": 0
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 40091.88299662914,
+          "netFeesEUR": 0,
+          "twr": 1.63059668925109,
+          "usaWeight": 0
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 39622.98641540049,
+          "netFeesEUR": 0,
+          "twr": 1.4993336557663772,
+          "usaWeight": 0
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 50052.17294760479,
+          "netFeesEUR": 0,
+          "twr": 1.7606675119664565,
+          "usaWeight": 0
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 63487.53536639866,
+          "netFeesEUR": 0,
+          "twr": 2.1069908115702587,
+          "usaWeight": 0
+        }
+      ]
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "EUROZONE",
+      "trace": [
+        {
+          "year": 2003,
+          "contribution": 10000,
+          "portfolioEUR": 11920,
+          "netFeesEUR": 0,
+          "twr": 1.192,
+          "usaWeight": 0
+        },
+        {
+          "year": 2004,
+          "contribution": 3000,
+          "portfolioEUR": 16793.952,
+          "netFeesEUR": 0,
+          "twr": 1.3417152,
+          "usaWeight": 0
+        },
+        {
+          "year": 2005,
+          "contribution": 3000,
+          "portfolioEUR": 24791.92488,
+          "netFeesEUR": 0,
+          "twr": 1.6804982880000001,
+          "usaWeight": 0
+        },
+        {
+          "year": 2006,
+          "contribution": 3000,
+          "portfolioEUR": 33931.161085992,
+          "netFeesEUR": 0,
+          "twr": 2.0517203598191998,
+          "usaWeight": 0
+        },
+        {
+          "year": 2007,
+          "contribution": 3000,
+          "portfolioEUR": 39826.56411513377,
+          "netFeesEUR": 0,
+          "twr": 2.212575236029025,
+          "usaWeight": 0
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 23678.807299257463,
+          "netFeesEUR": 0,
+          "twr": 1.223332848000448,
+          "usaWeight": 0
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 34079.508444071485,
+          "netFeesEUR": 0,
+          "twr": 1.5626853800357723,
+          "usaWeight": 0
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 38021.3279585509,
+          "netFeesEUR": 0,
+          "twr": 1.602377588688681,
+          "usaWeight": 0
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 35044.52047499004,
+          "netFeesEUR": 0,
+          "twr": 1.3689111740167403,
+          "usaWeight": 0
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 45619.18450156055,
+          "netFeesEUR": 0,
+          "twr": 1.641461388763473,
+          "usaWeight": 0
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 59942.592571974,
+          "netFeesEUR": 0,
+          "twr": 2.0237577462064857,
+          "usaWeight": 0
+        }
+      ]
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "FIXED",
+      "trace": [
+        {
+          "year": 2003,
+          "contribution": 10000,
+          "portfolioEUR": 10972.000000000002,
+          "netFeesEUR": 0,
+          "twr": 1.0972000000000002,
+          "usaWeight": 0.1935836675173168
+        },
+        {
+          "year": 2004,
+          "contribution": 3000,
+          "portfolioEUR": 14712.063199999999,
+          "netFeesEUR": 0,
+          "twr": 1.1553160423017463,
+          "usaWeight": 0.18882023290927683
+        },
+        {
+          "year": 2005,
+          "contribution": 3000,
+          "portfolioEUR": 22090.657773360002,
+          "netFeesEUR": 0,
+          "twr": 1.440921423008506,
+          "usaWeight": 0.18338782515772126
+        },
+        {
+          "year": 2006,
+          "contribution": 3000,
+          "portfolioEUR": 26678.59351869379,
+          "netFeesEUR": 0,
+          "twr": 1.5321143544366256,
+          "usaWeight": 0.17908249814796504
+        },
+        {
+          "year": 2007,
+          "contribution": 3000,
+          "portfolioEUR": 28911.383781822427,
+          "netFeesEUR": 0,
+          "twr": 1.4925082642765992,
+          "usaWeight": 0.17577496145324098
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 20067.244140199262,
+          "netFeesEUR": 0,
+          "twr": 0.9385530857976825,
+          "usaWeight": 0.18608150303800766
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 28770.978814769333,
+          "netFeesEUR": 0,
+          "twr": 1.1706249252793595,
+          "usaWeight": 0.1829858996806285
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 38019.67410638921,
+          "netFeesEUR": 0,
+          "twr": 1.4008626683936998,
+          "usaWeight": 0.18818977197375072
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 40499.21047103421,
+          "netFeesEUR": 0,
+          "twr": 1.3830883175996322,
+          "usaWeight": 0.20023386300542692
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 49434.18307871952,
+          "netFeesEUR": 0,
+          "twr": 1.5717949904352098,
+          "usaWeight": 0.19933002880348405
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 63863.29493411683,
+          "netFeesEUR": 0,
+          "twr": 1.914400132818518,
+          "usaWeight": 0.20546239845354095
+        }
+      ]
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "DEFICIT",
+      "trace": [
+        {
+          "year": 2003,
+          "contribution": 10000,
+          "portfolioEUR": 10972.000000000002,
+          "netFeesEUR": 0,
+          "twr": 1.0972000000000002,
+          "usaWeight": 0.1935836675173168
+        },
+        {
+          "year": 2004,
+          "contribution": 3000,
+          "portfolioEUR": 14709.162719999998,
+          "netFeesEUR": 0,
+          "twr": 1.1550882719999997,
+          "usaWeight": 0.19373836391960184
+        },
+        {
+          "year": 2005,
+          "contribution": 3000,
+          "portfolioEUR": 22077.3047965152,
+          "netFeesEUR": 0,
+          "twr": 1.4400023451715196,
+          "usaWeight": 0.19240209840694336
+        },
+        {
+          "year": 2006,
+          "contribution": 3000,
+          "portfolioEUR": 26648.14716896891,
+          "netFeesEUR": 0,
+          "twr": 1.5302040920730633,
+          "usaWeight": 0.19332982007076716
+        },
+        {
+          "year": 2007,
+          "contribution": 3000,
+          "portfolioEUR": 28861.87830604786,
+          "netFeesEUR": 0,
+          "twr": 1.489623079551286,
+          "usaWeight": 0.19414882688909887
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 20060.238581487727,
+          "netFeesEUR": 0,
+          "twr": 0.9378666908854894,
+          "usaWeight": 0.20876747141041935
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 28751.044258627273,
+          "netFeesEUR": 0,
+          "twr": 1.1693134328622106,
+          "usaWeight": 0.19485394375912352
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 38009.81010288788,
+          "netFeesEUR": 0,
+          "twr": 1.3998084967480096,
+          "usaWeight": 0.20382250735097568
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 40521.79336266352,
+          "netFeesEUR": 0,
+          "twr": 1.3831507756367083,
+          "usaWeight": 0.2116587389940289
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 49459.90684906532,
+          "netFeesEUR": 0,
+          "twr": 1.5718678674645807,
+          "usaWeight": 0.19911301960508257
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 63896.16654216156,
+          "netFeesEUR": 0,
+          "twr": 1.9145350625718593,
+          "usaWeight": 0.2061083743842365
+        }
+      ]
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "GLOBAL",
+      "trace": [
+        {
+          "year": 2003,
+          "contribution": 10000,
+          "portfolioEUR": 11032.35,
+          "netFeesEUR": 25,
+          "twr": 1.103235,
+          "usaWeight": 0
+        },
+        {
+          "year": 2004,
+          "contribution": 3000,
+          "portfolioEUR": 14880.36585,
+          "netFeesEUR": 32.5,
+          "twr": 1.1699067097474585,
+          "usaWeight": 0
+        },
+        {
+          "year": 2005,
+          "contribution": 3000,
+          "portfolioEUR": 22493.001672225,
+          "netFeesEUR": 40,
+          "twr": 1.4717100197755086,
+          "usaWeight": 0
+        },
+        {
+          "year": 2006,
+          "contribution": 3000,
+          "portfolioEUR": 27307.715041789088,
+          "netFeesEUR": 47.5,
+          "twr": 1.5764733537817133,
+          "usaWeight": 0
+        },
+        {
+          "year": 2007,
+          "contribution": 3000,
+          "portfolioEUR": 29712.390869978382,
+          "netFeesEUR": 55,
+          "twr": 1.5455072221407204,
+          "usaWeight": 0
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 20365.335544735535,
+          "netFeesEUR": 62.5,
+          "twr": 0.962166699793065,
+          "usaWeight": 0
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 29309.412041534153,
+          "netFeesEUR": 70,
+          "twr": 1.2069392370969791,
+          "usaWeight": 0
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 38484.49800628379,
+          "netFeesEUR": 77.5,
+          "twr": 1.4376136156255124,
+          "usaWeight": 0
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 40386.15295871852,
+          "netFeesEUR": 85,
+          "twr": 1.3995513063070892,
+          "usaWeight": 0
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 49351.89347113407,
+          "netFeesEUR": 92.5,
+          "twr": 1.591994271581854,
+          "usaWeight": 0
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 63268.668388559745,
+          "netFeesEUR": 100,
+          "twr": 1.9239678064507095,
+          "usaWeight": 0
+        }
+      ]
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "USA",
+      "trace": [
+        {
+          "year": 2003,
+          "contribution": 10000,
+          "portfolioEUR": 10593.45,
+          "netFeesEUR": 25,
+          "twr": 1.059345,
+          "usaWeight": 1
+        },
+        {
+          "year": 2004,
+          "contribution": 3000,
+          "portfolioEUR": 13854.95181,
+          "netFeesEUR": 32.5,
+          "twr": 1.0797239792079603,
+          "usaWeight": 1
+        },
+        {
+          "year": 2005,
+          "contribution": 3000,
+          "portfolioEUR": 20205.148955733,
+          "netFeesEUR": 40,
+          "twr": 1.2943367668384689,
+          "usaWeight": 1
+        },
+        {
+          "year": 2006,
+          "contribution": 3000,
+          "portfolioEUR": 23828.625007328937,
+          "netFeesEUR": 47.5,
+          "twr": 1.329113013194971,
+          "usaWeight": 1
+        },
+        {
+          "year": 2007,
+          "contribution": 3000,
+          "portfolioEUR": 25345.963131925844,
+          "netFeesEUR": 55,
+          "twr": 1.255660676661586,
+          "usaWeight": 1
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 18624.037970301666,
+          "netFeesEUR": 62.5,
+          "twr": 0.8250018533898812,
+          "usaWeight": 1
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 26257.608672525435,
+          "netFeesEUR": 70,
+          "twr": 1.0017821763988282,
+          "usaWeight": 1
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 35685.132580481026,
+          "netFeesEUR": 77.5,
+          "twr": 1.2218609586888458,
+          "usaWeight": 1
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 40445.20038940901,
+          "netFeesEUR": 85,
+          "twr": 1.2774522930574193,
+          "usaWeight": 1
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 49145.41422057735,
+          "netFeesEUR": 92.5,
+          "twr": 1.4450600187503762,
+          "usaWeight": 1
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 65443.509929668704,
+          "netFeesEUR": 100,
+          "twr": 1.8135784536301343,
+          "usaWeight": 1
+        }
+      ]
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "EUROPE",
+      "trace": [
+        {
+          "year": 2003,
+          "contribution": 10000,
+          "portfolioEUR": 11461.275,
+          "netFeesEUR": 25,
+          "twr": 1.1461275,
+          "usaWeight": 0
+        },
+        {
+          "year": 2004,
+          "contribution": 3000,
+          "portfolioEUR": 16179.555735,
+          "netFeesEUR": 32.5,
+          "twr": 1.2823097386410405,
+          "usaWeight": 0
+        },
+        {
+          "year": 2005,
+          "contribution": 3000,
+          "portfolioEUR": 24118.44611463,
+          "netFeesEUR": 40,
+          "twr": 1.6125148445039938,
+          "usaWeight": 0
+        },
+        {
+          "year": 2006,
+          "contribution": 3000,
+          "portfolioEUR": 32416.55826926309,
+          "netFeesEUR": 47.5,
+          "twr": 1.9275507599498984,
+          "usaWeight": 0
+        },
+        {
+          "year": 2007,
+          "contribution": 3000,
+          "portfolioEUR": 36319.07106678315,
+          "netFeesEUR": 55,
+          "twr": 1.976670135567887,
+          "usaWeight": 0
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 22132.414510598916,
+          "netFeesEUR": 62.5,
+          "twr": 1.1126530104641523,
+          "usaWeight": 0
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 33039.26258143757,
+          "netFeesEUR": 70,
+          "twr": 1.4627020797881987,
+          "usaWeight": 0
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 39991.65328913756,
+          "netFeesEUR": 77.5,
+          "twr": 1.6231151874433476,
+          "usaWeight": 0
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 39523.928949361994,
+          "netFeesEUR": 85,
+          "twr": 1.492194052498793,
+          "usaWeight": 0
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 49927.04251523578,
+          "netFeesEUR": 92.5,
+          "twr": 1.7519744233606849,
+          "usaWeight": 0
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 63328.81652798266,
+          "netFeesEUR": 100,
+          "twr": 2.0962906965147052,
+          "usaWeight": 0
+        }
+      ]
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "EUROZONE",
+      "trace": [
+        {
+          "year": 2003,
+          "contribution": 10000,
+          "portfolioEUR": 11890.2,
+          "netFeesEUR": 25,
+          "twr": 1.18902,
+          "usaWeight": 0
+        },
+        {
+          "year": 2004,
+          "contribution": 3000,
+          "portfolioEUR": 16751.96712,
+          "netFeesEUR": 32.5,
+          "twr": 1.3376867970223638,
+          "usaWeight": 0
+        },
+        {
+          "year": 2005,
+          "contribution": 3000,
+          "portfolioEUR": 24729.945067800003,
+          "netFeesEUR": 40,
+          "twr": 1.6748165287693324,
+          "usaWeight": 0
+        },
+        {
+          "year": 2006,
+          "contribution": 3000,
+          "portfolioEUR": 33846.33318327702,
+          "netFeesEUR": 47.5,
+          "twr": 2.044230456100344,
+          "usaWeight": 0
+        },
+        {
+          "year": 2007,
+          "contribution": 3000,
+          "portfolioEUR": 39726.99770484594,
+          "netFeesEUR": 55,
+          "twr": 2.204049402520542,
+          "usaWeight": 0
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 23619.610281009318,
+          "netFeesEUR": 62.5,
+          "twr": 1.218405006765133,
+          "usaWeight": 0
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 33994.3096729613,
+          "netFeesEUR": 70,
+          "twr": 1.5559520469993144,
+          "usaWeight": 0
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 37926.27463865452,
+          "netFeesEUR": 77.5,
+          "twr": 1.5951497725122699,
+          "usaWeight": 0
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 34956.90917380256,
+          "netFeesEUR": 85,
+          "twr": 1.3624867205395959,
+          "usaWeight": 0
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 45505.136540306645,
+          "netFeesEUR": 92.5,
+          "twr": 1.633435008330466,
+          "usaWeight": 0
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 59792.736090544066,
+          "netFeesEUR": 100,
+          "twr": 2.013550632787102,
+          "usaWeight": 0
+        }
+      ]
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "FIXED",
+      "trace": [
+        {
+          "year": 2003,
+          "contribution": 10000,
+          "portfolioEUR": 10944.57,
+          "netFeesEUR": 25,
+          "twr": 1.094457,
+          "usaWeight": 0.19358366751731682
+        },
+        {
+          "year": 2004,
+          "contribution": 3000,
+          "portfolioEUR": 14675.283042000001,
+          "netFeesEUR": 32.5,
+          "twr": 1.1518079261173484,
+          "usaWeight": 0.18882023290927674
+        },
+        {
+          "year": 2005,
+          "contribution": 3000,
+          "portfolioEUR": 22035.4311289266,
+          "netFeesEUR": 40,
+          "twr": 1.4359365091580865,
+          "usaWeight": 0.18338782515772126
+        },
+        {
+          "year": 2006,
+          "contribution": 3000,
+          "portfolioEUR": 26611.897034897058,
+          "netFeesEUR": 47.5,
+          "twr": 1.5263565597722901,
+          "usaWeight": 0.179082498147965
+        },
+        {
+          "year": 2007,
+          "contribution": 3000,
+          "portfolioEUR": 28839.105322367875,
+          "netFeesEUR": 55,
+          "twr": 1.4865227153425835,
+          "usaWeight": 0.17577496145324095
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 20017.076029848762,
+          "netFeesEUR": 62.5,
+          "twr": 0.93456891805956,
+          "usaWeight": 0.18608150303800766
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 28699.05136773241,
+          "netFeesEUR": 70,
+          "twr": 1.1652757870415587,
+          "usaWeight": 0.1829858996806285
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 37924.624921123235,
+          "netFeesEUR": 77.5,
+          "twr": 1.3941315353746848,
+          "usaWeight": 0.18818977197375072
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 40397.962444856625,
+          "netFeesEUR": 85,
+          "twr": 1.3761903381596352,
+          "usaWeight": 0.2002338630054269
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 49310.59762102272,
+          "netFeesEUR": 92.5,
+          "twr": 1.5636855785834614,
+          "usaWeight": 0.19933002880348405
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 63703.636696781534,
+          "netFeesEUR": 100,
+          "twr": 1.9042500475285131,
+          "usaWeight": 0.20546239845354095
+        }
+      ]
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "DEFICIT",
+      "trace": [
+        {
+          "year": 2003,
+          "contribution": 10000,
+          "portfolioEUR": 10944.57,
+          "netFeesEUR": 25,
+          "twr": 1.094457,
+          "usaWeight": 0.19358366751731682
+        },
+        {
+          "year": 2004,
+          "contribution": 3000,
+          "portfolioEUR": 14672.3898132,
+          "netFeesEUR": 32.5,
+          "twr": 1.1515808474399305,
+          "usaWeight": 0.19373836391960184
+        },
+        {
+          "year": 2005,
+          "contribution": 3000,
+          "portfolioEUR": 22022.111534523912,
+          "netFeesEUR": 40,
+          "twr": 1.435020511170563,
+          "usaWeight": 0.19240209840694336
+        },
+        {
+          "year": 2006,
+          "contribution": 3000,
+          "portfolioEUR": 26581.52680104649,
+          "netFeesEUR": 47.5,
+          "twr": 1.524453127191191,
+          "usaWeight": 0.19332982007076716
+        },
+        {
+          "year": 2007,
+          "contribution": 3000,
+          "portfolioEUR": 28789.723610282737,
+          "netFeesEUR": 55,
+          "twr": 1.4836483756853605,
+          "usaWeight": 0.1941488268890989
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 20010.087985034013,
+          "netFeesEUR": 62.5,
+          "twr": 0.9338846383273988,
+          "usaWeight": 0.2087674714104193
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 28679.166647980706,
+          "netFeesEUR": 70,
+          "twr": 1.1639691769106058,
+          "usaWeight": 0.19485394375912352
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 37914.78557763066,
+          "netFeesEUR": 77.5,
+          "twr": 1.3930808929391425,
+          "usaWeight": 0.20382250735097568
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 40420.48887925685,
+          "netFeesEUR": 85,
+          "twr": 1.3762509065118416,
+          "usaWeight": 0.21165873899402896
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 49336.25708194266,
+          "netFeesEUR": 92.5,
+          "twr": 1.563756426643139,
+          "usaWeight": 0.19911301960508254
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 63736.42612580617,
+          "netFeesEUR": 100,
+          "twr": 1.9043823827417559,
+          "usaWeight": 0.20610837438423643
+        }
+      ]
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "GLOBAL",
+      "trace": [
+        {
+          "year": 2007,
+          "contribution": 10000,
+          "portfolioEUR": 9806,
+          "netFeesEUR": 0,
+          "twr": 0.9806,
+          "usaWeight": 0
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 7974.2962,
+          "netFeesEUR": 0,
+          "twr": 0.61061962,
+          "usaWeight": 0
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 13770.54687176,
+          "netFeesEUR": 0,
+          "twr": 0.766205499176,
+          "usaWeight": 0
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 19980.429543014867,
+          "netFeesEUR": 0,
+          "twr": 0.9128572317182864,
+          "usaWeight": 0
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 22376.044246033573,
+          "netFeesEUR": 0,
+          "twr": 0.8888490865240953,
+          "usaWeight": 0
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 28870.325538712394,
+          "netFeesEUR": 0,
+          "twr": 1.0112436057384633,
+          "usaWeight": 0
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 38521.66247864167,
+          "netFeesEUR": 0,
+          "twr": 1.2222901462560807,
+          "usaWeight": 0
+        }
+      ]
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "USA",
+      "trace": [
+        {
+          "year": 2007,
+          "contribution": 10000,
+          "portfolioEUR": 9450,
+          "netFeesEUR": 0,
+          "twr": 0.945,
+          "usaWeight": 1
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 8182.139999999999,
+          "netFeesEUR": 0,
+          "twr": 0.621054,
+          "usaWeight": 1
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 13582.945458,
+          "netFeesEUR": 0,
+          "twr": 0.7543942938000001,
+          "usaWeight": 1
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 20231.19345876,
+          "netFeesEUR": 0,
+          "twr": 0.9203610384360001,
+          "usaWeight": 1
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 24292.85899982533,
+          "netFeesEUR": 0,
+          "twr": 0.9624215378925253,
+          "usaWeight": 1
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 30879.14067240238,
+          "netFeesEUR": 0,
+          "twr": 1.088883727971603,
+          "usaWeight": 1
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 42525.097371999465,
+          "netFeesEUR": 0,
+          "twr": 1.366766855349956,
+          "usaWeight": 1
+        }
+      ]
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "EUROPE",
+      "trace": [
+        {
+          "year": 2007,
+          "contribution": 10000,
+          "portfolioEUR": 10257,
+          "netFeesEUR": 0,
+          "twr": 1.0257,
+          "usaWeight": 0
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 7463.691,
+          "netFeesEUR": 0,
+          "twr": 0.5774691,
+          "usaWeight": 0
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 13759.753665,
+          "netFeesEUR": 0,
+          "twr": 0.7593718665,
+          "usaWeight": 0
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 18601.650592783502,
+          "netFeesEUR": 0,
+          "twr": 0.8428268346283501,
+          "usaWeight": 0
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 19862.71772006443,
+          "netFeesEUR": 0,
+          "twr": 0.7749792744407679,
+          "usaWeight": 0
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 26847.689418671656,
+          "netFeesEUR": 0,
+          "twr": 0.9100581619757936,
+          "usaWeight": 0
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 35718.72992732438,
+          "netFeesEUR": 0,
+          "twr": 1.0890666024364324,
+          "usaWeight": 0
+        }
+      ]
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "EUROZONE",
+      "trace": [
+        {
+          "year": 2007,
+          "contribution": 10000,
+          "portfolioEUR": 10784,
+          "netFeesEUR": 0,
+          "twr": 1.0784,
+          "usaWeight": 0
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 7621.173599999999,
+          "netFeesEUR": 0,
+          "twr": 0.59624736,
+          "usaWeight": 0
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 13567.48715664,
+          "netFeesEUR": 0,
+          "twr": 0.761646377664,
+          "usaWeight": 0
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 16988.301330418657,
+          "netFeesEUR": 0,
+          "twr": 0.7809921956566657,
+          "usaWeight": 0
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 17076.005826576657,
+          "netFeesEUR": 0,
+          "twr": 0.6672016327494894,
+          "usaWeight": 0
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 24073.138586648067,
+          "netFeesEUR": 0,
+          "twr": 0.8000414778299126,
+          "usaWeight": 0
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 33378.472563478404,
+          "netFeesEUR": 0,
+          "twr": 0.9863711380164993,
+          "usaWeight": 0
+        }
+      ]
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "JAPAN",
+      "trace": [
+        {
+          "year": 2007,
+          "contribution": 10000,
+          "portfolioEUR": 8611,
+          "netFeesEUR": 0,
+          "twr": 0.8611,
+          "usaWeight": 0
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 8618.8453,
+          "netFeesEUR": 0,
+          "twr": 0.63919453,
+          "usaWeight": 0
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 11959.27746729,
+          "netFeesEUR": 0,
+          "twr": 0.657922929729,
+          "usaWeight": 0
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 18419.35834547418,
+          "netFeesEUR": 0,
+          "twr": 0.8101005033753178,
+          "usaWeight": 0
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 18883.306317370036,
+          "netFeesEUR": 0,
+          "twr": 0.7141846037756803,
+          "usaWeight": 0
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 23229.129655888293,
+          "netFeesEUR": 0,
+          "twr": 0.7581069569078847,
+          "usaWeight": 0
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 31805.442620730144,
+          "netFeesEUR": 0,
+          "twr": 0.9192804959465009,
+          "usaWeight": 0
+        }
+      ]
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "FIXED",
+      "trace": [
+        {
+          "year": 2007,
+          "contribution": 10000,
+          "portfolioEUR": 9734.8,
+          "netFeesEUR": 0,
+          "twr": 0.9734799999999999,
+          "usaWeight": 0.19414882688909893
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 8015.86496,
+          "netFeesEUR": 0,
+          "twr": 0.6127527893065301,
+          "usaWeight": 0.20414864873172717
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 13733.026589008,
+          "netFeesEUR": 0,
+          "twr": 0.7638937458466626,
+          "usaWeight": 0.19781430364187705
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 20030.58232616389,
+          "netFeesEUR": 0,
+          "twr": 0.9144332905485694,
+          "usaWeight": 0.20200304843193773
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 22759.407196791923,
+          "netFeesEUR": 0,
+          "twr": 0.9036662347114777,
+          "usaWeight": 0.21347532288318613
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 29272.088565450395,
+          "netFeesEUR": 0,
+          "twr": 1.0268946740115905,
+          "usaWeight": 0.21098009869271012
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 39322.349457313234,
+          "netFeesEUR": 0,
+          "twr": 1.251233279973306,
+          "usaWeight": 0.21628970780681864
+        }
+      ]
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 0,
+      "strategy": "DEFICIT",
+      "trace": [
+        {
+          "year": 2007,
+          "contribution": 10000,
+          "portfolioEUR": 9734.8,
+          "netFeesEUR": 0,
+          "twr": 0.9734799999999999,
+          "usaWeight": 0.19414882688909893
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 8017.830080000001,
+          "netFeesEUR": 0,
+          "twr": 0.612903008,
+          "usaWeight": 0.2087674714104193
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 13736.8101871424,
+          "netFeesEUR": 0,
+          "twr": 0.76415521231424,
+          "usaWeight": 0.1948539437591235
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 20035.97021123191,
+          "netFeesEUR": 0,
+          "twr": 0.914785487765623,
+          "usaWeight": 0.20382250735097568
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 22761.842165718248,
+          "netFeesEUR": 0,
+          "twr": 0.9038995404612119,
+          "usaWeight": 0.21165873899402896
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 29276.78791080885,
+          "netFeesEUR": 0,
+          "twr": 1.0272275937617397,
+          "usaWeight": 0.19911301960508251
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 39313.12767536518,
+          "netFeesEUR": 0,
+          "twr": 1.2511632092017988,
+          "usaWeight": 0.20610837438423646
+        }
+      ]
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "GLOBAL",
+      "trace": [
+        {
+          "year": 2007,
+          "contribution": 10000,
+          "portfolioEUR": 9781.485,
+          "netFeesEUR": 25,
+          "twr": 0.9781485000000001,
+          "usaWeight": 0
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 7954.3604595,
+          "netFeesEUR": 32.5,
+          "twr": 0.6087356634944402,
+          "usaWeight": 0
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 13736.1205045806,
+          "netFeesEUR": 40,
+          "twr": 0.7633185396910991,
+          "usaWeight": 0
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 19930.478469157326,
+          "netFeesEUR": 47.5,
+          "twr": 0.9090101685308881,
+          "usaWeight": 0
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 22320.10413541849,
+          "netFeesEUR": 55,
+          "twr": 0.884813705438103,
+          "usaWeight": 0
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 28798.149724865616,
+          "netFeesEUR": 62.5,
+          "twr": 1.0063543748296073,
+          "usaWeight": 0
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 38425.35832244506,
+          "netFeesEUR": 70,
+          "twr": 1.2160936339622594,
+          "usaWeight": 0
+        }
+      ]
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "USA",
+      "trace": [
+        {
+          "year": 2007,
+          "contribution": 10000,
+          "portfolioEUR": 9426.375,
+          "netFeesEUR": 25,
+          "twr": 0.9426375,
+          "usaWeight": 1
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 8161.68465,
+          "netFeesEUR": 32.5,
+          "twr": 0.6191274618916921,
+          "usaWeight": 1
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 13548.988094355,
+          "netFeesEUR": 40,
+          "twr": 0.751548791522144,
+          "usaWeight": 1
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 20180.6154751131,
+          "netFeesEUR": 47.5,
+          "twr": 0.916473991401796,
+          "usaWeight": 1
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 24232.126852325768,
+          "netFeesEUR": 55,
+          "twr": 0.958046780092981,
+          "usaWeight": 1
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 30801.942820721375,
+          "netFeesEUR": 62.5,
+          "twr": 1.0836356007015275,
+          "usaWeight": 1
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 42418.78462856947,
+          "netFeesEUR": 70,
+          "twr": 1.3598776083909017,
+          "usaWeight": 1
+        }
+      ]
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "EUROPE",
+      "trace": [
+        {
+          "year": 2007,
+          "contribution": 10000,
+          "portfolioEUR": 10231.357499999998,
+          "netFeesEUR": 25,
+          "twr": 1.0231357499999998,
+          "usaWeight": 0
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 7445.0317724999995,
+          "netFeesEUR": 32.5,
+          "twr": 0.5756989157258139,
+          "usaWeight": 0
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 13725.3542808375,
+          "netFeesEUR": 40,
+          "twr": 0.7565004826729749,
+          "usaWeight": 0
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 18555.146466301543,
+          "netFeesEUR": 47.5,
+          "twr": 0.839263373566158,
+          "usaWeight": 0
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 19813.060925764268,
+          "netFeesEUR": 55,
+          "twr": 0.7714341621025348,
+          "usaWeight": 0
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 26780.57019512498,
+          "netFeesEUR": 62.5,
+          "twr": 0.9055973153419454,
+          "usaWeight": 0
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 35629.43310250606,
+          "netFeesEUR": 70,
+          "twr": 1.0834553789056327,
+          "usaWeight": 0
+        }
+      ]
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "EUROZONE",
+      "trace": [
+        {
+          "year": 2007,
+          "contribution": 10000,
+          "portfolioEUR": 10757.04,
+          "netFeesEUR": 25,
+          "twr": 1.075704,
+          "usaWeight": 0
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 7602.120666,
+          "netFeesEUR": 32.5,
+          "twr": 0.5944324948461924,
+          "usaWeight": 0
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 13533.5684387484,
+          "netFeesEUR": 40,
+          "twr": 0.7587909159547479,
+          "usaWeight": 0
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 16945.83057709261,
+          "netFeesEUR": 47.5,
+          "twr": 0.7777112577264935,
+          "usaWeight": 0
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 17033.315812010216,
+          "netFeesEUR": 55,
+          "twr": 0.6641489013059678,
+          "usaWeight": 0
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 24012.95574018145,
+          "netFeesEUR": 62.5,
+          "twr": 0.7960828013498003,
+          "usaWeight": 0
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 33295.02638206971,
+          "netFeesEUR": 70,
+          "twr": 0.9812179802977576,
+          "usaWeight": 0
+        }
+      ]
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "JAPAN",
+      "trace": [
+        {
+          "year": 2007,
+          "contribution": 10000,
+          "portfolioEUR": 8589.4725,
+          "netFeesEUR": 25,
+          "twr": 0.8589472499999999,
+          "usaWeight": 0
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 8597.29818675,
+          "netFeesEUR": 32.5,
+          "twr": 0.637183930065747,
+          "usaWeight": 0
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 11929.379273621775,
+          "netFeesEUR": 40,
+          "twr": 0.6554292772687026,
+          "usaWeight": 0
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 18373.30994961049,
+          "netFeesEUR": 47.5,
+          "twr": 0.8066246453115699,
+          "usaWeight": 0
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 18836.09805157661,
+          "netFeesEUR": 55,
+          "twr": 0.7108707516864428,
+          "usaWeight": 0
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 23171.05683174857,
+          "netFeesEUR": 62.5,
+          "twr": 0.7543301256684505,
+          "usaWeight": 0
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 31725.929014178317,
+          "netFeesEUR": 70,
+          "twr": 0.9144385790023333,
+          "usaWeight": 0
+        }
+      ]
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "FIXED",
+      "trace": [
+        {
+          "year": 2007,
+          "contribution": 10000,
+          "portfolioEUR": 9710.463,
+          "netFeesEUR": 25,
+          "twr": 0.9710463,
+          "usaWeight": 0.19414882688909893
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 7995.825297599999,
+          "netFeesEUR": 32.5,
+          "twr": 0.6108602472373256,
+          "usaWeight": 0.20414864873172714
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 13698.69402253548,
+          "netFeesEUR": 40,
+          "twr": 0.7610149662218563,
+          "usaWeight": 0.19781430364187708
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 19980.50587034848,
+          "netFeesEUR": 47.5,
+          "twr": 0.9105780355935942,
+          "usaWeight": 0.20200304843193773
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 22702.508678799946,
+          "netFeesEUR": 55,
+          "twr": 0.8995626933722805,
+          "usaWeight": 0.21347532288318613
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 29198.908344036765,
+          "netFeesEUR": 62.5,
+          "twr": 1.021933265804404,
+          "usaWeight": 0.21098009869271017
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 39224.04358366995,
+          "netFeesEUR": 70,
+          "twr": 1.2448979489994954,
+          "usaWeight": 0.2162897078068187
+        }
+      ]
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "feeBP": 25,
+      "strategy": "DEFICIT",
+      "trace": [
+        {
+          "year": 2007,
+          "contribution": 10000,
+          "portfolioEUR": 9710.463,
+          "netFeesEUR": 25,
+          "twr": 0.9710463,
+          "usaWeight": 0.19414882688909893
+        },
+        {
+          "year": 2008,
+          "contribution": 3000,
+          "portfolioEUR": 7997.7855048,
+          "netFeesEUR": 32.5,
+          "twr": 0.6110100019668577,
+          "usaWeight": 0.20876747141041932
+        },
+        {
+          "year": 2009,
+          "contribution": 3000,
+          "portfolioEUR": 13702.468161674544,
+          "netFeesEUR": 40,
+          "twr": 0.7612755399495148,
+          "usaWeight": 0.19485394375912352
+        },
+        {
+          "year": 2010,
+          "contribution": 3000,
+          "portfolioEUR": 19985.880285703828,
+          "netFeesEUR": 47.5,
+          "twr": 0.9109289512538818,
+          "usaWeight": 0.2038225073509757
+        },
+        {
+          "year": 2011,
+          "contribution": 3000,
+          "portfolioEUR": 22704.937560303955,
+          "netFeesEUR": 55,
+          "twr": 0.8997952091900601,
+          "usaWeight": 0.21165873899402893
+        },
+        {
+          "year": 2012,
+          "contribution": 3000,
+          "portfolioEUR": 29203.595941031825,
+          "netFeesEUR": 62.5,
+          "twr": 1.0222649114480866,
+          "usaWeight": 0.19911301960508254
+        },
+        {
+          "year": 2013,
+          "contribution": 3000,
+          "portfolioEUR": 39214.844856176765,
+          "netFeesEUR": 70,
+          "twr": 1.2448286824165622,
+          "usaWeight": 0.20610837438423646
+        }
+      ]
+    }
+  ]
+}

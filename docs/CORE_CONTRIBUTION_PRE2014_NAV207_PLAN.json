@@ -1,0 +1,49 @@
+{
+  "version": "NAV207",
+  "status": "PREDECLARED",
+  "sourceSHA256": [
+    "0bd1941fa88a373d0e82ea7c0c18f3bda6e2b0cc27e218575cae6cf8858b1b0e",
+    "fdc53a36cc4fa4c07da951c8a8ee83db663d1b26995b92e3cae64e4643b6cdb4",
+    "0dc8f9261dc7c325f6c8efe668d60c6f94a47274e9b0f2d7b8fa3174846d529b"
+  ],
+  "sourceCommit": "8a0e7639adb825bf25ce9591b83c12bb2b6f2f27",
+  "windows": [
+    [
+      2003,
+      2013
+    ],
+    [
+      2007,
+      2013
+    ]
+  ],
+  "initialEUR": 10000,
+  "subsequentAnnualStartEUR": 3000,
+  "feesBP": [
+    0,
+    25
+  ],
+  "strategies": [
+    "GLOBAL",
+    "USA",
+    "EUROPE",
+    "EUROZONE",
+    "JAPAN_IF_COMPLETE",
+    "GLOBAL80_USA20_FIXED_BUYS",
+    "GLOBAL80_USA20_DEFICIT_BUYS"
+  ],
+  "noSales": true,
+  "noInterpolation": true,
+  "drawdown": "annual year-end flow-neutral TWR; not daily",
+  "metrics": [
+    "terminalEUR",
+    "annualIRR",
+    "annualTWR",
+    "yearEndMaxDrawdown",
+    "feesEUR",
+    "buys",
+    "endingUSAWeight",
+    "differenceVsGlobal"
+  ],
+  "uncertainty": "source rounding, no taxes or broker clocks; same retrospective windows, not independent"
+}
