@@ -1,0 +1,28 @@
+{
+  "schema": "NAV212_UNDERWATER_RECOVERY_V1",
+  "scope": "Previously consumed historic NAV82, no independent validation or recommendation",
+  "method": "Replay published NAV203/204 3-label delay,25bp,0% cash events from six-decimal recorded notional and fee, after each day's NAV mark; no regenerated signal or optimization. Compare Global and fixed 5,10,20% initial cash from NAV211. Episodes defined solely by Global drawdown >=5% from prior high, require peak and first recovery, include right censored. Compare loss at benchmark trough, rebound capture, first own recovery from same benchmark peak (if below at benchmark trough), duration, trade and fees within episode. Document precision and assert terminal/DD/fees to archived values.",
+  "end": "2026-12-24",
+  "cashYield": 0,
+  "weights": [
+    5,
+    10,
+    20
+  ],
+  "cohorts": [
+    {
+      "name": "NAV82_EXTENDED",
+      "start": "2014-11-18",
+      "count": 3121,
+      "exclude": "IE00BKV0W243"
+    },
+    {
+      "name": "NAV82_RECENT",
+      "start": "2020-06-09",
+      "count": 1689,
+      "exclude": null
+    }
+  ],
+  "benchmark": "IE00B03HD191",
+  "minDrawdownPct": 5
+}
