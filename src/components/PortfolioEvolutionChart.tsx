@@ -209,10 +209,16 @@ export async function reconstructPortfolioEvolution(funds: FundPosition[], holdi
     const labels: string[] = [];
 
     for (const flow of cashFlowsByDate.get(date) ?? []) {
-      cashEur = Math.max(0, cashEur + flow.amountEur);
-      contributedEur = Math.max(0, contributedEur + flow.amountEur);
+      // Net contributions can be negative after withdrawing realised gains.
+      // Clamping either ledger would silently erase part of a real withdrawal.
+      cashEur += flow.amountEur;
+      contributedEur += flow.amountEur;
       labels.push(flow.label);
     }
+    // A dated withdrawal before known financing cannot be treated as an
+    // overdraft or ignored. Same-day sales may restore the balance, but their
+    // relative intraday order is not proven by a date-only cash-flow record.
+    if (cashEur < -0.005) warnings.push(`${date}: retirada sin financiación acreditada en la secuencia registrada; revisar movimientos y orden de la fecha.`);
 
     const dayEvents = eventsByDate.get(date) ?? [];
     for (const event of dayEvents) {
@@ -224,7 +230,7 @@ export async function reconstructPortfolioEvolution(funds: FundPosition[], holdi
         cashEur += external;
         labels.push(`Aportación inferida para ejecutar operación: +${external.toFixed(2)} €`);
       }
-      cashEur = Math.max(0, cashEur + event.cashDeltaEur);
+      cashEur += event.cashDeltaEur;
       units.set(event.key, Math.max(0, (units.get(event.key) ?? 0) + event.unitsDelta));
       labels.push(event.label);
     }

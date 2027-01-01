@@ -48,6 +48,28 @@ try {
   assertCheck(late.warnings.some(w=>w.includes('posición abierta')),'historical missing open-position price flagged even if closing total matches');
   assertCheck(late.points.at(-1)?.investedEur===1000,'matching terminal investment alone insufficient');
   assertCheck(listedCalls===0,'no network or listed requests');
+  // Synthetic cash ledger: withdrawal of realised profits may exceed the
+  // cumulative original capital. Net external contributions are signed.
+  const ticker='FIXTURE.EUR', saleDate='2024-01-03', withdrawalDate='2024-01-04';
+  const trade=(id:string,action:'BUY_ETF'|'SELL_ETF',day:string,amountEur:number)=>({id,action,appliedAt:day+'T12:00:00.000Z',targetTicker:ticker,category:'OTHER',amountEur,shares:10,feeEur:0});
+  const flow=(id:string,day:string,amountEur:number,kind:'BASELINE'|'WITHDRAWAL'|'CONTRIBUTION')=>({id,date:day,amountEur,kind,label:id});
+  const listedBars=[{timestamp:date+'T00:00:00Z', close:100, open:100, high:100, low:100},{timestamp:saleDate+'T00:00:00Z',close:150,open:150,high:150,low:150}];
+  const listedScan={candidates:[{asset:{ticker,assetId:'listed'},status:'ACCEPTED',response:{metadata:{currency:'EUR',providerId:'yahoo_finance',symbol:ticker},provenance:{sourceType:'REAL'},bars:listedBars}}],acceptedDataset:{assets:[{assetId:'listed',currency:'EUR',provenance:{sourceType:'REAL'},bars:listedBars}]}} as unknown as AssetUniverseScanResult;
+  PortfolioExecutionHistoryService.load=()=>[trade('buy','BUY_ETF',date,1000),trade('sell','SELL_ETF',saleDate,1500)];
+  PortfolioCashFlowHistoryService.load=()=>[flow('deposit',date,1000,'BASELINE'),flow('withdraw',withdrawalDate,-1200,'WITHDRAWAL')];
+  let result=await reconstructPortfolioEvolution([],[],listedScan), last=result.points.at(-1)!;
+  assertCheck(last.contributedEur===-200,'net contributions can be negative after withdrawal of gains');
+  assertCheck(last.cashEur===300 && last.valueEur-last.contributedEur===500,'actual gains remain 500 despite 1200 withdrawal');
+  assertCheck(result.warnings.length===0 && result.inferredContributionsEur===0,'fully funded later withdrawal is not a warning');
+  PortfolioCashFlowHistoryService.load=()=>[flow('deposit',date,1000,'BASELINE'),flow('withdraw',withdrawalDate,-1600,'WITHDRAWAL')];
+  result=await reconstructPortfolioEvolution([],[],listedScan);last=result.points.at(-1)!;
+  assertCheck(last.cashEur===-100 && last.contributedEur===-600,'unfunded withdrawal remains visible in diagnostic arithmetic');
+  assertCheck(result.warnings.some(w=>w.includes('retirada sin financiación acreditada')),'unfunded withdrawal blocks reconciliation even if registered cash is zero');
+  PortfolioCashFlowHistoryService.load=()=>[flow('deposit',date,1000,'BASELINE'),flow('withdraw',saleDate,-1200,'WITHDRAWAL')];
+  result=await reconstructPortfolioEvolution([],[],listedScan);
+  assertCheck(result.points.at(-1)?.cashEur===300,'same-day sale can balance signed cash without inventing funds');
+  assertCheck(result.warnings.some(w=>w.includes('retirada sin financiación acreditada')),'same-day order is not proven by a date only');
+  assertCheck(listedCalls===0,'new cash cases reuse synthetic verified scan, no external requests');
 } finally {
   FundMarketDataService.history=original;
   HistoricalMarketDataService.getHistoricalBars=originalListed;
