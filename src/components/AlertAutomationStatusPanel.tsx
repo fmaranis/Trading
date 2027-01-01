@@ -4,46 +4,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { accountFetch } from '../auth/accountApi';
 import { loadFirebaseClientRuntime } from '../auth/firebaseClient';
 
-interface AlertAutomationStatus {
-  enabled: boolean;
-  timezone: string;
-  runTimeLocal: string;
-  runTimeLocalAdjusted?: boolean;
-  notificationChannelConfigured: boolean;
-  lastSuccessAt: string | null;
-  lastAttemptAt?: string | null;
-  lastRunLocalDate?: string | null;
-  lastAttemptOutcome?: 'NOT_CONFIRMED' | 'FAILED' | 'SUCCEEDED' | 'NO_COMPLETION_RECORDED';
-  lastMarketDate: string | null;
-  lastEvidenceState: string | null;
-  lastNotificationAt: string | null;
-  lastNotificationEventCount: number;
-  pendingNotificationEventCount: number;
-  lastNotificationEventKeys: string[];
-  lastErrorPresent: boolean;
-  lastAlertCount: number;
-}
-
-interface PrivateAlertStatus {
-  directTelegramPrivateConfigured?: boolean;
-  lastCheckedAt: string | null;
-  lastEvaluatedAt: string | null;
-  lastMarketDate: string | null;
-  lastEvaluationMarketDate: string | null;
-  evaluatedPositions: number | null;
-  detectedEvents: number | null;
-  confirmedEvents: number | null;
-  unconfirmedEvents: number | null;
-  lastNotificationAt: string | null;
-  notificationFailed: boolean | null;
-  errorPresent: boolean;
-  lastAttemptIssue?: 'PORTFOLIO_SYNC_REQUIRED' | 'PORTFOLIO_STATE_INVALID' | 'MARKET_DATA_UNAVAILABLE' | 'HEALTH_INCOMPLETE' | 'EVALUATION_FAILED' | 'RECEIPT_UNCONFIRMED' | 'UNKNOWN' | null;
-  summaryLocalDate: string | null;
-  summaryConfirmedLocalDate: string | null;
-  summaryConfirmedAt: string | null;
-  summaryPendingPositions: number | null;
-  unavailableNoticeLocalDate: string | null;
-}
+import { parsePublicAlertStatus, parsePrivateAlertStatus, type AlertAutomationStatus, type PrivateAlertStatus } from './alertStatusReadModel';
 
 function privateAttemptMessage(reason: PrivateAlertStatus['lastAttemptIssue']): string {
   // Defensive display allowlist also handles older or incompatible server responses.
@@ -77,7 +38,7 @@ export const AlertAutomationStatusPanel: React.FC = () => {
     let alive = true;
     const requestEpoch = refreshEpoch;
     fetch('/api/alerts/status', { cache: 'no-store' })
-      .then(async r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+      .then(async r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return parsePublicAlertStatus(await r.json()); })
       .then(data => { if (alive && currentEpoch.current === requestEpoch) setStatus(data); })
       .catch(err => { if (alive && currentEpoch.current === requestEpoch) setError(err?.message || String(err)); });
     return () => { alive = false; };
@@ -99,7 +60,8 @@ export const AlertAutomationStatusPanel: React.FC = () => {
         if (!user) return;
         accountFetch<PrivateAlertStatus>(user, '/api/alerts/portfolio-status', { cache: 'no-store' })
           .then(data => {
-            if (alive && currentEpoch.current === requestEpoch && generation === request && auth.currentUser?.uid === user.uid) setPortfolioStatus(data);
+            const parsed = parsePrivateAlertStatus(data);
+            if (alive && currentEpoch.current === requestEpoch && generation === request && auth.currentUser?.uid === user.uid) setPortfolioStatus(parsed);
           })
           .catch(err => {
             if (!alive || currentEpoch.current !== requestEpoch || generation !== request || auth.currentUser?.uid !== user.uid) return;
