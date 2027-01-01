@@ -1,0 +1,12 @@
+{
+  "schema": "NAV198_RELATIVE_CONCENTRATION_PLAN",
+  "scope": "Descriptive attribution, previously consumed NAV82 EUR accumulation NAV. No trading rule, selection, new observation, execution, tax or live data.",
+  "sourceSha256": "7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5",
+  "benchmark": "IE00B03HD191",
+  "comparison": "IE0032126645",
+  "cohorts": ["8-common", "7-extended", "pair-only"],
+  "partition": "Adjacent common label NAV relatives; group a single interval by month/year of its ending label; first and final calendar buckets flagged as boundary partial even when starts are near month end; no artificial carry or missing-day interpolation.",
+  "metrics": "Exact linked ratio USA wealth / global wealth; separate fund and relative peak-to-trough drawdowns, first tie, recovery date, calendar year factors. Month absolute differences, positive and negative log contribution, top/bottom concentration",
+  "stress": "Replace fixed 1,3,6,12 best and worst monthly relative factors by 1, individually and symmetrically together; rank all observed monthly factors including flagged boundary months; stable tie order by date. This is hypothetical attribution only, not a feasible or causal strategy; cannot know the best/worst months ahead of time.",
+  "limits": "Cohorts overlap, history already observed; indices/regions differ, no independent sample, benchmark preference remains unproven, absolute net-of-broker cost/tax not available. No parameter tuning, sealed future outcomes or live action."
+}

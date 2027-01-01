@@ -1,0 +1,811 @@
+{
+  "cohorts": [
+    {
+      "absoluteExcessPP": 18.986471966,
+      "best12ShareOfNetLogPct": 186.643348777,
+      "best12ShareOfPositiveLogPct": 50.019417213,
+      "end": "2026-12-24",
+      "globalDrawdown": {
+        "drawdownPct": -20.304114983,
+        "peak": "2025-02-19",
+        "recovery": "2025-10-06",
+        "trough": "2025-04-21"
+      },
+      "globalReturnPct": 142.216221181,
+      "labels": 1689,
+      "name": "8-common",
+      "negativeLogPct": -20.612892333,
+      "negativeMonths": 33,
+      "negativeYears": 3,
+      "positiveLogPct": 28.159482815,
+      "positiveMonths": 46,
+      "positiveYears": 4,
+      "relativeDrawdown": {
+        "drawdownPct": -5.967781306,
+        "peak": "2024-12-24",
+        "recovery": null,
+        "trough": "2026-02-27"
+      },
+      "relativeLogPct": 7.546590482,
+      "relativeReturnPct": 7.838645931,
+      "start": "2020-06-09",
+      "stress": [
+        {
+          "bestLogContributionPct": 1.4814838,
+          "bestPeriods": [
+            "2021-11"
+          ],
+          "n": 1,
+          "neutralizeBestRelativePct": 6.252809818,
+          "neutralizeBothRelativePct": 8.094287612,
+          "neutralizeWorstRelativePct": 9.707608005,
+          "worstLogContributionPct": -1.718262689,
+          "worstPeriods": [
+            "2020-11"
+          ]
+        },
+        {
+          "bestLogContributionPct": 4.388722675,
+          "bestPeriods": [
+            "2021-11",
+            "2024-06",
+            "2026-03"
+          ],
+          "n": 3,
+          "neutralizeBestRelativePct": 3.208257467,
+          "neutralizeBothRelativePct": 8.432923449,
+          "neutralizeWorstRelativePct": 13.297714021,
+          "worstLogContributionPct": -4.938290068,
+          "worstPeriods": [
+            "2020-11",
+            "2022-12",
+            "2025-04"
+          ]
+        },
+        {
+          "bestLogContributionPct": 8.161971041,
+          "bestPeriods": [
+            "2021-11",
+            "2024-06",
+            "2026-03",
+            "2023-05",
+            "2021-10",
+            "2024-11"
+          ],
+          "n": 6,
+          "neutralizeBestRelativePct": -0.613490971,
+          "neutralizeBothRelativePct": 8.834875516,
+          "neutralizeWorstRelativePct": 18.090530801,
+          "worstLogContributionPct": -9.081544968,
+          "worstPeriods": [
+            "2020-11",
+            "2022-12",
+            "2025-04",
+            "2026-02",
+            "2022-11",
+            "2025-03"
+          ]
+        },
+        {
+          "bestLogContributionPct": 14.085209194,
+          "bestPeriods": [
+            "2021-11",
+            "2024-06",
+            "2026-03",
+            "2023-05",
+            "2021-10",
+            "2024-11",
+            "2022-07",
+            "2024-10",
+            "2021-03",
+            "2024-02",
+            "2025-07",
+            "2022-03"
+          ],
+          "n": 12,
+          "neutralizeBestRelativePct": -6.329435014,
+          "neutralizeBothRelativePct": 7.294553684,
+          "neutralizeWorstRelativePct": 23.523322261,
+          "worstLogContributionPct": -13.579389165,
+          "worstPeriods": [
+            "2020-11",
+            "2022-12",
+            "2025-04",
+            "2026-02",
+            "2022-11",
+            "2025-03",
+            "2026-01",
+            "2021-05",
+            "2023-01",
+            "2025-12",
+            "2025-01",
+            "2025-02"
+          ]
+        }
+      ],
+      "tieMonths": 0,
+      "tieYears": 0,
+      "usaDrawdown": {
+        "drawdownPct": -23.774629035,
+        "peak": "2025-02-19",
+        "recovery": "2025-10-27",
+        "trough": "2025-04-21"
+      },
+      "usaReturnPct": 161.202693147,
+      "years": [
+        {
+          "absoluteExcessPP": -1.157994375,
+          "boundary": true,
+          "end": "2020-12-31",
+          "globalReturnPct": 10.506843024,
+          "intervals": 146,
+          "logContributionPct": -1.053422884,
+          "period": "2020",
+          "relativeReturnPct": -1.047893817,
+          "start": "2020-06-09",
+          "usaReturnPct": 9.348848649
+        },
+        {
+          "absoluteExcessPP": 6.830555,
+          "boundary": false,
+          "end": "2021-12-31",
+          "globalReturnPct": 30.976287686,
+          "intervals": 258,
+          "logContributionPct": 5.083671721,
+          "period": "2021",
+          "relativeReturnPct": 5.215108109,
+          "start": "2020-12-31",
+          "usaReturnPct": 37.806842687
+        },
+        {
+          "absoluteExcessPP": -0.380359084,
+          "boundary": false,
+          "end": "2022-12-30",
+          "globalReturnPct": -12.849672539,
+          "intervals": 256,
+          "logContributionPct": -0.437395404,
+          "period": "2022",
+          "relativeReturnPct": -0.436440224,
+          "start": "2021-12-31",
+          "usaReturnPct": -13.230031623
+        },
+        {
+          "absoluteExcessPP": 1.769465842,
+          "boundary": false,
+          "end": "2023-12-29",
+          "globalReturnPct": 19.543574508,
+          "intervals": 257,
+          "logContributionPct": 1.469336998,
+          "period": "2023",
+          "relativeReturnPct": 1.480184819,
+          "start": "2022-12-30",
+          "usaReturnPct": 21.31304035
+        },
+        {
+          "absoluteExcessPP": 6.202023221,
+          "boundary": false,
+          "end": "2024-12-31",
+          "globalReturnPct": 26.498171372,
+          "intervals": 259,
+          "logContributionPct": 4.786455525,
+          "period": "2024",
+          "relativeReturnPct": 4.902856029,
+          "start": "2023-12-29",
+          "usaReturnPct": 32.700194593
+        },
+        {
+          "absoluteExcessPP": -3.201598836,
+          "boundary": false,
+          "end": "2025-12-31",
+          "globalReturnPct": 6.652926787,
+          "intervals": 258,
+          "logContributionPct": -3.047864671,
+          "period": "2025",
+          "relativeReturnPct": -3.001885586,
+          "start": "2024-12-31",
+          "usaReturnPct": 3.451327951
+        },
+        {
+          "absoluteExcessPP": 0.891286511,
+          "boundary": true,
+          "end": "2026-12-24",
+          "globalReturnPct": 19.060880244,
+          "intervals": 254,
+          "logContributionPct": 0.745809197,
+          "period": "2026",
+          "relativeReturnPct": 0.74859728,
+          "start": "2025-12-31",
+          "usaReturnPct": 19.952166756
+        }
+      ]
+    },
+    {
+      "absoluteExcessPP": 97.263150773,
+      "best12ShareOfNetLogPct": 81.631081487,
+      "best12ShareOfPositiveLogPct": 31.897253424,
+      "end": "2026-12-24",
+      "globalDrawdown": {
+        "drawdownPct": -33.757219727,
+        "peak": "2020-02-19",
+        "recovery": "2021-01-07",
+        "trough": "2020-03-23"
+      },
+      "globalReturnPct": 288.652616065,
+      "labels": 3121,
+      "name": "7-extended",
+      "negativeLogPct": -34.824373936,
+      "negativeMonths": 58,
+      "negativeYears": 3,
+      "positiveLogPct": 57.159310217,
+      "positiveMonths": 88,
+      "positiveYears": 10,
+      "relativeDrawdown": {
+        "drawdownPct": -5.967781306,
+        "peak": "2024-12-24",
+        "recovery": null,
+        "trough": "2026-02-27"
+      },
+      "relativeLogPct": 22.33493628,
+      "relativeReturnPct": 25.025729084,
+      "start": "2014-11-18",
+      "stress": [
+        {
+          "bestLogContributionPct": 2.124043033,
+          "bestPeriods": [
+            "2016-11"
+          ],
+          "n": 1,
+          "neutralizeBestRelativePct": 22.398133216,
+          "neutralizeBothRelativePct": 24.519427182,
+          "neutralizeWorstRelativePct": 27.192562169,
+          "worstLogContributionPct": -1.718262689,
+          "worstPeriods": [
+            "2020-11"
+          ]
+        },
+        {
+          "bestLogContributionPct": 5.710159071,
+          "bestPeriods": [
+            "2016-11",
+            "2018-08",
+            "2018-05"
+          ],
+          "n": 3,
+          "neutralizeBestRelativePct": 18.086565103,
+          "neutralizeBothRelativePct": 24.064409073,
+          "neutralizeWorstRelativePct": 31.354851284,
+          "worstLogContributionPct": -4.938290068,
+          "worstPeriods": [
+            "2020-11",
+            "2022-12",
+            "2025-04"
+          ]
+        },
+        {
+          "bestLogContributionPct": 10.314962376,
+          "bestPeriods": [
+            "2016-11",
+            "2018-08",
+            "2018-05",
+            "2020-04",
+            "2021-11",
+            "2024-06"
+          ],
+          "n": 6,
+          "neutralizeBestRelativePct": 12.772207921,
+          "neutralizeBothRelativePct": 23.882290268,
+          "neutralizeWorstRelativePct": 37.343002738,
+          "worstLogContributionPct": -9.39619177,
+          "worstPeriods": [
+            "2020-11",
+            "2022-12",
+            "2025-04",
+            "2018-12",
+            "2026-02",
+            "2015-04"
+          ]
+        },
+        {
+          "bestLogContributionPct": 18.232250035,
+          "bestPeriods": [
+            "2016-11",
+            "2018-08",
+            "2018-05",
+            "2020-04",
+            "2021-11",
+            "2024-06",
+            "2026-03",
+            "2023-05",
+            "2014-12",
+            "2016-06",
+            "2021-10",
+            "2015-09"
+          ],
+          "n": 12,
+          "neutralizeBestRelativePct": 4.188009262,
+          "neutralizeBothRelativePct": 22.575364516,
+          "neutralizeWorstRelativePct": 47.090576208,
+          "worstLogContributionPct": -16.252901291,
+          "worstPeriods": [
+            "2020-11",
+            "2022-12",
+            "2025-04",
+            "2018-12",
+            "2026-02",
+            "2015-04",
+            "2022-11",
+            "2025-03",
+            "2015-01",
+            "2016-04",
+            "2017-03",
+            "2018-04"
+          ]
+        }
+      ],
+      "tieMonths": 0,
+      "tieYears": 0,
+      "usaDrawdown": {
+        "drawdownPct": -33.637313707,
+        "peak": "2020-02-19",
+        "recovery": "2021-01-08",
+        "trough": "2020-03-23"
+      },
+      "usaReturnPct": 385.915766837,
+      "years": [
+        {
+          "absoluteExcessPP": 1.5085604,
+          "boundary": true,
+          "end": "2014-12-31",
+          "globalReturnPct": 2.571554901,
+          "intervals": 30,
+          "logContributionPct": 1.460029039,
+          "period": "2014",
+          "relativeReturnPct": 1.470739525,
+          "start": "2014-11-18",
+          "usaReturnPct": 4.0801153
+        },
+        {
+          "absoluteExcessPP": 1.975237103,
+          "boundary": false,
+          "end": "2015-12-31",
+          "globalReturnPct": 10.211682482,
+          "intervals": 258,
+          "logContributionPct": 1.776350232,
+          "period": "2015",
+          "relativeReturnPct": 1.792221168,
+          "start": "2014-12-31",
+          "usaReturnPct": 12.186919585
+        },
+        {
+          "absoluteExcessPP": 3.946529554,
+          "boundary": false,
+          "end": "2016-12-30",
+          "globalReturnPct": 10.549453988,
+          "intervals": 258,
+          "logContributionPct": 3.507677591,
+          "period": "2016",
+          "relativeReturnPct": 3.569922249,
+          "start": "2015-12-31",
+          "usaReturnPct": 14.495983542
+        },
+        {
+          "absoluteExcessPP": -1.080504194,
+          "boundary": false,
+          "end": "2017-12-29",
+          "globalReturnPct": 7.361439361,
+          "intervals": 257,
+          "logContributionPct": -1.011516005,
+          "period": "2017",
+          "relativeReturnPct": -1.006417388,
+          "start": "2016-12-30",
+          "usaReturnPct": 6.280935167
+        },
+        {
+          "absoluteExcessPP": 3.975016499,
+          "boundary": false,
+          "end": "2018-12-31",
+          "globalReturnPct": -4.256375556,
+          "intervals": 258,
+          "logContributionPct": 4.067858943,
+          "period": "2018",
+          "relativeReturnPct": 4.151729707,
+          "start": "2017-12-29",
+          "usaReturnPct": -0.281359057
+        },
+        {
+          "absoluteExcessPP": 3.103520965,
+          "boundary": false,
+          "end": "2019-12-31",
+          "globalReturnPct": 29.907159673,
+          "intervals": 258,
+          "logContributionPct": 2.360939158,
+          "period": "2019",
+          "relativeReturnPct": 2.38902996,
+          "start": "2018-12-31",
+          "usaReturnPct": 33.010680638
+        },
+        {
+          "absoluteExcessPP": 1.685219543,
+          "boundary": false,
+          "end": "2020-12-31",
+          "globalReturnPct": 6.253952217,
+          "intervals": 259,
+          "logContributionPct": 1.573583956,
+          "period": "2020",
+          "relativeReturnPct": 1.586029986,
+          "start": "2019-12-31",
+          "usaReturnPct": 7.93917176
+        },
+        {
+          "absoluteExcessPP": 6.830555,
+          "boundary": false,
+          "end": "2021-12-31",
+          "globalReturnPct": 30.976287686,
+          "intervals": 258,
+          "logContributionPct": 5.083671721,
+          "period": "2021",
+          "relativeReturnPct": 5.215108109,
+          "start": "2020-12-31",
+          "usaReturnPct": 37.806842687
+        },
+        {
+          "absoluteExcessPP": -0.380359084,
+          "boundary": false,
+          "end": "2022-12-30",
+          "globalReturnPct": -12.849672539,
+          "intervals": 256,
+          "logContributionPct": -0.437395404,
+          "period": "2022",
+          "relativeReturnPct": -0.436440224,
+          "start": "2021-12-31",
+          "usaReturnPct": -13.230031623
+        },
+        {
+          "absoluteExcessPP": 1.769465842,
+          "boundary": false,
+          "end": "2023-12-29",
+          "globalReturnPct": 19.543574508,
+          "intervals": 257,
+          "logContributionPct": 1.469336998,
+          "period": "2023",
+          "relativeReturnPct": 1.480184819,
+          "start": "2022-12-30",
+          "usaReturnPct": 21.31304035
+        },
+        {
+          "absoluteExcessPP": 6.202023221,
+          "boundary": false,
+          "end": "2024-12-31",
+          "globalReturnPct": 26.498171372,
+          "intervals": 259,
+          "logContributionPct": 4.786455525,
+          "period": "2024",
+          "relativeReturnPct": 4.902856029,
+          "start": "2023-12-29",
+          "usaReturnPct": 32.700194593
+        },
+        {
+          "absoluteExcessPP": -3.201598836,
+          "boundary": false,
+          "end": "2025-12-31",
+          "globalReturnPct": 6.652926787,
+          "intervals": 258,
+          "logContributionPct": -3.047864671,
+          "period": "2025",
+          "relativeReturnPct": -3.001885586,
+          "start": "2024-12-31",
+          "usaReturnPct": 3.451327951
+        },
+        {
+          "absoluteExcessPP": 0.891286511,
+          "boundary": true,
+          "end": "2026-12-24",
+          "globalReturnPct": 19.060880244,
+          "intervals": 254,
+          "logContributionPct": 0.745809197,
+          "period": "2026",
+          "relativeReturnPct": 0.74859728,
+          "start": "2025-12-31",
+          "usaReturnPct": 19.952166756
+        }
+      ]
+    },
+    {
+      "absoluteExcessPP": 97.263150773,
+      "best12ShareOfNetLogPct": 81.631081487,
+      "best12ShareOfPositiveLogPct": 31.897253424,
+      "end": "2026-12-24",
+      "globalDrawdown": {
+        "drawdownPct": -33.757219727,
+        "peak": "2020-02-19",
+        "recovery": "2021-01-07",
+        "trough": "2020-03-23"
+      },
+      "globalReturnPct": 288.652616065,
+      "labels": 3121,
+      "name": "pair-only",
+      "negativeLogPct": -34.824373936,
+      "negativeMonths": 58,
+      "negativeYears": 3,
+      "positiveLogPct": 57.159310217,
+      "positiveMonths": 88,
+      "positiveYears": 10,
+      "relativeDrawdown": {
+        "drawdownPct": -5.967781306,
+        "peak": "2024-12-24",
+        "recovery": null,
+        "trough": "2026-02-27"
+      },
+      "relativeLogPct": 22.33493628,
+      "relativeReturnPct": 25.025729084,
+      "start": "2014-11-18",
+      "stress": [
+        {
+          "bestLogContributionPct": 2.124043033,
+          "bestPeriods": [
+            "2016-11"
+          ],
+          "n": 1,
+          "neutralizeBestRelativePct": 22.398133216,
+          "neutralizeBothRelativePct": 24.519427182,
+          "neutralizeWorstRelativePct": 27.192562169,
+          "worstLogContributionPct": -1.718262689,
+          "worstPeriods": [
+            "2020-11"
+          ]
+        },
+        {
+          "bestLogContributionPct": 5.710159071,
+          "bestPeriods": [
+            "2016-11",
+            "2018-08",
+            "2018-05"
+          ],
+          "n": 3,
+          "neutralizeBestRelativePct": 18.086565103,
+          "neutralizeBothRelativePct": 24.064409073,
+          "neutralizeWorstRelativePct": 31.354851284,
+          "worstLogContributionPct": -4.938290068,
+          "worstPeriods": [
+            "2020-11",
+            "2022-12",
+            "2025-04"
+          ]
+        },
+        {
+          "bestLogContributionPct": 10.314962376,
+          "bestPeriods": [
+            "2016-11",
+            "2018-08",
+            "2018-05",
+            "2020-04",
+            "2021-11",
+            "2024-06"
+          ],
+          "n": 6,
+          "neutralizeBestRelativePct": 12.772207921,
+          "neutralizeBothRelativePct": 23.882290268,
+          "neutralizeWorstRelativePct": 37.343002738,
+          "worstLogContributionPct": -9.39619177,
+          "worstPeriods": [
+            "2020-11",
+            "2022-12",
+            "2025-04",
+            "2018-12",
+            "2026-02",
+            "2015-04"
+          ]
+        },
+        {
+          "bestLogContributionPct": 18.232250035,
+          "bestPeriods": [
+            "2016-11",
+            "2018-08",
+            "2018-05",
+            "2020-04",
+            "2021-11",
+            "2024-06",
+            "2026-03",
+            "2023-05",
+            "2014-12",
+            "2016-06",
+            "2021-10",
+            "2015-09"
+          ],
+          "n": 12,
+          "neutralizeBestRelativePct": 4.188009262,
+          "neutralizeBothRelativePct": 22.575364516,
+          "neutralizeWorstRelativePct": 47.090576208,
+          "worstLogContributionPct": -16.252901291,
+          "worstPeriods": [
+            "2020-11",
+            "2022-12",
+            "2025-04",
+            "2018-12",
+            "2026-02",
+            "2015-04",
+            "2022-11",
+            "2025-03",
+            "2015-01",
+            "2016-04",
+            "2017-03",
+            "2018-04"
+          ]
+        }
+      ],
+      "tieMonths": 0,
+      "tieYears": 0,
+      "usaDrawdown": {
+        "drawdownPct": -33.637313707,
+        "peak": "2020-02-19",
+        "recovery": "2021-01-08",
+        "trough": "2020-03-23"
+      },
+      "usaReturnPct": 385.915766837,
+      "years": [
+        {
+          "absoluteExcessPP": 1.5085604,
+          "boundary": true,
+          "end": "2014-12-31",
+          "globalReturnPct": 2.571554901,
+          "intervals": 30,
+          "logContributionPct": 1.460029039,
+          "period": "2014",
+          "relativeReturnPct": 1.470739525,
+          "start": "2014-11-18",
+          "usaReturnPct": 4.0801153
+        },
+        {
+          "absoluteExcessPP": 1.975237103,
+          "boundary": false,
+          "end": "2015-12-31",
+          "globalReturnPct": 10.211682482,
+          "intervals": 258,
+          "logContributionPct": 1.776350232,
+          "period": "2015",
+          "relativeReturnPct": 1.792221168,
+          "start": "2014-12-31",
+          "usaReturnPct": 12.186919585
+        },
+        {
+          "absoluteExcessPP": 3.946529554,
+          "boundary": false,
+          "end": "2016-12-30",
+          "globalReturnPct": 10.549453988,
+          "intervals": 258,
+          "logContributionPct": 3.507677591,
+          "period": "2016",
+          "relativeReturnPct": 3.569922249,
+          "start": "2015-12-31",
+          "usaReturnPct": 14.495983542
+        },
+        {
+          "absoluteExcessPP": -1.080504194,
+          "boundary": false,
+          "end": "2017-12-29",
+          "globalReturnPct": 7.361439361,
+          "intervals": 257,
+          "logContributionPct": -1.011516005,
+          "period": "2017",
+          "relativeReturnPct": -1.006417388,
+          "start": "2016-12-30",
+          "usaReturnPct": 6.280935167
+        },
+        {
+          "absoluteExcessPP": 3.975016499,
+          "boundary": false,
+          "end": "2018-12-31",
+          "globalReturnPct": -4.256375556,
+          "intervals": 258,
+          "logContributionPct": 4.067858943,
+          "period": "2018",
+          "relativeReturnPct": 4.151729707,
+          "start": "2017-12-29",
+          "usaReturnPct": -0.281359057
+        },
+        {
+          "absoluteExcessPP": 3.103520965,
+          "boundary": false,
+          "end": "2019-12-31",
+          "globalReturnPct": 29.907159673,
+          "intervals": 258,
+          "logContributionPct": 2.360939158,
+          "period": "2019",
+          "relativeReturnPct": 2.38902996,
+          "start": "2018-12-31",
+          "usaReturnPct": 33.010680638
+        },
+        {
+          "absoluteExcessPP": 1.685219543,
+          "boundary": false,
+          "end": "2020-12-31",
+          "globalReturnPct": 6.253952217,
+          "intervals": 259,
+          "logContributionPct": 1.573583956,
+          "period": "2020",
+          "relativeReturnPct": 1.586029986,
+          "start": "2019-12-31",
+          "usaReturnPct": 7.93917176
+        },
+        {
+          "absoluteExcessPP": 6.830555,
+          "boundary": false,
+          "end": "2021-12-31",
+          "globalReturnPct": 30.976287686,
+          "intervals": 258,
+          "logContributionPct": 5.083671721,
+          "period": "2021",
+          "relativeReturnPct": 5.215108109,
+          "start": "2020-12-31",
+          "usaReturnPct": 37.806842687
+        },
+        {
+          "absoluteExcessPP": -0.380359084,
+          "boundary": false,
+          "end": "2022-12-30",
+          "globalReturnPct": -12.849672539,
+          "intervals": 256,
+          "logContributionPct": -0.437395404,
+          "period": "2022",
+          "relativeReturnPct": -0.436440224,
+          "start": "2021-12-31",
+          "usaReturnPct": -13.230031623
+        },
+        {
+          "absoluteExcessPP": 1.769465842,
+          "boundary": false,
+          "end": "2023-12-29",
+          "globalReturnPct": 19.543574508,
+          "intervals": 257,
+          "logContributionPct": 1.469336998,
+          "period": "2023",
+          "relativeReturnPct": 1.480184819,
+          "start": "2022-12-30",
+          "usaReturnPct": 21.31304035
+        },
+        {
+          "absoluteExcessPP": 6.202023221,
+          "boundary": false,
+          "end": "2024-12-31",
+          "globalReturnPct": 26.498171372,
+          "intervals": 259,
+          "logContributionPct": 4.786455525,
+          "period": "2024",
+          "relativeReturnPct": 4.902856029,
+          "start": "2023-12-29",
+          "usaReturnPct": 32.700194593
+        },
+        {
+          "absoluteExcessPP": -3.201598836,
+          "boundary": false,
+          "end": "2025-12-31",
+          "globalReturnPct": 6.652926787,
+          "intervals": 258,
+          "logContributionPct": -3.047864671,
+          "period": "2025",
+          "relativeReturnPct": -3.001885586,
+          "start": "2024-12-31",
+          "usaReturnPct": 3.451327951
+        },
+        {
+          "absoluteExcessPP": 0.891286511,
+          "boundary": true,
+          "end": "2026-12-24",
+          "globalReturnPct": 19.060880244,
+          "intervals": 254,
+          "logContributionPct": 0.745809197,
+          "period": "2026",
+          "relativeReturnPct": 0.74859728,
+          "start": "2025-12-31",
+          "usaReturnPct": 19.952166756
+        }
+      ]
+    }
+  ],
+  "fullResultSha256": "214240027884bc5fc6b5d87a4980f46fbd038a1acf6189411708518eed2b339b",
+  "pairOnlyIdenticalToExtended": true,
+  "planSha256": "56279bfb2f21e858b93e1fa86af6d45e1d11748a09d3fdd373980630395b0631",
+  "schema": "NAV198_RELATIVE_CONCENTRATION_RESULT",
+  "scope": "Descriptive attribution, previously consumed NAV82 EUR accumulation NAV. No trading rule, selection, new observation, execution, tax or live data.",
+  "sourceSha256": "7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5"
+}
