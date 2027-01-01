@@ -1,0 +1,22 @@
+{
+  "scope":"EXPLORATORY_CONSUMED_SAMPLE_NOT_ADMISSION",
+  "sourceSha256":"7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5",
+  "prior194Sha256":"51c69705cd86392d139403aa7fce028b2151e494d72326c0f5f42a513a34d7fd",
+  "benchmark":"IE00B03HD191",
+  "initialCapitalEUR":10000,
+  "knowledgeLagLabels":3,
+  "lookbackLabels":252,
+  "skipMostRecentLabels":21,
+  "review":"first common label of calendar month after initial 255-label warmup",
+  "minHoldLabels":63,
+  "initialPosition":"Global at label255",
+  "execution":"sale next common label, buy after scenario cash labels; no initial entry fee, cash interest zero, same prior NAV193 fee assumptions, leave open final marks",
+  "policies":[
+    {"name":"SLOW_RAW_5","universe":"ALL_RESEARCH","ranking":"RAW","marginPP":5},
+    {"name":"SLOW_DOWNSIDE_5","universe":"ALL_RESEARCH","ranking":"RETURN_SQUARED_DIV_DOWNSIDE_MEAN_SQUARE","marginPP":5},
+    {"name":"GLOBAL_ONLY_DOWNSIDE_3","universe":"GLOBAL_ESG","ranking":"RETURN_SQUARED_DIV_DOWNSIDE_MEAN_SQUARE","marginPP":3}
+  ],
+  "rule":"Ranking only positive trailing simple returns, risk adjusted ranks positive return squared divided by mean squared negative daily return over same 231-label interval. Risk zero is ineligible, no infinite score. Ties retained by incumbent if tied otherwise ISIN order. Switch only if winner raw return exceeds incumbent by strictly more than margin and, for risk ranking, improves score of positive eligible incumbent. If none, retain incumbent. No forced cash portfolio. Risk score is research heuristic, not risk forecast.",
+  "scenarios":[{"name":"IDEAL","cashLabels":0,"feeBpPerLeg":0},{"name":"BASE","cashLabels":3,"feeBpPerLeg":10},{"name":"STRESS_5","cashLabels":5,"feeBpPerLeg":20},{"name":"STRESS_8","cashLabels":8,"feeBpPerLeg":30}],
+  "comparators":"All static holdings, Global and US500 prominently, same dates and start, no hindsight selection. For each policy report all scenarios, calendar-year paired returns, drawdown, changes, cash time, fees and exposure; no promotion without return and drawdown benefit under all scenarios and material independent validation. No real publication clocks, taxes or broker availability established."
+}

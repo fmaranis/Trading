@@ -1,0 +1,1295 @@
+{
+  "cohorts": [
+    {
+      "commonLabels": 1689,
+      "end": "2026-12-24",
+      "name": "8_COMMON",
+      "rows": [
+        {
+          "cashLabels": 0,
+          "completedSwitches": 5,
+          "ddDeltaPP": -3.470514,
+          "ddPct": -23.774629,
+          "deltaPP": -35.053417,
+          "endEUR": 15904.746558,
+          "exposureLabels": {
+            "IE0008248803": 409,
+            "IE0031786696": 212,
+            "IE0032126645": 662,
+            "IE00B03HD191": 151
+          },
+          "feesEUR": 0.0,
+          "pendingAtEnd": false,
+          "policy": "SLOW_RAW_5",
+          "returnPct": 59.047466,
+          "reviews": 66,
+          "sales": 5,
+          "scenario": "IDEAL",
+          "skipped": 14,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": 0.05773,
+            "2023": -7.544033,
+            "2024": 4.424253,
+            "2025": -5.840982,
+            "2026": -12.690251
+          }
+        },
+        {
+          "cashLabels": 15,
+          "completedSwitches": 5,
+          "ddDeltaPP": -3.470514,
+          "ddPct": -23.774629,
+          "deltaPP": -36.825873,
+          "endEUR": 15727.500898,
+          "exposureLabels": {
+            "CASH": 15,
+            "IE0008248803": 403,
+            "IE0031786696": 209,
+            "IE0032126645": 656,
+            "IE00B03HD191": 151
+          },
+          "feesEUR": 122.666667,
+          "pendingAtEnd": false,
+          "policy": "SLOW_RAW_5",
+          "returnPct": 57.275009,
+          "reviews": 66,
+          "sales": 5,
+          "scenario": "BASE",
+          "skipped": 17,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": 0.302671,
+            "2023": -8.712761,
+            "2024": 3.321705,
+            "2025": -6.967876,
+            "2026": -10.955543
+          }
+        },
+        {
+          "cashLabels": 25,
+          "completedSwitches": 5,
+          "ddDeltaPP": -3.470514,
+          "ddPct": -23.774629,
+          "deltaPP": -38.642536,
+          "endEUR": 15545.834571,
+          "exposureLabels": {
+            "CASH": 25,
+            "IE0008248803": 399,
+            "IE0031786696": 207,
+            "IE0032126645": 652,
+            "IE00B03HD191": 151
+          },
+          "feesEUR": 243.327922,
+          "pendingAtEnd": false,
+          "policy": "SLOW_RAW_5",
+          "returnPct": 55.458346,
+          "reviews": 66,
+          "sales": 5,
+          "scenario": "STRESS_5",
+          "skipped": 17,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": -0.138784,
+            "2023": -8.86979,
+            "2024": 2.462443,
+            "2025": -6.824315,
+            "2026": -10.948819
+          }
+        },
+        {
+          "cashLabels": 40,
+          "completedSwitches": 5,
+          "ddDeltaPP": -3.470514,
+          "ddPct": -23.774629,
+          "deltaPP": -30.755948,
+          "endEUR": 16334.493408,
+          "exposureLabels": {
+            "CASH": 40,
+            "IE0008248803": 393,
+            "IE0031786696": 204,
+            "IE0032126645": 646,
+            "IE00B03HD191": 151
+          },
+          "feesEUR": 373.775171,
+          "pendingAtEnd": false,
+          "policy": "SLOW_RAW_5",
+          "returnPct": 63.344934,
+          "reviews": 66,
+          "sales": 5,
+          "scenario": "STRESS_8",
+          "skipped": 17,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": 0.727611,
+            "2023": -6.433437,
+            "2024": 1.985998,
+            "2025": -5.15849,
+            "2026": -10.411742
+          }
+        },
+        {
+          "cashLabels": 0,
+          "completedSwitches": 6,
+          "ddDeltaPP": -3.470514,
+          "ddPct": -23.774629,
+          "deltaPP": -45.666805,
+          "endEUR": 14843.407741,
+          "exposureLabels": {
+            "IE0008248803": 431,
+            "IE0031786696": 212,
+            "IE0032126645": 403,
+            "IE00B03HD191": 151,
+            "IE00B5456744": 237
+          },
+          "feesEUR": 0.0,
+          "pendingAtEnd": false,
+          "policy": "SLOW_DOWNSIDE_5",
+          "returnPct": 48.434077,
+          "reviews": 66,
+          "sales": 6,
+          "scenario": "IDEAL",
+          "skipped": 17,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": 0.05773,
+            "2023": -7.544033,
+            "2024": -4.091657,
+            "2025": -6.02272,
+            "2026": -12.690251
+          }
+        },
+        {
+          "cashLabels": 18,
+          "completedSwitches": 6,
+          "ddDeltaPP": -3.470514,
+          "ddPct": -23.774629,
+          "deltaPP": -47.342984,
+          "endEUR": 14675.789811,
+          "exposureLabels": {
+            "CASH": 18,
+            "IE0008248803": 425,
+            "IE0031786696": 209,
+            "IE0032126645": 397,
+            "IE00B03HD191": 151,
+            "IE00B5456744": 234
+          },
+          "feesEUR": 147.246232,
+          "pendingAtEnd": false,
+          "policy": "SLOW_DOWNSIDE_5",
+          "returnPct": 46.757898,
+          "reviews": 66,
+          "sales": 6,
+          "scenario": "BASE",
+          "skipped": 20,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": 0.302671,
+            "2023": -8.712761,
+            "2024": -5.520932,
+            "2025": -6.834823,
+            "2026": -10.955543
+          }
+        },
+        {
+          "cashLabels": 30,
+          "completedSwitches": 6,
+          "ddDeltaPP": -3.470514,
+          "ddPct": -23.774629,
+          "deltaPP": -47.79823,
+          "endEUR": 14630.265193,
+          "exposureLabels": {
+            "CASH": 30,
+            "IE0008248803": 421,
+            "IE0031786696": 207,
+            "IE0032126645": 393,
+            "IE00B03HD191": 151,
+            "IE00B5456744": 232
+          },
+          "feesEUR": 292.716979,
+          "pendingAtEnd": false,
+          "policy": "SLOW_DOWNSIDE_5",
+          "returnPct": 46.302652,
+          "reviews": 66,
+          "sales": 6,
+          "scenario": "STRESS_5",
+          "skipped": 20,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": -0.138784,
+            "2023": -8.86979,
+            "2024": -6.31152,
+            "2025": -5.845148,
+            "2026": -10.948819
+          }
+        },
+        {
+          "cashLabels": 48,
+          "completedSwitches": 6,
+          "ddDeltaPP": -3.470514,
+          "ddPct": -23.774629,
+          "deltaPP": -42.957338,
+          "endEUR": 15114.354379,
+          "exposureLabels": {
+            "CASH": 48,
+            "IE0008248803": 415,
+            "IE0031786696": 204,
+            "IE0032126645": 387,
+            "IE00B03HD191": 151,
+            "IE00B5456744": 229
+          },
+          "feesEUR": 447.159162,
+          "pendingAtEnd": false,
+          "policy": "SLOW_DOWNSIDE_5",
+          "returnPct": 51.143544,
+          "reviews": 66,
+          "sales": 6,
+          "scenario": "STRESS_8",
+          "skipped": 20,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": 0.727611,
+            "2023": -6.433437,
+            "2024": -6.69055,
+            "2025": -5.938579,
+            "2026": -10.411742
+          }
+        },
+        {
+          "cashLabels": 0,
+          "completedSwitches": 0,
+          "ddDeltaPP": 0.0,
+          "ddPct": -20.304115,
+          "deltaPP": -0.0,
+          "endEUR": 19410.08821,
+          "exposureLabels": {
+            "IE00B03HD191": 1434
+          },
+          "feesEUR": 0.0,
+          "pendingAtEnd": false,
+          "policy": "GLOBAL_ONLY_DOWNSIDE_3",
+          "returnPct": 94.100882,
+          "reviews": 66,
+          "sales": 0,
+          "scenario": "IDEAL",
+          "skipped": 2,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": 0.0,
+            "2023": 0.0,
+            "2024": -0.0,
+            "2025": 0.0,
+            "2026": 0.0
+          }
+        },
+        {
+          "cashLabels": 0,
+          "completedSwitches": 0,
+          "ddDeltaPP": 0.0,
+          "ddPct": -20.304115,
+          "deltaPP": -0.0,
+          "endEUR": 19410.08821,
+          "exposureLabels": {
+            "IE00B03HD191": 1434
+          },
+          "feesEUR": 0.0,
+          "pendingAtEnd": false,
+          "policy": "GLOBAL_ONLY_DOWNSIDE_3",
+          "returnPct": 94.100882,
+          "reviews": 66,
+          "sales": 0,
+          "scenario": "BASE",
+          "skipped": 2,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": 0.0,
+            "2023": 0.0,
+            "2024": -0.0,
+            "2025": 0.0,
+            "2026": 0.0
+          }
+        },
+        {
+          "cashLabels": 0,
+          "completedSwitches": 0,
+          "ddDeltaPP": 0.0,
+          "ddPct": -20.304115,
+          "deltaPP": -0.0,
+          "endEUR": 19410.08821,
+          "exposureLabels": {
+            "IE00B03HD191": 1434
+          },
+          "feesEUR": 0.0,
+          "pendingAtEnd": false,
+          "policy": "GLOBAL_ONLY_DOWNSIDE_3",
+          "returnPct": 94.100882,
+          "reviews": 66,
+          "sales": 0,
+          "scenario": "STRESS_5",
+          "skipped": 2,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": 0.0,
+            "2023": 0.0,
+            "2024": -0.0,
+            "2025": 0.0,
+            "2026": 0.0
+          }
+        },
+        {
+          "cashLabels": 0,
+          "completedSwitches": 0,
+          "ddDeltaPP": 0.0,
+          "ddPct": -20.304115,
+          "deltaPP": -0.0,
+          "endEUR": 19410.08821,
+          "exposureLabels": {
+            "IE00B03HD191": 1434
+          },
+          "feesEUR": 0.0,
+          "pendingAtEnd": false,
+          "policy": "GLOBAL_ONLY_DOWNSIDE_3",
+          "returnPct": 94.100882,
+          "reviews": 66,
+          "sales": 0,
+          "scenario": "STRESS_8",
+          "skipped": 2,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": 0.0,
+            "2023": 0.0,
+            "2024": -0.0,
+            "2025": 0.0,
+            "2026": 0.0
+          }
+        }
+      ],
+      "start": "2021-06-04",
+      "universe": {
+        "IE0007286036": {
+          "ddPct": -20.255748,
+          "endEUR": 16899.707061,
+          "returnPct": 68.997071
+        },
+        "IE0007987708": {
+          "ddPct": -19.288017,
+          "endEUR": 17134.791897,
+          "returnPct": 71.347919
+        },
+        "IE0008248803": {
+          "ddPct": -24.478407,
+          "endEUR": 17069.579968,
+          "returnPct": 70.6958
+        },
+        "IE0031786696": {
+          "ddPct": -24.490589,
+          "endEUR": 13642.504974,
+          "returnPct": 36.42505
+        },
+        "IE0032126645": {
+          "ddPct": -23.774629,
+          "endEUR": 20993.933703,
+          "returnPct": 109.939337
+        },
+        "IE00B03HD191": {
+          "ddPct": -20.304115,
+          "endEUR": 19410.08821,
+          "returnPct": 94.100882
+        },
+        "IE00B5456744": {
+          "ddPct": -21.449431,
+          "endEUR": 18400.593781,
+          "returnPct": 84.005938
+        },
+        "IE00BKV0W243": {
+          "ddPct": -21.956852,
+          "endEUR": 12921.159509,
+          "returnPct": 29.211595
+        }
+      }
+    },
+    {
+      "commonLabels": 1689,
+      "end": "2026-12-24",
+      "name": "7_SAME_DATES",
+      "rows": [
+        {
+          "cashLabels": 0,
+          "completedSwitches": 5,
+          "ddDeltaPP": -3.470514,
+          "ddPct": -23.774629,
+          "deltaPP": -35.053417,
+          "endEUR": 15904.746558,
+          "exposureLabels": {
+            "IE0008248803": 409,
+            "IE0031786696": 212,
+            "IE0032126645": 662,
+            "IE00B03HD191": 151
+          },
+          "feesEUR": 0.0,
+          "pendingAtEnd": false,
+          "policy": "SLOW_RAW_5",
+          "returnPct": 59.047466,
+          "reviews": 66,
+          "sales": 5,
+          "scenario": "IDEAL",
+          "skipped": 14,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": 0.05773,
+            "2023": -7.544033,
+            "2024": 4.424253,
+            "2025": -5.840982,
+            "2026": -12.690251
+          }
+        },
+        {
+          "cashLabels": 15,
+          "completedSwitches": 5,
+          "ddDeltaPP": -3.470514,
+          "ddPct": -23.774629,
+          "deltaPP": -36.825873,
+          "endEUR": 15727.500898,
+          "exposureLabels": {
+            "CASH": 15,
+            "IE0008248803": 403,
+            "IE0031786696": 209,
+            "IE0032126645": 656,
+            "IE00B03HD191": 151
+          },
+          "feesEUR": 122.666667,
+          "pendingAtEnd": false,
+          "policy": "SLOW_RAW_5",
+          "returnPct": 57.275009,
+          "reviews": 66,
+          "sales": 5,
+          "scenario": "BASE",
+          "skipped": 17,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": 0.302671,
+            "2023": -8.712761,
+            "2024": 3.321705,
+            "2025": -6.967876,
+            "2026": -10.955543
+          }
+        },
+        {
+          "cashLabels": 25,
+          "completedSwitches": 5,
+          "ddDeltaPP": -3.470514,
+          "ddPct": -23.774629,
+          "deltaPP": -38.642536,
+          "endEUR": 15545.834571,
+          "exposureLabels": {
+            "CASH": 25,
+            "IE0008248803": 399,
+            "IE0031786696": 207,
+            "IE0032126645": 652,
+            "IE00B03HD191": 151
+          },
+          "feesEUR": 243.327922,
+          "pendingAtEnd": false,
+          "policy": "SLOW_RAW_5",
+          "returnPct": 55.458346,
+          "reviews": 66,
+          "sales": 5,
+          "scenario": "STRESS_5",
+          "skipped": 17,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": -0.138784,
+            "2023": -8.86979,
+            "2024": 2.462443,
+            "2025": -6.824315,
+            "2026": -10.948819
+          }
+        },
+        {
+          "cashLabels": 40,
+          "completedSwitches": 5,
+          "ddDeltaPP": -3.470514,
+          "ddPct": -23.774629,
+          "deltaPP": -30.755948,
+          "endEUR": 16334.493408,
+          "exposureLabels": {
+            "CASH": 40,
+            "IE0008248803": 393,
+            "IE0031786696": 204,
+            "IE0032126645": 646,
+            "IE00B03HD191": 151
+          },
+          "feesEUR": 373.775171,
+          "pendingAtEnd": false,
+          "policy": "SLOW_RAW_5",
+          "returnPct": 63.344934,
+          "reviews": 66,
+          "sales": 5,
+          "scenario": "STRESS_8",
+          "skipped": 17,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": 0.727611,
+            "2023": -6.433437,
+            "2024": 1.985998,
+            "2025": -5.15849,
+            "2026": -10.411742
+          }
+        },
+        {
+          "cashLabels": 0,
+          "completedSwitches": 6,
+          "ddDeltaPP": -3.470514,
+          "ddPct": -23.774629,
+          "deltaPP": -45.666805,
+          "endEUR": 14843.407741,
+          "exposureLabels": {
+            "IE0008248803": 431,
+            "IE0031786696": 212,
+            "IE0032126645": 403,
+            "IE00B03HD191": 151,
+            "IE00B5456744": 237
+          },
+          "feesEUR": 0.0,
+          "pendingAtEnd": false,
+          "policy": "SLOW_DOWNSIDE_5",
+          "returnPct": 48.434077,
+          "reviews": 66,
+          "sales": 6,
+          "scenario": "IDEAL",
+          "skipped": 17,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": 0.05773,
+            "2023": -7.544033,
+            "2024": -4.091657,
+            "2025": -6.02272,
+            "2026": -12.690251
+          }
+        },
+        {
+          "cashLabels": 18,
+          "completedSwitches": 6,
+          "ddDeltaPP": -3.470514,
+          "ddPct": -23.774629,
+          "deltaPP": -47.342984,
+          "endEUR": 14675.789811,
+          "exposureLabels": {
+            "CASH": 18,
+            "IE0008248803": 425,
+            "IE0031786696": 209,
+            "IE0032126645": 397,
+            "IE00B03HD191": 151,
+            "IE00B5456744": 234
+          },
+          "feesEUR": 147.246232,
+          "pendingAtEnd": false,
+          "policy": "SLOW_DOWNSIDE_5",
+          "returnPct": 46.757898,
+          "reviews": 66,
+          "sales": 6,
+          "scenario": "BASE",
+          "skipped": 20,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": 0.302671,
+            "2023": -8.712761,
+            "2024": -5.520932,
+            "2025": -6.834823,
+            "2026": -10.955543
+          }
+        },
+        {
+          "cashLabels": 30,
+          "completedSwitches": 6,
+          "ddDeltaPP": -3.470514,
+          "ddPct": -23.774629,
+          "deltaPP": -47.79823,
+          "endEUR": 14630.265193,
+          "exposureLabels": {
+            "CASH": 30,
+            "IE0008248803": 421,
+            "IE0031786696": 207,
+            "IE0032126645": 393,
+            "IE00B03HD191": 151,
+            "IE00B5456744": 232
+          },
+          "feesEUR": 292.716979,
+          "pendingAtEnd": false,
+          "policy": "SLOW_DOWNSIDE_5",
+          "returnPct": 46.302652,
+          "reviews": 66,
+          "sales": 6,
+          "scenario": "STRESS_5",
+          "skipped": 20,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": -0.138784,
+            "2023": -8.86979,
+            "2024": -6.31152,
+            "2025": -5.845148,
+            "2026": -10.948819
+          }
+        },
+        {
+          "cashLabels": 48,
+          "completedSwitches": 6,
+          "ddDeltaPP": -3.470514,
+          "ddPct": -23.774629,
+          "deltaPP": -42.957338,
+          "endEUR": 15114.354379,
+          "exposureLabels": {
+            "CASH": 48,
+            "IE0008248803": 415,
+            "IE0031786696": 204,
+            "IE0032126645": 387,
+            "IE00B03HD191": 151,
+            "IE00B5456744": 229
+          },
+          "feesEUR": 447.159162,
+          "pendingAtEnd": false,
+          "policy": "SLOW_DOWNSIDE_5",
+          "returnPct": 51.143544,
+          "reviews": 66,
+          "sales": 6,
+          "scenario": "STRESS_8",
+          "skipped": 20,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": 0.727611,
+            "2023": -6.433437,
+            "2024": -6.69055,
+            "2025": -5.938579,
+            "2026": -10.411742
+          }
+        },
+        {
+          "cashLabels": 0,
+          "completedSwitches": 0,
+          "ddDeltaPP": 0.0,
+          "ddPct": -20.304115,
+          "deltaPP": -0.0,
+          "endEUR": 19410.08821,
+          "exposureLabels": {
+            "IE00B03HD191": 1434
+          },
+          "feesEUR": 0.0,
+          "pendingAtEnd": false,
+          "policy": "GLOBAL_ONLY_DOWNSIDE_3",
+          "returnPct": 94.100882,
+          "reviews": 66,
+          "sales": 0,
+          "scenario": "IDEAL",
+          "skipped": 2,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": 0.0,
+            "2023": 0.0,
+            "2024": -0.0,
+            "2025": 0.0,
+            "2026": 0.0
+          }
+        },
+        {
+          "cashLabels": 0,
+          "completedSwitches": 0,
+          "ddDeltaPP": 0.0,
+          "ddPct": -20.304115,
+          "deltaPP": -0.0,
+          "endEUR": 19410.08821,
+          "exposureLabels": {
+            "IE00B03HD191": 1434
+          },
+          "feesEUR": 0.0,
+          "pendingAtEnd": false,
+          "policy": "GLOBAL_ONLY_DOWNSIDE_3",
+          "returnPct": 94.100882,
+          "reviews": 66,
+          "sales": 0,
+          "scenario": "BASE",
+          "skipped": 2,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": 0.0,
+            "2023": 0.0,
+            "2024": -0.0,
+            "2025": 0.0,
+            "2026": 0.0
+          }
+        },
+        {
+          "cashLabels": 0,
+          "completedSwitches": 0,
+          "ddDeltaPP": 0.0,
+          "ddPct": -20.304115,
+          "deltaPP": -0.0,
+          "endEUR": 19410.08821,
+          "exposureLabels": {
+            "IE00B03HD191": 1434
+          },
+          "feesEUR": 0.0,
+          "pendingAtEnd": false,
+          "policy": "GLOBAL_ONLY_DOWNSIDE_3",
+          "returnPct": 94.100882,
+          "reviews": 66,
+          "sales": 0,
+          "scenario": "STRESS_5",
+          "skipped": 2,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": 0.0,
+            "2023": 0.0,
+            "2024": -0.0,
+            "2025": 0.0,
+            "2026": 0.0
+          }
+        },
+        {
+          "cashLabels": 0,
+          "completedSwitches": 0,
+          "ddDeltaPP": 0.0,
+          "ddPct": -20.304115,
+          "deltaPP": -0.0,
+          "endEUR": 19410.08821,
+          "exposureLabels": {
+            "IE00B03HD191": 1434
+          },
+          "feesEUR": 0.0,
+          "pendingAtEnd": false,
+          "policy": "GLOBAL_ONLY_DOWNSIDE_3",
+          "returnPct": 94.100882,
+          "reviews": 66,
+          "sales": 0,
+          "scenario": "STRESS_8",
+          "skipped": 2,
+          "yearRelativePP": {
+            "2021": 0.0,
+            "2022": 0.0,
+            "2023": 0.0,
+            "2024": -0.0,
+            "2025": 0.0,
+            "2026": 0.0
+          }
+        }
+      ],
+      "start": "2021-06-04",
+      "universe": {
+        "IE0007286036": {
+          "ddPct": -20.255748,
+          "endEUR": 16899.707061,
+          "returnPct": 68.997071
+        },
+        "IE0007987708": {
+          "ddPct": -19.288017,
+          "endEUR": 17134.791897,
+          "returnPct": 71.347919
+        },
+        "IE0008248803": {
+          "ddPct": -24.478407,
+          "endEUR": 17069.579968,
+          "returnPct": 70.6958
+        },
+        "IE0031786696": {
+          "ddPct": -24.490589,
+          "endEUR": 13642.504974,
+          "returnPct": 36.42505
+        },
+        "IE0032126645": {
+          "ddPct": -23.774629,
+          "endEUR": 20993.933703,
+          "returnPct": 109.939337
+        },
+        "IE00B03HD191": {
+          "ddPct": -20.304115,
+          "endEUR": 19410.08821,
+          "returnPct": 94.100882
+        },
+        "IE00B5456744": {
+          "ddPct": -21.449431,
+          "endEUR": 18400.593781,
+          "returnPct": 84.005938
+        }
+      }
+    },
+    {
+      "commonLabels": 3121,
+      "end": "2026-12-24",
+      "name": "7_EXTENDED",
+      "rows": [
+        {
+          "cashLabels": 0,
+          "completedSwitches": 12,
+          "ddDeltaPP": 0.119906,
+          "ddPct": -33.637314,
+          "deltaPP": -103.296389,
+          "endEUR": 23859.673664,
+          "exposureLabels": {
+            "IE0008248803": 647,
+            "IE0031786696": 598,
+            "IE0032126645": 1502,
+            "IE00B03HD191": 119
+          },
+          "feesEUR": 0.0,
+          "pendingAtEnd": false,
+          "policy": "SLOW_RAW_5",
+          "returnPct": 138.596737,
+          "reviews": 133,
+          "sales": 12,
+          "scenario": "IDEAL",
+          "skipped": 31,
+          "yearRelativePP": {
+            "2015": 0.0,
+            "2016": 1.857073,
+            "2017": 5.034648,
+            "2018": -9.430518,
+            "2019": 3.103521,
+            "2020": 1.68522,
+            "2021": -18.654853,
+            "2022": -0.380359,
+            "2023": -7.544033,
+            "2024": 4.424253,
+            "2025": -5.840982,
+            "2026": -12.690251
+          }
+        },
+        {
+          "cashLabels": 36,
+          "completedSwitches": 12,
+          "ddDeltaPP": 0.119906,
+          "ddPct": -33.637314,
+          "deltaPP": -126.89249,
+          "endEUR": 21500.06354,
+          "exposureLabels": {
+            "CASH": 36,
+            "IE0008248803": 635,
+            "IE0031786696": 586,
+            "IE0032126645": 1490,
+            "IE00B03HD191": 119
+          },
+          "feesEUR": 342.818809,
+          "pendingAtEnd": false,
+          "policy": "SLOW_RAW_5",
+          "returnPct": 115.000635,
+          "reviews": 133,
+          "sales": 12,
+          "scenario": "BASE",
+          "skipped": 39,
+          "yearRelativePP": {
+            "2015": 0.0,
+            "2016": -0.034026,
+            "2017": 5.220215,
+            "2018": -12.784663,
+            "2019": 3.103521,
+            "2020": 1.68522,
+            "2021": -22.536506,
+            "2022": -0.380359,
+            "2023": -8.712761,
+            "2024": 3.321705,
+            "2025": -6.967876,
+            "2026": -10.955543
+          }
+        },
+        {
+          "cashLabels": 60,
+          "completedSwitches": 12,
+          "ddDeltaPP": 0.119906,
+          "ddPct": -33.637314,
+          "deltaPP": -133.999953,
+          "endEUR": 20789.317224,
+          "exposureLabels": {
+            "CASH": 60,
+            "IE0008248803": 627,
+            "IE0031786696": 578,
+            "IE0032126645": 1482,
+            "IE00B03HD191": 119
+          },
+          "feesEUR": 662.157311,
+          "pendingAtEnd": false,
+          "policy": "SLOW_RAW_5",
+          "returnPct": 107.893172,
+          "reviews": 133,
+          "sales": 12,
+          "scenario": "STRESS_5",
+          "skipped": 39,
+          "yearRelativePP": {
+            "2015": 0.0,
+            "2016": -5.714035,
+            "2017": 4.923423,
+            "2018": -11.945711,
+            "2019": 3.103521,
+            "2020": 1.68522,
+            "2021": -20.535789,
+            "2022": -0.380359,
+            "2023": -8.86979,
+            "2024": 2.462443,
+            "2025": -6.824315,
+            "2026": -10.948819
+          }
+        },
+        {
+          "cashLabels": 96,
+          "completedSwitches": 12,
+          "ddDeltaPP": 0.119906,
+          "ddPct": -33.637314,
+          "deltaPP": -132.572061,
+          "endEUR": 20932.106435,
+          "exposureLabels": {
+            "CASH": 96,
+            "IE0008248803": 615,
+            "IE0031786696": 566,
+            "IE0032126645": 1470,
+            "IE00B03HD191": 119
+          },
+          "feesEUR": 983.852573,
+          "pendingAtEnd": false,
+          "policy": "SLOW_RAW_5",
+          "returnPct": 109.321064,
+          "reviews": 133,
+          "sales": 12,
+          "scenario": "STRESS_8",
+          "skipped": 39,
+          "yearRelativePP": {
+            "2015": 0.0,
+            "2016": -3.35349,
+            "2017": 2.69731,
+            "2018": -12.769487,
+            "2019": 3.103521,
+            "2020": 1.68522,
+            "2021": -23.272961,
+            "2022": -0.380359,
+            "2023": -6.433437,
+            "2024": 1.985998,
+            "2025": -5.15849,
+            "2026": -10.411742
+          }
+        },
+        {
+          "cashLabels": 0,
+          "completedSwitches": 13,
+          "ddDeltaPP": 0.119906,
+          "ddPct": -33.637314,
+          "deltaPP": -123.337605,
+          "endEUR": 21855.552024,
+          "exposureLabels": {
+            "IE0008248803": 560,
+            "IE0031786696": 642,
+            "IE0032126645": 1221,
+            "IE00B03HD191": 119,
+            "IE00B5456744": 324
+          },
+          "feesEUR": 0.0,
+          "pendingAtEnd": false,
+          "policy": "SLOW_DOWNSIDE_5",
+          "returnPct": 118.55552,
+          "reviews": 133,
+          "sales": 13,
+          "scenario": "IDEAL",
+          "skipped": 34,
+          "yearRelativePP": {
+            "2015": 0.0,
+            "2016": 1.857073,
+            "2017": 5.034648,
+            "2018": -9.430518,
+            "2019": 3.103521,
+            "2020": 1.68522,
+            "2021": -20.587039,
+            "2022": -0.49491,
+            "2023": -7.544033,
+            "2024": -4.091657,
+            "2025": -6.02272,
+            "2026": -12.690251
+          }
+        },
+        {
+          "cashLabels": 39,
+          "completedSwitches": 13,
+          "ddDeltaPP": 0.119906,
+          "ddPct": -33.637314,
+          "deltaPP": -138.201971,
+          "endEUR": 20369.115456,
+          "exposureLabels": {
+            "CASH": 39,
+            "IE0008248803": 551,
+            "IE0031786696": 630,
+            "IE0032126645": 1209,
+            "IE00B03HD191": 119,
+            "IE00B5456744": 318
+          },
+          "feesEUR": 378.240392,
+          "pendingAtEnd": false,
+          "policy": "SLOW_DOWNSIDE_5",
+          "returnPct": 103.691155,
+          "reviews": 133,
+          "sales": 13,
+          "scenario": "BASE",
+          "skipped": 42,
+          "yearRelativePP": {
+            "2015": 0.0,
+            "2016": -0.034026,
+            "2017": 5.220215,
+            "2018": -12.784663,
+            "2019": 3.103521,
+            "2020": 1.68522,
+            "2021": -21.041554,
+            "2022": -0.251521,
+            "2023": -8.712761,
+            "2024": -5.520932,
+            "2025": -6.834823,
+            "2026": -10.955543
+          }
+        },
+        {
+          "cashLabels": 65,
+          "completedSwitches": 13,
+          "ddDeltaPP": 0.119906,
+          "ddPct": -33.637314,
+          "deltaPP": -144.852427,
+          "endEUR": 19704.069836,
+          "exposureLabels": {
+            "CASH": 65,
+            "IE0008248803": 545,
+            "IE0031786696": 622,
+            "IE0032126645": 1201,
+            "IE00B03HD191": 119,
+            "IE00B5456744": 314
+          },
+          "feesEUR": 729.201196,
+          "pendingAtEnd": false,
+          "policy": "SLOW_DOWNSIDE_5",
+          "returnPct": 97.040698,
+          "reviews": 133,
+          "sales": 13,
+          "scenario": "STRESS_5",
+          "skipped": 42,
+          "yearRelativePP": {
+            "2015": 0.0,
+            "2016": -5.714035,
+            "2017": 4.923423,
+            "2018": -11.945711,
+            "2019": 3.103521,
+            "2020": 1.68522,
+            "2021": -19.351827,
+            "2022": -0.690179,
+            "2023": -8.86979,
+            "2024": -6.31152,
+            "2025": -5.845148,
+            "2026": -10.948819
+          }
+        },
+        {
+          "cashLabels": 104,
+          "completedSwitches": 13,
+          "ddDeltaPP": 0.119906,
+          "ddPct": -33.637314,
+          "deltaPP": -142.971585,
+          "endEUR": 19892.154069,
+          "exposureLabels": {
+            "CASH": 104,
+            "IE0008248803": 536,
+            "IE0031786696": 610,
+            "IE0032126645": 1189,
+            "IE00B03HD191": 119,
+            "IE00B5456744": 308
+          },
+          "feesEUR": 1090.250088,
+          "pendingAtEnd": false,
+          "policy": "SLOW_DOWNSIDE_5",
+          "returnPct": 98.921541,
+          "reviews": 133,
+          "sales": 13,
+          "scenario": "STRESS_8",
+          "skipped": 42,
+          "yearRelativePP": {
+            "2015": 0.0,
+            "2016": -3.35349,
+            "2017": 2.69731,
+            "2018": -12.769487,
+            "2019": 3.103521,
+            "2020": 1.68522,
+            "2021": -21.05937,
+            "2022": 0.170726,
+            "2023": -6.433437,
+            "2024": -6.69055,
+            "2025": -5.938579,
+            "2026": -10.411742
+          }
+        },
+        {
+          "cashLabels": 0,
+          "completedSwitches": 0,
+          "ddDeltaPP": 0.0,
+          "ddPct": -33.75722,
+          "deltaPP": 0.0,
+          "endEUR": 34189.312534,
+          "exposureLabels": {
+            "IE00B03HD191": 2866
+          },
+          "feesEUR": 0.0,
+          "pendingAtEnd": false,
+          "policy": "GLOBAL_ONLY_DOWNSIDE_3",
+          "returnPct": 241.893125,
+          "reviews": 133,
+          "sales": 0,
+          "scenario": "IDEAL",
+          "skipped": 3,
+          "yearRelativePP": {
+            "2015": 0.0,
+            "2016": 0.0,
+            "2017": 0.0,
+            "2018": 0.0,
+            "2019": 0.0,
+            "2020": 0.0,
+            "2021": 0.0,
+            "2022": 0.0,
+            "2023": 0.0,
+            "2024": 0.0,
+            "2025": 0.0,
+            "2026": 0.0
+          }
+        },
+        {
+          "cashLabels": 0,
+          "completedSwitches": 0,
+          "ddDeltaPP": 0.0,
+          "ddPct": -33.75722,
+          "deltaPP": 0.0,
+          "endEUR": 34189.312534,
+          "exposureLabels": {
+            "IE00B03HD191": 2866
+          },
+          "feesEUR": 0.0,
+          "pendingAtEnd": false,
+          "policy": "GLOBAL_ONLY_DOWNSIDE_3",
+          "returnPct": 241.893125,
+          "reviews": 133,
+          "sales": 0,
+          "scenario": "BASE",
+          "skipped": 3,
+          "yearRelativePP": {
+            "2015": 0.0,
+            "2016": 0.0,
+            "2017": 0.0,
+            "2018": 0.0,
+            "2019": 0.0,
+            "2020": 0.0,
+            "2021": 0.0,
+            "2022": 0.0,
+            "2023": 0.0,
+            "2024": 0.0,
+            "2025": 0.0,
+            "2026": 0.0
+          }
+        },
+        {
+          "cashLabels": 0,
+          "completedSwitches": 0,
+          "ddDeltaPP": 0.0,
+          "ddPct": -33.75722,
+          "deltaPP": 0.0,
+          "endEUR": 34189.312534,
+          "exposureLabels": {
+            "IE00B03HD191": 2866
+          },
+          "feesEUR": 0.0,
+          "pendingAtEnd": false,
+          "policy": "GLOBAL_ONLY_DOWNSIDE_3",
+          "returnPct": 241.893125,
+          "reviews": 133,
+          "sales": 0,
+          "scenario": "STRESS_5",
+          "skipped": 3,
+          "yearRelativePP": {
+            "2015": 0.0,
+            "2016": 0.0,
+            "2017": 0.0,
+            "2018": 0.0,
+            "2019": 0.0,
+            "2020": 0.0,
+            "2021": 0.0,
+            "2022": 0.0,
+            "2023": 0.0,
+            "2024": 0.0,
+            "2025": 0.0,
+            "2026": 0.0
+          }
+        },
+        {
+          "cashLabels": 0,
+          "completedSwitches": 0,
+          "ddDeltaPP": 0.0,
+          "ddPct": -33.75722,
+          "deltaPP": 0.0,
+          "endEUR": 34189.312534,
+          "exposureLabels": {
+            "IE00B03HD191": 2866
+          },
+          "feesEUR": 0.0,
+          "pendingAtEnd": false,
+          "policy": "GLOBAL_ONLY_DOWNSIDE_3",
+          "returnPct": 241.893125,
+          "reviews": 133,
+          "sales": 0,
+          "scenario": "STRESS_8",
+          "skipped": 3,
+          "yearRelativePP": {
+            "2015": 0.0,
+            "2016": 0.0,
+            "2017": 0.0,
+            "2018": 0.0,
+            "2019": 0.0,
+            "2020": 0.0,
+            "2021": 0.0,
+            "2022": 0.0,
+            "2023": 0.0,
+            "2024": 0.0,
+            "2025": 0.0,
+            "2026": 0.0
+          }
+        }
+      ],
+      "start": "2015-11-13",
+      "universe": {
+        "IE0007286036": {
+          "ddPct": -26.41146,
+          "endEUR": 22951.719989,
+          "returnPct": 129.5172
+        },
+        "IE0007987708": {
+          "ddPct": -35.257813,
+          "endEUR": 24214.912793,
+          "returnPct": 142.149128
+        },
+        "IE0008248803": {
+          "ddPct": -38.066566,
+          "endEUR": 25243.104785,
+          "returnPct": 152.431048
+        },
+        "IE0031786696": {
+          "ddPct": -31.656592,
+          "endEUR": 22660.942494,
+          "returnPct": 126.609425
+        },
+        "IE0032126645": {
+          "ddPct": -33.637314,
+          "endEUR": 41623.668662,
+          "returnPct": 316.236687
+        },
+        "IE00B03HD191": {
+          "ddPct": -33.75722,
+          "endEUR": 34189.312534,
+          "returnPct": 241.893125
+        },
+        "IE00B5456744": {
+          "ddPct": -33.75357,
+          "endEUR": 32223.609368,
+          "returnPct": 222.236094
+        }
+      }
+    }
+  ],
+  "planSha256": "a6c35187cb734761778dd66df04554555a717ad3b1ddb84daacd4230ea167eec",
+  "prior194Sha256": "51c69705cd86392d139403aa7fce028b2151e494d72326c0f5f42a513a34d7fd",
+  "schema": "NAV195_SLOW_DOWNSIDE_SELECTION",
+  "scope": "EXPLORATORY_CONSUMED_SAMPLE_NOT_ADMISSION",
+  "sourceSha256": "7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5"
+}
