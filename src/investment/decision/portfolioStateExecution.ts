@@ -229,7 +229,22 @@ export function applyPortfolioExecutionLine(portfolio: UserPortfolioState, line:
 }
 
 export class PortfolioStateExecutionService {
+  private static registering = false;
+
   static execute(line: PortfolioExecutionLine): PortfolioStateExecutionReceipt {
+    // All callers share the private local ledger. A stale PENDING copy is
+    // not permission to register an already recorded execution again.
+    if (this.registering) throw new Error('Hay un registro en curso; espera antes de repetirlo.');
+    if (PortfolioExecutionHistoryService.load().some(row => row.id === `${line.id}_${row.appliedAt}`)) {
+      throw new Error('Esta operación ya está registrada en el historial de la cartera.');
+    }
+    this.registering = true;
+    try {
+      return this.register(line);
+    } finally { this.registering = false; }
+  }
+
+  private static register(line: PortfolioExecutionLine): PortfolioStateExecutionReceipt {
     const before = UserPortfolioService.load();
     const receipt = applyPortfolioExecutionLine(before, line);
     const saved = UserPortfolioService.save({

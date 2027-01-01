@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { buildPortfolioExecutionPlan } from '../src/investment/decision/portfolioExecutionPlan';
-import { applyPortfolioExecutionLine } from '../src/investment/decision/portfolioStateExecution';
+import { applyPortfolioExecutionLine, PortfolioStateExecutionService } from '../src/investment/decision/portfolioStateExecution';
+
+import { PortfolioExecutionHistoryService } from '../src/investment/decision/portfolioExecutionHistory';
+import { UserPortfolioService } from '../src/investment/decision/userPortfolio';
+import { TaxLotLedgerService } from '../src/investment/decision/spanishTaxModel';
 
 let passed = 0;
 function ok(condition: unknown, message: string) { assert.ok(condition, message); passed++; }
@@ -192,4 +196,37 @@ ok(rejectsInvalidExecution(buyLine, {
   stagedCapitalPlan: { ...baseState.stagedCapitalPlan, availableEur: Infinity }
 }), 'corrupted nonfinite pending capital blocks execution');
 
+// Real persistence with a synthetic browser. A completed sale line must
+// not be applied twice, even if an old render still submits PENDING.
+const store = new Map<string,string>();
+let onDispatch: (() => void) | null = null;
+const win = {localStorage:{getItem:(k:string)=>store.get(k)??null,setItem:(k:string,v:string)=>store.set(k,v),removeItem:(k:string)=>store.delete(k)},dispatchEvent:()=>{onDispatch?.();return true;}};
+Object.defineProperty(globalThis,'window',{value:win,configurable:true});
+Object.defineProperty(globalThis,'CustomEvent',{value:class{constructor(_type:string,_opts:any){}},configurable:true});
+try {
+  store.set('custodia_user_portfolio_v1',JSON.stringify({...baseState,portfolioDataVersion:2,holdings:[{ticker:'OLD.DE',shares:10}],funds:[]}));
+  TaxLotLedgerService.recordBuy('OLD.DE',10,1000,'2026-01-02');
+  const actual={...sellLine,id:'synthetic-sell-confirmed'};
+  PortfolioStateExecutionService.execute(actual);
+  ok(UserPortfolioService.load().holdings[0].shares===8 && UserPortfolioService.load().cashEur===299,'first confirmed sale records only 2 titles and net 199 EUR');
+  const afterFirst=JSON.stringify([...store]);
+  let duplicateRejected=false;
+  try {PortfolioStateExecutionService.execute(actual);} catch(e:any) {duplicateRejected=String(e.message).includes('ya está registrada');}
+  ok(duplicateRejected,'same completed line cannot be registered again from stale PENDING copy');
+  ok(JSON.stringify([...store])===afterFirst,'duplicate rejection preserves portfolio, lots and history byte-exact');
+  ok(PortfolioExecutionHistoryService.load().length===1 && TaxLotLedgerService.lots('OLD.DE')[0].shares===8,'one receipt and one lot reduction');
+  const independent={...actual,id:actual.id+'_other'};
+  PortfolioStateExecutionService.execute(independent);
+  ok(UserPortfolioService.load().holdings[0].shares===6 && PortfolioExecutionHistoryService.load().length===2,'distinct line ID with common prefix remains legitimate');
+  const reentrant={...actual,id:'synthetic-reentrant'};
+  let reentrantRejected=false;
+  onDispatch=()=>{onDispatch=null;try{PortfolioStateExecutionService.execute(reentrant);}catch(e:any){reentrantRejected=String(e.message).includes('registro en curso');}};
+  PortfolioStateExecutionService.execute(reentrant);
+  ok(reentrantRejected,'synchronous reentrant registration blocked before history receipt is saved');
+  ok(UserPortfolioService.load().holdings[0].shares===4 && PortfolioExecutionHistoryService.load().length===3 && TaxLotLedgerService.lots('OLD.DE')[0].shares===4,'reentrant attempt has no duplicate ledger effects');
+  const failed={...actual,id:'synthetic-retry',amountEur:-1};
+  assert.throws(()=>PortfolioStateExecutionService.execute(failed));
+  PortfolioStateExecutionService.execute({...failed,amountEur:200});
+  ok(UserPortfolioService.load().holdings[0].shares===2 && PortfolioExecutionHistoryService.load().length===4,'failed pre-write validation releases guard for corrected retry');
+} finally { delete (globalThis as any).window;delete (globalThis as any).CustomEvent; }
 console.log(`Portfolio Execution Plan + state transactions: ${passed}/${passed} invariants passed.`);
