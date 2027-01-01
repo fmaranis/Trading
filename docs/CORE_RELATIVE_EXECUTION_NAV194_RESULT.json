@@ -1,0 +1,2441 @@
+{
+  "checks": 6196,
+  "cohorts": [
+    {
+      "benchmark": {
+        "endEUR": 22196.513887,
+        "maxDDPct": -20.304115,
+        "returnPct": 121.965139
+      },
+      "end": "2026-12-24",
+      "fixedSchedule": [
+        {
+          "destination": "IE0008248803",
+          "sale": "2021-05-04",
+          "signal": "2021-05-03",
+          "source": "IE00B03HD191"
+        },
+        {
+          "destination": "IE0032126645",
+          "sale": "2021-09-02",
+          "signal": "2021-09-01",
+          "source": "IE0008248803"
+        },
+        {
+          "destination": "IE0008248803",
+          "sale": "2023-01-04",
+          "signal": "2023-01-03",
+          "source": "IE0032126645"
+        },
+        {
+          "destination": "IE0032126645",
+          "sale": "2023-09-04",
+          "signal": "2023-09-01",
+          "source": "IE0008248803"
+        },
+        {
+          "destination": "IE0008248803",
+          "sale": "2025-04-02",
+          "signal": "2025-04-01",
+          "source": "IE0032126645"
+        },
+        {
+          "destination": "IE0031786696",
+          "sale": "2025-11-04",
+          "signal": "2025-11-03",
+          "source": "IE0008248803"
+        },
+        {
+          "destination": "IE0007286036",
+          "sale": "2026-11-03",
+          "signal": "2026-11-02",
+          "source": "IE0031786696"
+        }
+      ],
+      "name": "8_COMMON",
+      "scenarios": [
+        {
+          "actualNAV193EndEUR": 21603.085927,
+          "bridgeEUR": {
+            "actualNAV193VsGlobal": -593.42796,
+            "cashDelayWithFixedDecisions": 0.0,
+            "changedFutureDecisionsResidual": -0.0,
+            "feesWithFixedDecisions": 0.0,
+            "selectionNoWaitNoCost": -593.42796
+          },
+          "cashLabels": 0,
+          "deltaPP": -5.93428,
+          "endEUR": 21603.085927,
+          "feeFactor": 1.0,
+          "feesEUR": 0.0,
+          "legs": [
+            {
+              "buyIndex": 232,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 232,
+              "signalIndex": 231,
+              "source": "IE00B03HD191",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 319,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 319,
+              "signalIndex": 318,
+              "source": "IE0008248803",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 662,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 662,
+              "signalIndex": 661,
+              "source": "IE0032126645",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 834,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 834,
+              "signalIndex": 833,
+              "source": "IE0008248803",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 1241,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 1241,
+              "signalIndex": 1240,
+              "source": "IE0032126645",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 1394,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 1394,
+              "signalIndex": 1393,
+              "source": "IE0008248803",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 1651,
+              "destination": "IE0007286036",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 1651,
+              "signalIndex": 1650,
+              "source": "IE0031786696",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            }
+          ],
+          "maxDDPct": -21.944532,
+          "neutralizeOneWaitFactor": [
+            {
+              "counterfactualEndEUR": 21603.085927,
+              "deltaVsGlobalEUR": -593.42796,
+              "destination": "IE0008248803",
+              "signal": "2021-05-03"
+            },
+            {
+              "counterfactualEndEUR": 21603.085927,
+              "deltaVsGlobalEUR": -593.42796,
+              "destination": "IE0032126645",
+              "signal": "2021-09-01"
+            },
+            {
+              "counterfactualEndEUR": 21603.085927,
+              "deltaVsGlobalEUR": -593.42796,
+              "destination": "IE0008248803",
+              "signal": "2023-01-03"
+            },
+            {
+              "counterfactualEndEUR": 21603.085927,
+              "deltaVsGlobalEUR": -593.42796,
+              "destination": "IE0032126645",
+              "signal": "2023-09-01"
+            },
+            {
+              "counterfactualEndEUR": 21603.085927,
+              "deltaVsGlobalEUR": -593.42796,
+              "destination": "IE0008248803",
+              "signal": "2025-04-01"
+            },
+            {
+              "counterfactualEndEUR": 21603.085927,
+              "deltaVsGlobalEUR": -593.42796,
+              "destination": "IE0031786696",
+              "signal": "2025-11-03"
+            },
+            {
+              "counterfactualEndEUR": 21603.085927,
+              "deltaVsGlobalEUR": -593.42796,
+              "destination": "IE0007286036",
+              "signal": "2026-11-02"
+            }
+          ],
+          "returnPct": 116.030859,
+          "scenario": "IDEAL",
+          "waitFactor": 1.0
+        },
+        {
+          "actualNAV193EndEUR": 24781.235043,
+          "bridgeEUR": {
+            "actualNAV193VsGlobal": 2584.721156,
+            "cashDelayWithFixedDecisions": 3527.702373,
+            "changedFutureDecisionsResidual": 0.0,
+            "feesWithFixedDecisions": -349.553257,
+            "selectionNoWaitNoCost": -593.42796
+          },
+          "cashLabels": 21,
+          "deltaPP": 25.847212,
+          "endEUR": 24781.235043,
+          "feeFactor": 0.986091,
+          "feesEUR": 210.412437,
+          "legs": [
+            {
+              "buyIndex": 235,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 2.914327,
+              "feesEUR": 22.47624,
+              "saleIndex": 232,
+              "signalIndex": 231,
+              "source": "IE00B03HD191",
+              "waitFactor": 0.971682,
+              "waitFactorExact": "2398461/2468360"
+            },
+            {
+              "buyIndex": 322,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": -0.18526,
+              "feesEUR": 23.954135,
+              "saleIndex": 319,
+              "signalIndex": 318,
+              "source": "IE0008248803",
+              "waitFactor": 1.001856,
+              "waitFactorExact": "445859/445033"
+            },
+            {
+              "buyIndex": 665,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 2.268907,
+              "feesEUR": 23.077222,
+              "saleIndex": 662,
+              "signalIndex": 661,
+              "source": "IE0032126645",
+              "waitFactor": 0.977814,
+              "waitFactorExact": "1228609/1256485"
+            },
+            {
+              "buyIndex": 837,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": -0.676208,
+              "feesEUR": 24.506198,
+              "saleIndex": 834,
+              "signalIndex": 833,
+              "source": "IE0008248803",
+              "waitFactor": 1.006808,
+              "waitFactorExact": "166221/165097"
+            },
+            {
+              "buyIndex": 1244,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": -11.442596,
+              "feesEUR": 31.160523,
+              "saleIndex": 1241,
+              "signalIndex": 1240,
+              "source": "IE0032126645",
+              "waitFactor": 1.129211,
+              "waitFactorExact": "1116425/988677"
+            },
+            {
+              "buyIndex": 1397,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": -1.506273,
+              "feesEUR": 39.095943,
+              "saleIndex": 1394,
+              "signalIndex": 1393,
+              "source": "IE0008248803",
+              "waitFactor": 1.015293,
+              "waitFactorExact": "2509173/2471378"
+            },
+            {
+              "buyIndex": 1654,
+              "destination": "IE0007286036",
+              "destinationReturnDuringCashPct": -5.548511,
+              "feesEUR": 46.142176,
+              "saleIndex": 1651,
+              "signalIndex": 1650,
+              "source": "IE0031786696",
+              "waitFactor": 1.058745,
+              "waitFactorExact": "227917/215271"
+            }
+          ],
+          "maxDDPct": -17.316751,
+          "neutralizeOneWaitFactor": [
+            {
+              "counterfactualEndEUR": 25503.441303,
+              "deltaVsGlobalEUR": 3306.927416,
+              "destination": "IE0008248803",
+              "signal": "2021-05-03"
+            },
+            {
+              "counterfactualEndEUR": 24735.325237,
+              "deltaVsGlobalEUR": 2538.81135,
+              "destination": "IE0032126645",
+              "signal": "2021-09-01"
+            },
+            {
+              "counterfactualEndEUR": 25343.498308,
+              "deltaVsGlobalEUR": 3146.984421,
+              "destination": "IE0008248803",
+              "signal": "2023-01-03"
+            },
+            {
+              "counterfactualEndEUR": 24613.662304,
+              "deltaVsGlobalEUR": 2417.148417,
+              "destination": "IE0032126645",
+              "signal": "2023-09-01"
+            },
+            {
+              "counterfactualEndEUR": 21945.618486,
+              "deltaVsGlobalEUR": -250.895401,
+              "destination": "IE0008248803",
+              "signal": "2025-04-01"
+            },
+            {
+              "counterfactualEndEUR": 24407.961945,
+              "deltaVsGlobalEUR": 2211.448058,
+              "destination": "IE0031786696",
+              "signal": "2025-11-03"
+            },
+            {
+              "counterfactualEndEUR": 23406.245471,
+              "deltaVsGlobalEUR": 1209.731584,
+              "destination": "IE0007286036",
+              "signal": "2026-11-02"
+            }
+          ],
+          "returnPct": 147.81235,
+          "scenario": "BASE",
+          "waitFactor": 1.163296
+        },
+        {
+          "actualNAV193EndEUR": 23527.777707,
+          "bridgeEUR": {
+            "actualNAV193VsGlobal": 1331.26382,
+            "cashDelayWithFixedDecisions": 2593.457529,
+            "changedFutureDecisionsResidual": -0.0,
+            "feesWithFixedDecisions": -668.765749,
+            "selectionNoWaitNoCost": -593.42796
+          },
+          "cashLabels": 35,
+          "deltaPP": 13.312638,
+          "endEUR": 23527.777707,
+          "feeFactor": 0.972361,
+          "feesEUR": 423.479795,
+          "legs": [
+            {
+              "buyIndex": 237,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 0.930805,
+              "feesEUR": 44.929992,
+              "saleIndex": 232,
+              "signalIndex": 231,
+              "source": "IE00B03HD191",
+              "waitFactor": 0.990778,
+              "waitFactorExact": "2398461/2420786"
+            },
+            {
+              "buyIndex": 324,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": -0.533352,
+              "feesEUR": 48.727642,
+              "saleIndex": 319,
+              "signalIndex": 318,
+              "source": "IE0008248803",
+              "waitFactor": 1.005362,
+              "waitFactorExact": "445859/443481"
+            },
+            {
+              "buyIndex": 667,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 2.833489,
+              "feesEUR": 47.01384,
+              "saleIndex": 662,
+              "signalIndex": 661,
+              "source": "IE0032126645",
+              "waitFactor": 0.972446,
+              "waitFactorExact": "2457218/2526843"
+            },
+            {
+              "buyIndex": 839,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": -0.243652,
+              "feesEUR": 49.551555,
+              "saleIndex": 834,
+              "signalIndex": 833,
+              "source": "IE0008248803",
+              "waitFactor": 1.002442,
+              "waitFactorExact": "18469/18424"
+            },
+            {
+              "buyIndex": 1246,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": -12.022871,
+              "feesEUR": 62.607872,
+              "saleIndex": 1241,
+              "signalIndex": 1240,
+              "source": "IE0032126645",
+              "waitFactor": 1.136659,
+              "waitFactorExact": "3349275/2946596"
+            },
+            {
+              "buyIndex": 1399,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": -0.206921,
+              "feesEUR": 78.911643,
+              "saleIndex": 1394,
+              "signalIndex": 1393,
+              "source": "IE0008248803",
+              "waitFactor": 1.002073,
+              "waitFactorExact": "2509173/2503981"
+            },
+            {
+              "buyIndex": 1656,
+              "destination": "IE0007286036",
+              "destinationReturnDuringCashPct": -1.254817,
+              "feesEUR": 91.737251,
+              "saleIndex": 1651,
+              "signalIndex": 1650,
+              "source": "IE0031786696",
+              "waitFactor": 1.012708,
+              "waitFactorExact": "3874589/3825970"
+            }
+          ],
+          "maxDDPct": -17.316751,
+          "neutralizeOneWaitFactor": [
+            {
+              "counterfactualEndEUR": 23746.775488,
+              "deltaVsGlobalEUR": 1550.261601,
+              "destination": "IE0008248803",
+              "signal": "2021-05-03"
+            },
+            {
+              "counterfactualEndEUR": 23402.291723,
+              "deltaVsGlobalEUR": 1205.777836,
+              "destination": "IE0032126645",
+              "signal": "2021-09-01"
+            },
+            {
+              "counterfactualEndEUR": 24194.434683,
+              "deltaVsGlobalEUR": 1997.920796,
+              "destination": "IE0008248803",
+              "signal": "2023-01-03"
+            },
+            {
+              "counterfactualEndEUR": 23470.451918,
+              "deltaVsGlobalEUR": 1273.938031,
+              "destination": "IE0032126645",
+              "signal": "2023-09-01"
+            },
+            {
+              "counterfactualEndEUR": 20699.063433,
+              "deltaVsGlobalEUR": -1497.450454,
+              "destination": "IE0008248803",
+              "signal": "2025-04-01"
+            },
+            {
+              "counterfactualEndEUR": 23479.093849,
+              "deltaVsGlobalEUR": 1282.579962,
+              "destination": "IE0031786696",
+              "signal": "2025-11-03"
+            },
+            {
+              "counterfactualEndEUR": 23232.547161,
+              "deltaVsGlobalEUR": 1036.033274,
+              "destination": "IE0007286036",
+              "signal": "2026-11-02"
+            }
+          ],
+          "returnPct": 135.277777,
+          "scenario": "STRESS_5",
+          "waitFactor": 1.12005
+        },
+        {
+          "actualNAV193EndEUR": 21067.327465,
+          "bridgeEUR": {
+            "actualNAV193VsGlobal": -1129.186421,
+            "cashDelayWithFixedDecisions": 369.30056,
+            "changedFutureDecisionsResidual": 0.0,
+            "feesWithFixedDecisions": -905.059022,
+            "selectionNoWaitNoCost": -593.42796
+          },
+          "cashLabels": 56,
+          "deltaPP": -11.291864,
+          "endEUR": 21067.327465,
+          "feeFactor": 0.958809,
+          "feesEUR": 603.61224,
+          "legs": [
+            {
+              "buyIndex": 240,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 2.619513,
+              "feesEUR": 67.361257,
+              "saleIndex": 232,
+              "signalIndex": 231,
+              "source": "IE00B03HD191",
+              "waitFactor": 0.974474,
+              "waitFactorExact": "2398461/2461289"
+            },
+            {
+              "buyIndex": 327,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": -1.658148,
+              "feesEUR": 71.708767,
+              "saleIndex": 319,
+              "signalIndex": 318,
+              "source": "IE0008248803",
+              "waitFactor": 1.016861,
+              "waitFactorExact": "445859/438466"
+            },
+            {
+              "buyIndex": 670,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 4.397371,
+              "feesEUR": 69.83786,
+              "saleIndex": 662,
+              "signalIndex": 661,
+              "source": "IE0032126645",
+              "waitFactor": 0.957879,
+              "waitFactorExact": "2457218/2565271"
+            },
+            {
+              "buyIndex": 842,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": 0.926277,
+              "feesEUR": 72.359694,
+              "saleIndex": 834,
+              "signalIndex": 833,
+              "source": "IE0008248803",
+              "waitFactor": 0.990822,
+              "waitFactorExact": "498663/503282"
+            },
+            {
+              "buyIndex": 1249,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": -6.432079,
+              "feesEUR": 90.184916,
+              "saleIndex": 1241,
+              "signalIndex": 1240,
+              "source": "IE0032126645",
+              "waitFactor": 1.068742,
+              "waitFactorExact": "3349275/3133847"
+            },
+            {
+              "buyIndex": 1402,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": -1.593553,
+              "feesEUR": 106.664053,
+              "saleIndex": 1394,
+              "signalIndex": 1393,
+              "source": "IE0008248803",
+              "waitFactor": 1.016194,
+              "waitFactorExact": "2509173/2469188"
+            },
+            {
+              "buyIndex": 1659,
+              "destination": "IE0007286036",
+              "destinationReturnDuringCashPct": 0.421309,
+              "feesEUR": 125.495694,
+              "saleIndex": 1651,
+              "signalIndex": 1650,
+              "source": "IE0031786696",
+              "waitFactor": 0.995805,
+              "waitFactorExact": "3874589/3890913"
+            }
+          ],
+          "maxDDPct": -18.040711,
+          "neutralizeOneWaitFactor": [
+            {
+              "counterfactualEndEUR": 21619.188867,
+              "deltaVsGlobalEUR": -577.325019,
+              "destination": "IE0008248803",
+              "signal": "2021-05-03"
+            },
+            {
+              "counterfactualEndEUR": 20718.000095,
+              "deltaVsGlobalEUR": -1478.513792,
+              "destination": "IE0032126645",
+              "signal": "2021-09-01"
+            },
+            {
+              "counterfactualEndEUR": 21993.736085,
+              "deltaVsGlobalEUR": -202.777802,
+              "destination": "IE0008248803",
+              "signal": "2023-01-03"
+            },
+            {
+              "counterfactualEndEUR": 21262.469246,
+              "deltaVsGlobalEUR": -934.044641,
+              "destination": "IE0032126645",
+              "signal": "2023-09-01"
+            },
+            {
+              "counterfactualEndEUR": 19712.260407,
+              "deltaVsGlobalEUR": -2484.25348,
+              "destination": "IE0008248803",
+              "signal": "2025-04-01"
+            },
+            {
+              "counterfactualEndEUR": 20731.60845,
+              "deltaVsGlobalEUR": -1464.905437,
+              "destination": "IE0031786696",
+              "signal": "2025-11-03"
+            },
+            {
+              "counterfactualEndEUR": 21156.086055,
+              "deltaVsGlobalEUR": -1040.427832,
+              "destination": "IE0007286036",
+              "signal": "2026-11-02"
+            }
+          ],
+          "returnPct": 110.673275,
+          "scenario": "STRESS_8",
+          "waitFactor": 1.017095
+        }
+      ],
+      "start": "2020-12-07",
+      "universe": {
+        "IE0007286036": {
+          "endEUR": 18014.026742,
+          "maxDDPct": -20.255748,
+          "returnPct": 80.140267
+        },
+        "IE0007987708": {
+          "endEUR": 20010.245713,
+          "maxDDPct": -19.288017,
+          "returnPct": 100.102457
+        },
+        "IE0008248803": {
+          "endEUR": 19973.048477,
+          "maxDDPct": -24.478407,
+          "returnPct": 99.730485
+        },
+        "IE0031786696": {
+          "endEUR": 15099.321281,
+          "maxDDPct": -26.571672,
+          "returnPct": 50.993213
+        },
+        "IE0032126645": {
+          "endEUR": 24114.565003,
+          "maxDDPct": -23.774629,
+          "returnPct": 141.14565
+        },
+        "IE00B03HD191": {
+          "endEUR": 22196.513887,
+          "maxDDPct": -20.304115,
+          "returnPct": 121.965139
+        },
+        "IE00B5456744": {
+          "endEUR": 20937.874819,
+          "maxDDPct": -21.449431,
+          "returnPct": 109.378748
+        },
+        "IE00BKV0W243": {
+          "endEUR": 14247.326151,
+          "maxDDPct": -24.380919,
+          "returnPct": 42.473262
+        }
+      }
+    },
+    {
+      "benchmark": {
+        "endEUR": 22196.513887,
+        "maxDDPct": -20.304115,
+        "returnPct": 121.965139
+      },
+      "end": "2026-12-24",
+      "fixedSchedule": [
+        {
+          "destination": "IE0008248803",
+          "sale": "2021-05-04",
+          "signal": "2021-05-03",
+          "source": "IE00B03HD191"
+        },
+        {
+          "destination": "IE0032126645",
+          "sale": "2021-09-02",
+          "signal": "2021-09-01",
+          "source": "IE0008248803"
+        },
+        {
+          "destination": "IE0008248803",
+          "sale": "2023-01-04",
+          "signal": "2023-01-03",
+          "source": "IE0032126645"
+        },
+        {
+          "destination": "IE0032126645",
+          "sale": "2023-09-04",
+          "signal": "2023-09-01",
+          "source": "IE0008248803"
+        },
+        {
+          "destination": "IE0008248803",
+          "sale": "2025-04-02",
+          "signal": "2025-04-01",
+          "source": "IE0032126645"
+        },
+        {
+          "destination": "IE0031786696",
+          "sale": "2025-11-04",
+          "signal": "2025-11-03",
+          "source": "IE0008248803"
+        },
+        {
+          "destination": "IE0007286036",
+          "sale": "2026-11-03",
+          "signal": "2026-11-02",
+          "source": "IE0031786696"
+        }
+      ],
+      "name": "7_SAME_DATES",
+      "scenarios": [
+        {
+          "actualNAV193EndEUR": 21603.085927,
+          "bridgeEUR": {
+            "actualNAV193VsGlobal": -593.42796,
+            "cashDelayWithFixedDecisions": 0.0,
+            "changedFutureDecisionsResidual": -0.0,
+            "feesWithFixedDecisions": 0.0,
+            "selectionNoWaitNoCost": -593.42796
+          },
+          "cashLabels": 0,
+          "deltaPP": -5.93428,
+          "endEUR": 21603.085927,
+          "feeFactor": 1.0,
+          "feesEUR": 0.0,
+          "legs": [
+            {
+              "buyIndex": 232,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 232,
+              "signalIndex": 231,
+              "source": "IE00B03HD191",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 319,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 319,
+              "signalIndex": 318,
+              "source": "IE0008248803",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 662,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 662,
+              "signalIndex": 661,
+              "source": "IE0032126645",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 834,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 834,
+              "signalIndex": 833,
+              "source": "IE0008248803",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 1241,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 1241,
+              "signalIndex": 1240,
+              "source": "IE0032126645",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 1394,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 1394,
+              "signalIndex": 1393,
+              "source": "IE0008248803",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 1651,
+              "destination": "IE0007286036",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 1651,
+              "signalIndex": 1650,
+              "source": "IE0031786696",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            }
+          ],
+          "maxDDPct": -21.944532,
+          "neutralizeOneWaitFactor": [
+            {
+              "counterfactualEndEUR": 21603.085927,
+              "deltaVsGlobalEUR": -593.42796,
+              "destination": "IE0008248803",
+              "signal": "2021-05-03"
+            },
+            {
+              "counterfactualEndEUR": 21603.085927,
+              "deltaVsGlobalEUR": -593.42796,
+              "destination": "IE0032126645",
+              "signal": "2021-09-01"
+            },
+            {
+              "counterfactualEndEUR": 21603.085927,
+              "deltaVsGlobalEUR": -593.42796,
+              "destination": "IE0008248803",
+              "signal": "2023-01-03"
+            },
+            {
+              "counterfactualEndEUR": 21603.085927,
+              "deltaVsGlobalEUR": -593.42796,
+              "destination": "IE0032126645",
+              "signal": "2023-09-01"
+            },
+            {
+              "counterfactualEndEUR": 21603.085927,
+              "deltaVsGlobalEUR": -593.42796,
+              "destination": "IE0008248803",
+              "signal": "2025-04-01"
+            },
+            {
+              "counterfactualEndEUR": 21603.085927,
+              "deltaVsGlobalEUR": -593.42796,
+              "destination": "IE0031786696",
+              "signal": "2025-11-03"
+            },
+            {
+              "counterfactualEndEUR": 21603.085927,
+              "deltaVsGlobalEUR": -593.42796,
+              "destination": "IE0007286036",
+              "signal": "2026-11-02"
+            }
+          ],
+          "returnPct": 116.030859,
+          "scenario": "IDEAL",
+          "waitFactor": 1.0
+        },
+        {
+          "actualNAV193EndEUR": 24781.235043,
+          "bridgeEUR": {
+            "actualNAV193VsGlobal": 2584.721156,
+            "cashDelayWithFixedDecisions": 3527.702373,
+            "changedFutureDecisionsResidual": 0.0,
+            "feesWithFixedDecisions": -349.553257,
+            "selectionNoWaitNoCost": -593.42796
+          },
+          "cashLabels": 21,
+          "deltaPP": 25.847212,
+          "endEUR": 24781.235043,
+          "feeFactor": 0.986091,
+          "feesEUR": 210.412437,
+          "legs": [
+            {
+              "buyIndex": 235,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 2.914327,
+              "feesEUR": 22.47624,
+              "saleIndex": 232,
+              "signalIndex": 231,
+              "source": "IE00B03HD191",
+              "waitFactor": 0.971682,
+              "waitFactorExact": "2398461/2468360"
+            },
+            {
+              "buyIndex": 322,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": -0.18526,
+              "feesEUR": 23.954135,
+              "saleIndex": 319,
+              "signalIndex": 318,
+              "source": "IE0008248803",
+              "waitFactor": 1.001856,
+              "waitFactorExact": "445859/445033"
+            },
+            {
+              "buyIndex": 665,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 2.268907,
+              "feesEUR": 23.077222,
+              "saleIndex": 662,
+              "signalIndex": 661,
+              "source": "IE0032126645",
+              "waitFactor": 0.977814,
+              "waitFactorExact": "1228609/1256485"
+            },
+            {
+              "buyIndex": 837,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": -0.676208,
+              "feesEUR": 24.506198,
+              "saleIndex": 834,
+              "signalIndex": 833,
+              "source": "IE0008248803",
+              "waitFactor": 1.006808,
+              "waitFactorExact": "166221/165097"
+            },
+            {
+              "buyIndex": 1244,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": -11.442596,
+              "feesEUR": 31.160523,
+              "saleIndex": 1241,
+              "signalIndex": 1240,
+              "source": "IE0032126645",
+              "waitFactor": 1.129211,
+              "waitFactorExact": "1116425/988677"
+            },
+            {
+              "buyIndex": 1397,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": -1.506273,
+              "feesEUR": 39.095943,
+              "saleIndex": 1394,
+              "signalIndex": 1393,
+              "source": "IE0008248803",
+              "waitFactor": 1.015293,
+              "waitFactorExact": "2509173/2471378"
+            },
+            {
+              "buyIndex": 1654,
+              "destination": "IE0007286036",
+              "destinationReturnDuringCashPct": -5.548511,
+              "feesEUR": 46.142176,
+              "saleIndex": 1651,
+              "signalIndex": 1650,
+              "source": "IE0031786696",
+              "waitFactor": 1.058745,
+              "waitFactorExact": "227917/215271"
+            }
+          ],
+          "maxDDPct": -17.316751,
+          "neutralizeOneWaitFactor": [
+            {
+              "counterfactualEndEUR": 25503.441303,
+              "deltaVsGlobalEUR": 3306.927416,
+              "destination": "IE0008248803",
+              "signal": "2021-05-03"
+            },
+            {
+              "counterfactualEndEUR": 24735.325237,
+              "deltaVsGlobalEUR": 2538.81135,
+              "destination": "IE0032126645",
+              "signal": "2021-09-01"
+            },
+            {
+              "counterfactualEndEUR": 25343.498308,
+              "deltaVsGlobalEUR": 3146.984421,
+              "destination": "IE0008248803",
+              "signal": "2023-01-03"
+            },
+            {
+              "counterfactualEndEUR": 24613.662304,
+              "deltaVsGlobalEUR": 2417.148417,
+              "destination": "IE0032126645",
+              "signal": "2023-09-01"
+            },
+            {
+              "counterfactualEndEUR": 21945.618486,
+              "deltaVsGlobalEUR": -250.895401,
+              "destination": "IE0008248803",
+              "signal": "2025-04-01"
+            },
+            {
+              "counterfactualEndEUR": 24407.961945,
+              "deltaVsGlobalEUR": 2211.448058,
+              "destination": "IE0031786696",
+              "signal": "2025-11-03"
+            },
+            {
+              "counterfactualEndEUR": 23406.245471,
+              "deltaVsGlobalEUR": 1209.731584,
+              "destination": "IE0007286036",
+              "signal": "2026-11-02"
+            }
+          ],
+          "returnPct": 147.81235,
+          "scenario": "BASE",
+          "waitFactor": 1.163296
+        },
+        {
+          "actualNAV193EndEUR": 23527.777707,
+          "bridgeEUR": {
+            "actualNAV193VsGlobal": 1331.26382,
+            "cashDelayWithFixedDecisions": 2593.457529,
+            "changedFutureDecisionsResidual": -0.0,
+            "feesWithFixedDecisions": -668.765749,
+            "selectionNoWaitNoCost": -593.42796
+          },
+          "cashLabels": 35,
+          "deltaPP": 13.312638,
+          "endEUR": 23527.777707,
+          "feeFactor": 0.972361,
+          "feesEUR": 423.479795,
+          "legs": [
+            {
+              "buyIndex": 237,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 0.930805,
+              "feesEUR": 44.929992,
+              "saleIndex": 232,
+              "signalIndex": 231,
+              "source": "IE00B03HD191",
+              "waitFactor": 0.990778,
+              "waitFactorExact": "2398461/2420786"
+            },
+            {
+              "buyIndex": 324,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": -0.533352,
+              "feesEUR": 48.727642,
+              "saleIndex": 319,
+              "signalIndex": 318,
+              "source": "IE0008248803",
+              "waitFactor": 1.005362,
+              "waitFactorExact": "445859/443481"
+            },
+            {
+              "buyIndex": 667,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 2.833489,
+              "feesEUR": 47.01384,
+              "saleIndex": 662,
+              "signalIndex": 661,
+              "source": "IE0032126645",
+              "waitFactor": 0.972446,
+              "waitFactorExact": "2457218/2526843"
+            },
+            {
+              "buyIndex": 839,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": -0.243652,
+              "feesEUR": 49.551555,
+              "saleIndex": 834,
+              "signalIndex": 833,
+              "source": "IE0008248803",
+              "waitFactor": 1.002442,
+              "waitFactorExact": "18469/18424"
+            },
+            {
+              "buyIndex": 1246,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": -12.022871,
+              "feesEUR": 62.607872,
+              "saleIndex": 1241,
+              "signalIndex": 1240,
+              "source": "IE0032126645",
+              "waitFactor": 1.136659,
+              "waitFactorExact": "3349275/2946596"
+            },
+            {
+              "buyIndex": 1399,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": -0.206921,
+              "feesEUR": 78.911643,
+              "saleIndex": 1394,
+              "signalIndex": 1393,
+              "source": "IE0008248803",
+              "waitFactor": 1.002073,
+              "waitFactorExact": "2509173/2503981"
+            },
+            {
+              "buyIndex": 1656,
+              "destination": "IE0007286036",
+              "destinationReturnDuringCashPct": -1.254817,
+              "feesEUR": 91.737251,
+              "saleIndex": 1651,
+              "signalIndex": 1650,
+              "source": "IE0031786696",
+              "waitFactor": 1.012708,
+              "waitFactorExact": "3874589/3825970"
+            }
+          ],
+          "maxDDPct": -17.316751,
+          "neutralizeOneWaitFactor": [
+            {
+              "counterfactualEndEUR": 23746.775488,
+              "deltaVsGlobalEUR": 1550.261601,
+              "destination": "IE0008248803",
+              "signal": "2021-05-03"
+            },
+            {
+              "counterfactualEndEUR": 23402.291723,
+              "deltaVsGlobalEUR": 1205.777836,
+              "destination": "IE0032126645",
+              "signal": "2021-09-01"
+            },
+            {
+              "counterfactualEndEUR": 24194.434683,
+              "deltaVsGlobalEUR": 1997.920796,
+              "destination": "IE0008248803",
+              "signal": "2023-01-03"
+            },
+            {
+              "counterfactualEndEUR": 23470.451918,
+              "deltaVsGlobalEUR": 1273.938031,
+              "destination": "IE0032126645",
+              "signal": "2023-09-01"
+            },
+            {
+              "counterfactualEndEUR": 20699.063433,
+              "deltaVsGlobalEUR": -1497.450454,
+              "destination": "IE0008248803",
+              "signal": "2025-04-01"
+            },
+            {
+              "counterfactualEndEUR": 23479.093849,
+              "deltaVsGlobalEUR": 1282.579962,
+              "destination": "IE0031786696",
+              "signal": "2025-11-03"
+            },
+            {
+              "counterfactualEndEUR": 23232.547161,
+              "deltaVsGlobalEUR": 1036.033274,
+              "destination": "IE0007286036",
+              "signal": "2026-11-02"
+            }
+          ],
+          "returnPct": 135.277777,
+          "scenario": "STRESS_5",
+          "waitFactor": 1.12005
+        },
+        {
+          "actualNAV193EndEUR": 21067.327465,
+          "bridgeEUR": {
+            "actualNAV193VsGlobal": -1129.186421,
+            "cashDelayWithFixedDecisions": 369.30056,
+            "changedFutureDecisionsResidual": 0.0,
+            "feesWithFixedDecisions": -905.059022,
+            "selectionNoWaitNoCost": -593.42796
+          },
+          "cashLabels": 56,
+          "deltaPP": -11.291864,
+          "endEUR": 21067.327465,
+          "feeFactor": 0.958809,
+          "feesEUR": 603.61224,
+          "legs": [
+            {
+              "buyIndex": 240,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 2.619513,
+              "feesEUR": 67.361257,
+              "saleIndex": 232,
+              "signalIndex": 231,
+              "source": "IE00B03HD191",
+              "waitFactor": 0.974474,
+              "waitFactorExact": "2398461/2461289"
+            },
+            {
+              "buyIndex": 327,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": -1.658148,
+              "feesEUR": 71.708767,
+              "saleIndex": 319,
+              "signalIndex": 318,
+              "source": "IE0008248803",
+              "waitFactor": 1.016861,
+              "waitFactorExact": "445859/438466"
+            },
+            {
+              "buyIndex": 670,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 4.397371,
+              "feesEUR": 69.83786,
+              "saleIndex": 662,
+              "signalIndex": 661,
+              "source": "IE0032126645",
+              "waitFactor": 0.957879,
+              "waitFactorExact": "2457218/2565271"
+            },
+            {
+              "buyIndex": 842,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": 0.926277,
+              "feesEUR": 72.359694,
+              "saleIndex": 834,
+              "signalIndex": 833,
+              "source": "IE0008248803",
+              "waitFactor": 0.990822,
+              "waitFactorExact": "498663/503282"
+            },
+            {
+              "buyIndex": 1249,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": -6.432079,
+              "feesEUR": 90.184916,
+              "saleIndex": 1241,
+              "signalIndex": 1240,
+              "source": "IE0032126645",
+              "waitFactor": 1.068742,
+              "waitFactorExact": "3349275/3133847"
+            },
+            {
+              "buyIndex": 1402,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": -1.593553,
+              "feesEUR": 106.664053,
+              "saleIndex": 1394,
+              "signalIndex": 1393,
+              "source": "IE0008248803",
+              "waitFactor": 1.016194,
+              "waitFactorExact": "2509173/2469188"
+            },
+            {
+              "buyIndex": 1659,
+              "destination": "IE0007286036",
+              "destinationReturnDuringCashPct": 0.421309,
+              "feesEUR": 125.495694,
+              "saleIndex": 1651,
+              "signalIndex": 1650,
+              "source": "IE0031786696",
+              "waitFactor": 0.995805,
+              "waitFactorExact": "3874589/3890913"
+            }
+          ],
+          "maxDDPct": -18.040711,
+          "neutralizeOneWaitFactor": [
+            {
+              "counterfactualEndEUR": 21619.188867,
+              "deltaVsGlobalEUR": -577.325019,
+              "destination": "IE0008248803",
+              "signal": "2021-05-03"
+            },
+            {
+              "counterfactualEndEUR": 20718.000095,
+              "deltaVsGlobalEUR": -1478.513792,
+              "destination": "IE0032126645",
+              "signal": "2021-09-01"
+            },
+            {
+              "counterfactualEndEUR": 21993.736085,
+              "deltaVsGlobalEUR": -202.777802,
+              "destination": "IE0008248803",
+              "signal": "2023-01-03"
+            },
+            {
+              "counterfactualEndEUR": 21262.469246,
+              "deltaVsGlobalEUR": -934.044641,
+              "destination": "IE0032126645",
+              "signal": "2023-09-01"
+            },
+            {
+              "counterfactualEndEUR": 19712.260407,
+              "deltaVsGlobalEUR": -2484.25348,
+              "destination": "IE0008248803",
+              "signal": "2025-04-01"
+            },
+            {
+              "counterfactualEndEUR": 20731.60845,
+              "deltaVsGlobalEUR": -1464.905437,
+              "destination": "IE0031786696",
+              "signal": "2025-11-03"
+            },
+            {
+              "counterfactualEndEUR": 21156.086055,
+              "deltaVsGlobalEUR": -1040.427832,
+              "destination": "IE0007286036",
+              "signal": "2026-11-02"
+            }
+          ],
+          "returnPct": 110.673275,
+          "scenario": "STRESS_8",
+          "waitFactor": 1.017095
+        }
+      ],
+      "start": "2020-12-07",
+      "universe": {
+        "IE0007286036": {
+          "endEUR": 18014.026742,
+          "maxDDPct": -20.255748,
+          "returnPct": 80.140267
+        },
+        "IE0007987708": {
+          "endEUR": 20010.245713,
+          "maxDDPct": -19.288017,
+          "returnPct": 100.102457
+        },
+        "IE0008248803": {
+          "endEUR": 19973.048477,
+          "maxDDPct": -24.478407,
+          "returnPct": 99.730485
+        },
+        "IE0031786696": {
+          "endEUR": 15099.321281,
+          "maxDDPct": -26.571672,
+          "returnPct": 50.993213
+        },
+        "IE0032126645": {
+          "endEUR": 24114.565003,
+          "maxDDPct": -23.774629,
+          "returnPct": 141.14565
+        },
+        "IE00B03HD191": {
+          "endEUR": 22196.513887,
+          "maxDDPct": -20.304115,
+          "returnPct": 121.965139
+        },
+        "IE00B5456744": {
+          "endEUR": 20937.874819,
+          "maxDDPct": -21.449431,
+          "returnPct": 109.378748
+        }
+      }
+    },
+    {
+      "benchmark": {
+        "endEUR": 32594.606888,
+        "maxDDPct": -33.75722,
+        "returnPct": 225.946069
+      },
+      "end": "2026-12-24",
+      "fixedSchedule": [
+        {
+          "destination": "IE0031786696",
+          "sale": "2016-07-04",
+          "signal": "2016-07-01",
+          "source": "IE00B03HD191"
+        },
+        {
+          "destination": "IE0032126645",
+          "sale": "2017-01-04",
+          "signal": "2017-01-03",
+          "source": "IE0031786696"
+        },
+        {
+          "destination": "IE0008248803",
+          "sale": "2017-06-02",
+          "signal": "2017-06-01",
+          "source": "IE0032126645"
+        },
+        {
+          "destination": "IE0031786696",
+          "sale": "2017-12-04",
+          "signal": "2017-12-01",
+          "source": "IE0008248803"
+        },
+        {
+          "destination": "IE0032126645",
+          "sale": "2018-07-03",
+          "signal": "2018-07-02",
+          "source": "IE0031786696"
+        },
+        {
+          "destination": "IE0031786696",
+          "sale": "2020-11-03",
+          "signal": "2020-11-02",
+          "source": "IE0032126645"
+        },
+        {
+          "destination": "IE0008248803",
+          "sale": "2021-05-04",
+          "signal": "2021-05-03",
+          "source": "IE0031786696"
+        },
+        {
+          "destination": "IE0032126645",
+          "sale": "2021-09-02",
+          "signal": "2021-09-01",
+          "source": "IE0008248803"
+        },
+        {
+          "destination": "IE0008248803",
+          "sale": "2023-01-04",
+          "signal": "2023-01-03",
+          "source": "IE0032126645"
+        },
+        {
+          "destination": "IE0032126645",
+          "sale": "2023-09-04",
+          "signal": "2023-09-01",
+          "source": "IE0008248803"
+        },
+        {
+          "destination": "IE0008248803",
+          "sale": "2025-04-02",
+          "signal": "2025-04-01",
+          "source": "IE0032126645"
+        },
+        {
+          "destination": "IE0031786696",
+          "sale": "2025-11-04",
+          "signal": "2025-11-03",
+          "source": "IE0008248803"
+        },
+        {
+          "destination": "IE0007286036",
+          "sale": "2026-11-03",
+          "signal": "2026-11-02",
+          "source": "IE0031786696"
+        }
+      ],
+      "name": "7_EXTENDED",
+      "scenarios": [
+        {
+          "actualNAV193EndEUR": 29032.062331,
+          "bridgeEUR": {
+            "actualNAV193VsGlobal": -3562.544557,
+            "cashDelayWithFixedDecisions": 0.0,
+            "changedFutureDecisionsResidual": -0.0,
+            "feesWithFixedDecisions": 0.0,
+            "selectionNoWaitNoCost": -3562.544557
+          },
+          "cashLabels": 0,
+          "deltaPP": -35.625446,
+          "endEUR": 29032.062331,
+          "feeFactor": 1.0,
+          "feesEUR": 0.0,
+          "legs": [
+            {
+              "buyIndex": 418,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 418,
+              "signalIndex": 417,
+              "source": "IE00B03HD191",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 548,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 548,
+              "signalIndex": 547,
+              "source": "IE0031786696",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 654,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 654,
+              "signalIndex": 653,
+              "source": "IE0032126645",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 785,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 785,
+              "signalIndex": 784,
+              "source": "IE0008248803",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 933,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 933,
+              "signalIndex": 932,
+              "source": "IE0031786696",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 1537,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 1537,
+              "signalIndex": 1536,
+              "source": "IE0032126645",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 1664,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 1664,
+              "signalIndex": 1663,
+              "source": "IE0031786696",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 1751,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 1751,
+              "signalIndex": 1750,
+              "source": "IE0008248803",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 2094,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 2094,
+              "signalIndex": 2093,
+              "source": "IE0032126645",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 2266,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 2266,
+              "signalIndex": 2265,
+              "source": "IE0008248803",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 2673,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 2673,
+              "signalIndex": 2672,
+              "source": "IE0032126645",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 2826,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 2826,
+              "signalIndex": 2825,
+              "source": "IE0008248803",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            },
+            {
+              "buyIndex": 3083,
+              "destination": "IE0007286036",
+              "destinationReturnDuringCashPct": 0.0,
+              "feesEUR": 0.0,
+              "saleIndex": 3083,
+              "signalIndex": 3082,
+              "source": "IE0031786696",
+              "waitFactor": 1.0,
+              "waitFactorExact": "1"
+            }
+          ],
+          "maxDDPct": -33.637314,
+          "neutralizeOneWaitFactor": [
+            {
+              "counterfactualEndEUR": 29032.062331,
+              "deltaVsGlobalEUR": -3562.544557,
+              "destination": "IE0031786696",
+              "signal": "2016-07-01"
+            },
+            {
+              "counterfactualEndEUR": 29032.062331,
+              "deltaVsGlobalEUR": -3562.544557,
+              "destination": "IE0032126645",
+              "signal": "2017-01-03"
+            },
+            {
+              "counterfactualEndEUR": 29032.062331,
+              "deltaVsGlobalEUR": -3562.544557,
+              "destination": "IE0008248803",
+              "signal": "2017-06-01"
+            },
+            {
+              "counterfactualEndEUR": 29032.062331,
+              "deltaVsGlobalEUR": -3562.544557,
+              "destination": "IE0031786696",
+              "signal": "2017-12-01"
+            },
+            {
+              "counterfactualEndEUR": 29032.062331,
+              "deltaVsGlobalEUR": -3562.544557,
+              "destination": "IE0032126645",
+              "signal": "2018-07-02"
+            },
+            {
+              "counterfactualEndEUR": 29032.062331,
+              "deltaVsGlobalEUR": -3562.544557,
+              "destination": "IE0031786696",
+              "signal": "2020-11-02"
+            },
+            {
+              "counterfactualEndEUR": 29032.062331,
+              "deltaVsGlobalEUR": -3562.544557,
+              "destination": "IE0008248803",
+              "signal": "2021-05-03"
+            },
+            {
+              "counterfactualEndEUR": 29032.062331,
+              "deltaVsGlobalEUR": -3562.544557,
+              "destination": "IE0032126645",
+              "signal": "2021-09-01"
+            },
+            {
+              "counterfactualEndEUR": 29032.062331,
+              "deltaVsGlobalEUR": -3562.544557,
+              "destination": "IE0008248803",
+              "signal": "2023-01-03"
+            },
+            {
+              "counterfactualEndEUR": 29032.062331,
+              "deltaVsGlobalEUR": -3562.544557,
+              "destination": "IE0032126645",
+              "signal": "2023-09-01"
+            },
+            {
+              "counterfactualEndEUR": 29032.062331,
+              "deltaVsGlobalEUR": -3562.544557,
+              "destination": "IE0008248803",
+              "signal": "2025-04-01"
+            },
+            {
+              "counterfactualEndEUR": 29032.062331,
+              "deltaVsGlobalEUR": -3562.544557,
+              "destination": "IE0031786696",
+              "signal": "2025-11-03"
+            },
+            {
+              "counterfactualEndEUR": 29032.062331,
+              "deltaVsGlobalEUR": -3562.544557,
+              "destination": "IE0007286036",
+              "signal": "2026-11-02"
+            }
+          ],
+          "returnPct": 190.320623,
+          "scenario": "IDEAL",
+          "waitFactor": 1.0
+        },
+        {
+          "actualNAV193EndEUR": 33124.429145,
+          "bridgeEUR": {
+            "actualNAV193VsGlobal": 529.822257,
+            "cashDelayWithFixedDecisions": 4965.337953,
+            "changedFutureDecisionsResidual": -0.0,
+            "feesWithFixedDecisions": -872.97114,
+            "selectionNoWaitNoCost": -3562.544557
+          },
+          "cashLabels": 39,
+          "deltaPP": 5.298223,
+          "endEUR": 33124.429145,
+          "feeFactor": 0.974322,
+          "feesEUR": 411.620075,
+          "legs": [
+            {
+              "buyIndex": 421,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": -1.328657,
+              "feesEUR": 18.687168,
+              "saleIndex": 418,
+              "signalIndex": 417,
+              "source": "IE00B03HD191",
+              "waitFactor": 1.013465,
+              "waitFactorExact": "1283476/1266423"
+            },
+            {
+              "buyIndex": 551,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": -0.816332,
+              "feesEUR": 20.948834,
+              "saleIndex": 548,
+              "signalIndex": 547,
+              "source": "IE0031786696",
+              "waitFactor": 1.008231,
+              "waitFactorExact": "238751/236802"
+            },
+            {
+              "buyIndex": 657,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": -0.89412,
+              "feesEUR": 21.153725,
+              "saleIndex": 654,
+              "signalIndex": 653,
+              "source": "IE0032126645",
+              "waitFactor": 1.009022,
+              "waitFactorExact": "661209/655297"
+            },
+            {
+              "buyIndex": 788,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": -1.990728,
+              "feesEUR": 21.534818,
+              "saleIndex": 785,
+              "signalIndex": 784,
+              "source": "IE0008248803",
+              "waitFactor": 1.020312,
+              "waitFactorExact": "206206/202101"
+            },
+            {
+              "buyIndex": 936,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": 0.805619,
+              "feesEUR": 21.279033,
+              "saleIndex": 933,
+              "signalIndex": 932,
+              "source": "IE0031786696",
+              "waitFactor": 0.992008,
+              "waitFactorExact": "4841/4880"
+            },
+            {
+              "buyIndex": 1540,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": 3.666865,
+              "feesEUR": 26.763691,
+              "saleIndex": 1537,
+              "signalIndex": 1536,
+              "source": "IE0032126645",
+              "waitFactor": 0.964628,
+              "waitFactorExact": "1775822/1840939"
+            },
+            {
+              "buyIndex": 1667,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 2.914327,
+              "feesEUR": 30.043402,
+              "saleIndex": 1664,
+              "signalIndex": 1663,
+              "source": "IE0031786696",
+              "waitFactor": 0.971682,
+              "waitFactorExact": "2398461/2468360"
+            },
+            {
+              "buyIndex": 1754,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": -0.18526,
+              "feesEUR": 32.018867,
+              "saleIndex": 1751,
+              "signalIndex": 1750,
+              "source": "IE0008248803",
+              "waitFactor": 1.001856,
+              "waitFactorExact": "445859/445033"
+            },
+            {
+              "buyIndex": 2097,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 2.268907,
+              "feesEUR": 30.84672,
+              "saleIndex": 2094,
+              "signalIndex": 2093,
+              "source": "IE0032126645",
+              "waitFactor": 0.977814,
+              "waitFactorExact": "1228609/1256485"
+            },
+            {
+              "buyIndex": 2269,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": -0.676208,
+              "feesEUR": 32.756794,
+              "saleIndex": 2266,
+              "signalIndex": 2265,
+              "source": "IE0008248803",
+              "waitFactor": 1.006808,
+              "waitFactorExact": "166221/165097"
+            },
+            {
+              "buyIndex": 2676,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": -11.442596,
+              "feesEUR": 41.651457,
+              "saleIndex": 2673,
+              "signalIndex": 2672,
+              "source": "IE0032126645",
+              "waitFactor": 1.129211,
+              "waitFactorExact": "1116425/988677"
+            },
+            {
+              "buyIndex": 2829,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": -1.506273,
+              "feesEUR": 52.258524,
+              "saleIndex": 2826,
+              "signalIndex": 2825,
+              "source": "IE0008248803",
+              "waitFactor": 1.015293,
+              "waitFactorExact": "2509173/2471378"
+            },
+            {
+              "buyIndex": 3086,
+              "destination": "IE0007286036",
+              "destinationReturnDuringCashPct": -5.548511,
+              "feesEUR": 61.67704,
+              "saleIndex": 3083,
+              "signalIndex": 3082,
+              "source": "IE0031786696",
+              "waitFactor": 1.058745,
+              "waitFactorExact": "227917/215271"
+            }
+          ],
+          "maxDDPct": -33.637314,
+          "neutralizeOneWaitFactor": [
+            {
+              "counterfactualEndEUR": 32684.318936,
+              "deltaVsGlobalEUR": 89.712048,
+              "destination": "IE0031786696",
+              "signal": "2016-07-01"
+            },
+            {
+              "counterfactualEndEUR": 32854.023943,
+              "deltaVsGlobalEUR": 259.417055,
+              "destination": "IE0032126645",
+              "signal": "2017-01-03"
+            },
+            {
+              "counterfactualEndEUR": 32828.257095,
+              "deltaVsGlobalEUR": 233.650207,
+              "destination": "IE0008248803",
+              "signal": "2017-06-01"
+            },
+            {
+              "counterfactualEndEUR": 32465.011952,
+              "deltaVsGlobalEUR": -129.594936,
+              "destination": "IE0031786696",
+              "signal": "2017-12-01"
+            },
+            {
+              "counterfactualEndEUR": 33391.285732,
+              "deltaVsGlobalEUR": 796.678844,
+              "destination": "IE0032126645",
+              "signal": "2018-07-02"
+            },
+            {
+              "counterfactualEndEUR": 34339.05733,
+              "deltaVsGlobalEUR": 1744.450442,
+              "destination": "IE0031786696",
+              "signal": "2020-11-02"
+            },
+            {
+              "counterfactualEndEUR": 34089.783376,
+              "deltaVsGlobalEUR": 1495.176487,
+              "destination": "IE0008248803",
+              "signal": "2021-05-03"
+            },
+            {
+              "counterfactualEndEUR": 33063.062708,
+              "deltaVsGlobalEUR": 468.455819,
+              "destination": "IE0032126645",
+              "signal": "2021-09-01"
+            },
+            {
+              "counterfactualEndEUR": 33875.991755,
+              "deltaVsGlobalEUR": 1281.384867,
+              "destination": "IE0008248803",
+              "signal": "2023-01-03"
+            },
+            {
+              "counterfactualEndEUR": 32900.439045,
+              "deltaVsGlobalEUR": 305.832157,
+              "destination": "IE0032126645",
+              "signal": "2023-09-01"
+            },
+            {
+              "counterfactualEndEUR": 29334.134612,
+              "deltaVsGlobalEUR": -3260.472276,
+              "destination": "IE0008248803",
+              "signal": "2025-04-01"
+            },
+            {
+              "counterfactualEndEUR": 32625.484752,
+              "deltaVsGlobalEUR": 30.877864,
+              "destination": "IE0031786696",
+              "signal": "2025-11-03"
+            },
+            {
+              "counterfactualEndEUR": 31286.516524,
+              "deltaVsGlobalEUR": -1308.090365,
+              "destination": "IE0007286036",
+              "signal": "2026-11-02"
+            }
+          ],
+          "returnPct": 231.244291,
+          "scenario": "BASE",
+          "waitFactor": 1.171029
+        },
+        {
+          "actualNAV193EndEUR": 28507.625264,
+          "bridgeEUR": {
+            "actualNAV193VsGlobal": -4086.981624,
+            "cashDelayWithFixedDecisions": 998.742245,
+            "changedFutureDecisionsResidual": -0.0,
+            "feesWithFixedDecisions": -1523.179312,
+            "selectionNoWaitNoCost": -3562.544557
+          },
+          "cashLabels": 65,
+          "deltaPP": -40.869816,
+          "endEUR": 28507.625264,
+          "feeFactor": 0.949279,
+          "feesEUR": 761.156167,
+          "legs": [
+            {
+              "buyIndex": 423,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": 1.313075,
+              "feesEUR": 37.35564,
+              "saleIndex": 418,
+              "signalIndex": 417,
+              "source": "IE00B03HD191",
+              "waitFactor": 0.987039,
+              "waitFactorExact": "1283476/1300329"
+            },
+            {
+              "buyIndex": 553,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": 0.297381,
+              "feesEUR": 40.703166,
+              "saleIndex": 548,
+              "signalIndex": 547,
+              "source": "IE0031786696",
+              "waitFactor": 0.997035,
+              "waitFactorExact": "238751/239461"
+            },
+            {
+              "buyIndex": 659,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": -0.032012,
+              "feesEUR": 40.563541,
+              "saleIndex": 654,
+              "signalIndex": 653,
+              "source": "IE0032126645",
+              "waitFactor": 1.00032,
+              "waitFactorExact": "1983627/1982992"
+            },
+            {
+              "buyIndex": 790,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": -0.312794,
+              "feesEUR": 40.856278,
+              "saleIndex": 785,
+              "signalIndex": 784,
+              "source": "IE0008248803",
+              "waitFactor": 1.003138,
+              "waitFactorExact": "206206/205561"
+            },
+            {
+              "buyIndex": 938,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": 2.390461,
+              "feesEUR": 39.612051,
+              "saleIndex": 933,
+              "signalIndex": 932,
+              "source": "IE0031786696",
+              "waitFactor": 0.976653,
+              "waitFactorExact": "87138/89221"
+            },
+            {
+              "buyIndex": 1542,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": 4.431976,
+              "feesEUR": 48.952717,
+              "saleIndex": 1537,
+              "signalIndex": 1536,
+              "source": "IE0032126645",
+              "waitFactor": 0.957561,
+              "waitFactorExact": "887911/927263"
+            },
+            {
+              "buyIndex": 1669,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 0.930805,
+              "feesEUR": 54.439794,
+              "saleIndex": 1664,
+              "signalIndex": 1663,
+              "source": "IE0031786696",
+              "waitFactor": 0.990778,
+              "waitFactorExact": "2398461/2420786"
+            },
+            {
+              "buyIndex": 1756,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": -0.533352,
+              "feesEUR": 59.041247,
+              "saleIndex": 1751,
+              "signalIndex": 1750,
+              "source": "IE0008248803",
+              "waitFactor": 1.005362,
+              "waitFactorExact": "445859/443481"
+            },
+            {
+              "buyIndex": 2099,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 2.833489,
+              "feesEUR": 56.964706,
+              "saleIndex": 2094,
+              "signalIndex": 2093,
+              "source": "IE0032126645",
+              "waitFactor": 0.972446,
+              "waitFactorExact": "2457218/2526843"
+            },
+            {
+              "buyIndex": 2271,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": -0.243652,
+              "feesEUR": 60.039549,
+              "saleIndex": 2266,
+              "signalIndex": 2265,
+              "source": "IE0008248803",
+              "waitFactor": 1.002442,
+              "waitFactorExact": "18469/18424"
+            },
+            {
+              "buyIndex": 2678,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": -12.022871,
+              "feesEUR": 75.859343,
+              "saleIndex": 2673,
+              "signalIndex": 2672,
+              "source": "IE0032126645",
+              "waitFactor": 1.136659,
+              "waitFactorExact": "3349275/2946596"
+            },
+            {
+              "buyIndex": 2831,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": -0.206921,
+              "feesEUR": 95.613941,
+              "saleIndex": 2826,
+              "signalIndex": 2825,
+              "source": "IE0008248803",
+              "waitFactor": 1.002073,
+              "waitFactorExact": "2509173/2503981"
+            },
+            {
+              "buyIndex": 3088,
+              "destination": "IE0007286036",
+              "destinationReturnDuringCashPct": -1.254817,
+              "feesEUR": 111.154194,
+              "saleIndex": 3083,
+              "signalIndex": 3082,
+              "source": "IE0031786696",
+              "waitFactor": 1.012708,
+              "waitFactorExact": "3874589/3825970"
+            }
+          ],
+          "maxDDPct": -33.637314,
+          "neutralizeOneWaitFactor": [
+            {
+              "counterfactualEndEUR": 28881.951709,
+              "deltaVsGlobalEUR": -3712.655179,
+              "destination": "IE0031786696",
+              "signal": "2016-07-01"
+            },
+            {
+              "counterfactualEndEUR": 28592.401512,
+              "deltaVsGlobalEUR": -4002.205376,
+              "destination": "IE0032126645",
+              "signal": "2017-01-03"
+            },
+            {
+              "counterfactualEndEUR": 28498.499384,
+              "deltaVsGlobalEUR": -4096.107504,
+              "destination": "IE0008248803",
+              "signal": "2017-06-01"
+            },
+            {
+              "counterfactualEndEUR": 28418.455122,
+              "deltaVsGlobalEUR": -4176.151766,
+              "destination": "IE0031786696",
+              "signal": "2017-12-01"
+            },
+            {
+              "counterfactualEndEUR": 29189.088959,
+              "deltaVsGlobalEUR": -3405.51793,
+              "destination": "IE0032126645",
+              "signal": "2018-07-02"
+            },
+            {
+              "counterfactualEndEUR": 29771.076296,
+              "deltaVsGlobalEUR": -2823.530592,
+              "destination": "IE0031786696",
+              "signal": "2020-11-02"
+            },
+            {
+              "counterfactualEndEUR": 28772.975726,
+              "deltaVsGlobalEUR": -3821.631162,
+              "destination": "IE0008248803",
+              "signal": "2021-05-03"
+            },
+            {
+              "counterfactualEndEUR": 28355.57914,
+              "deltaVsGlobalEUR": -4239.027748,
+              "destination": "IE0032126645",
+              "signal": "2021-09-01"
+            },
+            {
+              "counterfactualEndEUR": 29315.38567,
+              "deltaVsGlobalEUR": -3279.221218,
+              "destination": "IE0008248803",
+              "signal": "2023-01-03"
+            },
+            {
+              "counterfactualEndEUR": 28438.166001,
+              "deltaVsGlobalEUR": -4156.440888,
+              "destination": "IE0032126645",
+              "signal": "2023-09-01"
+            },
+            {
+              "counterfactualEndEUR": 25080.190361,
+              "deltaVsGlobalEUR": -7514.416527,
+              "destination": "IE0008248803",
+              "signal": "2025-04-01"
+            },
+            {
+              "counterfactualEndEUR": 28448.637067,
+              "deltaVsGlobalEUR": -4145.969821,
+              "destination": "IE0031786696",
+              "signal": "2025-11-03"
+            },
+            {
+              "counterfactualEndEUR": 28149.906747,
+              "deltaVsGlobalEUR": -4444.700142,
+              "destination": "IE0007286036",
+              "signal": "2026-11-02"
+            }
+          ],
+          "returnPct": 185.076253,
+          "scenario": "STRESS_5",
+          "waitFactor": 1.034401
+        },
+        {
+          "actualNAV193EndEUR": 24864.781139,
+          "bridgeEUR": {
+            "actualNAV193VsGlobal": -7729.82575,
+            "cashDelayWithFixedDecisions": -2147.03237,
+            "changedFutureDecisionsResidual": -0.0,
+            "feesWithFixedDecisions": -2020.248822,
+            "selectionNoWaitNoCost": -3562.544557
+          },
+          "cashLabels": 104,
+          "deltaPP": -77.298257,
+          "endEUR": 24864.781139,
+          "feeFactor": 0.924856,
+          "feesEUR": 1080.687636,
+          "legs": [
+            {
+              "buyIndex": 426,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": 3.122848,
+              "feesEUR": 56.005415,
+              "saleIndex": 418,
+              "signalIndex": 417,
+              "source": "IE00B03HD191",
+              "waitFactor": 0.969717,
+              "waitFactorExact": "1283476/1323557"
+            },
+            {
+              "buyIndex": 556,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": -1.022404,
+              "feesEUR": 59.83315,
+              "saleIndex": 548,
+              "signalIndex": 547,
+              "source": "IE0031786696",
+              "waitFactor": 1.01033,
+              "waitFactorExact": "238751/236310"
+            },
+            {
+              "buyIndex": 662,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": -0.771566,
+              "feesEUR": 60.301964,
+              "saleIndex": 654,
+              "signalIndex": 653,
+              "source": "IE0032126645",
+              "waitFactor": 1.007776,
+              "waitFactorExact": "1983627/1968322"
+            },
+            {
+              "buyIndex": 793,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": -0.029218,
+              "feesEUR": 61.067262,
+              "saleIndex": 785,
+              "signalIndex": 784,
+              "source": "IE0008248803",
+              "waitFactor": 1.000292,
+              "waitFactorExact": "824824/824583"
+            },
+            {
+              "buyIndex": 941,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": 3.137169,
+              "feesEUR": 58.921331,
+              "saleIndex": 933,
+              "signalIndex": 932,
+              "source": "IE0031786696",
+              "waitFactor": 0.969583,
+              "waitFactorExact": "261414/269615"
+            },
+            {
+              "buyIndex": 1545,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": 5.175012,
+              "feesEUR": 72.143223,
+              "saleIndex": 1537,
+              "signalIndex": 1536,
+              "source": "IE0032126645",
+              "waitFactor": 0.950796,
+              "waitFactorExact": "1775822/1867721"
+            },
+            {
+              "buyIndex": 1672,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 2.619513,
+              "feesEUR": 79.50334,
+              "saleIndex": 1664,
+              "signalIndex": 1663,
+              "source": "IE0031786696",
+              "waitFactor": 0.974474,
+              "waitFactorExact": "2398461/2461289"
+            },
+            {
+              "buyIndex": 1759,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": -1.658148,
+              "feesEUR": 84.634503,
+              "saleIndex": 1751,
+              "signalIndex": 1750,
+              "source": "IE0008248803",
+              "waitFactor": 1.016861,
+              "waitFactorExact": "445859/438466"
+            },
+            {
+              "buyIndex": 2102,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": 4.397371,
+              "feesEUR": 82.426359,
+              "saleIndex": 2094,
+              "signalIndex": 2093,
+              "source": "IE0032126645",
+              "waitFactor": 0.957879,
+              "waitFactorExact": "2457218/2565271"
+            },
+            {
+              "buyIndex": 2274,
+              "destination": "IE0032126645",
+              "destinationReturnDuringCashPct": 0.926277,
+              "feesEUR": 85.402762,
+              "saleIndex": 2266,
+              "signalIndex": 2265,
+              "source": "IE0008248803",
+              "waitFactor": 0.990822,
+              "waitFactorExact": "498663/503282"
+            },
+            {
+              "buyIndex": 2681,
+              "destination": "IE0008248803",
+              "destinationReturnDuringCashPct": -6.432079,
+              "feesEUR": 106.441038,
+              "saleIndex": 2673,
+              "signalIndex": 2672,
+              "source": "IE0032126645",
+              "waitFactor": 1.068742,
+              "waitFactorExact": "3349275/3133847"
+            },
+            {
+              "buyIndex": 2834,
+              "destination": "IE0031786696",
+              "destinationReturnDuringCashPct": -1.593553,
+              "feesEUR": 125.890593,
+              "saleIndex": 2826,
+              "signalIndex": 2825,
+              "source": "IE0008248803",
+              "waitFactor": 1.016194,
+              "waitFactorExact": "2509173/2469188"
+            },
+            {
+              "buyIndex": 3091,
+              "destination": "IE0007286036",
+              "destinationReturnDuringCashPct": 0.421309,
+              "feesEUR": 148.116697,
+              "saleIndex": 3083,
+              "signalIndex": 3082,
+              "source": "IE0031786696",
+              "waitFactor": 0.995805,
+              "waitFactorExact": "3874589/3890913"
+            }
+          ],
+          "maxDDPct": -33.637314,
+          "neutralizeOneWaitFactor": [
+            {
+              "counterfactualEndEUR": 25641.27037,
+              "deltaVsGlobalEUR": -6953.336518,
+              "destination": "IE0031786696",
+              "signal": "2016-07-01"
+            },
+            {
+              "counterfactualEndEUR": 24610.562598,
+              "deltaVsGlobalEUR": -7984.04429,
+              "destination": "IE0032126645",
+              "signal": "2017-01-03"
+            },
+            {
+              "counterfactualEndEUR": 24672.932835,
+              "deltaVsGlobalEUR": -7921.674053,
+              "destination": "IE0008248803",
+              "signal": "2017-06-01"
+            },
+            {
+              "counterfactualEndEUR": 24857.516059,
+              "deltaVsGlobalEUR": -7737.090829,
+              "destination": "IE0031786696",
+              "signal": "2017-12-01"
+            },
+            {
+              "counterfactualEndEUR": 25644.831442,
+              "deltaVsGlobalEUR": -6949.775446,
+              "destination": "IE0032126645",
+              "signal": "2018-07-02"
+            },
+            {
+              "counterfactualEndEUR": 26151.536524,
+              "deltaVsGlobalEUR": -6443.070364,
+              "destination": "IE0031786696",
+              "signal": "2020-11-02"
+            },
+            {
+              "counterfactualEndEUR": 25516.117337,
+              "deltaVsGlobalEUR": -7078.489551,
+              "destination": "IE0008248803",
+              "signal": "2021-05-03"
+            },
+            {
+              "counterfactualEndEUR": 24452.486384,
+              "deltaVsGlobalEUR": -8142.120504,
+              "destination": "IE0032126645",
+              "signal": "2021-09-01"
+            },
+            {
+              "counterfactualEndEUR": 25958.177897,
+              "deltaVsGlobalEUR": -6636.428991,
+              "destination": "IE0008248803",
+              "signal": "2023-01-03"
+            },
+            {
+              "counterfactualEndEUR": 25095.097854,
+              "deltaVsGlobalEUR": -7499.509034,
+              "destination": "IE0032126645",
+              "signal": "2023-09-01"
+            },
+            {
+              "counterfactualEndEUR": 23265.458876,
+              "deltaVsGlobalEUR": -9329.148012,
+              "destination": "IE0008248803",
+              "signal": "2025-04-01"
+            },
+            {
+              "counterfactualEndEUR": 24468.547689,
+              "deltaVsGlobalEUR": -8126.059199,
+              "destination": "IE0031786696",
+              "signal": "2025-11-03"
+            },
+            {
+              "counterfactualEndEUR": 24969.53875,
+              "deltaVsGlobalEUR": -7625.068139,
+              "destination": "IE0007286036",
+              "signal": "2026-11-02"
+            }
+          ],
+          "returnPct": 148.647811,
+          "scenario": "STRESS_8",
+          "waitFactor": 0.926046
+        }
+      ],
+      "start": "2015-05-21",
+      "universe": {
+        "IE0007286036": {
+          "endEUR": 22498.418393,
+          "maxDDPct": -26.41146,
+          "returnPct": 124.984184
+        },
+        "IE0007987708": {
+          "endEUR": 21973.008425,
+          "maxDDPct": -35.257813,
+          "returnPct": 119.730084
+        },
+        "IE0008248803": {
+          "endEUR": 23319.010143,
+          "maxDDPct": -38.066566,
+          "returnPct": 133.190101
+        },
+        "IE0031786696": {
+          "endEUR": 18966.397152,
+          "maxDDPct": -32.000428,
+          "returnPct": 89.663972
+        },
+        "IE0032126645": {
+          "endEUR": 41233.990303,
+          "maxDDPct": -33.637314,
+          "returnPct": 312.339903
+        },
+        "IE00B03HD191": {
+          "endEUR": 32594.606888,
+          "maxDDPct": -33.75722,
+          "returnPct": 225.946069
+        },
+        "IE00B5456744": {
+          "endEUR": 30681.509597,
+          "maxDDPct": -33.75357,
+          "returnPct": 206.815096
+        }
+      }
+    }
+  ],
+  "prior193Sha256": "f5b5dc0228026cb1128f84f1185c7140655f63b99bc2b7f30f88dbd75dbe9001",
+  "schema": "NAV194_FIXED_DECISION_EXECUTION_ATTRIBUTION",
+  "scope": "RETROSPECTIVE_CONSUMED_SAMPLE_NO_ADMISSION",
+  "sourceSha256": "7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5"
+}
