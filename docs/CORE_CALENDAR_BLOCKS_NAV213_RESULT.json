@@ -1,0 +1,460 @@
+{
+  "blocks": [
+    {
+      "blockYears": 1,
+      "dependence": "Nonoverlapping return intervals do not establish independence; no probability or CI claimed.",
+      "leaveOneBlockOutWinFractionRange": [
+        0.3,
+        0.4
+      ],
+      "maximumExtraEUR": 144.0,
+      "minimumExtraEUR": -118.4,
+      "period": "issuer_2003_2013",
+      "robustLosses": 7,
+      "robustWins": 4,
+      "rows": [
+        {
+          "end": 2003,
+          "extraEUR20": -88.0,
+          "extraEURbounds": [
+            -90.0,
+            -86.0
+          ],
+          "globalPct": 10.6,
+          "relativeAnnualPct": -3.9783001808318263,
+          "robustLoss": true,
+          "robustWin": false,
+          "start": 2003,
+          "usaPct": 6.2
+        },
+        {
+          "end": 2004,
+          "extraEUR20": -82.4,
+          "extraEURbounds": [
+            -82.6,
+            -82.2
+          ],
+          "globalPct": 6.1,
+          "relativeAnnualPct": -3.883129123468426,
+          "robustLoss": true,
+          "robustWin": false,
+          "start": 2004,
+          "usaPct": 1.98
+        },
+        {
+          "end": 2005,
+          "extraEUR20": -118.4,
+          "extraEURbounds": [
+            -118.6,
+            -118.2
+          ],
+          "globalPct": 25.85,
+          "relativeAnnualPct": -4.704012713547875,
+          "robustLoss": true,
+          "robustWin": false,
+          "start": 2005,
+          "usaPct": 19.93
+        },
+        {
+          "end": 2006,
+          "extraEUR20": -88.6,
+          "extraEURbounds": [
+            -88.8,
+            -88.4
+          ],
+          "globalPct": 7.15,
+          "relativeAnnualPct": -4.1343910405972935,
+          "robustLoss": true,
+          "robustWin": false,
+          "start": 2006,
+          "usaPct": 2.72
+        },
+        {
+          "end": 2007,
+          "extraEUR20": -71.2,
+          "extraEURbounds": [
+            -71.4,
+            -71.0
+          ],
+          "globalPct": -1.94,
+          "relativeAnnualPct": -3.6304303487660614,
+          "robustLoss": true,
+          "robustWin": false,
+          "start": 2007,
+          "usaPct": -5.5
+        },
+        {
+          "end": 2008,
+          "extraEUR20": 69.0,
+          "extraEURbounds": [
+            68.8,
+            69.2
+          ],
+          "globalPct": -37.73,
+          "relativeAnnualPct": 5.540388630158985,
+          "robustLoss": false,
+          "robustWin": true,
+          "start": 2008,
+          "usaPct": -34.28
+        },
+        {
+          "end": 2009,
+          "extraEUR20": -80.2,
+          "extraEURbounds": [
+            -80.4,
+            -80.0
+          ],
+          "globalPct": 25.48,
+          "relativeAnnualPct": -3.195728402932738,
+          "robustLoss": true,
+          "robustWin": false,
+          "start": 2009,
+          "usaPct": 21.47
+        },
+        {
+          "end": 2010,
+          "extraEUR20": 57.2,
+          "extraEURbounds": [
+            57.0,
+            57.4
+          ],
+          "globalPct": 19.14,
+          "relativeAnnualPct": 2.400537183145879,
+          "robustLoss": false,
+          "robustWin": true,
+          "start": 2010,
+          "usaPct": 22.0
+        },
+        {
+          "end": 2011,
+          "extraEUR20": 144.0,
+          "extraEURbounds": [
+            143.8,
+            144.2
+          ],
+          "globalPct": -2.63,
+          "relativeAnnualPct": 7.394474684194311,
+          "robustLoss": false,
+          "robustWin": true,
+          "start": 2011,
+          "usaPct": 4.57
+        },
+        {
+          "end": 2012,
+          "extraEUR20": -12.6,
+          "extraEURbounds": [
+            -12.8,
+            -12.4
+          ],
+          "globalPct": 13.77,
+          "relativeAnnualPct": -0.5537487914212885,
+          "robustLoss": true,
+          "robustWin": false,
+          "start": 2012,
+          "usaPct": 13.14
+        },
+        {
+          "end": 2013,
+          "extraEUR20": 93.0,
+          "extraEURbounds": [
+            92.8,
+            93.2
+          ],
+          "globalPct": 20.87,
+          "relativeAnnualPct": 3.84710846363862,
+          "robustLoss": false,
+          "robustWin": true,
+          "start": 2013,
+          "usaPct": 25.52
+        }
+      ]
+    },
+    {
+      "blockYears": 3,
+      "dependence": "Nonoverlapping return intervals do not establish independence; no probability or CI claimed.",
+      "leaveOneBlockOutWinFractionRange": [
+        0.0,
+        0.5
+      ],
+      "maximumExtraEUR": 188.014682272,
+      "minimumExtraEUR": -355.86392064,
+      "period": "issuer_2003_2013",
+      "robustLosses": 2,
+      "robustWins": 1,
+      "rows": [
+        {
+          "end": 2005,
+          "extraEUR20": -355.86392064,
+          "extraEURbounds": [
+            -358.914445645,
+            -352.813406115
+          ],
+          "globalPct": 47.6806961,
+          "relativeAnnualPct": -4.189183236551318,
+          "robustLoss": true,
+          "robustWin": false,
+          "start": 2003,
+          "usaPct": 29.887500068
+        },
+        {
+          "end": 2008,
+          "extraEUR20": -32.66450806,
+          "extraEURbounds": [
+            -33.1240472285,
+            -32.2049693455
+          ],
+          "globalPct": -34.572107717,
+          "relativeAnnualPct": -0.8390950932212505,
+          "robustLoss": true,
+          "robustWin": false,
+          "start": 2006,
+          "usaPct": -36.20533312
+        },
+        {
+          "end": 2011,
+          "extraEUR20": 188.014682272,
+          "extraEURbounds": [
+            187.224209229,
+            188.80515592
+          ],
+          "globalPct": 45.5651042664,
+          "relativeAnnualPct": 2.107951823423726,
+          "robustLoss": false,
+          "robustWin": true,
+          "start": 2009,
+          "usaPct": 54.96583838
+        }
+      ]
+    },
+    {
+      "blockYears": 1,
+      "dependence": "Nonoverlapping return intervals do not establish independence; no probability or CI claimed.",
+      "leaveOneBlockOutWinFractionRange": [
+        0.7,
+        0.8
+      ],
+      "maximumExtraEUR": 136.61110000901783,
+      "minimumExtraEUR": -64.03197672685036,
+      "period": "nav82_2015_2025",
+      "robustLosses": 3,
+      "robustWins": 8,
+      "rows": [
+        {
+          "end": 2015,
+          "extraEUR20": 39.504742068579745,
+          "extraEURbounds": [
+            39.504742068579745,
+            39.504742068579745
+          ],
+          "globalPct": 10.21168248202452,
+          "relativeAnnualPct": 1.7922211683422469,
+          "robustLoss": false,
+          "robustWin": true,
+          "start": 2015,
+          "usaPct": 12.186919585453506
+        },
+        {
+          "end": 2016,
+          "extraEUR20": 78.93059108795448,
+          "extraEURbounds": [
+            78.93059108795448,
+            78.93059108795448
+          ],
+          "globalPct": 10.549453987922025,
+          "relativeAnnualPct": 3.5699222493029215,
+          "robustLoss": false,
+          "robustWin": true,
+          "start": 2016,
+          "usaPct": 14.495983542319749
+        },
+        {
+          "end": 2017,
+          "extraEUR20": -21.610083870825058,
+          "extraEURbounds": [
+            -21.610083870825058,
+            -21.610083870825058
+          ],
+          "globalPct": 7.361439360703453,
+          "relativeAnnualPct": -1.0064173878212181,
+          "robustLoss": true,
+          "robustWin": false,
+          "start": 2017,
+          "usaPct": 6.2809351671622
+        },
+        {
+          "end": 2018,
+          "extraEUR20": 79.5003299801139,
+          "extraEURbounds": [
+            79.5003299801139,
+            79.5003299801139
+          ],
+          "globalPct": -4.256375555828954,
+          "relativeAnnualPct": 4.15172970741625,
+          "robustLoss": false,
+          "robustWin": true,
+          "start": 2018,
+          "usaPct": -0.281359056823259
+        },
+        {
+          "end": 2019,
+          "extraEUR20": 62.0704192997343,
+          "extraEURbounds": [
+            62.0704192997343,
+            62.0704192997343
+          ],
+          "globalPct": 29.90715967342968,
+          "relativeAnnualPct": 2.389029960156605,
+          "robustLoss": false,
+          "robustWin": true,
+          "start": 2019,
+          "usaPct": 33.01068063841639
+        },
+        {
+          "end": 2020,
+          "extraEUR20": 33.704390867343754,
+          "extraEURbounds": [
+            33.704390867343754,
+            33.704390867343754
+          ],
+          "globalPct": 6.253952216597367,
+          "relativeAnnualPct": 1.586029985907619,
+          "robustLoss": false,
+          "robustWin": true,
+          "start": 2020,
+          "usaPct": 7.939171759964554
+        },
+        {
+          "end": 2021,
+          "extraEUR20": 136.61110000901783,
+          "extraEURbounds": [
+            136.61110000901783,
+            136.61110000901783
+          ],
+          "globalPct": 30.976287686353782,
+          "relativeAnnualPct": 5.215108109345626,
+          "robustLoss": false,
+          "robustWin": true,
+          "start": 2021,
+          "usaPct": 37.80684268680468
+        },
+        {
+          "end": 2022,
+          "extraEUR20": -7.607181680144695,
+          "extraEURbounds": [
+            -7.607181680144695,
+            -7.607181680144695
+          ],
+          "globalPct": -12.849672538965324,
+          "relativeAnnualPct": -0.4364402235634687,
+          "robustLoss": true,
+          "robustWin": false,
+          "start": 2022,
+          "usaPct": -13.23003162297256
+        },
+        {
+          "end": 2023,
+          "extraEUR20": 35.38931684616878,
+          "extraEURbounds": [
+            35.38931684616878,
+            35.38931684616878
+          ],
+          "globalPct": 19.543574507747874,
+          "relativeAnnualPct": 1.4801848192967964,
+          "robustLoss": false,
+          "robustWin": true,
+          "start": 2023,
+          "usaPct": 21.313040350056312
+        },
+        {
+          "end": 2024,
+          "extraEUR20": 124.04046442420056,
+          "extraEURbounds": [
+            124.04046442420056,
+            124.04046442420056
+          ],
+          "globalPct": 26.498171372043554,
+          "relativeAnnualPct": 4.902856028621369,
+          "robustLoss": false,
+          "robustWin": true,
+          "start": 2024,
+          "usaPct": 32.700194593253585
+        },
+        {
+          "end": 2025,
+          "extraEUR20": -64.03197672685036,
+          "extraEURbounds": [
+            -64.03197672685036,
+            -64.03197672685036
+          ],
+          "globalPct": 6.652926786986922,
+          "relativeAnnualPct": -3.0018855860720324,
+          "robustLoss": true,
+          "robustWin": false,
+          "start": 2025,
+          "usaPct": 3.4513279506444037
+        }
+      ]
+    },
+    {
+      "blockYears": 3,
+      "dependence": "Nonoverlapping return intervals do not establish independence; no probability or CI claimed.",
+      "leaveOneBlockOutWinFractionRange": [
+        1.0,
+        1.0
+      ],
+      "maximumExtraEUR": 220.20650727555312,
+      "minimumExtraEUR": 114.19747495879481,
+      "period": "nav82_2015_2025",
+      "robustLosses": 0,
+      "robustWins": 3,
+      "rows": [
+        {
+          "end": 2017,
+          "extraEUR20": 114.19747495879481,
+          "extraEURbounds": [
+            114.19747495879481,
+            114.19747495879481
+          ],
+          "globalPct": 30.807474121629777,
+          "relativeAnnualPct": 1.434360230522376,
+          "robustLoss": false,
+          "robustWin": true,
+          "start": 2015,
+          "usaPct": 36.51734786956952
+        },
+        {
+          "end": 2020,
+          "extraEUR20": 220.20650727555312,
+          "extraEURbounds": [
+            220.20650727555312,
+            220.20650727555312
+          ],
+          "globalPct": 32.15635270752412,
+          "relativeAnnualPct": 2.7033558710230916,
+          "robustLoss": false,
+          "robustWin": true,
+          "start": 2018,
+          "usaPct": 43.16667807130178
+        },
+        {
+          "end": 2023,
+          "extraEUR20": 172.10976569453445,
+          "extraEURbounds": [
+            172.10976569453445,
+            172.10976569453445
+          ],
+          "globalPct": 36.45452369236498,
+          "relativeAnnualPct": 2.059457865743341,
+          "robustLoss": false,
+          "robustWin": true,
+          "start": 2021,
+          "usaPct": 45.060011977091705
+        }
+      ]
+    }
+  ],
+  "checks": 311,
+  "conclusion": "DESCRIPTIVE_NO_MOTOR_PROMOTION",
+  "planSha256": "0cda8fc00b06d309a7152098ccff8584d64e2dbf1fe50a9260d0b142f331abf6",
+  "schema": "NAV213_FIXED_CALENDAR_BLOCKS_RESULT"
+}
