@@ -1,0 +1,648 @@
+{
+  "checks": 156,
+  "funds": [
+    {
+      "isin": "IE0031786696",
+      "label": "Emerging Markets",
+      "launch": "2014-02-28",
+      "reason": "No full calendar year in 2003\u20132013; distinct EUR Investor class launched 2006 is not substituted.",
+      "status": "NO_COMMON_YEAR"
+    },
+    {
+      "downYears": [
+        {
+          "after": {
+            "fundPct": -25.77,
+            "globalPct": -37.73,
+            "reboundDeltaPP": 11.96,
+            "twoYearFundReturnPct": -36.080547,
+            "twoYearFundVsGlobalRelativePct": 4.679658,
+            "twoYearGlobalReturnPct": -38.938038,
+            "year": 2008
+          },
+          "defenseDeltaPP": -11.95,
+          "fundPct": -13.89,
+          "globalPct": -1.94,
+          "year": 2007
+        },
+        {
+          "after": {
+            "fundPct": 2.93,
+            "globalPct": 25.48,
+            "reboundDeltaPP": -22.55,
+            "twoYearFundReturnPct": -23.595061,
+            "twoYearFundVsGlobalRelativePct": -2.215942,
+            "twoYearGlobalReturnPct": -21.863604,
+            "year": 2009
+          },
+          "defenseDeltaPP": 11.96,
+          "fundPct": -25.77,
+          "globalPct": -37.73,
+          "year": 2008
+        },
+        {
+          "after": {
+            "fundPct": 6.15,
+            "globalPct": 13.77,
+            "reboundDeltaPP": -7.62,
+            "twoYearFundReturnPct": -6.41816,
+            "twoYearFundVsGlobalRelativePct": -15.522967,
+            "twoYearGlobalReturnPct": 10.777849,
+            "year": 2012
+          },
+          "defenseDeltaPP": -9.21,
+          "fundPct": -11.84,
+          "globalPct": -2.63,
+          "year": 2011
+        }
+      ],
+      "isin": "IE0007286036",
+      "label": "Japan",
+      "launch": "2006-03-29",
+      "status": "EXACT_CLASS_ANNUAL",
+      "windows": [
+        {
+          "actual": [
+            2007,
+            2009
+          ],
+          "deltaPP": -10.828257,
+          "fundCagrPct": -13.025553,
+          "fundReturnPct": -34.207707,
+          "fundVsGlobalRelativePct": -14.132314,
+          "globalCagrPct": -8.494242,
+          "globalReturnPct": -23.37945,
+          "positiveRelativeYears": 1,
+          "relativeRoundingBoundPct": [
+            -14.161945,
+            -14.102674
+          ],
+          "requested": [
+            2005,
+            2009
+          ],
+          "sleeve20PctTerminalDeltaEUR": -216.565139,
+          "years": 3
+        },
+        {
+          "actual": [
+            2010,
+            2013
+          ],
+          "deltaPP": -19.80046,
+          "fundCagrPct": 8.722206,
+          "fundReturnPct": 39.724648,
+          "fundVsGlobalRelativePct": -12.412128,
+          "globalCagrPct": 12.384718,
+          "globalReturnPct": 59.525108,
+          "positiveRelativeYears": 2,
+          "relativeRoundingBoundPct": [
+            -12.444029,
+            -12.380214
+          ],
+          "requested": [
+            2010,
+            2013
+          ],
+          "sleeve20PctTerminalDeltaEUR": -396.009195,
+          "years": 4
+        },
+        {
+          "actual": [
+            2007,
+            2013
+          ],
+          "deltaPP": -30.300965,
+          "fundCagrPct": -1.195143,
+          "fundReturnPct": -8.07195,
+          "fundVsGlobalRelativePct": -24.790321,
+          "globalCagrPct": 2.909027,
+          "globalReturnPct": 22.229015,
+          "positiveRelativeYears": 3,
+          "relativeRoundingBoundPct": [
+            -24.843658,
+            -24.736946
+          ],
+          "requested": [
+            2003,
+            2013
+          ],
+          "sleeve20PctTerminalDeltaEUR": -606.019301,
+          "years": 7
+        }
+      ],
+      "years": [
+        {
+          "fundPct": "-1389/100",
+          "roundingHalfPP": "1/200",
+          "year": 2007
+        },
+        {
+          "fundPct": "-2577/100",
+          "roundingHalfPP": "1/200",
+          "year": 2008
+        },
+        {
+          "fundPct": "293/100",
+          "roundingHalfPP": "1/200",
+          "year": 2009
+        },
+        {
+          "fundPct": "2313/100",
+          "roundingHalfPP": "1/200",
+          "year": 2010
+        },
+        {
+          "fundPct": "-296/25",
+          "roundingHalfPP": "1/200",
+          "year": 2011
+        },
+        {
+          "fundPct": "123/20",
+          "roundingHalfPP": "1/200",
+          "year": 2012
+        },
+        {
+          "fundPct": "1063/50",
+          "roundingHalfPP": "1/200",
+          "year": 2013
+        }
+      ]
+    },
+    {
+      "downYears": [
+        {
+          "after": {
+            "fundPct": -43.7,
+            "globalPct": -37.73,
+            "reboundDeltaPP": -5.97,
+            "twoYearFundReturnPct": -42.25309,
+            "twoYearFundVsGlobalRelativePct": -5.428997,
+            "twoYearGlobalReturnPct": -38.938038,
+            "year": 2008
+          },
+          "defenseDeltaPP": 4.51,
+          "fundPct": 2.57,
+          "globalPct": -1.94,
+          "year": 2007
+        },
+        {
+          "after": {
+            "fundPct": 31.5,
+            "globalPct": 25.48,
+            "reboundDeltaPP": 6.02,
+            "twoYearFundReturnPct": -25.9655,
+            "twoYearFundVsGlobalRelativePct": -5.249661,
+            "twoYearGlobalReturnPct": -21.863604,
+            "year": 2009
+          },
+          "defenseDeltaPP": -5.97,
+          "fundPct": -43.7,
+          "globalPct": -37.73,
+          "year": 2008
+        },
+        {
+          "after": {
+            "fundPct": 17.43,
+            "globalPct": 13.77,
+            "reboundDeltaPP": 3.66,
+            "twoYearFundReturnPct": 7.976885,
+            "twoYearFundVsGlobalRelativePct": -2.528451,
+            "twoYearGlobalReturnPct": 10.777849,
+            "year": 2012
+          },
+          "defenseDeltaPP": -5.42,
+          "fundPct": -8.05,
+          "globalPct": -2.63,
+          "year": 2011
+        }
+      ],
+      "isin": "IE0007987708",
+      "label": "Europe",
+      "launch": "2000-06-08",
+      "status": "EXACT_CLASS_ANNUAL",
+      "windows": [
+        {
+          "actual": [
+            2003,
+            2004
+          ],
+          "deltaPP": 11.27246,
+          "fundCagrPct": 13.410343,
+          "fundReturnPct": 28.61906,
+          "fundVsGlobalRelativePct": 9.606124,
+          "globalCagrPct": 8.326636,
+          "globalReturnPct": 17.3466,
+          "positiveRelativeYears": 2,
+          "relativeRoundingBoundPct": [
+            9.498869,
+            9.713485
+          ],
+          "requested": [
+            2003,
+            2004
+          ],
+          "sleeve20PctTerminalDeltaEUR": 225.4492,
+          "years": 2
+        },
+        {
+          "actual": [
+            2005,
+            2009
+          ],
+          "deltaPP": 10.902512,
+          "fundCagrPct": 2.695514,
+          "fundReturnPct": 14.224002,
+          "fundVsGlobalRelativePct": 10.552028,
+          "globalCagrPct": 0.655644,
+          "globalReturnPct": 3.32149,
+          "positiveRelativeYears": 3,
+          "relativeRoundingBoundPct": [
+            10.495145,
+            10.60894
+          ],
+          "requested": [
+            2005,
+            2009
+          ],
+          "sleeve20PctTerminalDeltaEUR": 218.05025,
+          "years": 5
+        },
+        {
+          "actual": [
+            2010,
+            2013
+          ],
+          "deltaPP": -16.108338,
+          "fundCagrPct": 9.433423,
+          "fundReturnPct": 43.41677,
+          "fundVsGlobalRelativePct": -10.097682,
+          "globalCagrPct": 12.384718,
+          "globalReturnPct": 59.525108,
+          "positiveRelativeYears": 1,
+          "relativeRoundingBoundPct": [
+            -10.130258,
+            -10.065093
+          ],
+          "requested": [
+            2010,
+            2013
+          ],
+          "sleeve20PctTerminalDeltaEUR": -322.166752,
+          "years": 4
+        },
+        {
+          "actual": [
+            2003,
+            2013
+          ],
+          "deltaPP": 17.284052,
+          "fundCagrPct": 7.00988,
+          "fundReturnPct": 110.699081,
+          "fundVsGlobalRelativePct": 8.936251,
+          "globalCagrPct": 6.180451,
+          "globalReturnPct": 93.415029,
+          "positiveRelativeYears": 6,
+          "relativeRoundingBoundPct": [
+            8.734241,
+            9.138638
+          ],
+          "requested": [
+            2003,
+            2013
+          ],
+          "sleeve20PctTerminalDeltaEUR": 345.681047,
+          "years": 11
+        }
+      ],
+      "years": [
+        {
+          "fundPct": "149/10",
+          "roundingHalfPP": "1/20",
+          "year": 2003
+        },
+        {
+          "fundPct": "597/50",
+          "roundingHalfPP": "1/200",
+          "year": 2004
+        },
+        {
+          "fundPct": "129/5",
+          "roundingHalfPP": "1/200",
+          "year": 2005
+        },
+        {
+          "fundPct": "1957/100",
+          "roundingHalfPP": "1/200",
+          "year": 2006
+        },
+        {
+          "fundPct": "257/100",
+          "roundingHalfPP": "1/200",
+          "year": 2007
+        },
+        {
+          "fundPct": "-437/10",
+          "roundingHalfPP": "1/200",
+          "year": 2008
+        },
+        {
+          "fundPct": "63/2",
+          "roundingHalfPP": "1/200",
+          "year": 2009
+        },
+        {
+          "fundPct": "1099/100",
+          "roundingHalfPP": "1/200",
+          "year": 2010
+        },
+        {
+          "fundPct": "-161/20",
+          "roundingHalfPP": "1/200",
+          "year": 2011
+        },
+        {
+          "fundPct": "1743/100",
+          "roundingHalfPP": "1/200",
+          "year": 2012
+        },
+        {
+          "fundPct": "1967/100",
+          "roundingHalfPP": "1/200",
+          "year": 2013
+        }
+      ]
+    },
+    {
+      "downYears": [
+        {
+          "after": {
+            "fundPct": -44.71,
+            "globalPct": -37.73,
+            "reboundDeltaPP": -6.98,
+            "twoYearFundReturnPct": -40.375264,
+            "twoYearFundVsGlobalRelativePct": -2.353717,
+            "twoYearGlobalReturnPct": -38.938038,
+            "year": 2008
+          },
+          "defenseDeltaPP": 9.78,
+          "fundPct": 7.84,
+          "globalPct": -1.94,
+          "year": 2007
+        },
+        {
+          "after": {
+            "fundPct": 27.74,
+            "globalPct": 25.48,
+            "reboundDeltaPP": 2.26,
+            "twoYearFundReturnPct": -29.372554,
+            "twoYearFundVsGlobalRelativePct": -9.610054,
+            "twoYearGlobalReturnPct": -21.863604,
+            "year": 2009
+          },
+          "defenseDeltaPP": -6.98,
+          "fundPct": -44.71,
+          "globalPct": -37.73,
+          "year": 2008
+        },
+        {
+          "after": {
+            "fundPct": 19.91,
+            "globalPct": 13.77,
+            "reboundDeltaPP": 6.14,
+            "twoYearFundReturnPct": 2.439113,
+            "twoYearFundVsGlobalRelativePct": -7.52744,
+            "twoYearGlobalReturnPct": 10.777849,
+            "year": 2012
+          },
+          "defenseDeltaPP": -11.94,
+          "fundPct": -14.57,
+          "globalPct": -2.63,
+          "year": 2011
+        }
+      ],
+      "isin": "IE0008248803",
+      "label": "Eurozone",
+      "launch": "2001-10-25",
+      "status": "EXACT_CLASS_ANNUAL",
+      "windows": [
+        {
+          "actual": [
+            2003,
+            2004
+          ],
+          "deltaPP": 16.82492,
+          "fundCagrPct": 15.832431,
+          "fundReturnPct": 34.17152,
+          "fundVsGlobalRelativePct": 14.337799,
+          "globalCagrPct": 8.326636,
+          "globalReturnPct": 17.3466,
+          "positiveRelativeYears": 2,
+          "relativeRoundingBoundPct": [
+            14.227736,
+            14.447971
+          ],
+          "requested": [
+            2003,
+            2004
+          ],
+          "sleeve20PctTerminalDeltaEUR": 336.4984,
+          "years": 2
+        },
+        {
+          "actual": [
+            2005,
+            2009
+          ],
+          "deltaPP": 13.147741,
+          "fundCagrPct": 3.096101,
+          "fundReturnPct": 16.469231,
+          "fundVsGlobalRelativePct": 12.725079,
+          "globalCagrPct": 0.655644,
+          "globalReturnPct": 3.32149,
+          "positiveRelativeYears": 3,
+          "relativeRoundingBoundPct": [
+            12.667115,
+            12.783073
+          ],
+          "requested": [
+            2005,
+            2009
+          ],
+          "sleeve20PctTerminalDeltaEUR": 262.954829,
+          "years": 5
+        },
+        {
+          "actual": [
+            2010,
+            2013
+          ],
+          "deltaPP": -30.019977,
+          "fundCagrPct": 6.677233,
+          "fundReturnPct": 29.505131,
+          "fundVsGlobalRelativePct": -18.81834,
+          "globalCagrPct": 12.384718,
+          "globalReturnPct": 59.525108,
+          "positiveRelativeYears": 2,
+          "relativeRoundingBoundPct": [
+            -18.848223,
+            -18.788445
+          ],
+          "requested": [
+            2010,
+            2013
+          ],
+          "sleeve20PctTerminalDeltaEUR": -600.399533,
+          "years": 4
+        },
+        {
+          "actual": [
+            2003,
+            2013
+          ],
+          "deltaPP": 8.960746,
+          "fundCagrPct": 6.618506,
+          "fundReturnPct": 102.375775,
+          "fundVsGlobalRelativePct": 4.632911,
+          "globalCagrPct": 6.180451,
+          "globalReturnPct": 93.415029,
+          "positiveRelativeYears": 7,
+          "relativeRoundingBoundPct": [
+            4.43998,
+            4.826201
+          ],
+          "requested": [
+            2003,
+            2013
+          ],
+          "sleeve20PctTerminalDeltaEUR": 179.214916,
+          "years": 11
+        }
+      ],
+      "years": [
+        {
+          "fundPct": "96/5",
+          "roundingHalfPP": "1/20",
+          "year": 2003
+        },
+        {
+          "fundPct": "314/25",
+          "roundingHalfPP": "1/200",
+          "year": 2004
+        },
+        {
+          "fundPct": "101/4",
+          "roundingHalfPP": "1/200",
+          "year": 2005
+        },
+        {
+          "fundPct": "2209/100",
+          "roundingHalfPP": "1/200",
+          "year": 2006
+        },
+        {
+          "fundPct": "196/25",
+          "roundingHalfPP": "1/200",
+          "year": 2007
+        },
+        {
+          "fundPct": "-4471/100",
+          "roundingHalfPP": "1/200",
+          "year": 2008
+        },
+        {
+          "fundPct": "1387/50",
+          "roundingHalfPP": "1/200",
+          "year": 2009
+        },
+        {
+          "fundPct": "127/50",
+          "roundingHalfPP": "1/200",
+          "year": 2010
+        },
+        {
+          "fundPct": "-1457/100",
+          "roundingHalfPP": "1/200",
+          "year": 2011
+        },
+        {
+          "fundPct": "1991/100",
+          "roundingHalfPP": "1/200",
+          "year": 2012
+        },
+        {
+          "fundPct": "2329/100",
+          "roundingHalfPP": "1/200",
+          "year": 2013
+        }
+      ]
+    }
+  ],
+  "globalSha256": "0bd1941fa88a373d0e82ea7c0c18f3bda6e2b0cc27e218575cae6cf8858b1b0e",
+  "inputSha256": "fdc53a36cc4fa4c07da951c8a8ee83db663d1b26995b92e3cae64e4643b6cdb4",
+  "planSha256": "88abd4f32d8347da46d470f8892c91f140af133b814208e56726e03439532fbc",
+  "schema": "NAV201_REGIONAL_ISSUER_HISTORY",
+  "scope": "DESCRIPTIVE_ISSUER_ANNUAL_NOT_INDEPENDENT",
+  "threeAvailableCommonWindow": [
+    {
+      "actual": [
+        2007,
+        2013
+      ],
+      "deltaPP": -30.300965,
+      "fundCagrPct": -1.195143,
+      "fundReturnPct": -8.07195,
+      "fundVsGlobalRelativePct": -24.790321,
+      "globalCagrPct": 2.909027,
+      "globalReturnPct": 22.229015,
+      "isin": "IE0007286036",
+      "positiveRelativeYears": 3,
+      "relativeRoundingBoundPct": [
+        -24.843658,
+        -24.736946
+      ],
+      "sleeve20PctTerminalDeltaEUR": -606.019301,
+      "years": 7
+    },
+    {
+      "actual": [
+        2007,
+        2013
+      ],
+      "deltaPP": -13.322354,
+      "fundCagrPct": 1.22633,
+      "fundReturnPct": 8.90666,
+      "fundVsGlobalRelativePct": -10.899502,
+      "globalCagrPct": 2.909027,
+      "globalReturnPct": 22.229015,
+      "isin": "IE0007987708",
+      "positiveRelativeYears": 3,
+      "relativeRoundingBoundPct": [
+        -10.962664,
+        -10.836296
+      ],
+      "sleeve20PctTerminalDeltaEUR": -266.447088,
+      "years": 7
+    },
+    {
+      "actual": [
+        2007,
+        2013
+      ],
+      "deltaPP": -23.591901,
+      "fundCagrPct": -0.195845,
+      "fundReturnPct": -1.362886,
+      "fundVsGlobalRelativePct": -19.301392,
+      "globalCagrPct": 2.909027,
+      "globalReturnPct": 22.229015,
+      "isin": "IE0008248803",
+      "positiveRelativeYears": 4,
+      "relativeRoundingBoundPct": [
+        -19.35909,
+        -19.243652
+      ],
+      "sleeve20PctTerminalDeltaEUR": -471.838016,
+      "years": 7
+    }
+  ]
+}
