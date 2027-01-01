@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, WalletCards } from 'lucide-react';
 import {
   buildExecutedPurchaseLine,
@@ -18,10 +18,21 @@ interface Props {
 }
 
 type Draft = { amount: string; shares: string; fee: string };
+type Confirmation = { plan: PortfolioExecutionPlan; line: PortfolioExecutionLine; draft: Draft };
 
 export const RealPurchaseRegistrationPanel: React.FC<Props> = ({ scan, executionPlan }) => {
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
-  const [confirmedAtBroker, setConfirmedAtBroker] = useState<Record<string, boolean>>({});
+  const [confirmedAtBroker, setConfirmedAtBroker] = useState<Record<string, Confirmation | false>>({});
+  // Each explicit checkbox action authorizes exactly one local registration.
+  // The ref is consumed synchronously, before any ledger writes or React rerender.
+  const activeConfirmations = useRef(new Map<string, Confirmation>());
+  const currentPlan = useRef(executionPlan);
+  useLayoutEffect(() => {
+    currentPlan.current = executionPlan;
+    activeConfirmations.current.clear();
+    setConfirmedAtBroker({});
+    return () => { activeConfirmations.current.clear(); };
+  }, [executionPlan]);
   const [lastExecution, setLastExecution] = useState<PortfolioStateExecutionReceipt | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,7 +49,20 @@ export const RealPurchaseRegistrationPanel: React.FC<Props> = ({ scan, execution
   const patchDraft = (line: PortfolioExecutionLine, patch: Partial<Draft>) => {
     setDrafts(previous => ({ ...previous, [line.id]: { ...draftFor(line), ...patch } }));
     // Any edit invalidates the user's prior confirmation of the actual fill.
+    activeConfirmations.current.delete(line.id);
     setConfirmedAtBroker(previous => ({ ...previous, [line.id]: false }));
+  };
+
+  const confirmAtBroker = (line: PortfolioExecutionLine, checked: boolean) => {
+    if (currentPlan.current !== executionPlan) return;
+    if (!checked) {
+      activeConfirmations.current.delete(line.id);
+      setConfirmedAtBroker(previous => ({ ...previous, [line.id]: false }));
+      return;
+    }
+    const confirmation = { plan: executionPlan, line, draft: { ...draftFor(line) } };
+    activeConfirmations.current.set(line.id, confirmation);
+    setConfirmedAtBroker(previous => ({ ...previous, [line.id]: confirmation }));
   };
 
   const register = (line: PortfolioExecutionLine) => {
@@ -47,15 +71,21 @@ export const RealPurchaseRegistrationPanel: React.FC<Props> = ({ scan, execution
       if (!confirmedAtBroker[line.id]) {
         throw new Error('Confirma primero que MyInvestor ya ha ejecutado esta operación.');
       }
-      const draft = draftFor(line);
+      const confirmation = confirmedAtBroker[line.id];
+      // A stale event cannot borrow a later confirmation or refer to a replaced plan.
+      if (activeConfirmations.current.get(line.id) !== confirmation ||
+          currentPlan.current !== confirmation.plan || confirmation.line !== line) return;
+      const draft = confirmation.draft;
       const actualLine = buildExecutedPurchaseLine(line, {
         amountEur: Number(draft.amount),
         shares: draft.shares.trim() === '' ? null : Number(draft.shares),
         feeEur: line.action === 'BUY_ETF' ? Number(draft.fee) : 0
       });
+      activeConfirmations.current.delete(line.id);
+      setConfirmedAtBroker(previous => previous[line.id] === confirmation
+        ? { ...previous, [line.id]: false } : previous);
       const receipt = PortfolioStateExecutionService.execute(actualLine);
       setLastExecution(receipt);
-      setConfirmedAtBroker(previous => ({ ...previous, [line.id]: false }));
       setDrafts(previous => { const next = { ...previous }; delete next[line.id]; return next; });
     } catch (cause: any) {
       setError(cause?.message || String(cause));
@@ -88,7 +118,7 @@ export const RealPurchaseRegistrationPanel: React.FC<Props> = ({ scan, execution
           {isFund ? <label className="text-[10px] text-slate-400">Participaciones añadidas <span className="text-slate-600">(opcional)</span><input type="number" min="0" step="0.000001" value={draft.shares} onChange={event => patchDraft(line, { shares: event.target.value })} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-sm text-white"/></label> : <label className="text-[10px] text-slate-400">Títulos reales<input type="number" min="1" step="1" value={draft.shares} onChange={event => patchDraft(line, { shares: event.target.value })} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-sm text-white"/></label>}
           {!isFund && <label className="text-[10px] text-slate-400">Comisión real €<input type="number" min="0" step="0.01" value={draft.fee} onChange={event => patchDraft(line, { fee: event.target.value })} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-sm text-white"/></label>}
           <div className="flex flex-col gap-2">
-            <label className="flex items-start gap-2 text-[10px] text-slate-300"><input type="checkbox" checked={Boolean(confirmedAtBroker[line.id])} onChange={event => setConfirmedAtBroker(previous => ({ ...previous, [line.id]: event.target.checked }))} className="mt-0.5"/>MyInvestor ya ha ejecutado esta operación y he comprobado el importe real.</label>
+            <label className="flex items-start gap-2 text-[10px] text-slate-300"><input type="checkbox" checked={Boolean(confirmedAtBroker[line.id])} onChange={event => confirmAtBroker(line, event.target.checked)} className="mt-0.5"/>MyInvestor ya ha ejecutado esta operación y he comprobado el importe real.</label>
             <button type="button" disabled={unavailable || !confirmedAtBroker[line.id]} onClick={() => register(line)} className="touch-target flex w-full items-center justify-center gap-1 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400 sm:w-auto"><CheckCircle2 className="h-4 w-4"/>Registrar ejecución confirmada</button>
           </div>
         </div>

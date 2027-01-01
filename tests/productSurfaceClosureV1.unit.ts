@@ -351,6 +351,13 @@ check('1039 both manual portfolio registration paths require explicit broker con
   assert.match(registration, /if \(!confirmedAtBroker\[line\.id\]\)/);
   assert.match(registration, /disabled=\{unavailable \|\| !confirmedAtBroker\[line\.id\]\}/);
   assert.match(registration, /MyInvestor ya ha ejecutado esta operación/);
+  assert.match(registration, /activeConfirmations\.current\.get\(line\.id\) !== confirmation/);
+  assert.match(registration, /currentPlan\.current !== confirmation\.plan/);
+  assert.match(registration, /const draft = confirmation\.draft/);
+  const registerCode = registration.slice(registration.indexOf('const register ='));
+  const consumeIndex = registerCode.indexOf('activeConfirmations.current.delete(line.id)');
+  assert.ok(consumeIndex >= 0 && consumeIndex < registerCode.indexOf('PortfolioStateExecutionService.execute(actualLine)'));
+
   assert.match(registration, /setConfirmedAtBroker\(previous => \(\{ \.\.\.previous, \[line\.id\]: false \}\)\)/);
   assert.match(execution, /if \(brokerConfirmedLineId !== line\.id\)/);
   assert.match(execution, /disabled=\{brokerConfirmedLineId !== line\.id\}/);

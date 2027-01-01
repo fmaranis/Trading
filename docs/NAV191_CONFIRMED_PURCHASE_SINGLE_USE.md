@@ -1,0 +1,9 @@
+# NAV191 — one broker confirmation, one local purchase registration
+
+NAV190 rejected a reused execution-line identifier. The manual purchase panel still generated fresh IDs using Date.now() when the same callback was invoked twice, so exact-ID protection alone did not cover it. With an isolated synthetic portfolio, invoking the same confirmed callback on the old panel at different timestamps changed 2 shares / €4,799 / one receipt into 4 shares / €4,598 / two receipts.
+
+The panel now binds the explicit checkbox action to the exact plan, line and draft. A synchronous ref consumes that confirmation before calling the existing local registration service. The callback captured before the confirmation was consumed cannot reuse it or borrow a new confirmation. Checking again deliberately creates a new confirmation; editing/unchecking/replacing the plan or unmounting invalidates the old one. A rejected pre-write validation allows corrections; an attempted service registration requires a renewed explicit confirmation. No changes to order eligibility, selection, broker interaction, fiscal policy, or NAV190's common ledger protection. No cross-tab claim or correction of past history.
+
+The existing product guard now also checks the token comparison, the unchanged confirmed draft, plan binding and consumption before execution.
+
+Chromium synthetic real React panel and local portfolio/history/tax ledger: 23 checks per 1280 and 390 widths (46 total). Exact local storage comparison after stale callbacks, stale callback after fresh confirmation, edit/plan invalidation, legitimate fresh confirmation and separate fund, failed amount correction, no outside requests, no page errors or horizontal overflow. Existing eight focused suites and build run against the same checkout; no real portfolio, orders, market requests or deployment.
