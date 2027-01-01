@@ -1,0 +1,38 @@
+{
+  "schema": "NAV208_CONTRIBUTION_SENSITIVITY_PREDECLARED",
+  "sourceSHA256": "0bd1941fa88a373d0e82ea7c0c18f3bda6e2b0cc27e218575cae6cf8858b1b0e",
+  "sourcePath": "docs/CORE_PRE2014_NAV199_RESULT.json",
+  "startYears": [
+    2003,
+    2007
+  ],
+  "minimumCompleteYears": 1,
+  "endYears": [
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013
+  ],
+  "initialEUR": 10000,
+  "subsequentAnnualStartDepositsEUR": [
+    0,
+    1000,
+    3000,
+    6000
+  ],
+  "buyFeeBP": 25,
+  "strategies": [
+    "GLOBAL",
+    "USA",
+    "GLOBAL80_USA20_FIXED"
+  ],
+  "noSales": true,
+  "noSplicing": true,
+  "noLookaheadAllocation": true,
+  "breakEven": "solve terminal USA-Global = intercept + deposit*slope; identical threshold for fixed 80/20; separately diagnose sign and nonnegative feasible threshold",
+  "uncertainty": "overlapping historic windows, annual source rounding and hypothetical contribution amounts, no broker/tax, not independent evidence"
+}

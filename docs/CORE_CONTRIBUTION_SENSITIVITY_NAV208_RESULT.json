@@ -1,0 +1,1104 @@
+{
+  "schema": "NAV208_CONTRIBUTION_SENSITIVITY_HISTORICAL",
+  "planSHA256": "68573ea52c71c6b2df2f4897a9532721840d291b7d4e6d6e203367da1dd9f19e",
+  "checks": 306,
+  "windows": [
+    {
+      "start": 2003,
+      "end": 2006,
+      "initialDeltaEUR": -2475.7377236797147,
+      "deltaPerAnnualEUR": -0.334450770260145,
+      "kind": "GLOBAL_WINS_POSITIVE_FLOW",
+      "thresholdAnnualEUR": null,
+      "thresholdExact": null
+    },
+    {
+      "start": 2003,
+      "end": 2007,
+      "initialDeltaEUR": -2901.4977365723717,
+      "deltaPerAnnualEUR": -0.4883100004933873,
+      "kind": "GLOBAL_WINS_POSITIVE_FLOW",
+      "thresholdAnnualEUR": null,
+      "thresholdExact": null
+    },
+    {
+      "start": 2003,
+      "end": 2008,
+      "initialDeltaEUR": -1372.8661108002327,
+      "deltaPerAnnualEUR": -0.12281048787787932,
+      "kind": "GLOBAL_WINS_POSITIVE_FLOW",
+      "thresholdAnnualEUR": null,
+      "thresholdExact": null
+    },
+    {
+      "start": 2003,
+      "end": 2009,
+      "initialDeltaEUR": -2054.115516248244,
+      "deltaPerAnnualEUR": -0.3325626175868246,
+      "kind": "GLOBAL_WINS_POSITIVE_FLOW",
+      "thresholdAnnualEUR": null,
+      "thresholdExact": null
+    },
+    {
+      "start": 2003,
+      "end": 2010,
+      "initialDeltaEUR": -2160.1292557497713,
+      "deltaPerAnnualEUR": -0.21307872335099587,
+      "kind": "GLOBAL_WINS_POSITIVE_FLOW",
+      "thresholdAnnualEUR": null,
+      "thresholdExact": null
+    },
+    {
+      "start": 2003,
+      "end": 2011,
+      "initialDeltaEUR": -1221.404347516256,
+      "deltaPerAnnualEUR": 0.42681725940224796,
+      "kind": "USA_WINS_ABOVE_THRESHOLD",
+      "thresholdAnnualEUR": 2861.656412926734,
+      "thresholdExact": "4373091111766044082141107735540/1528167774444138688175577671"
+    },
+    {
+      "start": 2003,
+      "end": 2012,
+      "initialDeltaEUR": -1470.2857098332263,
+      "deltaPerAnnualEUR": 0.42126881975883906,
+      "kind": "USA_WINS_ABOVE_THRESHOLD",
+      "thresholdAnnualEUR": 3490.136560961029,
+      "thresholdExact": "52641808443724531770355361591961780/15083022547756501325131378267607"
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "initialDeltaEUR": -1103.2742501801129,
+      "deltaPerAnnualEUR": 1.092705263763022,
+      "kind": "USA_WINS_ABOVE_THRESHOLD",
+      "thresholdAnnualEUR": 1009.6723121664975,
+      "thresholdExact": "921699457126242982321274364003372065340/912869894538865452733767408695317021"
+    },
+    {
+      "start": 2007,
+      "end": 2007,
+      "initialDeltaEUR": -355.11,
+      "deltaPerAnnualEUR": 0,
+      "kind": "GLOBAL_ALWAYS_WINS",
+      "thresholdAnnualEUR": null,
+      "thresholdExact": null
+    },
+    {
+      "start": 2007,
+      "end": 2008,
+      "initialDeltaEUR": 104.0829405,
+      "deltaPerAnnualEUR": 0.03441375,
+      "kind": "USA_WINS_POSITIVE_FLOW",
+      "thresholdAnnualEUR": null,
+      "thresholdExact": null
+    },
+    {
+      "start": 2007,
+      "end": 2009,
+      "initialDeltaEUR": -117.8167736256,
+      "deltaPerAnnualEUR": -0.0231052122,
+      "kind": "GLOBAL_WINS_POSITIVE_FLOW",
+      "thresholdAnnualEUR": null,
+      "thresholdExact": null
+    },
+    {
+      "start": 2007,
+      "end": 2010,
+      "initialDeltaEUR": 74.85047200919315,
+      "deltaPerAnnualEUR": 0.05842884464886,
+      "kind": "USA_WINS_POSITIVE_FLOW",
+      "thresholdAnnualEUR": null,
+      "thresholdExact": null
+    },
+    {
+      "start": 2007,
+      "end": 2011,
+      "initialDeltaEUR": 733.8852024000865,
+      "deltaPerAnnualEUR": 0.392712504835731,
+      "kind": "USA_WINS_POSITIVE_FLOW",
+      "thresholdAnnualEUR": null,
+      "thresholdExact": null
+    },
+    {
+      "start": 2007,
+      "end": 2012,
+      "initialDeltaEUR": 774.4602192755675,
+      "deltaPerAnnualEUR": 0.4097776255267307,
+      "kind": "USA_WINS_POSITIVE_FLOW",
+      "thresholdAnnualEUR": null,
+      "thresholdExact": null
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "initialDeltaEUR": 1441.1551732114067,
+      "deltaPerAnnualEUR": 0.8507570443043312,
+      "kind": "USA_WINS_POSITIVE_FLOW",
+      "thresholdAnnualEUR": null,
+      "thresholdExact": null
+    }
+  ],
+  "rows": [
+    {
+      "start": 2003,
+      "end": 2006,
+      "annualContributionEUR": 0,
+      "totalContributedEUR": 10000,
+      "globalEUR": 15784.426620647213,
+      "usaEUR": 13308.688896967498,
+      "fixed80_20EUR": 15289.27907591127,
+      "usaDeltaEUR": -2475.7377236797147,
+      "fixedDeltaEUR": -495.147544735943,
+      "usaDeltaRoundingBoundsEUR": [
+        -2493.102186227788,
+        -2458.3734348934636
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2006,
+      "annualContributionEUR": 1000,
+      "totalContributedEUR": 13000,
+      "globalEUR": 19625.522761027838,
+      "usaEUR": 16815.33426708798,
+      "fixed80_20EUR": 19063.485062239863,
+      "usaDeltaEUR": -2810.18849393986,
+      "fixedDeltaEUR": -562.037698787972,
+      "usaDeltaRoundingBoundsEUR": [
+        -2828.2452028172265,
+        -2792.131959546006
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2006,
+      "annualContributionEUR": 3000,
+      "totalContributedEUR": 19000,
+      "globalEUR": 27307.715041789088,
+      "usaEUR": 23828.625007328937,
+      "fixed80_20EUR": 26611.89703489706,
+      "usaDeltaEUR": -3479.09003446015,
+      "fixedDeltaEUR": -695.81800689203,
+      "usaDeltaRoundingBoundsEUR": [
+        -3498.531235996104,
+        -3459.6490088510914
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2006,
+      "annualContributionEUR": 6000,
+      "totalContributedEUR": 28000,
+      "globalEUR": 38831.00346293096,
+      "usaEUR": 34348.561117690384,
+      "fixed80_20EUR": 37934.51499388285,
+      "usaDeltaEUR": -4482.4423452405845,
+      "fixedDeltaEUR": -896.4884690481169,
+      "usaDeltaRoundingBoundsEUR": [
+        -4503.96028576442,
+        -4460.924582808719
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2007,
+      "annualContributionEUR": 0,
+      "totalContributedEUR": 10000,
+      "globalEUR": 15478.208744206657,
+      "usaEUR": 12576.711007634285,
+      "fixed80_20EUR": 14897.909196892182,
+      "usaDeltaEUR": -2901.4977365723717,
+      "fixedDeltaEUR": -580.2995473144742,
+      "usaDeltaRoundingBoundsEUR": [
+        -2919.6909655963977,
+        -2883.30485847842
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2007,
+      "annualContributionEUR": 1000,
+      "totalContributedEUR": 14000,
+      "globalEUR": 20222.9361194639,
+      "usaEUR": 16833.12838239814,
+      "fixed80_20EUR": 19544.974572050745,
+      "usaDeltaEUR": -3389.807737065759,
+      "fixedDeltaEUR": -677.9615474131517,
+      "usaDeltaRoundingBoundsEUR": [
+        -3409.1349736592474,
+        -3370.480854966753
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2007,
+      "annualContributionEUR": 3000,
+      "totalContributedEUR": 22000,
+      "globalEUR": 29712.39086997838,
+      "usaEUR": 25345.963131925848,
+      "fixed80_20EUR": 28839.105322367875,
+      "usaDeltaEUR": -4366.427738052534,
+      "fixedDeltaEUR": -873.2855476105067,
+      "usaDeltaRoundingBoundsEUR": [
+        -4388.022989784946,
+        -4344.832847943419
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2007,
+      "annualContributionEUR": 6000,
+      "totalContributedEUR": 34000,
+      "globalEUR": 43946.5729957501,
+      "usaEUR": 38115.2152562174,
+      "fixed80_20EUR": 42780.301447843565,
+      "usaDeltaEUR": -5831.357739532695,
+      "fixedDeltaEUR": -1166.271547906539,
+      "usaDeltaRoundingBoundsEUR": [
+        -5856.355013973493,
+        -5806.360837408417
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2008,
+      "annualContributionEUR": 0,
+      "totalContributedEUR": 10000,
+      "globalEUR": 9638.280585017486,
+      "usaEUR": 8265.414474217252,
+      "fixed80_20EUR": 9363.707362857438,
+      "usaDeltaEUR": -1372.8661108002327,
+      "fixedDeltaEUR": -274.57322216004656,
+      "usaDeltaRoundingBoundsEUR": [
+        -1385.885534786789,
+        -1359.8469661033491
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2008,
+      "annualContributionEUR": 1000,
+      "totalContributedEUR": 15000,
+      "globalEUR": 13213.965571590168,
+      "usaEUR": 11718.288972912056,
+      "fixed80_20EUR": 12914.830251854546,
+      "usaDeltaEUR": -1495.676598678112,
+      "fixedDeltaEUR": -299.13531973562243,
+      "usaDeltaRoundingBoundsEUR": [
+        -1509.970689307114,
+        -1481.3827926390122
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2008,
+      "annualContributionEUR": 3000,
+      "totalContributedEUR": 25000,
+      "globalEUR": 20365.335544735535,
+      "usaEUR": 18624.037970301666,
+      "fixed80_20EUR": 20017.076029848762,
+      "usaDeltaEUR": -1741.2975744338705,
+      "fixedDeltaEUR": -348.2595148867741,
+      "usaDeltaRoundingBoundsEUR": [
+        -1758.1409983477645,
+        -1724.4544457103386
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2008,
+      "annualContributionEUR": 6000,
+      "totalContributedEUR": 40000,
+      "globalEUR": 31092.39050445359,
+      "usaEUR": 28982.66146638608,
+      "fixed80_20EUR": 30670.444696840088,
+      "usaDeltaEUR": -2109.7290380675086,
+      "fixedDeltaEUR": -421.94580761350176,
+      "usaDeltaRoundingBoundsEUR": [
+        -2130.3964619087396,
+        -2089.061925317328
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2009,
+      "annualContributionEUR": 0,
+      "totalContributedEUR": 10000,
+      "globalEUR": 12094.11447807994,
+      "usaEUR": 10039.998961831698,
+      "fixed80_20EUR": 11683.29137483029,
+      "usaDeltaEUR": -2054.115516248244,
+      "fixedDeltaEUR": -410.8231032496488,
+      "usaDeltaRoundingBoundsEUR": [
+        -2071.1025640893417,
+        -2037.1290014668018
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2009,
+      "annualContributionEUR": 1000,
+      "totalContributedEUR": 16000,
+      "globalEUR": 17832.546999231345,
+      "usaEUR": 15445.868865396276,
+      "fixed80_20EUR": 17355.21137246433,
+      "usaDeltaEUR": -2386.678133835069,
+      "fixedDeltaEUR": -477.33562676701376,
+      "usaDeltaRoundingBoundsEUR": [
+        -2405.69098771797,
+        -2367.6658268889946
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2009,
+      "annualContributionEUR": 3000,
+      "totalContributedEUR": 28000,
+      "globalEUR": 29309.412041534153,
+      "usaEUR": 26257.60867252544,
+      "fixed80_20EUR": 28699.05136773241,
+      "usaDeltaEUR": -3051.803369008718,
+      "fixedDeltaEUR": -610.3606738017436,
+      "usaDeltaRoundingBoundsEUR": [
+        -3074.8678349752263,
+        -3028.7394777333798
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2009,
+      "annualContributionEUR": 6000,
+      "totalContributedEUR": 46000,
+      "globalEUR": 46524.70960498836,
+      "usaEUR": 42475.21838321917,
+      "fixed80_20EUR": 45714.81136063452,
+      "usaDeltaEUR": -4049.491221769192,
+      "fixedDeltaEUR": -809.8982443538383,
+      "usaDeltaRoundingBoundsEUR": [
+        -4078.6331058611104,
+        -4020.349953999957
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2010,
+      "annualContributionEUR": 0,
+      "totalContributedEUR": 10000,
+      "globalEUR": 14408.92798918444,
+      "usaEUR": 12248.798733434669,
+      "fixed80_20EUR": 13976.902138034486,
+      "usaDeltaEUR": -2160.1292557497713,
+      "fixedDeltaEUR": -432.0258511499543,
+      "usaDeltaRoundingBoundsEUR": [
+        -2181.698418423652,
+        -2138.5607534926985
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2010,
+      "annualContributionEUR": 1000,
+      "totalContributedEUR": 17000,
+      "globalEUR": 22434.117994884222,
+      "usaEUR": 20060.910015783455,
+      "fixed80_20EUR": 21959.47639906407,
+      "usaDeltaEUR": -2373.207979100767,
+      "fixedDeltaEUR": -474.64159582015344,
+      "usaDeltaRoundingBoundsEUR": [
+        -2397.875526609178,
+        -2348.541111328222
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2010,
+      "annualContributionEUR": 3000,
+      "totalContributedEUR": 31000,
+      "globalEUR": 38484.498006283786,
+      "usaEUR": 35685.132580481026,
+      "fixed80_20EUR": 37924.624921123235,
+      "usaDeltaEUR": -2799.3654258027586,
+      "fixedDeltaEUR": -559.8730851605518,
+      "usaDeltaRoundingBoundsEUR": [
+        -2830.22974298023,
+        -2768.5018269992684
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2010,
+      "annualContributionEUR": 6000,
+      "totalContributedEUR": 52000,
+      "globalEUR": 62560.06802338313,
+      "usaEUR": 59121.46642752739,
+      "fixed80_20EUR": 61872.347704211985,
+      "usaDeltaEUR": -3438.6015958557464,
+      "fixedDeltaEUR": -687.7203191711493,
+      "usaDeltaRoundingBoundsEUR": [
+        -3478.7610675368082,
+        -3398.442900505838
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2011,
+      "annualContributionEUR": 0,
+      "totalContributedEUR": 10000,
+      "globalEUR": 14029.973183068889,
+      "usaEUR": 12808.568835552634,
+      "fixed80_20EUR": 13785.69231356564,
+      "usaDeltaEUR": -1221.404347516256,
+      "fixedDeltaEUR": -244.2808695032512,
+      "usaDeltaRoundingBoundsEUR": [
+        -1244.4633616634617,
+        -1198.3457380447867
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2011,
+      "annualContributionEUR": 1000,
+      "totalContributedEUR": 18000,
+      "globalEUR": 22815.366441618768,
+      "usaEUR": 22020.779353504764,
+      "fixed80_20EUR": 22656.449023995967,
+      "usaDeltaEUR": -794.5870881140081,
+      "fixedDeltaEUR": -158.91741762280165,
+      "usaDeltaRoundingBoundsEUR": [
+        -821.6632669137952,
+        -767.5113188080188
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2011,
+      "annualContributionEUR": 3000,
+      "totalContributedEUR": 34000,
+      "globalEUR": 40386.15295871852,
+      "usaEUR": 40445.200389409016,
+      "fixed80_20EUR": 40397.962444856625,
+      "usaDeltaEUR": 59.04743069048769,
+      "fixedDeltaEUR": 11.809486138097538,
+      "usaDeltaRoundingBoundsEUR": [
+        23.936922585537335,
+        94.15751966551721
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2003,
+      "end": 2011,
+      "annualContributionEUR": 6000,
+      "totalContributedEUR": 58000,
+      "globalEUR": 66742.33273436816,
+      "usaEUR": 68081.8319432654,
+      "fixed80_20EUR": 67010.23257614761,
+      "usaDeltaEUR": 1339.4992088972315,
+      "fixedDeltaEUR": 267.89984177944626,
+      "usaDeltaRoundingBoundsEUR": [
+        1292.3372068345361,
+        1386.6607773758212
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2003,
+      "end": 2012,
+      "annualContributionEUR": 0,
+      "totalContributedEUR": 10000,
+      "globalEUR": 15961.900490377478,
+      "usaEUR": 14491.61478054425,
+      "fixed80_20EUR": 15667.843348410834,
+      "usaDeltaEUR": -1470.2857098332263,
+      "fixedDeltaEUR": -294.05714196664525,
+      "usaDeltaRoundingBoundsEUR": [
+        -1497.7918022728331,
+        -1442.7801985391427
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2012,
+      "annualContributionEUR": 1000,
+      "totalContributedEUR": 19000,
+      "globalEUR": 27091.898150629673,
+      "usaEUR": 26042.88126055529,
+      "fixed80_20EUR": 26882.094772614797,
+      "usaDeltaEUR": -1049.0168900743872,
+      "fixedDeltaEUR": -209.80337801487744,
+      "usaDeltaRoundingBoundsEUR": [
+        -1082.0802242174575,
+        -1015.9541435171687
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2012,
+      "annualContributionEUR": 3000,
+      "totalContributedEUR": 37000,
+      "globalEUR": 49351.89347113407,
+      "usaEUR": 49145.41422057736,
+      "fixed80_20EUR": 49310.59762102272,
+      "usaDeltaEUR": -206.47925055670893,
+      "fixedDeltaEUR": -41.295850111341785,
+      "usaDeltaRoundingBoundsEUR": [
+        -250.65706810670636,
+        -162.30203347322058
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2012,
+      "annualContributionEUR": 6000,
+      "totalContributedEUR": 64000,
+      "globalEUR": 82741.88645189066,
+      "usaEUR": 83799.21366061046,
+      "fixed80_20EUR": 82953.35189363462,
+      "usaDeltaEUR": 1057.3272087198084,
+      "fixedDeltaEUR": 211.46544174396166,
+      "usaDeltaRoundingBoundsEUR": [
+        996.4776660594206,
+        1118.1761315927017
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "annualContributionEUR": 0,
+      "totalContributedEUR": 10000,
+      "globalEUR": 19293.149122719256,
+      "usaEUR": 18189.87487253914,
+      "fixed80_20EUR": 19072.494272683234,
+      "usaDeltaEUR": -1103.2742501801129,
+      "fixedDeltaEUR": -220.65485003602257,
+      "usaDeltaRoundingBoundsEUR": [
+        -1138.6588636537165,
+        -1067.8900450668675
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "annualContributionEUR": 1000,
+      "totalContributedEUR": 20000,
+      "globalEUR": 33951.655544666086,
+      "usaEUR": 33941.08655824899,
+      "fixed80_20EUR": 33949.54174738267,
+      "usaDeltaEUR": -10.568986417090903,
+      "fixedDeltaEUR": -2.113797283418181,
+      "usaDeltaRoundingBoundsEUR": [
+        -54.03436914856803,
+        32.89601744838612
+      ],
+      "robustSign": "INDETERMINATE"
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "annualContributionEUR": 3000,
+      "totalContributedEUR": 40000,
+      "globalEUR": 63268.668388559745,
+      "usaEUR": 65443.5099296687,
+      "fixed80_20EUR": 63703.636696781534,
+      "usaDeltaEUR": 2174.841541108953,
+      "fixedDeltaEUR": 434.96830822179066,
+      "usaDeltaRoundingBoundsEUR": [
+        2115.214619861729,
+        2234.4681424788937
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2003,
+      "end": 2013,
+      "annualContributionEUR": 6000,
+      "totalContributedEUR": 70000,
+      "globalEUR": 107244.18765440023,
+      "usaEUR": 112697.14498679824,
+      "fixed80_20EUR": 108334.77912087984,
+      "usaDeltaEUR": 5452.957332398019,
+      "fixedDeltaEUR": 1090.591466479604,
+      "usaDeltaRoundingBoundsEUR": [
+        5369.088103377174,
+        5536.826330024654
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2007,
+      "end": 2007,
+      "annualContributionEUR": 0,
+      "totalContributedEUR": 10000,
+      "globalEUR": 9781.485,
+      "usaEUR": 9426.375,
+      "fixed80_20EUR": 9710.463,
+      "usaDeltaEUR": -355.11,
+      "fixedDeltaEUR": -71.022,
+      "usaDeltaRoundingBoundsEUR": [
+        -356.1075,
+        -354.1125
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2007,
+      "end": 2007,
+      "annualContributionEUR": 1000,
+      "totalContributedEUR": 10000,
+      "globalEUR": 9781.485,
+      "usaEUR": 9426.375,
+      "fixed80_20EUR": 9710.463,
+      "usaDeltaEUR": -355.11,
+      "fixedDeltaEUR": -71.022,
+      "usaDeltaRoundingBoundsEUR": [
+        -356.1075,
+        -354.1125
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2007,
+      "end": 2007,
+      "annualContributionEUR": 3000,
+      "totalContributedEUR": 10000,
+      "globalEUR": 9781.485,
+      "usaEUR": 9426.375,
+      "fixed80_20EUR": 9710.463,
+      "usaDeltaEUR": -355.11,
+      "fixedDeltaEUR": -71.022,
+      "usaDeltaRoundingBoundsEUR": [
+        -356.1075,
+        -354.1125
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2007,
+      "end": 2007,
+      "annualContributionEUR": 6000,
+      "totalContributedEUR": 10000,
+      "globalEUR": 9781.485,
+      "usaEUR": 9426.375,
+      "fixed80_20EUR": 9710.463,
+      "usaDeltaEUR": -355.11,
+      "fixedDeltaEUR": -71.022,
+      "usaDeltaRoundingBoundsEUR": [
+        -356.1075,
+        -354.1125
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2007,
+      "end": 2008,
+      "annualContributionEUR": 0,
+      "totalContributedEUR": 10000,
+      "globalEUR": 6090.9307095,
+      "usaEUR": 6195.01365,
+      "fixed80_20EUR": 6111.7472976,
+      "usaDeltaEUR": 104.0829405,
+      "fixedDeltaEUR": 20.8165881,
+      "usaDeltaRoundingBoundsEUR": [
+        102.484197375,
+        105.681683625
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2007,
+      "end": 2008,
+      "annualContributionEUR": 1000,
+      "totalContributedEUR": 11000,
+      "globalEUR": 6712.0739595,
+      "usaEUR": 6850.57065,
+      "fixed80_20EUR": 6739.7732976,
+      "usaDeltaEUR": 138.4966905,
+      "fixedDeltaEUR": 27.6993381,
+      "usaDeltaRoundingBoundsEUR": [
+        136.798197375,
+        140.195183625
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2007,
+      "end": 2008,
+      "annualContributionEUR": 3000,
+      "totalContributedEUR": 13000,
+      "globalEUR": 7954.3604595,
+      "usaEUR": 8161.68465,
+      "fixed80_20EUR": 7995.8252976,
+      "usaDeltaEUR": 207.3241905,
+      "fixedDeltaEUR": 41.4648381,
+      "usaDeltaRoundingBoundsEUR": [
+        205.426197375,
+        209.222183625
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2007,
+      "end": 2008,
+      "annualContributionEUR": 6000,
+      "totalContributedEUR": 16000,
+      "globalEUR": 9817.7902095,
+      "usaEUR": 10128.35565,
+      "fixed80_20EUR": 9879.9032976,
+      "usaDeltaEUR": 310.5654405,
+      "fixedDeltaEUR": 62.1130881,
+      "usaDeltaRoundingBoundsEUR": [
+        308.368197375,
+        312.762683625
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2007,
+      "end": 2009,
+      "annualContributionEUR": 0,
+      "totalContributedEUR": 10000,
+      "globalEUR": 7642.8998542806,
+      "usaEUR": 7525.083080655,
+      "fixed80_20EUR": 7619.33649955548,
+      "usaDeltaEUR": -117.8167736256,
+      "fixedDeltaEUR": -23.56335472512,
+      "usaDeltaRoundingBoundsEUR": [
+        -120.40513094701875,
+        -115.22841835903125
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2007,
+      "end": 2009,
+      "annualContributionEUR": 1000,
+      "totalContributedEUR": 12000,
+      "globalEUR": 9673.9734043806,
+      "usaEUR": 9533.051418555,
+      "fixed80_20EUR": 9645.78900721548,
+      "usaDeltaEUR": -140.9219858256,
+      "fixedDeltaEUR": -28.18439716512,
+      "usaDeltaRoundingBoundsEUR": [
+        -143.79709447201876,
+        -138.04687923403125
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2007,
+      "end": 2009,
+      "annualContributionEUR": 3000,
+      "totalContributedEUR": 16000,
+      "globalEUR": 13736.1205045806,
+      "usaEUR": 13548.988094355,
+      "fixed80_20EUR": 13698.69402253548,
+      "usaDeltaEUR": -187.1324102256,
+      "fixedDeltaEUR": -37.42648204512,
+      "usaDeltaRoundingBoundsEUR": [
+        -190.58102152201874,
+        -183.68380098403125
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2007,
+      "end": 2009,
+      "annualContributionEUR": 6000,
+      "totalContributedEUR": 22000,
+      "globalEUR": 19829.3411548806,
+      "usaEUR": 19572.893108055,
+      "fixed80_20EUR": 19778.05154551548,
+      "usaDeltaEUR": -256.4480468256,
+      "fixedDeltaEUR": -51.28960936512,
+      "usaDeltaRoundingBoundsEUR": [
+        -260.75691209701876,
+        -252.13918360903125
+      ],
+      "robustSign": "GLOBAL"
+    },
+    {
+      "start": 2007,
+      "end": 2010,
+      "annualContributionEUR": 0,
+      "totalContributedEUR": 10000,
+      "globalEUR": 9105.750886389907,
+      "usaEUR": 9180.6013583991,
+      "fixed80_20EUR": 9120.720980791746,
+      "usaDeltaEUR": 74.85047200919315,
+      "fixedDeltaEUR": 14.970094401838631,
+      "usaDeltaRoundingBoundsEUR": [
+        70.97168473163597,
+        78.7292581038919
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2007,
+      "end": 2010,
+      "annualContributionEUR": 1000,
+      "totalContributedEUR": 13000,
+      "globalEUR": 12713.993413979046,
+      "usaEUR": 12847.2727306371,
+      "fixed80_20EUR": 12740.649277310657,
+      "usaDeltaEUR": 133.27931665805315,
+      "fixedDeltaEUR": 26.655863331610632,
+      "usaDeltaRoundingBoundsEUR": [
+        128.75309526464036,
+        137.80553698332002
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2007,
+      "end": 2010,
+      "annualContributionEUR": 3000,
+      "totalContributedEUR": 19000,
+      "globalEUR": 19930.478469157326,
+      "usaEUR": 20180.6154751131,
+      "fixed80_20EUR": 19980.50587034848,
+      "usaDeltaEUR": 250.13700595577316,
+      "fixedDeltaEUR": 50.02740119115463,
+      "usaDeltaRoundingBoundsEUR": [
+        244.31591633064912,
+        255.95809474217626
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2007,
+      "end": 2010,
+      "annualContributionEUR": 6000,
+      "totalContributedEUR": 28000,
+      "globalEUR": 30755.206051924746,
+      "usaEUR": 31180.6295918271,
+      "fixed80_20EUR": 30840.29075990522,
+      "usaDeltaEUR": 425.4235399023531,
+      "fixedDeltaEUR": 85.08470798047063,
+      "usaDeltaRoundingBoundsEUR": [
+        417.66014792966223,
+        433.18693138046063
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2007,
+      "end": 2011,
+      "annualContributionEUR": 0,
+      "totalContributedEUR": 10000,
+      "globalEUR": 8866.269638077853,
+      "usaEUR": 9600.154840477939,
+      "fixed80_20EUR": 9013.046678557868,
+      "usaDeltaEUR": 733.8852024000865,
+      "fixedDeltaEUR": 146.77704048001732,
+      "usaDeltaRoundingBoundsEUR": [
+        729.0545584021722,
+        738.7158665993351
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2007,
+      "end": 2011,
+      "annualContributionEUR": 1000,
+      "totalContributedEUR": 14000,
+      "globalEUR": 13350.881137191398,
+      "usaEUR": 14477.478844427216,
+      "fixed80_20EUR": 13576.200678638561,
+      "usaDeltaEUR": 1126.5977072358176,
+      "fixedDeltaEUR": 225.31954144716352,
+      "usaDeltaRoundingBoundsEUR": [
+        1120.6497602710494,
+        1132.5456762438696
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2007,
+      "end": 2011,
+      "annualContributionEUR": 3000,
+      "totalContributedEUR": 22000,
+      "globalEUR": 22320.10413541849,
+      "usaEUR": 24232.12685232577,
+      "fixed80_20EUR": 22702.508678799943,
+      "usaDeltaEUR": 1912.0227169072796,
+      "fixedDeltaEUR": 382.40454338145594,
+      "usaDeltaRoundingBoundsEUR": [
+        1903.8401640088039,
+        1920.205295532939
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2007,
+      "end": 2011,
+      "annualContributionEUR": 6000,
+      "totalContributedEUR": 34000,
+      "globalEUR": 35773.93863275913,
+      "usaEUR": 38864.0988641736,
+      "fixed80_20EUR": 36391.970679042024,
+      "usaDeltaEUR": 3090.1602314144725,
+      "fixedDeltaEUR": 618.0320462828945,
+      "usaDeltaRoundingBoundsEUR": [
+        3078.6257696154357,
+        3101.694724466543
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2007,
+      "end": 2012,
+      "annualContributionEUR": 0,
+      "totalContributedEUR": 10000,
+      "globalEUR": 10087.154967241173,
+      "usaEUR": 10861.615186516741,
+      "fixed80_20EUR": 10242.047011096287,
+      "usaDeltaEUR": 774.4602192755675,
+      "fixedDeltaEUR": 154.8920438551135,
+      "usaDeltaRoundingBoundsEUR": [
+        768.0567414445684,
+        780.8637310248414
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2007,
+      "end": 2012,
+      "annualContributionEUR": 1000,
+      "totalContributedEUR": 15000,
+      "globalEUR": 16324.153219782653,
+      "usaEUR": 17508.391064584954,
+      "fixed80_20EUR": 16561.000788743117,
+      "usaDeltaEUR": 1184.2378448022982,
+      "fixedDeltaEUR": 236.84756896045965,
+      "usaDeltaRoundingBoundsEUR": [
+        1175.998976307052,
+        1192.4767518584842
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2007,
+      "end": 2012,
+      "annualContributionEUR": 3000,
+      "totalContributedEUR": 25000,
+      "globalEUR": 28798.149724865616,
+      "usaEUR": 30801.942820721375,
+      "fixed80_20EUR": 29198.90834403677,
+      "usaDeltaEUR": 2003.7930958557597,
+      "fixedDeltaEUR": 400.75861917115196,
+      "usaDeltaRoundingBoundsEUR": [
+        1991.8834460320195,
+        2015.7027935257704
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2007,
+      "end": 2012,
+      "annualContributionEUR": 6000,
+      "totalContributedEUR": 40000,
+      "globalEUR": 47509.14448249006,
+      "usaEUR": 50742.27045492601,
+      "fixed80_20EUR": 48155.76967697725,
+      "usaDeltaEUR": 3233.1259724359516,
+      "fixedDeltaEUR": 646.6251944871904,
+      "usaDeltaRoundingBoundsEUR": [
+        3215.7101506194704,
+        3250.5418560267
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "annualContributionEUR": 0,
+      "totalContributedEUR": 10000,
+      "globalEUR": 12192.344208904406,
+      "usaEUR": 13633.499382115811,
+      "fixed80_20EUR": 12480.575243546687,
+      "usaDeltaEUR": 1441.1551732114067,
+      "fixedDeltaEUR": 288.2310346422814,
+      "usaDeltaRoundingBoundsEUR": [
+        1432.2147715925862,
+        1450.0956722363264
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "annualContributionEUR": 1000,
+      "totalContributedEUR": 16000,
+      "globalEUR": 20936.68224675129,
+      "usaEUR": 23228.59446426703,
+      "fixed80_20EUR": 21395.064690254443,
+      "usaDeltaEUR": 2291.9122175157377,
+      "fixedDeltaEUR": 458.38244350314756,
+      "usaDeltaRoundingBoundsEUR": [
+        2279.965636739902,
+        2303.8589116930466
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "annualContributionEUR": 3000,
+      "totalContributedEUR": 28000,
+      "globalEUR": 38425.35832244506,
+      "usaEUR": 42418.78462856947,
+      "fixed80_20EUR": 39224.04358366995,
+      "usaDeltaEUR": 3993.4263061244005,
+      "fixedDeltaEUR": 798.6852612248802,
+      "usaDeltaRoundingBoundsEUR": [
+        3975.4673670345337,
+        4011.3853906064874
+      ],
+      "robustSign": "USA"
+    },
+    {
+      "start": 2007,
+      "end": 2013,
+      "annualContributionEUR": 6000,
+      "totalContributedEUR": 46000,
+      "globalEUR": 64658.37243598572,
+      "usaEUR": 71204.06987502312,
+      "fixed80_20EUR": 65967.51192379321,
+      "usaDeltaEUR": 6545.697439037394,
+      "fixedDeltaEUR": 1309.1394878074789,
+      "usaDeltaRoundingBoundsEUR": [
+        6518.719962476482,
+        6572.675108976648
+      ],
+      "robustSign": "USA"
+    }
+  ]
+}
