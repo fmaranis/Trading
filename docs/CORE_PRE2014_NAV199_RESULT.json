@@ -1,0 +1,188 @@
+{
+  "checks": 54,
+  "midyearPublishedTenYears": {
+    "annualizedUSA": 5.076248,
+    "annualizedWorld": 5.651653,
+    "end": "2013-06-30",
+    "globalReturnPct": 73.2858,
+    "initialEUR": 500000,
+    "relativeReturnPct": -5.314688,
+    "start": "2003-06-30",
+    "usaFinalEUR": 820381,
+    "usaReturnPct": 64.0762,
+    "worldFinalEUR": 866429
+  },
+  "planSha256": "67e4a1faf4f0f36c1121c554ddf342e2b741bf8713ca962dd2930d42d2a05906",
+  "schema": "NAV199_ISSUER_HISTORICAL_ANNUAL",
+  "scope": "DESCRIPTIVE_EXISTING_PAST_WINDOWS_NOT_INDEPENDENT",
+  "windows": [
+    {
+      "actual": [
+        2003,
+        2004
+      ],
+      "deltaPP": -9.04384,
+      "globalCagrPct": 8.326636,
+      "globalReturnPct": 17.3466,
+      "missingYears": [
+        2000,
+        2001,
+        2002
+      ],
+      "n": 2,
+      "positiveYears": 0,
+      "relativeReturnPct": -7.706947,
+      "relativeRoundingBoundsPct": [
+        -7.80095,
+        -7.612849
+      ],
+      "requested": [
+        2000,
+        2004
+      ],
+      "usaCagrPct": 4.068612,
+      "usaReturnPct": 8.30276
+    },
+    {
+      "actual": [
+        2005,
+        2009
+      ],
+      "deltaPP": -10.386076,
+      "globalCagrPct": 0.655644,
+      "globalReturnPct": 3.32149,
+      "missingYears": [],
+      "n": 5,
+      "positiveYears": 1,
+      "relativeReturnPct": -10.052193,
+      "relativeRoundingBoundsPct": [
+        -10.098778,
+        -10.005584
+      ],
+      "requested": [
+        2005,
+        2009
+      ],
+      "usaCagrPct": -1.454625,
+      "usaReturnPct": -7.064586
+    },
+    {
+      "actual": [
+        2010,
+        2013
+      ],
+      "deltaPP": 21.648964,
+      "globalCagrPct": 12.384718,
+      "globalReturnPct": 59.525108,
+      "missingYears": [],
+      "n": 4,
+      "positiveYears": 3,
+      "relativeReturnPct": 13.570882,
+      "relativeRoundingBoundsPct": [
+        13.530973,
+        13.610804
+      ],
+      "requested": [
+        2010,
+        2013
+      ],
+      "usaCagrPct": 16.017636,
+      "usaReturnPct": 81.174071
+    },
+    {
+      "actual": [
+        2003,
+        2013
+      ],
+      "deltaPP": -11.060393,
+      "globalCagrPct": 6.180451,
+      "globalReturnPct": 93.415029,
+      "missingYears": [
+        2000,
+        2001,
+        2002
+      ],
+      "n": 11,
+      "positiveYears": 4,
+      "relativeReturnPct": -5.718477,
+      "relativeRoundingBoundsPct": [
+        -5.896365,
+        -5.540254
+      ],
+      "requested": [
+        2000,
+        2013
+      ],
+      "usaCagrPct": 5.613567,
+      "usaReturnPct": 82.354635
+    }
+  ],
+  "years": [
+    {
+      "roundingHalfPP": "0.05",
+      "usaPct": "6.2",
+      "worldPct": "10.6",
+      "year": 2003
+    },
+    {
+      "roundingHalfPP": "0.005",
+      "usaPct": "1.98",
+      "worldPct": "6.10",
+      "year": 2004
+    },
+    {
+      "roundingHalfPP": "0.005",
+      "usaPct": "19.93",
+      "worldPct": "25.85",
+      "year": 2005
+    },
+    {
+      "roundingHalfPP": "0.005",
+      "usaPct": "2.72",
+      "worldPct": "7.15",
+      "year": 2006
+    },
+    {
+      "roundingHalfPP": "0.005",
+      "usaPct": "-5.50",
+      "worldPct": "-1.94",
+      "year": 2007
+    },
+    {
+      "roundingHalfPP": "0.005",
+      "usaPct": "-34.28",
+      "worldPct": "-37.73",
+      "year": 2008
+    },
+    {
+      "roundingHalfPP": "0.005",
+      "usaPct": "21.47",
+      "worldPct": "25.48",
+      "year": 2009
+    },
+    {
+      "roundingHalfPP": "0.005",
+      "usaPct": "22.00",
+      "worldPct": "19.14",
+      "year": 2010
+    },
+    {
+      "roundingHalfPP": "0.005",
+      "usaPct": "4.57",
+      "worldPct": "-2.63",
+      "year": 2011
+    },
+    {
+      "roundingHalfPP": "0.005",
+      "usaPct": "13.14",
+      "worldPct": "13.77",
+      "year": 2012
+    },
+    {
+      "roundingHalfPP": "0.005",
+      "usaPct": "25.52",
+      "worldPct": "20.87",
+      "year": 2013
+    }
+  ]
+}
