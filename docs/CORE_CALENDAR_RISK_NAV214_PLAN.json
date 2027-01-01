@@ -1,0 +1,58 @@
+{
+  "schema": "NAV214_CALENDAR_BLOCK_RISK",
+  "scope": "DESCRIPTIVE_EXISTING_HISTORY_NO_INDEPENDENT_SAMPLE",
+  "sourceSha256": "7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5",
+  "files": [
+    {
+      "name": "IE0031786696.csv",
+      "sha256": "2f9c2848bc438d19f729b8754e3c3c65f3ca6e12c1914eb4cb426742f842d110"
+    },
+    {
+      "name": "IE00B5456744.csv",
+      "sha256": "8c3f66a92a055507777a0ed911710f80e949bbbf97471d4a01396476625489c0"
+    },
+    {
+      "name": "IE00BKV0W243.csv",
+      "sha256": "cf7b44fde738474263978cef46e601c15a469dafed8d0eee268965e802e538fc"
+    },
+    {
+      "name": "IE0007987708.csv",
+      "sha256": "50349b1e0d95b8caeb5c4f3bf87901b899befe9368be1724177ea65343915bfd"
+    },
+    {
+      "name": "IE0008248803.csv",
+      "sha256": "7106e78323e79cfa3f479d9cead015bc426bc898c57c3e250bc7d164f219b800"
+    },
+    {
+      "name": "IE00B03HD191.csv",
+      "sha256": "6f5bf81e25625de5ef5746f0ac5afcd98ceffe49a0ae27e6e527639fedd83bf2"
+    },
+    {
+      "name": "IE0007286036.csv",
+      "sha256": "d35bdb74736461d41f852af597bf8d270a955b8f094a13bc2f7da0bc91b64eef"
+    },
+    {
+      "name": "IE0032126645.csv",
+      "sha256": "9ab00dd961908ca4dcf8ec934ca3a230d92173f16b7270440a2cb75fe0680dfc"
+    }
+  ],
+  "priorSha256": "21e500a028ff8b82f2e4d47bbb5a5f02db322add68afc4faa3a7b2e3029e857e",
+  "global": "IE00B03HD191",
+  "usa": "IE0032126645",
+  "blocks": "NAV213 2015–2025 exact calendar blocks, 11 annual and 3 triennial; use end prior December and last common label in each year",
+  "initialEUR": 10000,
+  "weights": [
+    0,
+    20
+  ],
+  "fee": "NAV net of fund expense; no incremental fee, no sales, fixed starting shares",
+  "metrics": [
+    "daily mark drawdown difference",
+    "minimum relative wealth difference since block start",
+    "relative wealth drawdown",
+    "negative Global session loss capture (sum arithmetic returns)",
+    "maximum duration below initial Global-relative value, counted in common labels",
+    "fixed 20% initial sleeve terminal delta"
+  ],
+  "interpretation": "No daily metrics for older issuer annual data; NAV213 remains risk-incomplete pre-2014. Nonoverlapping blocks do not establish independence; no inference to future or motor changes."
+}
