@@ -1,0 +1,13 @@
+{
+ "schema":"NAV197_PROFITABILITY_NET_FRONTIER_PLAN",
+ "scope":"CONSUMED_ARCHIVED_ECONOMIC_ATTRIBUTION_NOT_PROMOTION",
+ "sources":{
+ "core-outperformance-profitability-v1-input.json":"727357897beacb8b0e5aa853436ef1164fb4a91d611ece724a971181cba7f8da",
+ "core-outperformance-profitability-v1-result.json":"6c03b41e1550e4ba6aa49fe22626f78d7ddcbd164dda0546905b7c7184060d59",
+ "core-outperformance-profitability-sleeve-economics-v1.json":"65772b0cf3fc2f7b52337bff22f678ca11d89552863cab8a70a4be1969dd313c",
+ "core-outperformance-profitability-pit-r2-result.json":"5578a8cfa8d6e47ec4c13cc1c17a8dae1bd83f1b2b8a8ef42ac7e1c16e759573",
+ "core-outperformance-profitability-direct-stock-implementation-2026-09-27.json":"d35c5c3f3c6407e178dbfd5b2edaba5a1257f1ce21999dd743178e9e58d9ef45",
+ "core-outperformance-profitability-live-implementation-evidence-2026-09-27.json":"abb9505b407d8fd0afd1e056f8e833e92ba72e9aa6cba146273f8e3f705e775a"
+ },
+ "method":"Two exact previously opened 72-month USD windows, no tuning, no fresh outcomes. Candidate vs US parent vs global proxy attributed multiplicatively and in terminal wealth. Compute maximum constant annual proportional incremental friction on candidate for break-even with each comparator. Scenario 0/10/25/50/100 bp annual extra drag and roundtrip 0/50/100bp total (split evenly at entry and exit, rates hypothetical), static initial sleeve at existing medium lower/upper and 10% reference; benchmark remainder US parent to isolate non-geographic excess. EUR amount is only a scale illustration assuming same dimensionless return factors, no actual FX or tax. Quantify exact compounded hurdle for +2pp absolute annual portfolio CAGR above US parent as scale benchmark, not target guarantee. Derive max one-sided turnover for assumed 20/50/100bp per unit traded applying proportional compounding; annual turnover cost drag approximation, not measured turnover. Reconcile already-open PIT R2 period returns and gross FAIL; direct replication archived min capital/positions and dated fee only as evidence. Never reopen future-forward, B/C or other sealed protocols. No strategy changes/orders/price fetch."
+}

@@ -1,0 +1,1161 @@
+{
+  "directArchive": {
+    "asOf": "2026-09-27",
+    "minimumExactReplicationEur": 396286.055613936,
+    "positions": 46,
+    "scenarios": [
+      {
+        "buyExplicitCostPctOfCapital": 0.746693738,
+        "capitalEur": 1000,
+        "executablePositions": 2,
+        "selectedWeightRepresentedPct": 65.698841418
+      },
+      {
+        "buyExplicitCostPctOfCapital": 0.475852922,
+        "capitalEur": 2000,
+        "executablePositions": 2,
+        "selectedWeightRepresentedPct": 65.698841418
+      },
+      {
+        "buyExplicitCostPctOfCapital": 0.385572649,
+        "capitalEur": 3000,
+        "executablePositions": 2,
+        "selectedWeightRepresentedPct": 65.698841418
+      },
+      {
+        "buyExplicitCostPctOfCapital": 0.368106236,
+        "capitalEur": 10000,
+        "executablePositions": 5,
+        "selectedWeightRepresentedPct": 71.945184758
+      },
+      {
+        "buyExplicitCostPctOfCapital": 0.518756039,
+        "capitalEur": 30000,
+        "executablePositions": 20,
+        "selectedWeightRepresentedPct": 92.109899902
+      }
+    ],
+    "status": "FAIL_DIRECT_STOCK_IMPLEMENTATION_FOR_NORMAL_SLEEVE"
+  },
+  "liveArchive": [
+    {
+      "asOf": "2025-12-31",
+      "sinceInceptionExcessBeforeTaxPP": -0.07,
+      "ticker": "DURPX"
+    },
+    {
+      "asOf": "2025-12-31",
+      "sinceInceptionExcessBeforeTaxPP": -1.14,
+      "ticker": "DUHP"
+    }
+  ],
+  "pitR2": {
+    "candidateCagrPct": 12.683204771,
+    "excessVsGlobalPP": -2.302878294,
+    "excessVsUsPP": -4.886585133,
+    "globalCagrPct": 14.986083066,
+    "maxExtraDragToMatchUsBP": -433.656918339,
+    "nextAction": "STOP_TRANSLATION_NO_RETUNING",
+    "usCagrPct": 17.569789904,
+    "verdict": "FAIL_ACTIONABLE_TRANSLATION",
+    "winningVsGlobal": 1,
+    "winningVsUs": 0
+  },
+  "planSha256": "c4ea1096108a0bbf953ec72a11825ee7b624426aa07fa31eb62a1795eb5f4eaa",
+  "schema": "NAV197_PROFITABILITY_NET_FRONTIER_RESULT",
+  "scope": "CONSUMED_ARCHIVED_ECONOMIC_ATTRIBUTION_NOT_PROMOTION",
+  "sourceSha256": {
+    "core-outperformance-profitability-direct-stock-implementation-2026-09-27.json": "d35c5c3f3c6407e178dbfd5b2edaba5a1257f1ce21999dd743178e9e58d9ef45",
+    "core-outperformance-profitability-live-implementation-evidence-2026-09-27.json": "abb9505b407d8fd0afd1e056f8e833e92ba72e9aa6cba146273f8e3f705e775a",
+    "core-outperformance-profitability-pit-r2-result.json": "5578a8cfa8d6e47ec4c13cc1c17a8dae1bd83f1b2b8a8ef42ac7e1c16e759573",
+    "core-outperformance-profitability-sleeve-economics-v1.json": "65772b0cf3fc2f7b52337bff22f678ca11d89552863cab8a70a4be1969dd313c",
+    "core-outperformance-profitability-v1-input.json": "727357897beacb8b0e5aa853436ef1164fb4a91d611ece724a971181cba7f8da",
+    "core-outperformance-profitability-v1-result.json": "6c03b41e1550e4ba6aa49fe22626f78d7ddcbd164dda0546905b7c7184060d59"
+  },
+  "windows": [
+    {
+      "arms": [
+        {
+          "dragBP": 0,
+          "excessVsUSPP": 0.38280047,
+          "portfolioCagrPct": 17.898912583,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 31.601078317,
+          "roundtripTotalBP": 0,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 674.670622385
+        },
+        {
+          "dragBP": 0,
+          "excessVsUSPP": 0.370354751,
+          "portfolioCagrPct": 17.886466863,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 31.710929018,
+          "roundtripTotalBP": 50,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 652.562645216
+        },
+        {
+          "dragBP": 0,
+          "excessVsUSPP": 0.357933635,
+          "portfolioCagrPct": 17.874045748,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 31.82114742,
+          "roundtripTotalBP": 100,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 630.510007164
+        },
+        {
+          "dragBP": 10,
+          "excessVsUSPP": 0.367883467,
+          "portfolioCagrPct": 17.88399558,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 31.732811128,
+          "roundtripTotalBP": 0,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 648.174164776
+        },
+        {
+          "dragBP": 10,
+          "excessVsUSPP": 0.355504423,
+          "portfolioCagrPct": 17.871616535,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 31.84277179,
+          "roundtripTotalBP": 50,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 626.198504292
+        },
+        {
+          "dragBP": 10,
+          "excessVsUSPP": 0.343149886,
+          "portfolioCagrPct": 17.859261998,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 31.953100521,
+          "roundtripTotalBP": 100,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 604.277851719
+        },
+        {
+          "dragBP": 25,
+          "excessVsUSPP": 0.345629971,
+          "portfolioCagrPct": 17.861742084,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 31.930905581,
+          "roundtripTotalBP": 0,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 608.677344692
+        },
+        {
+          "dragBP": 25,
+          "excessVsUSPP": 0.333350471,
+          "portfolioCagrPct": 17.849462584,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.041031597,
+          "roundtripTotalBP": 50,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 586.898921453
+        },
+        {
+          "dragBP": 25,
+          "excessVsUSPP": 0.321095332,
+          "portfolioCagrPct": 17.837207445,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.151526236,
+          "roundtripTotalBP": 100,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 565.175012416
+        },
+        {
+          "dragBP": 50,
+          "excessVsUSPP": 0.308864748,
+          "portfolioCagrPct": 17.82497686,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.262390269,
+          "roundtripTotalBP": 0,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 543.505889122
+        },
+        {
+          "dragBP": 50,
+          "excessVsUSPP": 0.296749907,
+          "portfolioCagrPct": 17.81286202,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.372792983,
+          "roundtripTotalBP": 50,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 522.05291584
+        },
+        {
+          "dragBP": 50,
+          "excessVsUSPP": 0.284659183,
+          "portfolioCagrPct": 17.800771295,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.483565246,
+          "roundtripTotalBP": 100,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 500.653642115
+        },
+        {
+          "dragBP": 100,
+          "excessVsUSPP": 0.236539448,
+          "portfolioCagrPct": 17.752651561,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.930382139,
+          "roundtripTotalBP": 0,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 415.595674503
+        },
+        {
+          "dragBP": 100,
+          "excessVsUSPP": 0.224749258,
+          "portfolioCagrPct": 17.740861371,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 33.041342442,
+          "roundtripTotalBP": 50,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 394.781452855
+        },
+        {
+          "dragBP": 100,
+          "excessVsUSPP": 0.212982697,
+          "portfolioCagrPct": 17.729094809,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 33.152674162,
+          "roundtripTotalBP": 100,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 374.019331887
+        },
+        {
+          "dragBP": 0,
+          "excessVsUSPP": 0.286219615,
+          "portfolioCagrPct": 17.802331727,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.045971326,
+          "roundtripTotalBP": 0,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 503.414821167
+        },
+        {
+          "dragBP": 0,
+          "excessVsUSPP": 0.276895554,
+          "portfolioCagrPct": 17.793007666,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.158697565,
+          "roundtripTotalBP": 50,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 486.918648066
+        },
+        {
+          "dragBP": 0,
+          "excessVsUSPP": 0.267591154,
+          "portfolioCagrPct": 17.783703267,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.27180113,
+          "roundtripTotalBP": 100,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 470.463767013
+        },
+        {
+          "dragBP": 10,
+          "excessVsUSPP": 0.275044269,
+          "portfolioCagrPct": 17.791156381,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.181152478,
+          "roundtripTotalBP": 0,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 483.644122657
+        },
+        {
+          "dragBP": 10,
+          "excessVsUSPP": 0.265771625,
+          "portfolioCagrPct": 17.781883738,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.293991556,
+          "roundtripTotalBP": 50,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 467.246679481
+        },
+        {
+          "dragBP": 10,
+          "excessVsUSPP": 0.256518554,
+          "portfolioCagrPct": 17.772630667,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.407208338,
+          "roundtripTotalBP": 100,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 450.89028122
+        },
+        {
+          "dragBP": 25,
+          "excessVsUSPP": 0.258375945,
+          "portfolioCagrPct": 17.774488057,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.384432407,
+          "roundtripTotalBP": 0,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 454.173023783
+        },
+        {
+          "dragBP": 25,
+          "excessVsUSPP": 0.249180035,
+          "portfolioCagrPct": 17.765292148,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.497441167,
+          "roundtripTotalBP": 50,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 437.922751908
+        },
+        {
+          "dragBP": 25,
+          "excessVsUSPP": 0.240003566,
+          "portfolioCagrPct": 17.756115679,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.6108282,
+          "roundtripTotalBP": 100,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 421.713156558
+        },
+        {
+          "dragBP": 50,
+          "excessVsUSPP": 0.230846676,
+          "portfolioCagrPct": 17.746958789,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.724594297,
+          "roundtripTotalBP": 0,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 405.54444035
+        },
+        {
+          "dragBP": 50,
+          "excessVsUSPP": 0.221777617,
+          "portfolioCagrPct": 17.73788973,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.837887,
+          "roundtripTotalBP": 50,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 389.537007463
+        },
+        {
+          "dragBP": 50,
+          "excessVsUSPP": 0.212727779,
+          "portfolioCagrPct": 17.728839891,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.951558925,
+          "roundtripTotalBP": 100,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 373.569643244
+        },
+        {
+          "dragBP": 100,
+          "excessVsUSPP": 0.17672199,
+          "portfolioCagrPct": 17.692834103,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 36.410072046,
+          "roundtripTotalBP": 0,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 310.102463656
+        },
+        {
+          "dragBP": 100,
+          "excessVsUSPP": 0.167902753,
+          "portfolioCagrPct": 17.684014866,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 36.523936934,
+          "roundtripTotalBP": 50,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 294.57164414
+        },
+        {
+          "dragBP": 100,
+          "excessVsUSPP": 0.159102298,
+          "portfolioCagrPct": 17.675214411,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 36.63818296,
+          "roundtripTotalBP": 100,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 279.079700268
+        },
+        {
+          "dragBP": 0,
+          "excessVsUSPP": 0.349535966,
+          "portfolioCagrPct": 17.865648079,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.618612863,
+          "roundtripTotalBP": 0,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 615.607238363
+        },
+        {
+          "dragBP": 0,
+          "excessVsUSPP": 0.338164019,
+          "portfolioCagrPct": 17.854276132,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.729312925,
+          "roundtripTotalBP": 50,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 595.434682571
+        },
+        {
+          "dragBP": 0,
+          "excessVsUSPP": 0.326815069,
+          "portfolioCagrPct": 17.842927181,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.840383532,
+          "roundtripTotalBP": 100,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 575.312621288
+        },
+        {
+          "dragBP": 10,
+          "excessVsUSPP": 0.335906011,
+          "portfolioCagrPct": 17.852018123,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.751364227,
+          "roundtripTotalBP": 0,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 591.430387387
+        },
+        {
+          "dragBP": 10,
+          "excessVsUSPP": 0.324595601,
+          "portfolioCagrPct": 17.840707714,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.8621751,
+          "roundtripTotalBP": 50,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 571.378564745
+        },
+        {
+          "dragBP": 10,
+          "excessVsUSPP": 0.313308093,
+          "portfolioCagrPct": 17.829420205,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.973356889,
+          "roundtripTotalBP": 100,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 551.3769344
+        },
+        {
+          "dragBP": 25,
+          "excessVsUSPP": 0.315573939,
+          "portfolioCagrPct": 17.831686051,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.950990339,
+          "roundtripTotalBP": 0,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 555.391278036
+        },
+        {
+          "dragBP": 25,
+          "excessVsUSPP": 0.30435539,
+          "portfolioCagrPct": 17.820467503,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 33.061967845,
+          "roundtripTotalBP": 50,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 535.519425697
+        },
+        {
+          "dragBP": 25,
+          "excessVsUSPP": 0.2931596,
+          "portfolioCagrPct": 17.809271713,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 33.173316824,
+          "roundtripTotalBP": 100,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 515.697315165
+        },
+        {
+          "dragBP": 50,
+          "excessVsUSPP": 0.281986743,
+          "portfolioCagrPct": 17.798098855,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 33.285038053,
+          "roundtripTotalBP": 0,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 495.925194213
+        },
+        {
+          "dragBP": 50,
+          "excessVsUSPP": 0.270920112,
+          "portfolioCagrPct": 17.787032225,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 33.396294397,
+          "roundtripTotalBP": 50,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 476.35030063
+        },
+        {
+          "dragBP": 50,
+          "excessVsUSPP": 0.259876002,
+          "portfolioCagrPct": 17.775988114,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 33.507923148,
+          "roundtripTotalBP": 100,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 456.824405529
+        },
+        {
+          "dragBP": 100,
+          "excessVsUSPP": 0.215926528,
+          "portfolioCagrPct": 17.732038641,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 33.958194811,
+          "roundtripTotalBP": 0,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 379.212755036
+        },
+        {
+          "dragBP": 100,
+          "excessVsUSPP": 0.205159311,
+          "portfolioCagrPct": 17.721271424,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 34.070013056,
+          "roundtripTotalBP": 50,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 360.220694195
+        },
+        {
+          "dragBP": 100,
+          "excessVsUSPP": 0.194414138,
+          "portfolioCagrPct": 17.710526251,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 34.182205588,
+          "roundtripTotalBP": 100,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 341.276172932
+        }
+      ],
+      "attribution": {
+        "candidateOverGlobal": 1.399321248,
+        "candidateOverUS": 1.179794282,
+        "terminalEURScale13000Region": 5371.533492206,
+        "terminalEURScale13000WithinRegion": 6156.072383628,
+        "usOverGlobal": 1.186072241,
+        "withinRegionShareOfLogExcessPct": 49.210219537
+      },
+      "breakEven": [
+        {
+          "benchmark": "US_PARENT",
+          "maxAnnualExtraDragBP": 271.804594114,
+          "maxOneSidedTurnoverPctAtPerTradeBP": {
+            "100": 135.902297057,
+            "20": 679.511485286,
+            "50": 271.804594114
+          },
+          "roundtripTotalBP": 0
+        },
+        {
+          "benchmark": "US_PARENT",
+          "maxAnnualExtraDragBP": 263.6842269,
+          "maxOneSidedTurnoverPctAtPerTradeBP": {
+            "100": 131.84211345,
+            "20": 659.21056725,
+            "50": 263.6842269
+          },
+          "roundtripTotalBP": 50
+        },
+        {
+          "benchmark": "US_PARENT",
+          "maxAnnualExtraDragBP": 255.536678518,
+          "maxOneSidedTurnoverPctAtPerTradeBP": {
+            "100": 127.768339259,
+            "20": 638.841696295,
+            "50": 255.536678518
+          },
+          "roundtripTotalBP": 100
+        },
+        {
+          "benchmark": "GLOBAL_PROXY",
+          "maxAnnualExtraDragBP": 544.588621286,
+          "maxOneSidedTurnoverPctAtPerTradeBP": {
+            "100": 272.294310643,
+            "20": 1361.471553214,
+            "50": 544.588621286
+          },
+          "roundtripTotalBP": 0
+        },
+        {
+          "benchmark": "GLOBAL_PROXY",
+          "maxAnnualExtraDragBP": 536.695953699,
+          "maxOneSidedTurnoverPctAtPerTradeBP": {
+            "100": 268.347976849,
+            "20": 1341.739884247,
+            "50": 536.695953699
+          },
+          "roundtripTotalBP": 50
+        },
+        {
+          "benchmark": "GLOBAL_PROXY",
+          "maxAnnualExtraDragBP": 528.776867119,
+          "maxOneSidedTurnoverPctAtPerTradeBP": {
+            "100": 264.38843356,
+            "20": 1321.942167799,
+            "50": 528.776867119
+          },
+          "roundtripTotalBP": 100
+        }
+      ],
+      "gross": {
+        "candidate": 3.107354315,
+        "candidateCagrPct": 20.799497964,
+        "globalCagrPct": 14.220894759,
+        "globalProxy": 2.220615401,
+        "regionalCagrPP": 3.295217353,
+        "totalExcessCagrPP": 6.578603205,
+        "usCagrPct": 17.516112113,
+        "usParent": 2.633810285,
+        "withinRegionCagrPP": 3.283385851
+      },
+      "name": "diagnostic",
+      "window": {
+        "end": "2021-12",
+        "months": 72,
+        "role": "DIAGNOSTIC_CONSUMED_MARKET_WINDOW",
+        "start": "2016-01"
+      }
+    },
+    {
+      "arms": [
+        {
+          "dragBP": 0,
+          "excessVsUSPP": 0.057533746,
+          "portfolioCagrPct": 17.77418749,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 31.806411268,
+          "roundtripTotalBP": 0,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 101.563455579
+        },
+        {
+          "dragBP": 0,
+          "excessVsUSPP": 0.046532961,
+          "portfolioCagrPct": 17.763186705,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 31.916433366,
+          "roundtripTotalBP": 50,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 82.124744543
+        },
+        {
+          "dragBP": 0,
+          "excessVsUSPP": 0.035554591,
+          "portfolioCagrPct": 17.752208335,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.026823738,
+          "roundtripTotalBP": 100,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 62.734691107
+        },
+        {
+          "dragBP": 10,
+          "excessVsUSPP": 0.04434867,
+          "portfolioCagrPct": 17.761002414,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 31.938349618,
+          "roundtripTotalBP": 0,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 78.266119102
+        },
+        {
+          "dragBP": 10,
+          "excessVsUSPP": 0.033407615,
+          "portfolioCagrPct": 17.75006136,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.048481847,
+          "roundtripTotalBP": 50,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 58.94374914
+        },
+        {
+          "dragBP": 10,
+          "excessVsUSPP": 0.022488881,
+          "portfolioCagrPct": 17.739142625,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.158982721,
+          "roundtripTotalBP": 100,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 39.669745562
+        },
+        {
+          "dragBP": 25,
+          "excessVsUSPP": 0.024680686,
+          "portfolioCagrPct": 17.74133443,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.136753151,
+          "roundtripTotalBP": 0,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 43.538053908
+        },
+        {
+          "dragBP": 25,
+          "excessVsUSPP": 0.013828791,
+          "portfolioCagrPct": 17.730482535,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.247050993,
+          "roundtripTotalBP": 50,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 24.389107222
+        },
+        {
+          "dragBP": 25,
+          "excessVsUSPP": 0.002999075,
+          "portfolioCagrPct": 17.719652819,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.357718033,
+          "roundtripTotalBP": 100,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": 5.288092818
+        },
+        {
+          "dragBP": 50,
+          "excessVsUSPP": -0.007808295,
+          "portfolioCagrPct": 17.708845449,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.468755044,
+          "roundtripTotalBP": 0,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": -13.764750546
+        },
+        {
+          "dragBP": 50,
+          "excessVsUSPP": -0.018512751,
+          "portfolioCagrPct": 17.698140994,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.579330016,
+          "roundtripTotalBP": 50,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": -32.627541352
+        },
+        {
+          "dragBP": 50,
+          "excessVsUSPP": -0.029195263,
+          "portfolioCagrPct": 17.687458481,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.690275113,
+          "roundtripTotalBP": 100,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": -51.443116161
+        },
+        {
+          "dragBP": 100,
+          "excessVsUSPP": -0.071704185,
+          "portfolioCagrPct": 17.644949559,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 33.13778916,
+          "roundtripTotalBP": 0,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": -126.231381095
+        },
+        {
+          "dragBP": 100,
+          "excessVsUSPP": -0.082118092,
+          "portfolioCagrPct": 17.634535652,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 33.248922591,
+          "roundtripTotalBP": 50,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": -144.532541665
+        },
+        {
+          "dragBP": 100,
+          "excessVsUSPP": -0.092510526,
+          "portfolioCagrPct": 17.624143218,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 33.360428018,
+          "roundtripTotalBP": 100,
+          "sleeve": "MEDIUM_BINDING_MAX",
+          "sleevePct": 10.959432904,
+          "terminalExcessEURScale13000": -162.787892071
+        },
+        {
+          "dragBP": 0,
+          "excessVsUSPP": 0.042942907,
+          "portfolioCagrPct": 17.759596651,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.253760934,
+          "roundtripTotalBP": 0,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 75.782977842
+        },
+        {
+          "dragBP": 0,
+          "excessVsUSPP": 0.034729918,
+          "portfolioCagrPct": 17.751383662,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.36666062,
+          "roundtripTotalBP": 50,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 61.278514605
+        },
+        {
+          "dragBP": 0,
+          "excessVsUSPP": 0.026534632,
+          "portfolioCagrPct": 17.743188377,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.479938213,
+          "roundtripTotalBP": 100,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 46.810357909
+        },
+        {
+          "dragBP": 10,
+          "excessVsUSPP": 0.033099281,
+          "portfolioCagrPct": 17.749753025,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.389150084,
+          "roundtripTotalBP": 0,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 58.399347836
+        },
+        {
+          "dragBP": 10,
+          "excessVsUSPP": 0.024932042,
+          "portfolioCagrPct": 17.741585786,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.502162783,
+          "roundtripTotalBP": 50,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 43.981694101
+        },
+        {
+          "dragBP": 10,
+          "excessVsUSPP": 0.016782424,
+          "portfolioCagrPct": 17.733436168,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.615553767,
+          "roundtripTotalBP": 100,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 29.600129612
+        },
+        {
+          "dragBP": 25,
+          "excessVsUSPP": 0.018418285,
+          "portfolioCagrPct": 17.735072029,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.592742791,
+          "roundtripTotalBP": 0,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 32.486521415
+        },
+        {
+          "dragBP": 25,
+          "excessVsUSPP": 0.010319313,
+          "portfolioCagrPct": 17.726973057,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.705925434,
+          "roundtripTotalBP": 50,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 18.198269857
+        },
+        {
+          "dragBP": 25,
+          "excessVsUSPP": 0.002237837,
+          "portfolioCagrPct": 17.718891581,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.819486931,
+          "roundtripTotalBP": 100,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": 3.945783634
+        },
+        {
+          "dragBP": 50,
+          "excessVsUSPP": -0.005826022,
+          "portfolioCagrPct": 17.710827722,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 35.933428075,
+          "roundtripTotalBP": 0,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": -10.2707591
+        },
+        {
+          "dragBP": 50,
+          "excessVsUSPP": -0.013812166,
+          "portfolioCagrPct": 17.702841578,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 36.046895096,
+          "roundtripTotalBP": 50,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": -24.345491488
+        },
+        {
+          "dragBP": 50,
+          "excessVsUSPP": -0.02178102,
+          "portfolioCagrPct": 17.694872724,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 36.160741923,
+          "roundtripTotalBP": 100,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": -38.384993007
+        },
+        {
+          "dragBP": 100,
+          "excessVsUSPP": -0.053482371,
+          "portfolioCagrPct": 17.663171373,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 36.61996054,
+          "roundtripTotalBP": 0,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": -94.189291828
+        },
+        {
+          "dragBP": 100,
+          "excessVsUSPP": -0.0612464,
+          "portfolioCagrPct": 17.655407345,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 36.734000626,
+          "roundtripTotalBP": 50,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": -107.844956044
+        },
+        {
+          "dragBP": 100,
+          "excessVsUSPP": -0.068993547,
+          "portfolioCagrPct": 17.647660198,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 36.848422438,
+          "roundtripTotalBP": 100,
+          "sleeve": "MEDIUM_BINDING_MIN",
+          "sleevePct": 8.177532521,
+          "terminalExcessEURScale13000": -121.466438371
+        },
+        {
+          "dragBP": 0,
+          "excessVsUSPP": 0.05250262,
+          "portfolioCagrPct": 17.769156364,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.824632295,
+          "roundtripTotalBP": 0,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 92.672181555
+        },
+        {
+          "dragBP": 0,
+          "excessVsUSPP": 0.042462948,
+          "portfolioCagrPct": 17.759116693,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.935504327,
+          "roundtripTotalBP": 50,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 74.935213587
+        },
+        {
+          "dragBP": 0,
+          "excessVsUSPP": 0.032444142,
+          "portfolioCagrPct": 17.749097886,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 33.046747479,
+          "roundtripTotalBP": 100,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 57.242643537
+        },
+        {
+          "dragBP": 10,
+          "excessVsUSPP": 0.040469543,
+          "portfolioCagrPct": 17.757123287,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 32.957589885,
+          "roundtripTotalBP": 0,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 71.414387761
+        },
+        {
+          "dragBP": 10,
+          "excessVsUSPP": 0.03048487,
+          "portfolioCagrPct": 17.747138615,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 33.0685729,
+          "roundtripTotalBP": 50,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 53.783575901
+        },
+        {
+          "dragBP": 10,
+          "excessVsUSPP": 0.020520971,
+          "portfolioCagrPct": 17.737174716,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 33.179927406,
+          "roundtripTotalBP": 100,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 36.196896236
+        },
+        {
+          "dragBP": 25,
+          "excessVsUSPP": 0.022521072,
+          "portfolioCagrPct": 17.739174817,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 33.157526111,
+          "roundtripTotalBP": 0,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 39.726557287
+        },
+        {
+          "dragBP": 25,
+          "excessVsUSPP": 0.012618487,
+          "portfolioCagrPct": 17.729272231,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 33.268676017,
+          "roundtripTotalBP": 50,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 22.253986531
+        },
+        {
+          "dragBP": 25,
+          "excessVsUSPP": 0.002736539,
+          "portfolioCagrPct": 17.719390283,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 33.380197974,
+          "roundtripTotalBP": 100,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": 4.825151871
+        },
+        {
+          "dragBP": 50,
+          "excessVsUSPP": -0.007124622,
+          "portfolioCagrPct": 17.709529122,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 33.492092759,
+          "roundtripTotalBP": 0,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": -12.559728835
+        },
+        {
+          "dragBP": 50,
+          "excessVsUSPP": -0.016891488,
+          "portfolioCagrPct": 17.699762256,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 33.603521937,
+          "roundtripTotalBP": 50,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": -29.77119495
+        },
+        {
+          "dragBP": 50,
+          "excessVsUSPP": -0.026637946,
+          "portfolioCagrPct": 17.690015799,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 33.715324099,
+          "roundtripTotalBP": 100,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": -46.939578547
+        },
+        {
+          "dragBP": 100,
+          "excessVsUSPP": -0.065418179,
+          "portfolioCagrPct": 17.651235565,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 34.166295248,
+          "roundtripTotalBP": 0,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": -115.180577503
+        },
+        {
+          "dragBP": 100,
+          "excessVsUSPP": -0.074917688,
+          "portfolioCagrPct": 17.641736056,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 34.278287199,
+          "roundtripTotalBP": 50,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": -131.879580755
+        },
+        {
+          "dragBP": 100,
+          "excessVsUSPP": -0.084397241,
+          "portfolioCagrPct": 17.632256503,
+          "requiredGrossSleeveCagrFor2ppPortfolioPct": 34.390654019,
+          "roundtripTotalBP": 100,
+          "sleeve": "REFERENCE_10",
+          "sleevePct": 10.0,
+          "terminalExcessEURScale13000": -148.536784249
+        }
+      ],
+      "attribution": {
+        "candidateOverGlobal": 1.256624969,
+        "candidateOverUS": 1.026790362,
+        "terminalEURScale13000Region": 6326.748022871,
+        "terminalEURScale13000WithinRegion": 926.721815548,
+        "usOverGlobal": 1.223837908,
+        "withinRegionShareOfLogExcessPct": 11.573715377
+      },
+      "breakEven": [
+        {
+          "benchmark": "US_PARENT",
+          "maxAnnualExtraDragBP": 43.966038018,
+          "maxOneSidedTurnoverPctAtPerTradeBP": {
+            "100": 21.983019009,
+            "20": 109.915095045,
+            "50": 43.966038018
+          },
+          "roundtripTotalBP": 0
+        },
+        {
+          "benchmark": "US_PARENT",
+          "maxAnnualExtraDragBP": 35.655488281,
+          "maxOneSidedTurnoverPctAtPerTradeBP": {
+            "100": 17.827744141,
+            "20": 89.138720703,
+            "50": 35.655488281
+          },
+          "roundtripTotalBP": 50
+        },
+        {
+          "benchmark": "US_PARENT",
+          "maxAnnualExtraDragBP": 27.317120782,
+          "maxOneSidedTurnoverPctAtPerTradeBP": {
+            "100": 13.658560391,
+            "20": 68.292801955,
+            "50": 27.317120782
+          },
+          "roundtripTotalBP": 100
+        },
+        {
+          "benchmark": "GLOBAL_PROXY",
+          "maxAnnualExtraDragBP": 373.559757705,
+          "maxOneSidedTurnoverPctAtPerTradeBP": {
+            "100": 186.779878853,
+            "20": 933.899394263,
+            "50": 373.559757705
+          },
+          "roundtripTotalBP": 0
+        },
+        {
+          "benchmark": "GLOBAL_PROXY",
+          "maxAnnualExtraDragBP": 365.524328062,
+          "maxOneSidedTurnoverPctAtPerTradeBP": {
+            "100": 182.762164031,
+            "20": 913.810820156,
+            "50": 365.524328062
+          },
+          "roundtripTotalBP": 50
+        },
+        {
+          "benchmark": "GLOBAL_PROXY",
+          "maxAnnualExtraDragBP": 357.462001562,
+          "maxOneSidedTurnoverPctAtPerTradeBP": {
+            "100": 178.731000781,
+            "20": 893.655003905,
+            "50": 357.462001562
+          },
+          "roundtripTotalBP": 100
+        }
+      ],
+      "gross": {
+        "candidate": 2.732179527,
+        "candidateCagrPct": 18.236492758,
+        "globalCagrPct": 13.819653199,
+        "globalProxy": 2.174220309,
+        "regionalCagrPP": 3.897000545,
+        "totalExcessCagrPP": 4.416839559,
+        "usCagrPct": 17.716653744,
+        "usParent": 2.660893234,
+        "withinRegionCagrPP": 0.519839014
+      },
+      "name": "confirmation",
+      "window": {
+        "end": "2014-12",
+        "months": 72,
+        "role": "CONFIRMATION_OPENED_CONSUMED",
+        "start": "2009-01"
+      }
+    }
+  ]
+}
