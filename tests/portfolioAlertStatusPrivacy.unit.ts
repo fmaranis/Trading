@@ -31,6 +31,7 @@ let configuredUid: string | null = 'owner';
 let configChecks = 0, privateChannelConfigured = true;
 let readsFail = false, marketFails = false, runFails = false, runs = 0;
 let scheduleAdjusted = false;
+let pendingOverride: Record<string, unknown> = {};
 const router = express.Router();
 mountAlertStatusRoutes(router, {
   getAlertAutomationStatus: async () => {
@@ -38,7 +39,7 @@ mountAlertStatusRoutes(router, {
     return { enabled: true, timezone: 'Europe/Madrid', runTimeLocal: scheduleAdjusted ? '23:59' : '22:30', runTimeLocalAdjusted: scheduleAdjusted,
       telegramConfigured: true, webhookConfigured: false, notificationChannelConfigured: true,
       persistence: 'FIRESTORE', actionableAlertCount: 1, pendingNotificationEventCount: 1,
-      pendingNotificationEventKeys: ['MARKET:GOOD_ENTRY'], state: marketOnly };
+      pendingNotificationEventKeys: ['MARKET:GOOD_ENTRY'], state: marketOnly, ...pendingOverride };
   },
   runDailyOpportunityCheck: async () => {
     runs++;
@@ -105,6 +106,63 @@ try {
       assert.doesNotMatch(JSON.stringify(r.body),/private-timestamp|private-jornada|private-detail/);pass();
     }
   } finally {Object.assign(marketOnly,priorMarket);}
+  // NAV187: persisted fields can be malformed despite their TS type. Exercise
+  // real HTTP and the same client read model, never a real market or account.
+  const baselineMarket = {...marketOnly};
+  const badValues: [string, unknown][] = [
+    ['lastSuccessAt', 'invalid-private-detail'],
+    ['lastNotificationAt', '2026-02-31T00:00:00.000Z'],
+    ['lastMarketDate', '2026-02-31'],
+    ['lastEvidenceState', 'private-unrecognized-evidence'],
+    ['lastEvidenceState', { secret: 'private-detail' }],
+    ['lastNotificationEventCount', -1],
+    ['lastNotificationEventCount', '1'],
+    ['lastNotificationEventCount', 2],
+    ['lastNotificationEventKeys', null],
+    ['lastNotificationEventKeys', [{private:'private-detail'}]],
+    ['lastNotificationEventKeys', ['private detail:GOOD_ENTRY']],
+    ['lastNotificationEventKeys', ['MARKET:WATCH']],
+    ['lastNotificationEventKeys', ['MARKET:GOOD_ENTRY','MARKET:GOOD_ENTRY']],
+    ['lastAlerts', null]
+  ];
+  try {
+    for(const [key,value] of badValues) {
+      Object.assign(marketOnly,baselineMarket,{[key]:value});
+      const result=await call('/api/alerts/status');
+      assert.equal(result.status,503,key + ': invalid state must not be reported as healthy');
+      assert.deepEqual(result.body,{ok:false,error:'ALERT_STATUS_UNAVAILABLE',persistence:'UNAVAILABLE'});
+      assert.equal(result.cache,'no-store'); pass();
+    }
+    for(const evidence of ['PRIMARY_ONLY','CROSS_PROVIDER_PARTIAL','CROSS_PROVIDER_CONFIRMED','CROSS_PROVIDER_DIVERGENCE','CROSS_PROVIDER_UNAVAILABLE']) {
+      Object.assign(marketOnly,baselineMarket,{lastEvidenceState:evidence,lastNotificationEventKeys:['DYNAMIC_XDWS_DE:HIGH_CONVICTION']});
+      const result=await call('/api/alerts/status');
+      assert.equal(result.status,200); assert.equal(result.body.lastEvidenceState,evidence);
+      assert.deepEqual(result.body.lastNotificationEventKeys,['DYNAMIC_XDWS_DE:HIGH_CONVICTION']); pass();
+    }
+    Object.assign(marketOnly,baselineMarket,{lastNotificationEventCount:0,lastNotificationEventKeys:[]});
+    const noReceipt=await call('/api/alerts/status');
+    assert.equal(noReceipt.status,200);
+    assert.deepEqual(noReceipt.body.lastNotificationEventKeys,[]);
+    assert.equal(noReceipt.body.lastNotificationEventCount,0);
+    // Previous send date remains valid even when this latest attempt sent none.
+    assert.equal(noReceipt.body.lastNotificationAt,newTime); pass();
+    for (const patch of [
+      {pendingNotificationEventCount:-1}, {pendingNotificationEventCount:2},
+      {pendingNotificationEventKeys:[{private:'private-detail'}]},
+      {pendingNotificationEventCount:2,pendingNotificationEventKeys:['MARKET:GOOD_ENTRY','MARKET:GOOD_ENTRY']},
+      {pendingNotificationEventKeys:['INVALID:SELL']},
+    ]) {
+      pendingOverride=patch;
+      const result=await call('/api/alerts/status');
+      assert.equal(result.status,503); assert.deepEqual(result.body,{ok:false,error:'ALERT_STATUS_UNAVAILABLE',persistence:'UNAVAILABLE'}); pass();
+    }
+    pendingOverride={pendingNotificationEventCount:0,pendingNotificationEventKeys:[],actionableAlertCount:0};
+    Object.assign(marketOnly,baselineMarket,{lastAttemptAt:null,lastSuccessAt:null,lastRunLocalDate:null,lastMarketDate:null,lastNotificationAt:null,lastEvidenceState:null,lastNotificationEventCount:0,lastNotificationEventKeys:[],lastError:null});
+    const emptyResult=await call('/api/alerts/status');
+    assert.equal(emptyResult.status,200); assert.equal(emptyResult.body.lastAttemptOutcome,'NOT_CONFIRMED');
+    assert.equal(emptyResult.body.lastNotificationAt,null); assert.equal(emptyResult.body.lastNotificationEventCount,0); pass();
+    assert.equal(runs,0); assert.equal(configChecks,0); assert.deepEqual(readUids,[]);
+  } finally { Object.assign(marketOnly,baselineMarket); pendingOverride={}; }
   const noAuth=await call('/actual/portfolio-status'); assert.equal(noAuth.status,401); assert.equal(noAuth.cache,'private, no-store'); pass();
   for(const [token,expected] of [[undefined,401],['invalid',401],['revoked',401],['inactive',403],['other',403],['admin',403],['Owner',403]] as const) {
     const r=await call('/api/alerts/portfolio-status?uid=owner',token);

@@ -9,6 +9,8 @@ import { requireActiveAccount } from './authSecurity';
 import { firebaseAdminConfigured } from './firebaseAdmin';
 import { resolvePortfolioAlertUid } from './portfolioManagementAlerts';
 import { projectAlertAttempt } from './alertAttemptStatus';
+import { parsePublicAlertStatus } from '../src/components/alertStatusReadModel';
+import type { CrossProviderEvidenceState } from '../src/investment/decision/evidenceQuality';
 import { projectPortfolioAlertStatus, readPortfolioAlertStatus } from './portfolioAlertStatus';
 import { telegramPrivatePortfolioConfigured } from './telegramNotifier';
 
@@ -48,6 +50,28 @@ function schedulerTokenMatches(expected: string, supplied: string): boolean {
   return a.length > 0 && a.length === b.length && timingSafeEqual(a, b);
 }
 
+// Validate the explicitly projected market status before returning HTTP 200.
+// A malformed persisted value must not masquerade as an empty receipt, nor
+// should raw invalid evidence strings/objects appear on a public endpoint.
+const PUBLIC_EVIDENCE_STATES: ReadonlySet<CrossProviderEvidenceState> = new Set([
+  'PRIMARY_ONLY', 'CROSS_PROVIDER_PARTIAL', 'CROSS_PROVIDER_CONFIRMED',
+  'CROSS_PROVIDER_DIVERGENCE', 'CROSS_PROVIDER_UNAVAILABLE'
+]);
+function validatePublicMarketStatus(value: unknown): void {
+  const status = parsePublicAlertStatus(value);
+  // Public IDs include dynamic discovered instruments, not a closed catalogue.
+  const validKeys = (keys: unknown, count: number) => Array.isArray(keys)
+    && keys.length === count
+    && new Set(keys).size === keys.length
+    && keys.every(key => typeof key === 'string' && /^[A-Z0-9_]+:(GOOD_ENTRY|HIGH_CONVICTION)$/.test(key));
+  const pending = (value as {pendingNotificationEventKeys?: unknown}).pendingNotificationEventKeys;
+  if ((status.lastEvidenceState !== null && !PUBLIC_EVIDENCE_STATES.has(status.lastEvidenceState as CrossProviderEvidenceState))
+    || !validKeys(status.lastNotificationEventKeys, status.lastNotificationEventCount)
+    || !validKeys(pending, status.pendingNotificationEventCount)) {
+    throw new Error('ALERT_STATUS_UNAVAILABLE');
+  }
+}
+
 export function mountAlertStatusRoutes(router: Router, {
   getAlertAutomationStatus, runDailyOpportunityCheck, requireActiveAccount,
   resolvePortfolioAlertUid, readPortfolioAlertStatus, privateTelegramConfigured
@@ -56,7 +80,7 @@ export function mountAlertStatusRoutes(router: Router, {
     res.set('Cache-Control', 'no-store');
     try {
       const status = await getAlertAutomationStatus();
-      res.json({
+      const projected = {
         enabled: status.enabled,
         timezone: status.timezone,
         runTimeLocal: status.runTimeLocal,
@@ -76,7 +100,9 @@ export function mountAlertStatusRoutes(router: Router, {
         lastNotificationEventKeys: status.state.lastNotificationEventKeys,
         lastErrorPresent: Boolean(status.state.lastError),
         lastAlertCount: status.state.lastAlerts.length
-      });
+      };
+      validatePublicMarketStatus(projected);
+      res.json(projected);
     } catch {
       res.status(503).json({ ok: false, error: 'ALERT_STATUS_UNAVAILABLE', persistence: 'UNAVAILABLE' });
     }
