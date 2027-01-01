@@ -1,0 +1,38 @@
+{
+  "schema": "NAV209_CAUSAL_CONTRIBUTION_ONLY",
+  "scope": "DESCRIPTIVE_EXISTING_PAST_WINDOWS_NOT_INDEPENDENT",
+  "cohorts": [
+    {
+      "name": "NAV82_EXTENDED",
+      "n": 3121,
+      "from": "2014-11-18"
+    },
+    {
+      "name": "NAV82_RECENT",
+      "n": 1689,
+      "from": "2020-06-09"
+    }
+  ],
+  "end": "2026-12-24",
+  "warmupCommonLabels": 255,
+  "initialEUR": 10000,
+  "monthlyEUR": 250,
+  "feesBp": [
+    0,
+    25
+  ],
+  "lookback": 252,
+  "informationLag": 3,
+  "thresholdPP": 5,
+  "maxUSAContributionPct": 20,
+  "methods": [
+    "GLOBAL",
+    "FIXED20",
+    "MOMENTUM20",
+    "CONTRARIAN20",
+    "MATCHED_MOMENTUM_EXPOST",
+    "MATCHED_CONTRARIAN_EXPOST"
+  ],
+  "timing": "all scenarios start same label index255 after common calendar warmup; initial all Global; subsequent first common monthly mark; compare trailing 252-label nominal return USA minus Global at index i-3, allocate 20% if >=5pp momentum or <=-5pp contrarian, else 0%; no sales; hypothetical fee on net purchase notional; matched ex-post same new-cash allocation fraction, never actionable",
+  "limitations": "no real tax, settlement or cutoff; overlapping exposed samples; no engine or orders"
+}

@@ -1,0 +1,2027 @@
+{
+  "schema": "NAV209_CAUSAL_CONTRIBUTION_HISTORICAL",
+  "planSHA256": "7f100b52533563c5c393282ce736f48f7f3a75b4c0096954cd9188f013a34604",
+  "checks": 158086,
+  "inputSHA256": {
+    "IE0031786696": "2f9c2848bc438d19f729b8754e3c3c65f3ca6e12c1914eb4cb426742f842d110",
+    "IE00B5456744": "8c3f66a92a055507777a0ed911710f80e949bbbf97471d4a01396476625489c0",
+    "IE00BKV0W243": "cf7b44fde738474263978cef46e601c15a469dafed8d0eee268965e802e538fc",
+    "IE0007987708": "50349b1e0d95b8caeb5c4f3bf87901b899befe9368be1724177ea65343915bfd",
+    "IE0008248803": "7106e78323e79cfa3f479d9cead015bc426bc898c57c3e250bc7d164f219b800",
+    "IE00B03HD191": "6f5bf81e25625de5ef5746f0ac5afcd98ceffe49a0ae27e6e527639fedd83bf2",
+    "IE0007286036": "d35bdb74736461d41f852af597bf8d270a955b8f094a13bc2f7da0bc91b64eef",
+    "IE0032126645": "9ab00dd961908ca4dcf8ec934ca3a230d92173f16b7270440a2cb75fe0680dfc"
+  },
+  "cohorts": [
+    {
+      "name": "NAV82_EXTENDED",
+      "loadedLabels": 3121,
+      "investStart": "2015-11-13",
+      "end": "2026-12-24",
+      "monthlyOrders": 133,
+      "momentumOrders": 20,
+      "contrarianOrders": 0,
+      "trace": [
+        {
+          "date": "2015-12-01",
+          "observation": "2015-11-26",
+          "base": "2014-12-04",
+          "relativePP": 2.8468483084096885,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2016-01-04",
+          "observation": "2015-12-29",
+          "base": "2015-01-07",
+          "relativePP": 0.9530162282580967,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2016-02-01",
+          "observation": "2016-01-27",
+          "base": "2015-02-04",
+          "relativePP": 2.8692918925082744,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2016-03-01",
+          "observation": "2016-02-25",
+          "base": "2015-03-05",
+          "relativePP": 4.621367560390299,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2016-04-01",
+          "observation": "2016-03-29",
+          "base": "2015-04-07",
+          "relativePP": 5.904402321542024,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2016-05-02",
+          "observation": "2016-04-27",
+          "base": "2015-05-06",
+          "relativePP": 5.4833550793992325,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2016-06-01",
+          "observation": "2016-05-27",
+          "base": "2015-06-05",
+          "relativePP": 4.835799788858086,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2016-07-01",
+          "observation": "2016-06-28",
+          "base": "2015-07-07",
+          "relativePP": 4.809389231383243,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2016-08-01",
+          "observation": "2016-07-27",
+          "base": "2015-08-05",
+          "relativePP": 6.020507529363783,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2016-09-01",
+          "observation": "2016-08-29",
+          "base": "2015-09-07",
+          "relativePP": 5.20071130834272,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2016-10-03",
+          "observation": "2016-09-28",
+          "base": "2015-10-07",
+          "relativePP": 4.078376481644552,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2016-11-01",
+          "observation": "2016-10-27",
+          "base": "2015-11-05",
+          "relativePP": 2.152661787520249,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2016-12-01",
+          "observation": "2016-11-28",
+          "base": "2015-12-07",
+          "relativePP": 4.161459703256032,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2017-01-03",
+          "observation": "2016-12-28",
+          "base": "2016-01-07",
+          "relativePP": 4.501448534737396,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2017-02-01",
+          "observation": "2017-01-27",
+          "base": "2016-02-05",
+          "relativePP": 3.379465080944577,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2017-03-01",
+          "observation": "2017-02-24",
+          "base": "2016-03-04",
+          "relativePP": 3.6319348138571517,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2017-04-03",
+          "observation": "2017-03-29",
+          "base": "2016-04-07",
+          "relativePP": 0.7437515921362658,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2017-05-01",
+          "observation": "2017-04-26",
+          "base": "2016-05-04",
+          "relativePP": 1.6079116840499452,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2017-06-01",
+          "observation": "2017-05-29",
+          "base": "2016-06-06",
+          "relativePP": 0.7560712051227103,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2017-07-03",
+          "observation": "2017-06-28",
+          "base": "2016-07-06",
+          "relativePP": -1.9438796773332045,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2017-08-01",
+          "observation": "2017-07-27",
+          "base": "2016-08-04",
+          "relativePP": -1.040972442485688,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2017-09-01",
+          "observation": "2017-08-29",
+          "base": "2016-09-06",
+          "relativePP": 0.00683412985040821,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2017-10-02",
+          "observation": "2017-09-27",
+          "base": "2016-10-05",
+          "relativePP": 0.059107317215434385,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2017-11-01",
+          "observation": "2017-10-27",
+          "base": "2016-11-04",
+          "relativePP": 0.6185173135474731,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2017-12-01",
+          "observation": "2017-11-28",
+          "base": "2016-12-06",
+          "relativePP": -1.322030919018502,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2018-01-02",
+          "observation": "2017-12-27",
+          "base": "2017-01-05",
+          "relativePP": -0.3201752632446153,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2018-02-01",
+          "observation": "2018-01-29",
+          "base": "2017-02-06",
+          "relativePP": -0.35632472301587725,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2018-03-01",
+          "observation": "2018-02-26",
+          "base": "2017-03-06",
+          "relativePP": -0.4210198968897183,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2018-04-02",
+          "observation": "2018-03-27",
+          "base": "2017-04-04",
+          "relativePP": -0.7596906753522203,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2018-05-01",
+          "observation": "2018-04-26",
+          "base": "2017-05-04",
+          "relativePP": 0.16985529381081665,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2018-06-01",
+          "observation": "2018-05-29",
+          "base": "2017-06-06",
+          "relativePP": 2.0302658110836758,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2018-07-02",
+          "observation": "2018-06-27",
+          "base": "2017-07-05",
+          "relativePP": 2.3599178259128273,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2018-08-01",
+          "observation": "2018-07-27",
+          "base": "2017-08-04",
+          "relativePP": 3.7216357363397012,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2018-09-03",
+          "observation": "2018-08-29",
+          "base": "2017-09-06",
+          "relativePP": 6.017439959428317,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2018-10-01",
+          "observation": "2018-09-26",
+          "base": "2017-10-04",
+          "relativePP": 5.149011491168309,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2018-11-01",
+          "observation": "2018-10-29",
+          "base": "2017-11-06",
+          "relativePP": 5.053190978234168,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2018-12-03",
+          "observation": "2018-11-28",
+          "base": "2017-12-06",
+          "relativePP": 5.592549009726455,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2019-01-02",
+          "observation": "2018-12-27",
+          "base": "2018-01-05",
+          "relativePP": 4.190826715508433,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2019-02-01",
+          "observation": "2019-01-29",
+          "base": "2018-02-06",
+          "relativePP": 2.9283309945075775,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2019-03-01",
+          "observation": "2019-02-26",
+          "base": "2018-03-06",
+          "relativePP": 3.4150852276783272,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2019-04-01",
+          "observation": "2019-03-27",
+          "base": "2018-04-05",
+          "relativePP": 4.678403180620827,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2019-05-01",
+          "observation": "2019-04-26",
+          "base": "2018-05-04",
+          "relativePP": 6.268267232000824,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2019-06-03",
+          "observation": "2019-05-29",
+          "base": "2018-06-06",
+          "relativePP": 3.520650736318065,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2019-07-01",
+          "observation": "2019-06-26",
+          "base": "2018-07-04",
+          "relativePP": 3.367684685368677,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2019-08-01",
+          "observation": "2019-07-29",
+          "base": "2018-08-06",
+          "relativePP": 3.076794587967102,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2019-09-02",
+          "observation": "2019-08-28",
+          "base": "2018-09-05",
+          "relativePP": 1.479721779375609,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2019-10-01",
+          "observation": "2019-09-26",
+          "base": "2018-10-04",
+          "relativePP": 1.511687134125994,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2019-11-01",
+          "observation": "2019-10-29",
+          "base": "2018-11-06",
+          "relativePP": 0.8620627179474649,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2019-12-02",
+          "observation": "2019-11-27",
+          "base": "2018-12-05",
+          "relativePP": 1.659470997846002,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2020-01-02",
+          "observation": "2019-12-27",
+          "base": "2019-01-07",
+          "relativePP": 3.3185129062701213,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2020-02-03",
+          "observation": "2020-01-29",
+          "base": "2019-02-06",
+          "relativePP": 3.4693793199341405,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2020-03-02",
+          "observation": "2020-02-26",
+          "base": "2019-03-06",
+          "relativePP": 3.467619310748482,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2020-04-01",
+          "observation": "2020-03-27",
+          "base": "2019-04-05",
+          "relativePP": 2.5942323145364377,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2020-05-01",
+          "observation": "2020-04-28",
+          "base": "2019-05-07",
+          "relativePP": 4.3574881098969565,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2020-06-01",
+          "observation": "2020-05-27",
+          "base": "2019-06-05",
+          "relativePP": 5.307663870102464,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2020-07-01",
+          "observation": "2020-06-26",
+          "base": "2019-07-05",
+          "relativePP": 2.510608605662634,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2020-08-03",
+          "observation": "2020-07-29",
+          "base": "2019-08-07",
+          "relativePP": 2.719347718098142,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2020-09-01",
+          "observation": "2020-08-27",
+          "base": "2019-09-05",
+          "relativePP": 4.102510502292667,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2020-10-01",
+          "observation": "2020-09-28",
+          "base": "2019-10-07",
+          "relativePP": 3.570833477243629,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2020-11-02",
+          "observation": "2020-10-28",
+          "base": "2019-11-06",
+          "relativePP": 3.7702831213912047,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2020-12-01",
+          "observation": "2020-11-26",
+          "base": "2019-12-05",
+          "relativePP": 2.2382198936763187,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2021-01-04",
+          "observation": "2020-12-29",
+          "base": "2020-01-08",
+          "relativePP": 0.7945006053157178,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2021-02-01",
+          "observation": "2021-01-27",
+          "base": "2020-02-05",
+          "relativePP": 0.0498647392454421,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2021-03-01",
+          "observation": "2021-02-24",
+          "base": "2020-03-04",
+          "relativePP": 0.14142404636721118,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2021-04-01",
+          "observation": "2021-03-29",
+          "base": "2020-04-06",
+          "relativePP": -0.6466241051461097,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2021-05-03",
+          "observation": "2021-04-28",
+          "base": "2020-05-06",
+          "relativePP": -0.5466124544718065,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2021-06-01",
+          "observation": "2021-05-27",
+          "base": "2020-06-04",
+          "relativePP": 0.5400059623633213,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2021-07-01",
+          "observation": "2021-06-28",
+          "base": "2020-07-06",
+          "relativePP": 0.910095873697836,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2021-08-02",
+          "observation": "2021-07-28",
+          "base": "2020-08-05",
+          "relativePP": 1.5290561191145136,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2021-09-01",
+          "observation": "2021-08-27",
+          "base": "2020-09-04",
+          "relativePP": 0.5266404070825459,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2021-10-01",
+          "observation": "2021-09-28",
+          "base": "2020-10-06",
+          "relativePP": 1.8405215194390756,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2021-11-01",
+          "observation": "2021-10-27",
+          "base": "2020-11-04",
+          "relativePP": 1.273487966473219,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2021-12-01",
+          "observation": "2021-11-26",
+          "base": "2020-12-04",
+          "relativePP": 5.518521663607823,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2022-01-04",
+          "observation": "2021-12-29",
+          "base": "2021-01-07",
+          "relativePP": 7.517367549696541,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2022-02-01",
+          "observation": "2022-01-27",
+          "base": "2021-02-04",
+          "relativePP": 4.4925079876950935,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2022-03-01",
+          "observation": "2022-02-24",
+          "base": "2021-03-04",
+          "relativePP": 6.597103546135696,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2022-04-01",
+          "observation": "2022-03-29",
+          "base": "2021-04-07",
+          "relativePP": 5.601861955893073,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2022-05-02",
+          "observation": "2022-04-27",
+          "base": "2021-05-05",
+          "relativePP": 4.930518588481281,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2022-06-01",
+          "observation": "2022-05-27",
+          "base": "2021-06-04",
+          "relativePP": 5.037632556077387,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2022-07-01",
+          "observation": "2022-06-28",
+          "base": "2021-07-06",
+          "relativePP": 2.99452819488627,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2022-08-01",
+          "observation": "2022-07-27",
+          "base": "2021-08-04",
+          "relativePP": 5.049782394322788,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2022-09-01",
+          "observation": "2022-08-29",
+          "base": "2021-09-06",
+          "relativePP": 5.128572086832328,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2022-10-03",
+          "observation": "2022-09-28",
+          "base": "2021-10-05",
+          "relativePP": 5.3108326562858466,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2022-11-01",
+          "observation": "2022-10-27",
+          "base": "2021-11-03",
+          "relativePP": 3.224425839288647,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2022-12-01",
+          "observation": "2022-11-28",
+          "base": "2021-12-03",
+          "relativePP": 0.5152455656976529,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-01-03",
+          "observation": "2022-12-28",
+          "base": "2022-01-05",
+          "relativePP": -0.2974098829757521,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-02-01",
+          "observation": "2023-01-27",
+          "base": "2022-02-03",
+          "relativePP": -0.8304151405627569,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-03-01",
+          "observation": "2023-02-24",
+          "base": "2022-03-03",
+          "relativePP": -1.5737141713494163,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-04-03",
+          "observation": "2023-03-29",
+          "base": "2022-04-05",
+          "relativePP": -1.2288650513331723,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-05-01",
+          "observation": "2023-04-26",
+          "base": "2022-05-03",
+          "relativePP": -2.168978897430507,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-06-01",
+          "observation": "2023-05-29",
+          "base": "2022-06-03",
+          "relativePP": 0.008816916476495074,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-07-03",
+          "observation": "2023-06-28",
+          "base": "2022-07-05",
+          "relativePP": -0.8242770157153689,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-08-01",
+          "observation": "2023-07-27",
+          "base": "2022-08-03",
+          "relativePP": -1.4073660050446524,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-09-01",
+          "observation": "2023-08-29",
+          "base": "2022-09-05",
+          "relativePP": -0.49067162577152157,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-10-02",
+          "observation": "2023-09-27",
+          "base": "2022-10-05",
+          "relativePP": -1.0934499565669498,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-11-01",
+          "observation": "2023-10-27",
+          "base": "2022-11-04",
+          "relativePP": -0.2902365552824193,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-12-01",
+          "observation": "2023-11-28",
+          "base": "2022-12-06",
+          "relativePP": 1.748817258001023,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-01-02",
+          "observation": "2023-12-27",
+          "base": "2023-01-05",
+          "relativePP": 2.4211733249896783,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-02-01",
+          "observation": "2024-01-29",
+          "base": "2023-02-06",
+          "relativePP": 3.41152435045764,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-03-01",
+          "observation": "2024-02-27",
+          "base": "2023-03-07",
+          "relativePP": 4.405261159583618,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-04-01",
+          "observation": "2024-03-26",
+          "base": "2023-04-04",
+          "relativePP": 4.3683159140529115,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-05-01",
+          "observation": "2024-04-26",
+          "base": "2023-05-05",
+          "relativePP": 4.769656181769633,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-06-03",
+          "observation": "2024-05-29",
+          "base": "2023-06-07",
+          "relativePP": 3.176853830360571,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-07-01",
+          "observation": "2024-06-26",
+          "base": "2023-07-05",
+          "relativePP": 3.875174800001968,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-08-01",
+          "observation": "2024-07-29",
+          "base": "2023-08-07",
+          "relativePP": 3.01407354283314,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-09-02",
+          "observation": "2024-08-28",
+          "base": "2023-09-06",
+          "relativePP": 1.7247040932982793,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-10-01",
+          "observation": "2024-09-26",
+          "base": "2023-10-05",
+          "relativePP": 2.1314468452870106,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-11-01",
+          "observation": "2024-10-29",
+          "base": "2023-11-07",
+          "relativePP": 3.760466502334636,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-12-02",
+          "observation": "2024-11-27",
+          "base": "2023-12-06",
+          "relativePP": 6.118461235128136,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2025-01-02",
+          "observation": "2024-12-27",
+          "base": "2024-01-08",
+          "relativePP": 6.058205591456245,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2025-02-03",
+          "observation": "2025-01-29",
+          "base": "2024-02-07",
+          "relativePP": 3.2413715045725766,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2025-03-03",
+          "observation": "2025-02-26",
+          "base": "2024-03-06",
+          "relativePP": 2.4492407698664787,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2025-04-01",
+          "observation": "2025-03-27",
+          "base": "2024-04-05",
+          "relativePP": 0.34873625017928234,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2025-05-01",
+          "observation": "2025-04-28",
+          "base": "2024-05-06",
+          "relativePP": -0.6915417402653556,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2025-06-02",
+          "observation": "2025-05-28",
+          "base": "2024-06-05",
+          "relativePP": -0.861035052481407,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2025-07-01",
+          "observation": "2025-06-26",
+          "base": "2024-07-04",
+          "relativePP": -1.1062798784797323,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2025-08-01",
+          "observation": "2025-07-29",
+          "base": "2024-08-06",
+          "relativePP": -0.2778904126364834,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2025-09-01",
+          "observation": "2025-08-27",
+          "base": "2024-09-04",
+          "relativePP": 0.1243843180362525,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2025-10-01",
+          "observation": "2025-09-26",
+          "base": "2024-10-04",
+          "relativePP": -0.508923394129912,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2025-11-03",
+          "observation": "2025-10-29",
+          "base": "2024-11-06",
+          "relativePP": -2.0500570267624862,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2025-12-01",
+          "observation": "2025-11-26",
+          "base": "2024-12-04",
+          "relativePP": -1.9465553116994716,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-01-02",
+          "observation": "2025-12-29",
+          "base": "2025-01-07",
+          "relativePP": -2.777076454514793,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-02-02",
+          "observation": "2026-01-28",
+          "base": "2025-02-05",
+          "relativePP": -3.2251529922012967,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-03-02",
+          "observation": "2026-02-25",
+          "base": "2025-03-05",
+          "relativePP": -2.5773482589468433,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-04-01",
+          "observation": "2026-03-27",
+          "base": "2025-04-04",
+          "relativePP": -0.5502213391395561,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-05-01",
+          "observation": "2026-04-28",
+          "base": "2025-05-06",
+          "relativePP": 1.671121871650283,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-06-01",
+          "observation": "2026-05-27",
+          "base": "2025-06-04",
+          "relativePP": 1.8018195764589073,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-07-01",
+          "observation": "2026-06-26",
+          "base": "2025-07-04",
+          "relativePP": -0.14111181952245477,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-08-03",
+          "observation": "2026-07-29",
+          "base": "2025-08-06",
+          "relativePP": -1.072143099366385,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-09-01",
+          "observation": "2026-08-27",
+          "base": "2025-09-04",
+          "relativePP": -0.7640296319618711,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-10-01",
+          "observation": "2026-09-28",
+          "base": "2025-10-06",
+          "relativePP": 0.4356996730310092,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-11-02",
+          "observation": "2026-10-28",
+          "base": "2025-11-05",
+          "relativePP": 0.19239655710809878,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-12-01",
+          "observation": "2026-11-26",
+          "base": "2025-12-04",
+          "relativePP": -0.0653883147838874,
+          "momentum": false,
+          "contrarian": false
+        }
+      ],
+      "rows": [
+        {
+          "method": "GLOBAL",
+          "bp": 0,
+          "terminalEUR": 105880.99683211381,
+          "totalContribEUR": 43250,
+          "twrPct": 241.154644603286,
+          "ddPct": -33.768584645003465,
+          "feesEUR": 0,
+          "buys": 134,
+          "usaTargetGrossEUR": 0,
+          "usaNetPurchasedEUR": 0,
+          "maxResidual": 6.08758e-14,
+          "usaEndWeightPct": 0,
+          "deltaGlobalEUR": 0,
+          "ddDeltaPP": 0
+        },
+        {
+          "method": "FIXED20",
+          "bp": 0,
+          "terminalEUR": 107365.25413172317,
+          "totalContribEUR": 43250,
+          "twrPct": 247.74602765499156,
+          "ddPct": -33.75591629715095,
+          "feesEUR": 0,
+          "buys": 267,
+          "usaTargetGrossEUR": 6650,
+          "usaNetPurchasedEUR": 6649.999999999998,
+          "maxResidual": 1.104967e-13,
+          "usaEndWeightPct": 14.737164539170141,
+          "deltaGlobalEUR": 1484.2572996093513,
+          "ddDeltaPP": 0.012668347852518025
+        },
+        {
+          "method": "MOMENTUM20",
+          "bp": 0,
+          "terminalEUR": 106122.5873845563,
+          "totalContribEUR": 43250,
+          "twrPct": 242.22625628023167,
+          "ddPct": -33.766276792886494,
+          "feesEUR": 0,
+          "buys": 154,
+          "usaTargetGrossEUR": 1000,
+          "usaNetPurchasedEUR": 999.9999999999995,
+          "maxResidual": 1.02287e-13,
+          "usaEndWeightPct": 2.421818766501131,
+          "deltaGlobalEUR": 241.59055244248884,
+          "ddDeltaPP": 0.002307852116970821,
+          "deltaMatchedEUR": 18.39396603505884
+        },
+        {
+          "method": "CONTRARIAN20",
+          "bp": 0,
+          "terminalEUR": 105880.99683211381,
+          "totalContribEUR": 43250,
+          "twrPct": 241.154644603286,
+          "ddPct": -33.768584645003465,
+          "feesEUR": 0,
+          "buys": 134,
+          "usaTargetGrossEUR": 0,
+          "usaNetPurchasedEUR": 0,
+          "maxResidual": 6.08758e-14,
+          "usaEndWeightPct": 0,
+          "deltaGlobalEUR": 0,
+          "ddDeltaPP": 0,
+          "deltaMatchedEUR": 0
+        },
+        {
+          "method": "MATCHED_MOMENTUM_EXPOST",
+          "bp": 0,
+          "terminalEUR": 106104.19341852124,
+          "totalContribEUR": 43250,
+          "twrPct": 242.14438365033345,
+          "ddPct": -33.76666860284867,
+          "feesEUR": 0,
+          "buys": 267,
+          "usaTargetGrossEUR": 999.9999999999975,
+          "usaNetPurchasedEUR": 999.9999999999975,
+          "maxResidual": 1.067464e-13,
+          "usaEndWeightPct": 2.2424537531493107,
+          "deltaGlobalEUR": 223.19658640743,
+          "ddDeltaPP": 0.0019160421547965711
+        },
+        {
+          "method": "MATCHED_CONTRARIAN_EXPOST",
+          "bp": 0,
+          "terminalEUR": 105880.99683211381,
+          "totalContribEUR": 43250,
+          "twrPct": 241.154644603286,
+          "ddPct": -33.768584645003465,
+          "feesEUR": 0,
+          "buys": 134,
+          "usaTargetGrossEUR": 0,
+          "usaNetPurchasedEUR": 0,
+          "maxResidual": 6.08758e-14,
+          "usaEndWeightPct": 0,
+          "deltaGlobalEUR": 0,
+          "ddDeltaPP": 0
+        },
+        {
+          "method": "GLOBAL",
+          "bp": 25,
+          "terminalEUR": 105616.95444599882,
+          "totalContribEUR": 43250,
+          "twrPct": 239.34770134248393,
+          "ddPct": -33.77001621796942,
+          "feesEUR": 107.85536159600998,
+          "buys": 134,
+          "usaTargetGrossEUR": 0,
+          "usaNetPurchasedEUR": 0,
+          "maxResidual": 5.372e-14,
+          "usaEndWeightPct": 0,
+          "deltaGlobalEUR": 0,
+          "ddDeltaPP": 0
+        },
+        {
+          "method": "FIXED20",
+          "bp": 25,
+          "terminalEUR": 107097.5103558336,
+          "totalContribEUR": 43250,
+          "twrPct": 245.90865570753996,
+          "ddPct": -33.75733953730261,
+          "feesEUR": 107.85536159600998,
+          "buys": 267,
+          "usaTargetGrossEUR": 6650,
+          "usaNetPurchasedEUR": 6633.416458852866,
+          "maxResidual": 1.100102e-13,
+          "usaEndWeightPct": 14.737164539170141,
+          "deltaGlobalEUR": 1480.555909834773,
+          "ddDeltaPP": 0.012676680666807272
+        },
+        {
+          "method": "MOMENTUM20",
+          "bp": 25,
+          "terminalEUR": 105857.94252823573,
+          "totalContribEUR": 43250,
+          "twrPct": 240.4143621529658,
+          "ddPct": -33.76770699890922,
+          "feesEUR": 107.85536159600998,
+          "buys": 154,
+          "usaTargetGrossEUR": 1000,
+          "usaNetPurchasedEUR": 997.5062344139648,
+          "maxResidual": 6.43444e-14,
+          "usaEndWeightPct": 2.421818766501131,
+          "deltaGlobalEUR": 240.9880822369014,
+          "ddDeltaPP": 0.0023092190602014284,
+          "deltaMatchedEUR": 18.34809579559078
+        },
+        {
+          "method": "CONTRARIAN20",
+          "bp": 25,
+          "terminalEUR": 105616.95444599882,
+          "totalContribEUR": 43250,
+          "twrPct": 239.34770134248393,
+          "ddPct": -33.77001621796942,
+          "feesEUR": 107.85536159600998,
+          "buys": 134,
+          "usaTargetGrossEUR": 0,
+          "usaNetPurchasedEUR": 0,
+          "maxResidual": 5.372e-14,
+          "usaEndWeightPct": 0,
+          "deltaGlobalEUR": 0,
+          "ddDeltaPP": 0,
+          "deltaMatchedEUR": 0
+        },
+        {
+          "method": "MATCHED_MOMENTUM_EXPOST",
+          "bp": 25,
+          "terminalEUR": 105839.59443244014,
+          "totalContribEUR": 43250,
+          "twrPct": 240.3328672306881,
+          "ddPct": -33.76809891656579,
+          "feesEUR": 107.85536159600998,
+          "buys": 267,
+          "usaTargetGrossEUR": 999.9999999999975,
+          "usaNetPurchasedEUR": 997.5062344139625,
+          "maxResidual": 9.90397e-14,
+          "usaEndWeightPct": 2.2424537531493103,
+          "deltaGlobalEUR": 222.6399864413106,
+          "ddDeltaPP": 0.0019173014036297786
+        },
+        {
+          "method": "MATCHED_CONTRARIAN_EXPOST",
+          "bp": 25,
+          "terminalEUR": 105616.95444599882,
+          "totalContribEUR": 43250,
+          "twrPct": 239.34770134248393,
+          "ddPct": -33.77001621796942,
+          "feesEUR": 107.85536159600998,
+          "buys": 134,
+          "usaTargetGrossEUR": 0,
+          "usaNetPurchasedEUR": 0,
+          "maxResidual": 5.372e-14,
+          "usaEndWeightPct": 0,
+          "deltaGlobalEUR": 0,
+          "ddDeltaPP": 0
+        }
+      ]
+    },
+    {
+      "name": "NAV82_RECENT",
+      "loadedLabels": 1689,
+      "investStart": "2021-06-04",
+      "end": "2026-12-24",
+      "monthlyOrders": 66,
+      "momentumOrders": 10,
+      "contrarianOrders": 0,
+      "trace": [
+        {
+          "date": "2021-07-01",
+          "observation": "2021-06-28",
+          "base": "2020-07-06",
+          "relativePP": 0.910095873697836,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2021-08-02",
+          "observation": "2021-07-28",
+          "base": "2020-08-05",
+          "relativePP": 1.5290561191145136,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2021-09-01",
+          "observation": "2021-08-27",
+          "base": "2020-09-04",
+          "relativePP": 0.5266404070825459,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2021-10-01",
+          "observation": "2021-09-28",
+          "base": "2020-10-06",
+          "relativePP": 1.8405215194390756,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2021-11-01",
+          "observation": "2021-10-27",
+          "base": "2020-11-04",
+          "relativePP": 1.273487966473219,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2021-12-01",
+          "observation": "2021-11-26",
+          "base": "2020-12-04",
+          "relativePP": 5.518521663607823,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2022-01-04",
+          "observation": "2021-12-29",
+          "base": "2021-01-07",
+          "relativePP": 7.517367549696541,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2022-02-01",
+          "observation": "2022-01-27",
+          "base": "2021-02-04",
+          "relativePP": 4.4925079876950935,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2022-03-01",
+          "observation": "2022-02-24",
+          "base": "2021-03-04",
+          "relativePP": 6.597103546135696,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2022-04-01",
+          "observation": "2022-03-29",
+          "base": "2021-04-07",
+          "relativePP": 5.601861955893073,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2022-05-02",
+          "observation": "2022-04-27",
+          "base": "2021-05-05",
+          "relativePP": 4.930518588481281,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2022-06-01",
+          "observation": "2022-05-27",
+          "base": "2021-06-04",
+          "relativePP": 5.037632556077387,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2022-07-01",
+          "observation": "2022-06-28",
+          "base": "2021-07-06",
+          "relativePP": 2.99452819488627,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2022-08-01",
+          "observation": "2022-07-27",
+          "base": "2021-08-04",
+          "relativePP": 5.049782394322788,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2022-09-01",
+          "observation": "2022-08-29",
+          "base": "2021-09-06",
+          "relativePP": 5.128572086832328,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2022-10-03",
+          "observation": "2022-09-28",
+          "base": "2021-10-05",
+          "relativePP": 5.3108326562858466,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2022-11-01",
+          "observation": "2022-10-27",
+          "base": "2021-11-03",
+          "relativePP": 3.224425839288647,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2022-12-01",
+          "observation": "2022-11-28",
+          "base": "2021-12-03",
+          "relativePP": 0.5152455656976529,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-01-03",
+          "observation": "2022-12-28",
+          "base": "2022-01-05",
+          "relativePP": -0.2974098829757521,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-02-01",
+          "observation": "2023-01-27",
+          "base": "2022-02-03",
+          "relativePP": -0.8304151405627569,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-03-01",
+          "observation": "2023-02-24",
+          "base": "2022-03-03",
+          "relativePP": -1.5737141713494163,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-04-03",
+          "observation": "2023-03-29",
+          "base": "2022-04-05",
+          "relativePP": -1.2288650513331723,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-05-01",
+          "observation": "2023-04-26",
+          "base": "2022-05-03",
+          "relativePP": -2.168978897430507,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-06-01",
+          "observation": "2023-05-29",
+          "base": "2022-06-03",
+          "relativePP": 0.008816916476495074,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-07-03",
+          "observation": "2023-06-28",
+          "base": "2022-07-05",
+          "relativePP": -0.8242770157153689,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-08-01",
+          "observation": "2023-07-27",
+          "base": "2022-08-03",
+          "relativePP": -1.4073660050446524,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-09-01",
+          "observation": "2023-08-29",
+          "base": "2022-09-05",
+          "relativePP": -0.49067162577152157,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-10-02",
+          "observation": "2023-09-27",
+          "base": "2022-10-05",
+          "relativePP": -1.0934499565669498,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-11-01",
+          "observation": "2023-10-27",
+          "base": "2022-11-04",
+          "relativePP": -0.2902365552824193,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2023-12-01",
+          "observation": "2023-11-28",
+          "base": "2022-12-06",
+          "relativePP": 1.748817258001023,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-01-02",
+          "observation": "2023-12-27",
+          "base": "2023-01-05",
+          "relativePP": 2.4211733249896783,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-02-01",
+          "observation": "2024-01-29",
+          "base": "2023-02-06",
+          "relativePP": 3.41152435045764,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-03-01",
+          "observation": "2024-02-27",
+          "base": "2023-03-07",
+          "relativePP": 4.405261159583618,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-04-01",
+          "observation": "2024-03-26",
+          "base": "2023-04-04",
+          "relativePP": 4.3683159140529115,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-05-01",
+          "observation": "2024-04-26",
+          "base": "2023-05-05",
+          "relativePP": 4.769656181769633,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-06-03",
+          "observation": "2024-05-29",
+          "base": "2023-06-07",
+          "relativePP": 3.176853830360571,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-07-01",
+          "observation": "2024-06-26",
+          "base": "2023-07-05",
+          "relativePP": 3.875174800001968,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-08-01",
+          "observation": "2024-07-29",
+          "base": "2023-08-07",
+          "relativePP": 3.01407354283314,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-09-02",
+          "observation": "2024-08-28",
+          "base": "2023-09-06",
+          "relativePP": 1.7247040932982793,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-10-01",
+          "observation": "2024-09-26",
+          "base": "2023-10-05",
+          "relativePP": 2.1314468452870106,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-11-01",
+          "observation": "2024-10-29",
+          "base": "2023-11-07",
+          "relativePP": 3.760466502334636,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2024-12-02",
+          "observation": "2024-11-27",
+          "base": "2023-12-06",
+          "relativePP": 6.118461235128136,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2025-01-02",
+          "observation": "2024-12-27",
+          "base": "2024-01-08",
+          "relativePP": 6.058205591456245,
+          "momentum": true,
+          "contrarian": false
+        },
+        {
+          "date": "2025-02-03",
+          "observation": "2025-01-29",
+          "base": "2024-02-07",
+          "relativePP": 3.2413715045725766,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2025-03-03",
+          "observation": "2025-02-26",
+          "base": "2024-03-06",
+          "relativePP": 2.4492407698664787,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2025-04-01",
+          "observation": "2025-03-27",
+          "base": "2024-04-05",
+          "relativePP": 0.34873625017928234,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2025-05-01",
+          "observation": "2025-04-28",
+          "base": "2024-05-06",
+          "relativePP": -0.6915417402653556,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2025-06-02",
+          "observation": "2025-05-28",
+          "base": "2024-06-05",
+          "relativePP": -0.861035052481407,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2025-07-01",
+          "observation": "2025-06-26",
+          "base": "2024-07-04",
+          "relativePP": -1.1062798784797323,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2025-08-01",
+          "observation": "2025-07-29",
+          "base": "2024-08-06",
+          "relativePP": -0.2778904126364834,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2025-09-01",
+          "observation": "2025-08-27",
+          "base": "2024-09-04",
+          "relativePP": 0.1243843180362525,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2025-10-01",
+          "observation": "2025-09-26",
+          "base": "2024-10-04",
+          "relativePP": -0.508923394129912,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2025-11-03",
+          "observation": "2025-10-29",
+          "base": "2024-11-06",
+          "relativePP": -2.0500570267624862,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2025-12-01",
+          "observation": "2025-11-26",
+          "base": "2024-12-04",
+          "relativePP": -1.9465553116994716,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-01-02",
+          "observation": "2025-12-29",
+          "base": "2025-01-07",
+          "relativePP": -2.777076454514793,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-02-02",
+          "observation": "2026-01-28",
+          "base": "2025-02-05",
+          "relativePP": -3.2251529922012967,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-03-02",
+          "observation": "2026-02-25",
+          "base": "2025-03-05",
+          "relativePP": -2.5773482589468433,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-04-01",
+          "observation": "2026-03-27",
+          "base": "2025-04-04",
+          "relativePP": -0.5502213391395561,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-05-01",
+          "observation": "2026-04-28",
+          "base": "2025-05-06",
+          "relativePP": 1.671121871650283,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-06-01",
+          "observation": "2026-05-27",
+          "base": "2025-06-04",
+          "relativePP": 1.8018195764589073,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-07-01",
+          "observation": "2026-06-26",
+          "base": "2025-07-04",
+          "relativePP": -0.14111181952245477,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-08-03",
+          "observation": "2026-07-29",
+          "base": "2025-08-06",
+          "relativePP": -1.072143099366385,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-09-01",
+          "observation": "2026-08-27",
+          "base": "2025-09-04",
+          "relativePP": -0.7640296319618711,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-10-01",
+          "observation": "2026-09-28",
+          "base": "2025-10-06",
+          "relativePP": 0.4356996730310092,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-11-02",
+          "observation": "2026-10-28",
+          "base": "2025-11-05",
+          "relativePP": 0.19239655710809878,
+          "momentum": false,
+          "contrarian": false
+        },
+        {
+          "date": "2026-12-01",
+          "observation": "2026-11-26",
+          "base": "2025-12-04",
+          "relativePP": -0.0653883147838874,
+          "momentum": false,
+          "contrarian": false
+        }
+      ],
+      "rows": [
+        {
+          "method": "GLOBAL",
+          "bp": 0,
+          "terminalEUR": 44141.63990193209,
+          "totalContribEUR": 26500,
+          "twrPct": 93.75019642924612,
+          "ddPct": -20.29623679031981,
+          "feesEUR": 0,
+          "buys": 67,
+          "usaTargetGrossEUR": 0,
+          "usaNetPurchasedEUR": 0,
+          "maxResidual": 5.8269e-14,
+          "usaEndWeightPct": 0,
+          "deltaGlobalEUR": 0,
+          "ddDeltaPP": 0
+        },
+        {
+          "method": "FIXED20",
+          "bp": 0,
+          "terminalEUR": 44251.39816594879,
+          "totalContribEUR": 26500,
+          "twrPct": 94.41115030947135,
+          "ddPct": -20.648508038677694,
+          "feesEUR": 0,
+          "buys": 133,
+          "usaTargetGrossEUR": 3300,
+          "usaNetPurchasedEUR": 3299.9999999999986,
+          "maxResidual": 1.212458e-13,
+          "usaEndWeightPct": 11.425782714120233,
+          "deltaGlobalEUR": 109.75826401670201,
+          "ddDeltaPP": -0.3522712483578836
+        },
+        {
+          "method": "MOMENTUM20",
+          "bp": 0,
+          "terminalEUR": 44159.429575156675,
+          "totalContribEUR": 26500,
+          "twrPct": 93.8524497574257,
+          "ddPct": -20.374883949829737,
+          "feesEUR": 0,
+          "buys": 77,
+          "usaTargetGrossEUR": 500,
+          "usaNetPurchasedEUR": 499.9999999999998,
+          "maxResidual": 1.022074e-13,
+          "usaEndWeightPct": 1.929959974709647,
+          "deltaGlobalEUR": 17.789673224586295,
+          "ddDeltaPP": -0.07864715950992718,
+          "deltaMatchedEUR": 1.1596332220578915
+        },
+        {
+          "method": "CONTRARIAN20",
+          "bp": 0,
+          "terminalEUR": 44141.63990193209,
+          "totalContribEUR": 26500,
+          "twrPct": 93.75019642924612,
+          "ddPct": -20.29623679031981,
+          "feesEUR": 0,
+          "buys": 67,
+          "usaTargetGrossEUR": 0,
+          "usaNetPurchasedEUR": 0,
+          "maxResidual": 5.8269e-14,
+          "usaEndWeightPct": 0,
+          "deltaGlobalEUR": 0,
+          "ddDeltaPP": 0,
+          "deltaMatchedEUR": 0
+        },
+        {
+          "method": "MATCHED_MOMENTUM_EXPOST",
+          "bp": 0,
+          "terminalEUR": 44158.26994193462,
+          "totalContribEUR": 26500,
+          "twrPct": 93.85032693838068,
+          "ddPct": -20.349795721084384,
+          "feesEUR": 0,
+          "buys": 133,
+          "usaTargetGrossEUR": 499.99999999999943,
+          "usaNetPurchasedEUR": 499.9999999999979,
+          "maxResidual": 1.248587e-13,
+          "usaEndWeightPct": 1.7348301945959297,
+          "deltaGlobalEUR": 16.630040002528403,
+          "ddDeltaPP": -0.05355893076457363
+        },
+        {
+          "method": "MATCHED_CONTRARIAN_EXPOST",
+          "bp": 0,
+          "terminalEUR": 44141.63990193209,
+          "totalContribEUR": 26500,
+          "twrPct": 93.75019642924612,
+          "ddPct": -20.29623679031981,
+          "feesEUR": 0,
+          "buys": 67,
+          "usaTargetGrossEUR": 0,
+          "usaNetPurchasedEUR": 0,
+          "maxResidual": 5.8269e-14,
+          "usaEndWeightPct": 0,
+          "deltaGlobalEUR": 0,
+          "ddDeltaPP": 0
+        },
+        {
+          "method": "GLOBAL",
+          "bp": 25,
+          "terminalEUR": 44031.5609994335,
+          "totalContribEUR": 26500,
+          "twrPct": 92.87247670376154,
+          "ddPct": -20.299619311276697,
+          "feesEUR": 66.08478802992519,
+          "buys": 67,
+          "usaTargetGrossEUR": 0,
+          "usaNetPurchasedEUR": 0,
+          "maxResidual": 6.2798e-14,
+          "usaEndWeightPct": 0,
+          "deltaGlobalEUR": 0,
+          "ddDeltaPP": 0
+        },
+        {
+          "method": "FIXED20",
+          "bp": 25,
+          "terminalEUR": 44141.045552068616,
+          "totalContribEUR": 26500,
+          "twrPct": 93.53087764931145,
+          "ddPct": -20.65186587553591,
+          "feesEUR": 66.08478802992519,
+          "buys": 133,
+          "usaTargetGrossEUR": 3300,
+          "usaNetPurchasedEUR": 3291.7705735660834,
+          "maxResidual": 1.101327e-13,
+          "usaEndWeightPct": 11.425782714120235,
+          "deltaGlobalEUR": 109.48455263511278,
+          "ddDeltaPP": -0.3522465642592145
+        },
+        {
+          "method": "MOMENTUM20",
+          "bp": 25,
+          "terminalEUR": 44049.30630938322,
+          "totalContribEUR": 26500,
+          "twrPct": 92.97432639507342,
+          "ddPct": -20.378261344411776,
+          "feesEUR": 66.08478802992519,
+          "buys": 77,
+          "usaTargetGrossEUR": 500,
+          "usaNetPurchasedEUR": 498.7531172069824,
+          "maxResidual": 7.73387e-14,
+          "usaEndWeightPct": 1.929959974709647,
+          "deltaGlobalEUR": 17.745309949714283,
+          "ddDeltaPP": -0.078642033135079,
+          "deltaMatchedEUR": 1.1567413686352666
+        },
+        {
+          "method": "CONTRARIAN20",
+          "bp": 25,
+          "terminalEUR": 44031.5609994335,
+          "totalContribEUR": 26500,
+          "twrPct": 92.87247670376154,
+          "ddPct": -20.299619311276697,
+          "feesEUR": 66.08478802992519,
+          "buys": 67,
+          "usaTargetGrossEUR": 0,
+          "usaNetPurchasedEUR": 0,
+          "maxResidual": 6.2798e-14,
+          "usaEndWeightPct": 0,
+          "deltaGlobalEUR": 0,
+          "ddDeltaPP": 0,
+          "deltaMatchedEUR": 0
+        },
+        {
+          "method": "MATCHED_MOMENTUM_EXPOST",
+          "bp": 25,
+          "terminalEUR": 44048.14956801458,
+          "totalContribEUR": 26500,
+          "twrPct": 92.97222040693013,
+          "ddPct": -20.3531744848224,
+          "feesEUR": 66.08478802992519,
+          "buys": 133,
+          "usaTargetGrossEUR": 499.99999999999943,
+          "usaNetPurchasedEUR": 498.7531172069809,
+          "maxResidual": 1.170438e-13,
+          "usaEndWeightPct": 1.7348301945959308,
+          "deltaGlobalEUR": 16.588568581079016,
+          "ddDeltaPP": -0.05355517354570338
+        },
+        {
+          "method": "MATCHED_CONTRARIAN_EXPOST",
+          "bp": 25,
+          "terminalEUR": 44031.5609994335,
+          "totalContribEUR": 26500,
+          "twrPct": 92.87247670376154,
+          "ddPct": -20.299619311276697,
+          "feesEUR": 66.08478802992519,
+          "buys": 67,
+          "usaTargetGrossEUR": 0,
+          "usaNetPurchasedEUR": 0,
+          "maxResidual": 6.2798e-14,
+          "usaEndWeightPct": 0,
+          "deltaGlobalEUR": 0,
+          "ddDeltaPP": 0
+        }
+      ]
+    }
+  ]
+}
