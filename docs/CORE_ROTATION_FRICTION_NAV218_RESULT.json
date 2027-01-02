@@ -1,0 +1,584 @@
+{
+  "brokerPublic": {
+    "actualCashGap": null,
+    "actualSwingFactor": null,
+    "actualTax": null,
+    "exactAccountClassEntitlementOrCutoff": null,
+    "indexURL": "https://myinvestor.es/inversion/fondos-indexados/",
+    "publicCETCutoffOptions": [
+      "09:00",
+      "10:00",
+      "12:00",
+      "14:00",
+      "16:00"
+    ],
+    "publicGenericNoBuySellCustodyTransferCommission": true,
+    "url": "https://myinvestor.es/inversion/"
+  },
+  "checks": 228,
+  "classes": [
+    {
+      "brokerSpecificReceiptVerified": false,
+      "businessDaysBeforeDealing": 0,
+      "eurReceiptLondon": "15:15",
+      "feePages": 155,
+      "fund": "Vanguard Global Stock Index Fund",
+      "isin": "IE00B03HD191",
+      "issuerCETCutoffHour": 12,
+      "issuerListedDirectEntryExchangeExitFees": "NONE",
+      "redemptionPage": 154,
+      "startPage": 150,
+      "subscriptionPage": 154,
+      "subscriptionSettlementBusinessDaysAfterDealing": 2
+    },
+    {
+      "brokerSpecificReceiptVerified": false,
+      "businessDaysBeforeDealing": 0,
+      "eurReceiptLondon": "15:15",
+      "feePages": 189,
+      "fund": "Vanguard U.S. 500 Stock Index Fund",
+      "isin": "IE0032126645",
+      "issuerCETCutoffHour": 15,
+      "issuerListedDirectEntryExchangeExitFees": "NONE",
+      "redemptionPage": 188,
+      "startPage": 184,
+      "subscriptionPage": 188,
+      "subscriptionSettlementBusinessDaysAfterDealing": 2
+    },
+    {
+      "brokerSpecificReceiptVerified": false,
+      "businessDaysBeforeDealing": 0,
+      "eurReceiptLondon": "15:15",
+      "feePages": 133,
+      "fund": "Vanguard European Stock Index Fund",
+      "isin": "IE0007987708",
+      "issuerCETCutoffHour": 12,
+      "issuerListedDirectEntryExchangeExitFees": "NONE",
+      "redemptionPage": 132,
+      "startPage": 128,
+      "subscriptionPage": 132,
+      "subscriptionSettlementBusinessDaysAfterDealing": 2
+    },
+    {
+      "brokerSpecificReceiptVerified": false,
+      "businessDaysBeforeDealing": 0,
+      "eurReceiptLondon": "15:15",
+      "feePages": 139,
+      "fund": "Vanguard Eurozone Stock Index Fund",
+      "isin": "IE0008248803",
+      "issuerCETCutoffHour": 12,
+      "issuerListedDirectEntryExchangeExitFees": "NONE",
+      "redemptionPage": 138,
+      "startPage": 134,
+      "subscriptionPage": 138,
+      "subscriptionSettlementBusinessDaysAfterDealing": 2
+    },
+    {
+      "brokerSpecificReceiptVerified": false,
+      "businessDaysBeforeDealing": 1,
+      "eurReceiptLondon": "15:15",
+      "feePages": 161,
+      "fund": "Vanguard Japan Stock Index Fund",
+      "isin": "IE0007286036",
+      "issuerCETCutoffHour": 17,
+      "issuerListedDirectEntryExchangeExitFees": "NONE",
+      "redemptionPage": 160,
+      "startPage": 156,
+      "subscriptionPage": 160,
+      "subscriptionSettlementBusinessDaysAfterDealing": 2
+    },
+    {
+      "brokerSpecificReceiptVerified": false,
+      "businessDaysBeforeDealing": 1,
+      "eurReceiptLondon": "15:15",
+      "feePages": [
+        126,
+        127
+      ],
+      "fund": "Vanguard Emerging Markets Stock Index Fund",
+      "isin": "IE0031786696",
+      "issuerCETCutoffHour": 17,
+      "issuerListedDirectEntryExchangeExitFees": "NONE",
+      "redemptionPage": 126,
+      "startPage": 121,
+      "subscriptionPage": 125,
+      "subscriptionSettlementBusinessDaysAfterDealing": 2
+    },
+    {
+      "brokerSpecificReceiptVerified": false,
+      "businessDaysBeforeDealing": 1,
+      "eurReceiptLondon": "15:15",
+      "feePages": 183,
+      "fund": "Vanguard ESG Developed World All Cap Equity Index Fund",
+      "isin": "IE00B5456744",
+      "issuerCETCutoffHour": 17,
+      "issuerListedDirectEntryExchangeExitFees": "NONE",
+      "redemptionPage": 182,
+      "startPage": 176,
+      "subscriptionPage": 182,
+      "subscriptionSettlementBusinessDaysAfterDealing": 2
+    },
+    {
+      "brokerSpecificReceiptVerified": false,
+      "businessDaysBeforeDealing": 1,
+      "eurReceiptLondon": "15:15",
+      "feePages": 314,
+      "fund": "Vanguard ESG Emerging Markets All Cap Equity Index Fund",
+      "isin": "IE00BKV0W243",
+      "issuerCETCutoffHour": 17,
+      "issuerListedDirectEntryExchangeExitFees": "NONE",
+      "redemptionPage": [
+        313,
+        314
+      ],
+      "startPage": 307,
+      "subscriptionPage": 313,
+      "subscriptionSettlementBusinessDaysAfterDealing": 2
+    }
+  ],
+  "hypotheticalFriction": [
+    {
+      "eachSideBps": 0,
+      "grossRelativeAdvantageRequiredPct": "0.000000",
+      "initialLossEUR": "0.000000",
+      "transfers": 1
+    },
+    {
+      "eachSideBps": 0,
+      "grossRelativeAdvantageRequiredPct": "0.000000",
+      "initialLossEUR": "0.000000",
+      "transfers": 2
+    },
+    {
+      "eachSideBps": 0,
+      "grossRelativeAdvantageRequiredPct": "0.000000",
+      "initialLossEUR": "0.000000",
+      "transfers": 4
+    },
+    {
+      "eachSideBps": 0,
+      "grossRelativeAdvantageRequiredPct": "0.000000",
+      "initialLossEUR": "0.000000",
+      "transfers": 12
+    },
+    {
+      "eachSideBps": 0,
+      "grossRelativeAdvantageRequiredPct": "0.000000",
+      "initialLossEUR": "0.000000",
+      "transfers": 24
+    },
+    {
+      "eachSideBps": 10,
+      "grossRelativeAdvantageRequiredPct": "0.200200",
+      "initialLossEUR": "19.980020",
+      "transfers": 1
+    },
+    {
+      "eachSideBps": 10,
+      "grossRelativeAdvantageRequiredPct": "0.400801",
+      "initialLossEUR": "39.920120",
+      "transfers": 2
+    },
+    {
+      "eachSideBps": 10,
+      "grossRelativeAdvantageRequiredPct": "0.803209",
+      "initialLossEUR": "79.680878",
+      "transfers": 4
+    },
+    {
+      "eachSideBps": 10,
+      "grossRelativeAdvantageRequiredPct": "2.429033",
+      "initialLossEUR": "237.142981",
+      "transfers": 12
+    },
+    {
+      "eachSideBps": 10,
+      "grossRelativeAdvantageRequiredPct": "4.917067",
+      "initialLossEUR": "468.662282",
+      "transfers": 24
+    },
+    {
+      "eachSideBps": 25,
+      "grossRelativeAdvantageRequiredPct": "0.501253",
+      "initialLossEUR": "49.875312",
+      "transfers": 1
+    },
+    {
+      "eachSideBps": 25,
+      "grossRelativeAdvantageRequiredPct": "1.005019",
+      "initialLossEUR": "99.501869",
+      "transfers": 2
+    },
+    {
+      "eachSideBps": 25,
+      "grossRelativeAdvantageRequiredPct": "2.020138",
+      "initialLossEUR": "198.013675",
+      "transfers": 4
+    },
+    {
+      "eachSideBps": 25,
+      "grossRelativeAdvantageRequiredPct": "6.183668",
+      "initialLossEUR": "582.355841",
+      "transfers": 12
+    },
+    {
+      "eachSideBps": 25,
+      "grossRelativeAdvantageRequiredPct": "12.749713",
+      "initialLossEUR": "1130.797850",
+      "transfers": 24
+    },
+    {
+      "eachSideBps": 50,
+      "grossRelativeAdvantageRequiredPct": "1.005025",
+      "initialLossEUR": "99.502488",
+      "transfers": 1
+    },
+    {
+      "eachSideBps": 50,
+      "grossRelativeAdvantageRequiredPct": "2.020151",
+      "initialLossEUR": "198.014901",
+      "transfers": 2
+    },
+    {
+      "eachSideBps": 50,
+      "grossRelativeAdvantageRequiredPct": "4.081112",
+      "initialLossEUR": "392.108811",
+      "transfers": 4
+    },
+    {
+      "eachSideBps": 50,
+      "grossRelativeAdvantageRequiredPct": "12.749798",
+      "initialLossEUR": "1130.804502",
+      "transfers": 12
+    },
+    {
+      "eachSideBps": 50,
+      "grossRelativeAdvantageRequiredPct": "27.125169",
+      "initialLossEUR": "2133.737122",
+      "transfers": 24
+    },
+    {
+      "eachSideBps": 100,
+      "grossRelativeAdvantageRequiredPct": "2.020202",
+      "initialLossEUR": "198.019802",
+      "transfers": 1
+    },
+    {
+      "eachSideBps": 100,
+      "grossRelativeAdvantageRequiredPct": "4.081216",
+      "initialLossEUR": "392.118420",
+      "transfers": 2
+    },
+    {
+      "eachSideBps": 100,
+      "grossRelativeAdvantageRequiredPct": "8.328996",
+      "initialLossEUR": "768.861154",
+      "transfers": 4
+    },
+    {
+      "eachSideBps": 100,
+      "grossRelativeAdvantageRequiredPct": "27.125932",
+      "initialLossEUR": "2133.784323",
+      "transfers": 12
+    },
+    {
+      "eachSideBps": 100,
+      "grossRelativeAdvantageRequiredPct": "61.610026",
+      "initialLossEUR": "3812.265092",
+      "transfers": 24
+    }
+  ],
+  "hypotheticalGap": [
+    {
+      "eachSideBps": 0,
+      "hypotheticalBenchmarkGapPct": -1,
+      "requiredSubsequentRelativeAdvantagePct": "-1.000000"
+    },
+    {
+      "eachSideBps": 0,
+      "hypotheticalBenchmarkGapPct": 0,
+      "requiredSubsequentRelativeAdvantagePct": "0.000000"
+    },
+    {
+      "eachSideBps": 0,
+      "hypotheticalBenchmarkGapPct": 1,
+      "requiredSubsequentRelativeAdvantagePct": "1.000000"
+    },
+    {
+      "eachSideBps": 10,
+      "hypotheticalBenchmarkGapPct": -1,
+      "requiredSubsequentRelativeAdvantagePct": "-0.801802"
+    },
+    {
+      "eachSideBps": 10,
+      "hypotheticalBenchmarkGapPct": 0,
+      "requiredSubsequentRelativeAdvantagePct": "0.200200"
+    },
+    {
+      "eachSideBps": 10,
+      "hypotheticalBenchmarkGapPct": 1,
+      "requiredSubsequentRelativeAdvantagePct": "1.202202"
+    },
+    {
+      "eachSideBps": 25,
+      "hypotheticalBenchmarkGapPct": -1,
+      "requiredSubsequentRelativeAdvantagePct": "-0.503759"
+    },
+    {
+      "eachSideBps": 25,
+      "hypotheticalBenchmarkGapPct": 0,
+      "requiredSubsequentRelativeAdvantagePct": "0.501253"
+    },
+    {
+      "eachSideBps": 25,
+      "hypotheticalBenchmarkGapPct": 1,
+      "requiredSubsequentRelativeAdvantagePct": "1.506266"
+    },
+    {
+      "eachSideBps": 50,
+      "hypotheticalBenchmarkGapPct": -1,
+      "requiredSubsequentRelativeAdvantagePct": "-0.005025"
+    },
+    {
+      "eachSideBps": 50,
+      "hypotheticalBenchmarkGapPct": 0,
+      "requiredSubsequentRelativeAdvantagePct": "1.005025"
+    },
+    {
+      "eachSideBps": 50,
+      "hypotheticalBenchmarkGapPct": 1,
+      "requiredSubsequentRelativeAdvantagePct": "2.015075"
+    },
+    {
+      "eachSideBps": 100,
+      "hypotheticalBenchmarkGapPct": -1,
+      "requiredSubsequentRelativeAdvantagePct": "1.000000"
+    },
+    {
+      "eachSideBps": 100,
+      "hypotheticalBenchmarkGapPct": 0,
+      "requiredSubsequentRelativeAdvantagePct": "2.020202"
+    },
+    {
+      "eachSideBps": 100,
+      "hypotheticalBenchmarkGapPct": 1,
+      "requiredSubsequentRelativeAdvantagePct": "3.040404"
+    }
+  ],
+  "hypotheticalHolding": [
+    {
+      "eachSideBps": 0,
+      "hypotheticalRelativeAnnualGrowthPct": 1,
+      "minCalendarDaysExposed": 0,
+      "transfers": 1
+    },
+    {
+      "eachSideBps": 0,
+      "hypotheticalRelativeAnnualGrowthPct": 2,
+      "minCalendarDaysExposed": 0,
+      "transfers": 1
+    },
+    {
+      "eachSideBps": 0,
+      "hypotheticalRelativeAnnualGrowthPct": 5,
+      "minCalendarDaysExposed": 0,
+      "transfers": 1
+    },
+    {
+      "eachSideBps": 0,
+      "hypotheticalRelativeAnnualGrowthPct": 1,
+      "minCalendarDaysExposed": 0,
+      "transfers": 2
+    },
+    {
+      "eachSideBps": 0,
+      "hypotheticalRelativeAnnualGrowthPct": 2,
+      "minCalendarDaysExposed": 0,
+      "transfers": 2
+    },
+    {
+      "eachSideBps": 0,
+      "hypotheticalRelativeAnnualGrowthPct": 5,
+      "minCalendarDaysExposed": 0,
+      "transfers": 2
+    },
+    {
+      "eachSideBps": 10,
+      "hypotheticalRelativeAnnualGrowthPct": 1,
+      "minCalendarDaysExposed": 74,
+      "transfers": 1
+    },
+    {
+      "eachSideBps": 10,
+      "hypotheticalRelativeAnnualGrowthPct": 2,
+      "minCalendarDaysExposed": 37,
+      "transfers": 1
+    },
+    {
+      "eachSideBps": 10,
+      "hypotheticalRelativeAnnualGrowthPct": 5,
+      "minCalendarDaysExposed": 15,
+      "transfers": 1
+    },
+    {
+      "eachSideBps": 10,
+      "hypotheticalRelativeAnnualGrowthPct": 1,
+      "minCalendarDaysExposed": 147,
+      "transfers": 2
+    },
+    {
+      "eachSideBps": 10,
+      "hypotheticalRelativeAnnualGrowthPct": 2,
+      "minCalendarDaysExposed": 74,
+      "transfers": 2
+    },
+    {
+      "eachSideBps": 10,
+      "hypotheticalRelativeAnnualGrowthPct": 5,
+      "minCalendarDaysExposed": 30,
+      "transfers": 2
+    },
+    {
+      "eachSideBps": 25,
+      "hypotheticalRelativeAnnualGrowthPct": 1,
+      "minCalendarDaysExposed": 184,
+      "transfers": 1
+    },
+    {
+      "eachSideBps": 25,
+      "hypotheticalRelativeAnnualGrowthPct": 2,
+      "minCalendarDaysExposed": 93,
+      "transfers": 1
+    },
+    {
+      "eachSideBps": 25,
+      "hypotheticalRelativeAnnualGrowthPct": 5,
+      "minCalendarDaysExposed": 38,
+      "transfers": 1
+    },
+    {
+      "eachSideBps": 25,
+      "hypotheticalRelativeAnnualGrowthPct": 1,
+      "minCalendarDaysExposed": 367,
+      "transfers": 2
+    },
+    {
+      "eachSideBps": 25,
+      "hypotheticalRelativeAnnualGrowthPct": 2,
+      "minCalendarDaysExposed": 185,
+      "transfers": 2
+    },
+    {
+      "eachSideBps": 25,
+      "hypotheticalRelativeAnnualGrowthPct": 5,
+      "minCalendarDaysExposed": 75,
+      "transfers": 2
+    },
+    {
+      "eachSideBps": 50,
+      "hypotheticalRelativeAnnualGrowthPct": 1,
+      "minCalendarDaysExposed": 367,
+      "transfers": 1
+    },
+    {
+      "eachSideBps": 50,
+      "hypotheticalRelativeAnnualGrowthPct": 2,
+      "minCalendarDaysExposed": 185,
+      "transfers": 1
+    },
+    {
+      "eachSideBps": 50,
+      "hypotheticalRelativeAnnualGrowthPct": 5,
+      "minCalendarDaysExposed": 75,
+      "transfers": 1
+    },
+    {
+      "eachSideBps": 50,
+      "hypotheticalRelativeAnnualGrowthPct": 1,
+      "minCalendarDaysExposed": 734,
+      "transfers": 2
+    },
+    {
+      "eachSideBps": 50,
+      "hypotheticalRelativeAnnualGrowthPct": 2,
+      "minCalendarDaysExposed": 369,
+      "transfers": 2
+    },
+    {
+      "eachSideBps": 50,
+      "hypotheticalRelativeAnnualGrowthPct": 5,
+      "minCalendarDaysExposed": 150,
+      "transfers": 2
+    },
+    {
+      "eachSideBps": 100,
+      "hypotheticalRelativeAnnualGrowthPct": 1,
+      "minCalendarDaysExposed": 734,
+      "transfers": 1
+    },
+    {
+      "eachSideBps": 100,
+      "hypotheticalRelativeAnnualGrowthPct": 2,
+      "minCalendarDaysExposed": 369,
+      "transfers": 1
+    },
+    {
+      "eachSideBps": 100,
+      "hypotheticalRelativeAnnualGrowthPct": 5,
+      "minCalendarDaysExposed": 150,
+      "transfers": 1
+    },
+    {
+      "eachSideBps": 100,
+      "hypotheticalRelativeAnnualGrowthPct": 1,
+      "minCalendarDaysExposed": 1468,
+      "transfers": 2
+    },
+    {
+      "eachSideBps": 100,
+      "hypotheticalRelativeAnnualGrowthPct": 2,
+      "minCalendarDaysExposed": 738,
+      "transfers": 2
+    },
+    {
+      "eachSideBps": 100,
+      "hypotheticalRelativeAnnualGrowthPct": 5,
+      "minCalendarDaysExposed": 300,
+      "transfers": 2
+    }
+  ],
+  "scope": "ISSUER_TERMS_AND_HYPOTHETICAL_FRICTION_NOT_TRADE",
+  "sources": {
+    "date": "2026-07-29",
+    "localPDFRequiredForVerification": true,
+    "pages": 494,
+    "prospectusPages": {
+      "conversions": [
+        60,
+        61
+      ],
+      "frequentTrading": [
+        54,
+        55
+      ],
+      "liquidityTools": [
+        58,
+        59
+      ],
+      "swing": [
+        382,
+        383
+      ]
+    },
+    "sha256": "748f286dc97a774294fd23b0d14983270fdab36803e9cae3288960ff27d31145",
+    "url": "https://fund-docs.vanguard.com/prospectus-en.pdf"
+  },
+  "status": "NO_ACTIVATION_ISSUER_TERMS_ONLY",
+  "warnings": [
+    "hypothetical adverse source redemption and adverse destination issuance relative to unadjusted NAV; not an actual fee or cap",
+    "published/executed swung NAV already embeds adjustment, do not deduct it again",
+    "issuer dealing deadline not actual broker cutoff; settlement describes subscription funds receipt not proceeds availability",
+    "zero stated fees do not imply zero market impact or permission to trade frequently",
+    "do not assume Spanish tax treatment or broker contract for exact account"
+  ]
+}

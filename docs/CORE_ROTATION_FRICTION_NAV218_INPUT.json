@@ -1,0 +1,200 @@
+{
+  "scope": "ISSUER_TERMS_AND_HYPOTHETICAL_FRICTION_NOT_TRADE",
+  "asOf": "2027-01-02",
+  "source": {
+    "url": "https://fund-docs.vanguard.com/prospectus-en.pdf",
+    "date": "2026-07-29",
+    "sha256": "748f286dc97a774294fd23b0d14983270fdab36803e9cae3288960ff27d31145",
+    "pages": 494,
+    "prospectusPages": {
+      "frequentTrading": [
+        54,
+        55
+      ],
+      "liquidityTools": [
+        58,
+        59
+      ],
+      "conversions": [
+        60,
+        61
+      ],
+      "swing": [
+        382,
+        383
+      ]
+    },
+    "localPDFRequiredForVerification": true
+  },
+  "nav217InputSHA": "0df9eada10591576570b8e993b18d357bb89204f2bd0387645f7fc6944020df6",
+  "classes": [
+    {
+      "isin": "IE00B03HD191",
+      "fund": "Vanguard Global Stock Index Fund",
+      "startPage": 150,
+      "subscriptionPage": 154,
+      "redemptionPage": 154,
+      "feePages": 155,
+      "issuerCETCutoffHour": 12,
+      "businessDaysBeforeDealing": 0,
+      "subscriptionSettlementBusinessDaysAfterDealing": 2,
+      "eurReceiptLondon": "15:15",
+      "issuerListedDirectEntryExchangeExitFees": "NONE",
+      "brokerSpecificReceiptVerified": false
+    },
+    {
+      "isin": "IE0032126645",
+      "fund": "Vanguard U.S. 500 Stock Index Fund",
+      "startPage": 184,
+      "subscriptionPage": 188,
+      "redemptionPage": 188,
+      "feePages": 189,
+      "issuerCETCutoffHour": 15,
+      "businessDaysBeforeDealing": 0,
+      "subscriptionSettlementBusinessDaysAfterDealing": 2,
+      "eurReceiptLondon": "15:15",
+      "issuerListedDirectEntryExchangeExitFees": "NONE",
+      "brokerSpecificReceiptVerified": false
+    },
+    {
+      "isin": "IE0007987708",
+      "fund": "Vanguard European Stock Index Fund",
+      "startPage": 128,
+      "subscriptionPage": 132,
+      "redemptionPage": 132,
+      "feePages": 133,
+      "issuerCETCutoffHour": 12,
+      "businessDaysBeforeDealing": 0,
+      "subscriptionSettlementBusinessDaysAfterDealing": 2,
+      "eurReceiptLondon": "15:15",
+      "issuerListedDirectEntryExchangeExitFees": "NONE",
+      "brokerSpecificReceiptVerified": false
+    },
+    {
+      "isin": "IE0008248803",
+      "fund": "Vanguard Eurozone Stock Index Fund",
+      "startPage": 134,
+      "subscriptionPage": 138,
+      "redemptionPage": 138,
+      "feePages": 139,
+      "issuerCETCutoffHour": 12,
+      "businessDaysBeforeDealing": 0,
+      "subscriptionSettlementBusinessDaysAfterDealing": 2,
+      "eurReceiptLondon": "15:15",
+      "issuerListedDirectEntryExchangeExitFees": "NONE",
+      "brokerSpecificReceiptVerified": false
+    },
+    {
+      "isin": "IE0007286036",
+      "fund": "Vanguard Japan Stock Index Fund",
+      "startPage": 156,
+      "subscriptionPage": 160,
+      "redemptionPage": 160,
+      "feePages": 161,
+      "issuerCETCutoffHour": 17,
+      "businessDaysBeforeDealing": 1,
+      "subscriptionSettlementBusinessDaysAfterDealing": 2,
+      "eurReceiptLondon": "15:15",
+      "issuerListedDirectEntryExchangeExitFees": "NONE",
+      "brokerSpecificReceiptVerified": false
+    },
+    {
+      "isin": "IE0031786696",
+      "fund": "Vanguard Emerging Markets Stock Index Fund",
+      "startPage": 121,
+      "subscriptionPage": 125,
+      "redemptionPage": 126,
+      "feePages": [
+        126,
+        127
+      ],
+      "issuerCETCutoffHour": 17,
+      "businessDaysBeforeDealing": 1,
+      "subscriptionSettlementBusinessDaysAfterDealing": 2,
+      "eurReceiptLondon": "15:15",
+      "issuerListedDirectEntryExchangeExitFees": "NONE",
+      "brokerSpecificReceiptVerified": false
+    },
+    {
+      "isin": "IE00B5456744",
+      "fund": "Vanguard ESG Developed World All Cap Equity Index Fund",
+      "startPage": 176,
+      "subscriptionPage": 182,
+      "redemptionPage": 182,
+      "feePages": 183,
+      "issuerCETCutoffHour": 17,
+      "businessDaysBeforeDealing": 1,
+      "subscriptionSettlementBusinessDaysAfterDealing": 2,
+      "eurReceiptLondon": "15:15",
+      "issuerListedDirectEntryExchangeExitFees": "NONE",
+      "brokerSpecificReceiptVerified": false
+    },
+    {
+      "isin": "IE00BKV0W243",
+      "fund": "Vanguard ESG Emerging Markets All Cap Equity Index Fund",
+      "startPage": 307,
+      "subscriptionPage": 313,
+      "redemptionPage": [
+        313,
+        314
+      ],
+      "feePages": 314,
+      "issuerCETCutoffHour": 17,
+      "businessDaysBeforeDealing": 1,
+      "subscriptionSettlementBusinessDaysAfterDealing": 2,
+      "eurReceiptLondon": "15:15",
+      "issuerListedDirectEntryExchangeExitFees": "NONE",
+      "brokerSpecificReceiptVerified": false
+    }
+  ],
+  "brokerPublic": {
+    "url": "https://myinvestor.es/inversion/",
+    "indexURL": "https://myinvestor.es/inversion/fondos-indexados/",
+    "publicCETCutoffOptions": [
+      "09:00",
+      "10:00",
+      "12:00",
+      "14:00",
+      "16:00"
+    ],
+    "publicGenericNoBuySellCustodyTransferCommission": true,
+    "exactAccountClassEntitlementOrCutoff": null,
+    "actualSwingFactor": null,
+    "actualCashGap": null,
+    "actualTax": null
+  },
+  "scenarios": {
+    "adverseEachSideBps": [
+      0,
+      10,
+      25,
+      50,
+      100
+    ],
+    "transfers": [
+      1,
+      2,
+      4,
+      12,
+      24
+    ],
+    "relativeAnnualGrowthPct": [
+      1,
+      2,
+      5
+    ],
+    "assumedBenchmarkReturnWhileOutPct": [
+      -1,
+      0,
+      1
+    ],
+    "capitalEUR": 10000
+  },
+  "warnings": [
+    "hypothetical adverse source redemption and adverse destination issuance relative to unadjusted NAV; not an actual fee or cap",
+    "published/executed swung NAV already embeds adjustment, do not deduct it again",
+    "issuer dealing deadline not actual broker cutoff; settlement describes subscription funds receipt not proceeds availability",
+    "zero stated fees do not imply zero market impact or permission to trade frequently",
+    "do not assume Spanish tax treatment or broker contract for exact account"
+  ]
+}
