@@ -1,0 +1,181 @@
+{
+  "scope": "OLDER_SAME_INDEX_VEHICLES_RETROSPECTIVE_NOT_SELECTION",
+  "sources_sha256": {
+    "fidelity": "7f71ab2b0ab30c821fdbf6ad1a63669c8826ee6b0901c3fde7e5038d652217d4",
+    "global": "8f5f3f37f3eeeca09cd9a7926d929b6e4e7e8e942e62e2bb9fdfc1464d0d3dd8",
+    "D": "cd1f4d6a0d91f8e23b69be91cc777435b81e9f070265bde8da22d5f87dd089e7",
+    "NAV82": "7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5"
+  },
+  "annual": [
+    {
+      "endNov": 2019,
+      "Fidelity_pct": 17.5,
+      "Global_pct": 17.4,
+      "D_pct": 17.605979455,
+      "Fidelity_minus_Global_pp": 0.1,
+      "Fidelity_difference_bounds_pp": [
+        0.045,
+        0.155
+      ]
+    },
+    {
+      "endNov": 2020,
+      "Fidelity_pct": 5.5,
+      "Global_pct": 5.53,
+      "D_pct": 5.6163332044,
+      "Fidelity_minus_Global_pp": -0.03,
+      "Fidelity_difference_bounds_pp": [
+        -0.085,
+        0.025
+      ]
+    },
+    {
+      "endNov": 2021,
+      "Fidelity_pct": 29.3,
+      "Global_pct": 29.31,
+      "D_pct": 29.4221877539,
+      "Fidelity_minus_Global_pp": -0.01,
+      "Fidelity_difference_bounds_pp": [
+        -0.065,
+        0.045
+      ]
+    },
+    {
+      "endNov": 2022,
+      "Fidelity_pct": -2.4,
+      "Global_pct": -2.62,
+      "D_pct": -2.5223612881,
+      "Fidelity_minus_Global_pp": 0.22,
+      "Fidelity_difference_bounds_pp": [
+        0.165,
+        0.275
+      ]
+    },
+    {
+      "endNov": 2023,
+      "Fidelity_pct": 6.6,
+      "Global_pct": 6.58,
+      "D_pct": 6.6713542761,
+      "Fidelity_minus_Global_pp": 0.02,
+      "Fidelity_difference_bounds_pp": [
+        -0.035,
+        0.075
+      ]
+    },
+    {
+      "endNov": 2024,
+      "Fidelity_pct": 31.9,
+      "Global_pct": 31.94,
+      "D_pct": 31.9831679381,
+      "Fidelity_minus_Global_pp": -0.04,
+      "Fidelity_difference_bounds_pp": [
+        -0.095,
+        0.015
+      ]
+    },
+    {
+      "endNov": 2025,
+      "Fidelity_pct": 6.4,
+      "Global_pct": 6.36,
+      "D_pct": 6.4444187544,
+      "Fidelity_minus_Global_pp": 0.04,
+      "Fidelity_difference_bounds_pp": [
+        -0.015,
+        0.095
+      ]
+    },
+    {
+      "endNov": 2026,
+      "Fidelity_pct": 15.4,
+      "Global_pct": 15.42,
+      "D_pct": 15.4988684234,
+      "Fidelity_minus_Global_pp": -0.02,
+      "Fidelity_difference_bounds_pp": [
+        -0.075,
+        0.035
+      ]
+    }
+  ],
+  "Nov2018_Nov2026": {
+    "Fidelity": {
+      "terminal_eur10k": 27007.7314016311,
+      "terminal_bounds_eur": [
+        26912.0085417644,
+        27103.7516434317
+      ],
+      "CAGR_pct": 13.2233533326
+    },
+    "Global": {
+      "terminal_eur10k": 26931.3120003229,
+      "terminal_bounds_eur": [
+        26921.7496182905,
+        26940.8773501051
+      ],
+      "CAGR_pct": 13.1832574486
+    },
+    "D": {
+      "terminal_eur10k": 27123.2175442363,
+      "terminal_bounds_eur": [
+        27123.2005152296,
+        27123.2345732586
+      ],
+      "CAGR_pct": 13.2837588683
+    }
+  },
+  "terminal_advantage": {
+    "Fidelity": {
+      "versus_Global_eur10k": 76.4194013082,
+      "rounding_bounds_eur": [
+        -28.8688083407,
+        182.0020251412
+      ]
+    },
+    "D": {
+      "versus_Global_eur10k": 191.9055439134,
+      "rounding_bounds_eur": [
+        182.3231651245,
+        201.4849549681
+      ]
+    }
+  },
+  "full_daily_D_Global": {
+    "start": "2017-05-11",
+    "end": "2026-12-23",
+    "common_count": 2349,
+    "D": {
+      "return_pct": 196.3,
+      "return_bounds_pct": [
+        196.1019490255,
+        196.4982491246
+      ],
+      "drawdown_pct": -33.6757153338,
+      "drawdown_bounds_pct": [
+        -33.736707004,
+        -33.6146788991
+      ]
+    },
+    "Global": {
+      "return_pct": 193.4041830836,
+      "return_bounds_pct": [
+        193.4033043785,
+        193.4050617926
+      ],
+      "drawdown_pct": -33.7572197265,
+      "drawdown_bounds_pct": [
+        -33.7574932822,
+        -33.75694617
+      ]
+    }
+  },
+  "Fidelity_daily_verified": false,
+  "Fidelity_current_KID_verified": false,
+  "ongoing_cost_pct_issuer": {
+    "Fidelity": "0.12",
+    "Global": "0.18",
+    "D": "0.12"
+  },
+  "broker_public_ter_pct_Fidelity": "0.1",
+  "no_real_orders": true,
+  "production_admitted": false,
+  "checks": 17
+}
