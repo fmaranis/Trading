@@ -1,0 +1,290 @@
+{
+  "archiveOnlyDates": [
+    "2021-12-27",
+    "2022-01-03",
+    "2022-09-19"
+  ],
+  "archiveSha256": "6f7281edd32e8864c32202d59d5f60f235daaf54fd67b441235cc9a4e9206212",
+  "benchmark": {
+    "endEUR": 11534.507435,
+    "maxDrawdownPct": 16.899913,
+    "returnPct": 15.345074
+  },
+  "benchmarkPublishedDrawdownPct": 16.899912,
+  "benchmarkPublishedEUR": 11534.507389,
+  "candidates": {
+    "breadth": {
+      "0": {
+        "deltaVsArchivedMotorEUR": 1178.612793,
+        "deltaVsGlobalEUR": 153.431188,
+        "endEUR": 11687.938623,
+        "events": [
+          {
+            "direction": "SELL",
+            "execution": "2022-02-04",
+            "feeEUR": 0.0,
+            "notionalEUR": 3117.008124,
+            "signal": "2022-02-01",
+            "targetPct": 75.0
+          },
+          {
+            "direction": "BUY",
+            "execution": "2022-09-06",
+            "feeEUR": 0.0,
+            "notionalEUR": 3117.008124,
+            "signal": "2022-09-01",
+            "targetPct": 100.0
+          },
+          {
+            "direction": "SELL",
+            "execution": "2022-11-04",
+            "feeEUR": 0.0,
+            "notionalEUR": 3000.535961,
+            "signal": "2022-11-01",
+            "targetPct": 75.0
+          }
+        ],
+        "feesEUR": 0.0,
+        "maxDrawdownPct": 14.385498,
+        "returnPct": 16.879386
+      },
+      "25": {
+        "deltaVsArchivedMotorEUR": 1156.625257,
+        "deltaVsGlobalEUR": 131.443652,
+        "endEUR": 11665.951087,
+        "events": [
+          {
+            "direction": "SELL",
+            "execution": "2022-02-04",
+            "feeEUR": 7.807159,
+            "notionalEUR": 3122.863493,
+            "signal": "2022-02-01",
+            "targetPct": 75.0
+          },
+          {
+            "direction": "BUY",
+            "execution": "2022-09-06",
+            "feeEUR": 7.76822,
+            "notionalEUR": 3107.288114,
+            "signal": "2022-09-01",
+            "targetPct": 100.0
+          },
+          {
+            "direction": "SELL",
+            "execution": "2022-11-04",
+            "feeEUR": 7.505993,
+            "notionalEUR": 3002.397298,
+            "signal": "2022-11-01",
+            "targetPct": 75.0
+          }
+        ],
+        "feesEUR": 23.081372,
+        "maxDrawdownPct": 14.439107,
+        "returnPct": 16.659511
+      }
+    },
+    "volatility": {
+      "0": {
+        "deltaVsArchivedMotorEUR": 1217.58305,
+        "deltaVsGlobalEUR": 192.401445,
+        "endEUR": 11726.90888,
+        "events": [
+          {
+            "direction": "SELL",
+            "execution": "2022-03-04",
+            "feeEUR": 0.0,
+            "notionalEUR": 1920.84482,
+            "signal": "2022-03-01",
+            "targetPct": 84.47971
+          },
+          {
+            "direction": "SELL",
+            "execution": "2022-06-06",
+            "feeEUR": 0.0,
+            "notionalEUR": 1425.972168,
+            "signal": "2022-06-01",
+            "targetPct": 72.66147
+          },
+          {
+            "direction": "BUY",
+            "execution": "2022-10-06",
+            "feeEUR": 0.0,
+            "notionalEUR": 2436.649728,
+            "signal": "2022-10-03",
+            "targetPct": 92.403783
+          },
+          {
+            "direction": "SELL",
+            "execution": "2022-12-06",
+            "feeEUR": 0.0,
+            "notionalEUR": 1296.492293,
+            "signal": "2022-12-01",
+            "targetPct": 81.731455
+          }
+        ],
+        "feesEUR": 0.0,
+        "maxDrawdownPct": 14.489879,
+        "returnPct": 17.269089
+      },
+      "25": {
+        "deltaVsArchivedMotorEUR": 1200.521587,
+        "deltaVsGlobalEUR": 175.339982,
+        "endEUR": 11709.847417,
+        "events": [
+          {
+            "direction": "SELL",
+            "execution": "2022-03-04",
+            "feeEUR": 4.812276,
+            "notionalEUR": 1924.910216,
+            "signal": "2022-03-01",
+            "targetPct": 84.47971
+          },
+          {
+            "direction": "SELL",
+            "execution": "2022-06-06",
+            "feeEUR": 3.570029,
+            "notionalEUR": 1428.011745,
+            "signal": "2022-06-01",
+            "targetPct": 72.66147
+          },
+          {
+            "direction": "BUY",
+            "execution": "2022-10-06",
+            "feeEUR": 6.073449,
+            "notionalEUR": 2429.379621,
+            "signal": "2022-10-03",
+            "targetPct": 92.403783
+          },
+          {
+            "direction": "SELL",
+            "execution": "2022-12-06",
+            "feeEUR": 3.244013,
+            "notionalEUR": 1297.605183,
+            "signal": "2022-12-01",
+            "targetPct": 81.731455
+          }
+        ],
+        "feesEUR": 17.699767,
+        "maxDrawdownPct": 14.548065,
+        "returnPct": 17.098474
+      }
+    }
+  },
+  "cashBenchmarkFinalEUR": 10028.314024,
+  "checks": 11656,
+  "commonMarks": 512,
+  "end": "2022-12-30",
+  "fixedFunds": {
+    "IE0007286036": {
+      "endEUR": 9753.747655,
+      "maxDrawdownPct": 20.255748,
+      "returnPct": -2.462523
+    },
+    "IE0007987708": {
+      "endEUR": 11307.490145,
+      "maxDrawdownPct": 19.288017,
+      "returnPct": 13.074901
+    },
+    "IE0008248803": {
+      "endEUR": 10716.375437,
+      "maxDrawdownPct": 24.478407,
+      "returnPct": 7.163754
+    },
+    "IE0031786696": {
+      "endEUR": 8809.066884,
+      "maxDrawdownPct": 26.571672,
+      "returnPct": -11.909331
+    },
+    "IE0032126645": {
+      "endEUR": 12172.416063,
+      "maxDrawdownPct": 17.316751,
+      "returnPct": 21.724161
+    },
+    "IE00B03HD191": {
+      "endEUR": 11534.507435,
+      "maxDrawdownPct": 16.899913,
+      "returnPct": 15.345074
+    },
+    "IE00B5456744": {
+      "endEUR": 10765.30194,
+      "maxDrawdownPct": 20.382499,
+      "returnPct": 7.653019
+    },
+    "IE00BKV0W243": {
+      "endEUR": 9068.769817,
+      "maxDrawdownPct": 24.380919,
+      "returnPct": -9.312302
+    }
+  },
+  "fullEngineReplayPossible": false,
+  "heldFundParity": {
+    "IE0031786696": {
+      "previousDate": [
+        {
+          "markDate": "2021-05-24",
+          "priceErrorVsSamePct": 0.471719,
+          "priorNAVDate": "2021-05-21"
+        },
+        {
+          "markDate": "2021-12-24",
+          "priceErrorVsSamePct": 0.109735,
+          "priorNAVDate": "2021-12-23"
+        },
+        {
+          "markDate": "2021-12-31",
+          "priceErrorVsSamePct": -0.38036,
+          "priorNAVDate": "2021-12-30"
+        }
+      ],
+      "sameDate": 467,
+      "unmatched": []
+    },
+    "IE00B5456744": {
+      "previousDate": [
+        {
+          "markDate": "2021-05-24",
+          "priceErrorVsSamePct": -0.542744,
+          "priorNAVDate": "2021-05-21"
+        },
+        {
+          "markDate": "2021-12-24",
+          "priceErrorVsSamePct": 0.139638,
+          "priorNAVDate": "2021-12-23"
+        },
+        {
+          "markDate": "2021-12-31",
+          "priceErrorVsSamePct": 0.574004,
+          "priorNAVDate": "2021-12-30"
+        },
+        {
+          "markDate": "2022-12-27",
+          "priceErrorVsSamePct": 0.652974,
+          "priorNAVDate": "2022-12-23"
+        }
+      ],
+      "sameDate": 508,
+      "unmatched": []
+    }
+  },
+  "initialEUR": 10000,
+  "motor": {
+    "endEUR": 10509.32583,
+    "fullArchiveDrawdownPct": 18.892744,
+    "maxDrawdownPct": 18.892744,
+    "publishedEndEUR": 10509.326032,
+    "reportedFeesEUR": 4.0,
+    "reportedTaxEUR": 0.0,
+    "returnPct": 5.093258
+  },
+  "nav82Sha256": "7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5",
+  "navOnlyDates": [
+    "2021-04-05",
+    "2022-04-18"
+  ],
+  "notSameTaxOrUniverse": true,
+  "planSha256": "7701bc4840ab0b3c4cfe5d2019b8f8b85a6271ff21765666b13a7b5419173ffb",
+  "productionAdmitted": false,
+  "schema": "NAV239_MATCHED_ARCHIVE",
+  "scope": "CONSUMED_2021_2022_DESCRIPTIVE_NOT_ENGINE_RERUN",
+  "start": "2021-01-04"
+}
