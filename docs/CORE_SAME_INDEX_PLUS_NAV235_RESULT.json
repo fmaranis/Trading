@@ -1,0 +1,186 @@
+{
+  "scope": "PUBLIC_CLASS_ELIGIBILITY_AND_COST_DIAGNOSTIC_NOT_SELECTION",
+  "individual_plus_broker_offer_verified": false,
+  "indexa_public_managed_portfolio_listing": true,
+  "indexa_model_data_date": "2025-06-30",
+  "direct_minimum_eur": 100000000,
+  "plus_isin": "IE00BFPM9N11",
+  "kid_date": "2026-09-29",
+  "factsheet_date": "2026-11-30",
+  "estimated_internal_cost_pct": {
+    "S": 0.07,
+    "D": 0.13,
+    "Fidelity": 0.14,
+    "Global": 0.19,
+    "Plus": 0.12
+  },
+  "one_year_pct": {
+    "Plus": 15.5,
+    "Global": 15.42,
+    "S": 15.54,
+    "D": 15.5
+  },
+  "rolling_years": "2018-11 to 2026-11",
+  "results": {
+    "Plus": {
+      "terminal_eur": 27087.41651300849,
+      "bounds_eur": [
+        27077.805618723196,
+        27097.030387951363
+      ],
+      "cagr_pct": 13.265057089227,
+      "difference_vs_Global": {
+        "point": 156.1045126855679,
+        "bounds": [
+          136.9282686180959,
+          175.280769660847
+        ]
+      },
+      "difference_vs_D": {
+        "point": -35.801031240778684,
+        "bounds": [
+          -45.428954535404046,
+          -26.170127278237487
+        ]
+      },
+      "difference_vs_Fidelity": {
+        "point": 79.68511137739915,
+        "bounds": [
+          -25.946024708508048,
+          185.02184618691535
+        ]
+      }
+    },
+    "Global": {
+      "terminal_eur": 26931.312000322923,
+      "bounds_eur": [
+        26921.749618290516,
+        26940.8773501051
+      ],
+      "cagr_pct": 13.183257448557086
+    },
+    "D": {
+      "terminal_eur": 27123.21754424927,
+      "bounds_eur": [
+        27123.2005152296,
+        27123.2345732586
+      ],
+      "cagr_pct": 13.283758868267697
+    },
+    "Fidelity": {
+      "terminal_eur": 27007.731401631092,
+      "bounds_eur": [
+        26912.008541764448,
+        27103.751643431704
+      ],
+      "cagr_pct": 13.223353332615218
+    }
+  },
+  "fee_scenarios": [
+    {
+      "capital_eur": 1000,
+      "comparator": "Global",
+      "management_pct": 0.52,
+      "custody_pct": 0.109,
+      "external_cost_eur": 6.28455,
+      "hypothetical_plus_total_cost_eur": 7.47855,
+      "direct_fund_cost_eur": 1.9,
+      "fund_only_plus_saving_eur": 0.7,
+      "management_alone_exceeds_saving": true
+    },
+    {
+      "capital_eur": 1000,
+      "comparator": "S",
+      "management_pct": 0.52,
+      "custody_pct": 0.109,
+      "external_cost_eur": 6.28455,
+      "hypothetical_plus_total_cost_eur": 7.47855,
+      "direct_fund_cost_eur": 0.7,
+      "fund_only_plus_saving_eur": -0.5,
+      "management_alone_exceeds_saving": true
+    },
+    {
+      "capital_eur": 5000,
+      "comparator": "Global",
+      "management_pct": 0.4,
+      "custody_pct": 0.109,
+      "external_cost_eur": 25.42275,
+      "hypothetical_plus_total_cost_eur": 31.39275,
+      "direct_fund_cost_eur": 9.5,
+      "fund_only_plus_saving_eur": 3.5,
+      "management_alone_exceeds_saving": true
+    },
+    {
+      "capital_eur": 5000,
+      "comparator": "S",
+      "management_pct": 0.4,
+      "custody_pct": 0.109,
+      "external_cost_eur": 25.42275,
+      "hypothetical_plus_total_cost_eur": 31.39275,
+      "direct_fund_cost_eur": 3.5,
+      "fund_only_plus_saving_eur": -2.5,
+      "management_alone_exceeds_saving": true
+    },
+    {
+      "capital_eur": 50000,
+      "comparator": "Global",
+      "management_pct": 0.375,
+      "custody_pct": 0.103,
+      "external_cost_eur": 238.7425,
+      "hypothetical_plus_total_cost_eur": 298.4425,
+      "direct_fund_cost_eur": 95.0,
+      "fund_only_plus_saving_eur": 35.0,
+      "management_alone_exceeds_saving": true
+    },
+    {
+      "capital_eur": 50000,
+      "comparator": "S",
+      "management_pct": 0.375,
+      "custody_pct": 0.103,
+      "external_cost_eur": 238.7425,
+      "hypothetical_plus_total_cost_eur": 298.4425,
+      "direct_fund_cost_eur": 35.0,
+      "fund_only_plus_saving_eur": -25.0,
+      "management_alone_exceeds_saving": true
+    },
+    {
+      "capital_eur": 250000,
+      "comparator": "Global",
+      "management_pct": 0.345,
+      "custody_pct": 0.097,
+      "external_cost_eur": 1103.7875,
+      "hypothetical_plus_total_cost_eur": 1402.2875,
+      "direct_fund_cost_eur": 475.0,
+      "fund_only_plus_saving_eur": 175.0,
+      "management_alone_exceeds_saving": true
+    },
+    {
+      "capital_eur": 250000,
+      "comparator": "S",
+      "management_pct": 0.345,
+      "custody_pct": 0.097,
+      "external_cost_eur": 1103.7875,
+      "hypothetical_plus_total_cost_eur": 1402.2875,
+      "direct_fund_cost_eur": 175.0,
+      "fund_only_plus_saving_eur": -125.0,
+      "management_alone_exceeds_saving": true
+    }
+  ],
+  "daily_series": "NOT_RETRIEVED_UK_DISCLOSURE_REQUIRES_UK_REGISTRATION_ACKNOWLEDGEMENT_NOT_MADE",
+  "decision": "No direct access verified; no justification to open managed account solely to obtain this class; actual portfolio service not comparable to 100% MSCI World. S remains a lower-cost research candidate, no change to engine.",
+  "orders": 0,
+  "production_admitted": false,
+  "sources_sha256": {
+    "plus-kid.pdf": "4a04807f2a04e0989cfbc89521c721b5779b249c2839ea35244c5c635ec61d76",
+    "plus-fact.pdf": "5384bc23f7b9beef783303162773a19660635a2f984b43d460e3a8167fee82ea",
+    "indexa-model.html": "3ebd0e19dc82fe8467aa909f02d773d990f913ec53b9ccce5cd2391a99fefae4",
+    "indexa-management.html": "898ac1c744985ef14a19ece821ec1141021c2b503acae8842ff11a7698def949",
+    "indexa-custody.html": "2ae693d6d0c5c8bbada400831d9aeda55fa9dbe7696ec299148ba5787b3f4810",
+    "indexa-2027.html": "315df9ffe10c9828aa93621ba870d907a09733334e19fc905514625fdc2b0c6f",
+    "myinvestor-offer.html": "408bc932dbaed0ca81bf026e5e68512d589e76f9a1891afad81417c779fa6a20",
+    "prior229.json": "923d5f768718ce3ae9bd8741e0a23dcfe63408cd500ea961b01191afc8d0d4ac",
+    "prior231.json": "41bfdcd63e1926ae6615c59d5875cad0b29d193d961d0c1cc90427ba2ede4b91",
+    "prior232.json": "7ea7f1f5572b811f4c4eb1602b57c8cba1f42ffe437f7c615fb5d34930788a7d"
+  },
+  "checks": 104
+}
