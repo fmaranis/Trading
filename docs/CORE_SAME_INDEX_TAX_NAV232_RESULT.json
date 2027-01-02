@@ -1,0 +1,71 @@
+{
+  "scope": "PUBLIC_DOCUMENTARY_SCREEN_NOT_TRANSACTION_OR_TAX_ADVICE",
+  "as_of": "2027-01-02",
+  "sources_sha256": {
+    "br-prospectus.pdf": "bfeeb34caa7b9606e60a88f4380e5901c77e1ef8efbb113bff8c4d56bbb6de65",
+    "br-registry.html": "e57fe352fcd3901c41e6501a9eb43261ca7bb839adcfb4102e1c4e2f640c7e85",
+    "fi-registry.html": "d9aa908f4831d0224342bf8f537e95ed11e9538a779e58b526f21343559db6f0",
+    "br-distributors.html": "2140c4edc2dd16825c9d8ed095e4d8ff66cf15f79f14f633ca62541a609f452e",
+    "fi-distributors.html": "856fabd2e356c40fe6baf238fd0089759506d231184d29ec847ce6674628ca34",
+    "fi-notices.html": "39693ac8958af22c02f2ce2c3e9bd6999fc02665944a91823352ccdf08ed6a00",
+    "fidelity-2026.pdf": "ddd948634248f4f68a0a6d992289b3020bf995b6209c97b9984a9eef34af60ae",
+    "fidelity-2025.pdf": "93ba69a3c4b0a73c8c054d8364f5d6ba9fbc6757a8664d6135668ebc0f2625b5",
+    "br-d-kid.pdf": "0a27bb239622698dca5eb46737b3e5abecafc0f53beb5454d5af864408364a5d",
+    "fi-kid-r4.pdf": "40f316255fcbd968d5a8e261aaa59ce7686982df8e835992e5dcd96d75385fe3",
+    "blackrock-s-kid.pdf": "0f8dce26bf9da1feb4c841321a7313915c9f6390e57f76ab657dac42e3607d53",
+    "vanguard-kid.pdf": "a707196cafebf3643277111557363ee34b7677333cfc8aa665ce7bd14b35e968"
+  },
+  "BlackRock": {
+    "cnmv": 1504,
+    "legal_form": "FONDO_UNIT_TRUST",
+    "share_classes": [
+      "IE000ZYRH0Q7",
+      "IE00BD0NCM55"
+    ],
+    "societary_500_count_condition": "NOT_APPLICABLE_TO_FUND_FORM_UNDER_ART94_1A_1",
+    "registered_distributors_public": [
+      "MYINVESTOR BANCO, S.A.",
+      "BANCO INVERSIS, S.A."
+    ],
+    "individual_execution_verified": false
+  },
+  "Fidelity": {
+    "cnmv": 1709,
+    "legal_form": "SICAV",
+    "share_class": "IE00BYX5NX33",
+    "latest_count_notice_314887": {
+      "reference": "2025-12-31",
+      "count": 129362,
+      "nav_eur": "2.707.689.785,29",
+      "published": "2026-03-26",
+      "valid_until_max": "2026-12-31",
+      "status_today": "COUNT_DOCUMENT_NOT_CURRENT_OR_INSUFFICIENT"
+    },
+    "previous_310754": {
+      "reference": "2024-12-31",
+      "count": 9700,
+      "nav_eur": "1.443.772.485,67",
+      "published": "2025-01-29",
+      "valid_until_max": "2025-12-31",
+      "status_today": "COUNT_DOCUMENT_NOT_CURRENT_OR_INSUFFICIENT"
+    },
+    "individual_execution_verified": false,
+    "count_document_current_today": false
+  },
+  "illustrative_KID_eur_per_10000": {
+    "S": "7",
+    "D": "13",
+    "Fidelity": "14",
+    "Global": "19"
+  },
+  "illustrative_KID_savings_vs_Global_eur": {
+    "S": "12",
+    "D": "6",
+    "Fidelity": "5",
+    "Global": "0"
+  },
+  "no_personal_ownership_proof": true,
+  "no_order": true,
+  "production_admitted": false,
+  "checks": 38
+}
