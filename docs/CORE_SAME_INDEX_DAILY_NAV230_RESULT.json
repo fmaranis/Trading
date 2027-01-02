@@ -1,0 +1,94 @@
+{
+  "scope": "RETROSPECTIVE_SAME_INDEX_DIAGNOSTIC_NOT_SELECTION",
+  "cutoff": "2026-12-24",
+  "daily_start": "2025-08-21",
+  "daily_end": "2026-12-23",
+  "common_count": 330,
+  "raw_counts_to_cutoff": {
+    "S": 330,
+    "D": 2349,
+    "Global": 3121
+  },
+  "daily_metrics": {
+    "S": {
+      "common_return_pct": 26.4,
+      "return_rounding_bounds_pct": [
+        26.2868565717,
+        26.5132566283
+      ],
+      "common_drawdown_pct": -8.4518167457,
+      "drawdown_rounding_bounds_pct": [
+        -8.5274378208,
+        -8.3761359147
+      ],
+      "own_dates_in_overlap": 330,
+      "dates_missing_from_common": 0
+    },
+    "D": {
+      "common_return_pct": 26.3539445629,
+      "return_rounding_bounds_pct": [
+        26.3056917502,
+        26.4022179569
+      ],
+      "common_drawdown_pct": -8.4877062984,
+      "drawdown_rounding_bounds_pct": [
+        -8.519952854,
+        -8.4554488799
+      ],
+      "own_dates_in_overlap": 330,
+      "dates_missing_from_common": 0
+    },
+    "Global": {
+      "common_return_pct": 26.2083330931,
+      "return_rounding_bounds_pct": [
+        26.2081157554,
+        26.2085504312
+      ],
+      "common_drawdown_pct": -8.4957061852,
+      "drawdown_rounding_bounds_pct": [
+        -8.4958516705,
+        -8.4955606996
+      ],
+      "own_dates_in_overlap": 347,
+      "dates_missing_from_common": 17
+    }
+  },
+  "S_comparison": {
+    "D": {
+      "S_minus_pp": 0.0460554371,
+      "rounding_bounds_pp": [
+        -0.1153613852,
+        0.2075648782
+      ]
+    },
+    "Global": {
+      "S_minus_pp": 0.1916669069,
+      "rounding_bounds_pp": [
+        0.0783061405,
+        0.3051408729
+      ]
+    }
+  },
+  "monthly_issuer_one_year": {
+    "S": {
+      "fund_return_pct": 15.5443951848,
+      "benchmark_return_pct": 15.517401671,
+      "fund_minus_benchmark_pp": 0.0269935138
+    },
+    "D": {
+      "fund_return_pct": 15.4988684234,
+      "benchmark_return_pct": 15.5173856565,
+      "fund_minus_benchmark_pp": -0.0185172331
+    }
+  },
+  "bench_daily_available": false,
+  "rounding_assumption": "half displayed decimal unit, not proof of actual issuer rounding",
+  "checks": 26,
+  "sources_sha256": {
+    "S": "cc4b5e106b4a7fd54950998307f43472f0cf1e1b3aa3dfa72e1dc32deabd5341",
+    "D": "cd1f4d6a0d91f8e23b69be91cc777435b81e9f070265bde8da22d5f87dd089e7",
+    "NAV82": "7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5"
+  },
+  "personal_eligibility_verified": false,
+  "production_admitted": false
+}
