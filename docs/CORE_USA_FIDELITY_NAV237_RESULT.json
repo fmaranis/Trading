@@ -1,0 +1,289 @@
+{
+  "scope": "SAME_INDEX_HISTORICAL_ONLY_NO_DAILY_FIDELITY_NO_ENGINE",
+  "cutoff": "2026-11-30",
+  "november_8_years": {
+    "dates": [
+      "2018-11-30",
+      "2019-11-29",
+      "2020-11-30",
+      "2021-11-30",
+      "2022-11-30",
+      "2023-11-30",
+      "2024-11-29",
+      "2025-11-28",
+      "2026-11-30"
+    ],
+    "blackrock_d_dates": [
+      "2018-11-30",
+      "2019-11-29",
+      "2020-11-30",
+      "2021-11-30",
+      "2022-11-30",
+      "2023-11-30",
+      "2024-11-29",
+      "2025-11-28",
+      "2026-11-30"
+    ],
+    "exact_daily_label_match": true,
+    "wealth_bounds_eur": {
+      "Fidelity": [
+        30012.626642843232,
+        30118.087218623514,
+        30223.871345240343
+      ],
+      "index_rounded_Fidelity": [
+        30117.034299607207,
+        30222.815766697648,
+        30328.9216280211
+      ],
+      "Vanguard": [
+        30016.867973571083,
+        30016.940711146333,
+        30017.01344898601
+      ],
+      "BlackRock_D": [
+        30181.739506707054,
+        30199.134199134198,
+        30216.54395842356
+      ]
+    },
+    "fidelity_minus_others_bounds_eur": {
+      "Vanguard": [
+        -4.386806142778148,
+        101.14650747718052,
+        207.00337166925988
+      ],
+      "BlackRock_D": [
+        -203.9173155803288,
+        -81.04698051068505,
+        42.13183853329117
+      ]
+    },
+    "rows": [
+      {
+        "from": "2018-11-30",
+        "to": "2019-11-29",
+        "fidelity_reported_pct": 18.4,
+        "index_reported_pct": 18.5,
+        "vanguard_pct": 18.441745402196474,
+        "blackrock_d_pct": 19.047619047619047
+      },
+      {
+        "from": "2019-11-29",
+        "to": "2020-11-30",
+        "fidelity_reported_pct": 7.6,
+        "index_reported_pct": 7.7,
+        "vanguard_pct": 7.578436247337373,
+        "blackrock_d_pct": 8.290909090909091
+      },
+      {
+        "from": "2020-11-30",
+        "to": "2021-11-30",
+        "fidelity_reported_pct": 35.3,
+        "index_reported_pct": 35.4,
+        "vanguard_pct": 35.27819068351512,
+        "blackrock_d_pct": 35.057085292142375
+      },
+      {
+        "from": "2021-11-30",
+        "to": "2022-11-30",
+        "fidelity_reported_pct": -1.2,
+        "index_reported_pct": -1.2,
+        "vanguard_pct": -1.2945379693174677,
+        "blackrock_d_pct": -1.04425658876181
+      },
+      {
+        "from": "2022-11-30",
+        "to": "2023-11-30",
+        "fidelity_reported_pct": 6.9,
+        "index_reported_pct": 6.9,
+        "vanguard_pct": 6.811422026973898,
+        "blackrock_d_pct": 7.085427135678392
+      },
+      {
+        "from": "2023-11-30",
+        "to": "2024-11-29",
+        "fidelity_reported_pct": 37.7,
+        "index_reported_pct": 37.7,
+        "vanguard_pct": 37.61737676190172,
+        "blackrock_d_pct": 37.44720788362271
+      },
+      {
+        "from": "2024-11-29",
+        "to": "2025-11-28",
+        "fidelity_reported_pct": 4.2,
+        "index_reported_pct": 4.3,
+        "vanguard_pct": 4.170773189132615,
+        "blackrock_d_pct": 3.6872652782519633
+      },
+      {
+        "from": "2025-11-28",
+        "to": "2026-11-30",
+        "fidelity_reported_pct": 15.3,
+        "index_reported_pct": 15.3,
+        "vanguard_pct": 15.22071608183952,
+        "blackrock_d_pct": 14.85018109976951
+      }
+    ]
+  },
+  "calendar_7_years": {
+    "dates": [
+      "2018-12-31",
+      "2019-12-31",
+      "2020-12-31",
+      "2021-12-31",
+      "2022-12-30",
+      "2023-12-29",
+      "2024-12-31",
+      "2025-12-31"
+    ],
+    "blackrock_d_dates": [
+      "2018-12-28",
+      "2019-12-30",
+      "2020-12-30",
+      "2021-12-30",
+      "2022-12-29",
+      "2023-12-28",
+      "2024-12-30",
+      "2025-12-30"
+    ],
+    "exact_daily_label_match": false,
+    "wealth_bounds_eur": {
+      "Fidelity": [
+        28587.404502445075,
+        28674.720356222067,
+        28762.263684420406
+      ],
+      "index_rounded_Fidelity": [
+        28623.226346057203,
+        28710.642660687896,
+        28798.28668120212
+      ],
+      "Vanguard": [
+        28590.368473208644,
+        28590.446358653095,
+        28590.52424441193
+      ]
+    },
+    "fidelity_minus_others_bounds_eur": {
+      "Vanguard": [
+        -3.119741966851105,
+        84.27399756897493,
+        171.89521121175932
+      ]
+    },
+    "rows": [
+      {
+        "from": "2018-12-31",
+        "to": "2019-12-31",
+        "fidelity_reported_pct": 33.0,
+        "index_reported_pct": 33.1,
+        "vanguard_pct": 33.01068063841639,
+        "blackrock_d_pct": null
+      },
+      {
+        "from": "2019-12-31",
+        "to": "2020-12-31",
+        "fidelity_reported_pct": 7.9,
+        "index_reported_pct": 8.0,
+        "vanguard_pct": 7.939171759964554,
+        "blackrock_d_pct": null
+      },
+      {
+        "from": "2020-12-31",
+        "to": "2021-12-31",
+        "fidelity_reported_pct": 37.8,
+        "index_reported_pct": 37.9,
+        "vanguard_pct": 37.80684268680468,
+        "blackrock_d_pct": null
+      },
+      {
+        "from": "2021-12-31",
+        "to": "2022-12-30",
+        "fidelity_reported_pct": -13.1,
+        "index_reported_pct": -13.2,
+        "vanguard_pct": -13.23003162297256,
+        "blackrock_d_pct": null
+      },
+      {
+        "from": "2022-12-30",
+        "to": "2023-12-29",
+        "fidelity_reported_pct": 21.4,
+        "index_reported_pct": 21.4,
+        "vanguard_pct": 21.313040350056312,
+        "blackrock_d_pct": null
+      },
+      {
+        "from": "2023-12-29",
+        "to": "2024-12-31",
+        "fidelity_reported_pct": 32.8,
+        "index_reported_pct": 32.8,
+        "vanguard_pct": 32.700194593253585,
+        "blackrock_d_pct": null
+      },
+      {
+        "from": "2024-12-31",
+        "to": "2025-12-31",
+        "fidelity_reported_pct": 3.5,
+        "index_reported_pct": 3.5,
+        "vanguard_pct": 3.4513279506444037,
+        "blackrock_d_pct": null
+      }
+    ]
+  },
+  "one_year_2026_11_30_pct_bounds": {
+    "Fidelity": [
+      15.25,
+      15.3,
+      15.35
+    ],
+    "Vanguard": [
+      15.220565918597309,
+      15.22071608183952,
+      15.220866245291273
+    ],
+    "BlackRock_D": [
+      14.814814814814815,
+      14.85018109976951,
+      14.88555903178001
+    ],
+    "BlackRock_S": [
+      14.74269819193324,
+      14.84230055658627,
+      14.94199535962877
+    ]
+  },
+  "kid_annual_estimates_per_10000_EUR": {
+    "S": {
+      "management": 5,
+      "transactions": 43,
+      "total": 48
+    },
+    "D": {
+      "management": 8,
+      "transactions": 46,
+      "total": 54
+    },
+    "Vanguard": {
+      "management": 10,
+      "transactions": 1,
+      "total": 11
+    },
+    "Fidelity": {
+      "management": 6,
+      "transactions": 0,
+      "total": 6
+    }
+  },
+  "checks": 4933,
+  "input_sha256": {
+    "f.pdf": "48bea60c3b6d621b9e523166a280127aaae4f0c450a813786a2a6b824528ab29",
+    "kid.pdf": "b9ec3d374253d3100530881e2773362211f2e00a83a1bab2280cfbf6e251c841",
+    "prev/d.xml": "1686c913ef9da8f10ef38f16fca186be56b7b706b46d3277d16f6c8d8ce166ff",
+    "prev/d.pdf": "4811c0cd3696e9c54cd517243f9c8eef5a5bff3d1d1ed533b070c75fd69c298d",
+    "prev/s.pdf": "545067f058a0091e3c3eb4b9f09e2bee5b735053ee1ac47fe7e948eb28248245",
+    "prev/s.xml": "0704455f8ddbbdc7aab3c2ab9bf8624d5c3f898489ee2ca3189e78912fa5c947",
+    "prev/result.json": "404b1a1b23a628f757c7ede3d79a7a5471c6e318ca4aa13a8f38038a66ef0316",
+    "Custodia_8_indexados_NAV82_historico.json": "7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5"
+  }
+}
