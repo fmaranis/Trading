@@ -1,0 +1,40 @@
+{
+  "scope": "Historical comparison, not live strategy: independently published issuer MSCI ACWI Net USD benchmark growth series and iShares ACWI accumulating ETF NAV, translated using exact same-day ECB USD/EUR reference rates. ETF is a cost-bearing observational comparator, not an eligible tax-deferred core mutual fund. Compare fixed incumbent Global and initial 90/10 Global/emerging, no rebalancing. Include MyInvestor only since policy change using NAV240 exact archived derived trajectory. No portfolio orders or production authorization.",
+  "cutoff": "2026-12-24",
+  "windows": [
+    {
+      "name": "extended",
+      "start": "2014-11-18",
+      "end": "2026-12-24"
+    },
+    {
+      "name": "stress2020",
+      "start": "2020-06-09",
+      "end": "2026-12-24"
+    },
+    {
+      "name": "replay2021_22",
+      "start": "2021-01-01",
+      "end": "2022-12-30"
+    },
+    {
+      "name": "myinvestor_policy",
+      "start": "2025-01-02",
+      "end": "2026-08-31"
+    }
+  ],
+  "inputs": {
+    "nav82": "7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5",
+    "nav240_result": "21b37f830de8b91d012c5e943fb05410e1cc40fb261b86968e91329ef3e7d8bd",
+    "ishares_html": "79ed0b419b4e2b47bfc75de11d8bb8c168cce8728c0617556f562afdea764e9f",
+    "ecb_xml": "806bf1d0a97d9c481907478e6ce37d77cc75dc37e61a3d62d17bdab1eda8a24f",
+    "ecb_csv": "e97b2c1893ab7cec373415c27995c367287a27929bd174baca0ee6002e035465",
+    "cnmv_index": "3666960293d1e69a7a760c399c7ef7f837f52314f986a53fa80c1a2ba139efbe",
+    "nav239_result": "a85cdce622cdde69370328b4d3491920406534bece14274ae8d9f7502476be99"
+  },
+  "currency": "EUR conversion USD NAV or index growth / USD-per-EUR ECB reference, exact same-date intersection, no fill; different NAV/FX cutoffs remain possible",
+  "initialEUR": 10000,
+  "motorRunAvailable": false,
+  "productionAdmitted": false,
+  "motorArchive": "Only 2021-22: align archived actual motor valuation marks on exact common dates, keep original capital EUR and initial entry costs, no engine rerun; matched drawdown may differ slightly from archive full due dates. Different universe/tax treatment explicitly labelled."
+}
