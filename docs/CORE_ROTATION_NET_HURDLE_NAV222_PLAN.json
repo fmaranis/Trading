@@ -1,0 +1,40 @@
+{
+  "scope": "SYNTHETIC_ROTATION_HURDLE_NOT_TRADE",
+  "prior": {
+    "NAV218": "7c5c6bc7735087a83cf0ba693a1ff69e83f11a74ecc5f7e689c1ad8ee5acb6c3",
+    "NAV220": "94299af8e2943cd4bcf5008f73956ff38bc9c79ffa78475d8a50bc3b1104df9c",
+    "NAV221": "340dd3ef126c7bca501c9b77288468d50948d6945d6660dee1f1d2fa1609339a"
+  },
+  "initialEUR": 10000,
+  "basisEUR": [
+    8000,
+    10000
+  ],
+  "dailyBenchmarkGross": "1.000231",
+  "tradingDaysPerYear": 252,
+  "alternativeInvestedDays": [
+    21,
+    63,
+    126,
+    252
+  ],
+  "cashGapEachSwitchDays": [
+    0,
+    3,
+    5
+  ],
+  "haircutEachLegBP": [
+    0,
+    25
+  ],
+  "flatHypotheticalTaxRate": [
+    "0",
+    "0.25"
+  ],
+  "routes": [
+    "DEFERRED_IF_ELIGIBLE",
+    "TAXABLE_REALIZATION"
+  ],
+  "postReturnCoreDays": 63,
+  "assumptions": "Same total elapsed sessions; initial transfer from core to alternative, each gap cash unremunerated, then return to core, 63 further invested sessions and common terminal liquidation without surcharge. Four hypothetical adverse NAV haircuts, not actual fund fees and not subtracted from adjusted historical VL. Deferred path preserves original basis. Taxable path realizes on each source sale after haircut, reinvests remaining cash, basis is amount paid for purchase before adverse acquisition NAV adjustment. No refunds or loss carry, no other income, no fees/delays actually verified, flat rates illustrative. No orders/activation."
+}
