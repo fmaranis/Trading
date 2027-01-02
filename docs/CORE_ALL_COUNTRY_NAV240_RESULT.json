@@ -1,0 +1,288 @@
+{
+  "CNMVreportH12026ReturnPct": 12.986157,
+  "KID20260101estimatedCostEURper10000": {
+    "managementAdministration": 43,
+    "total": 54,
+    "transactions": 11
+  },
+  "checks": 2070,
+  "commonDateCount": 429,
+  "curves": {
+    "blend90_10": {
+      "drawdownPct": 19.748974,
+      "endEUR": 12367.98778,
+      "returnPct": 23.679878
+    },
+    "global": {
+      "drawdownPct": 20.304115,
+      "endEUR": 12110.558438,
+      "returnPct": 21.105584
+    },
+    "myinvestor": {
+      "drawdownPct": 19.457206,
+      "endEUR": 12159.190853,
+      "returnPct": 21.591909
+    }
+  },
+  "dataCountCalendarDays": 608,
+  "end": "2026-08-31",
+  "fundPolicyChanged2024": true,
+  "initialEUR": 10000,
+  "motorRunAvailable": false,
+  "planSha256": "5aeed51810ac964c142d9ee68c7c0b8836b924288d943bf627bf9820f3816b18",
+  "productionAdmitted": false,
+  "roundingDeltaVsBlendEUR": [
+    -209.790968,
+    -207.8028
+  ],
+  "roundingDeltaVsGlobalEUR": [
+    47.636841,
+    49.628075
+  ],
+  "schema": "NAV240_ALL_COUNTRY",
+  "scope": "DOCUMENTARY_AND_HISTORICAL_ONLY",
+  "sourceNav82Sha256": "7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5",
+  "sources": [
+    {
+      "etf": false,
+      "first": "1.1227",
+      "last": "1.1639",
+      "month": "2025-01",
+      "name": "MYINVESTOR MUNDO DESARROLLADO Y EMERGENTE, FI",
+      "naturalDays": 31,
+      "registerSha256": "3f29eab409d8105fa4dde46f4983e2dfbdd68466c6225479876a5c6c57245a07",
+      "url": "https://www.cnmv.es/webservices/verdocumento/ver?e=zLx21Aa3YaIYMfoqkFYW8aZYksC08FGXDZqhBuQ1yuqFlerR29xMLByS4tDpv62S",
+      "xmlSha256": "aca9d9fcea58715e17719467d625d047dae25ff244494e00758abc1801fa2fcf",
+      "zipSha256": "5a0e76ece71d6bc314f87f7c04900c84b25274d7776d4a8903f62d04f6a6643f"
+    },
+    {
+      "etf": false,
+      "first": "1.1639",
+      "last": "1.145",
+      "month": "2025-02",
+      "name": "MYINVESTOR MUNDO DESARROLLADO Y EMERGENTE, FI",
+      "naturalDays": 28,
+      "registerSha256": "f7082c9a1f831f4e343e0ed3d1f8a9f171b19e658e6ceaca15fe575f1b736598",
+      "url": "https://www.cnmv.es/webservices/verdocumento/ver?e=6H%2fLTLAXawXspOSKns2ZTqZYksC08FGXDZqhBuQ1yuqFlerR29xMLByS4tDpv62S",
+      "xmlSha256": "26c12cf992c4edc487bfd5933df83e5147e87be663799497c2b60b5862e05f1b",
+      "zipSha256": "6e1a5aaf531bf86bd67100d961ed8e303545e95479afa9e7dcb6db0d86882976"
+    },
+    {
+      "etf": false,
+      "first": "1.145",
+      "last": "1.0623",
+      "month": "2025-03",
+      "name": "MYINVESTOR MUNDO DESARROLLADO Y EMERGENTE, FI",
+      "naturalDays": 31,
+      "registerSha256": "bdd62d0dfd5d3a553cc63268d6098704a0d3e50b2f177ae850e9f50675d01ab0",
+      "url": "https://www.cnmv.es/webservices/verdocumento/ver?e=A%2bUfaMVosQ%2bt6vot1iTAtaZYksC08FGXDZqhBuQ1yuqFlerR29xMLByS4tDpv62S",
+      "xmlSha256": "9cbdbc99591b6ee698d9f872c9b9e19f5e214aa2ea9dac4c917dbc73f4d6a06c",
+      "zipSha256": "051e37b5c950b0af3e9ef3d7a0ff92f1d4fcad2468ac957914113f4ef5d02607"
+    },
+    {
+      "etf": false,
+      "first": "1.0733",
+      "last": "1.0176",
+      "month": "2025-04",
+      "name": "MYINVESTOR MUNDO DESARROLLADO Y EMERGENTE, FI",
+      "naturalDays": 30,
+      "registerSha256": "2367466720d550b530b105324313320eb0b7121f341974571471c15b94d1ba29",
+      "url": "https://www.cnmv.es/webservices/verdocumento/ver?e=WxoUFQiA%2f4jedkHYzRtueaZYksC08FGXDZqhBuQ1yuqFlerR29xMLByS4tDpv62S",
+      "xmlSha256": "ecd8a7a09b3bfb3f738dce850a226bd4460bef7e25e3d9ea4be29e90c8938920",
+      "zipSha256": "59068eef347c1ddc31806fec8d005178ecf3990b8cc33cac26e93e7f1848774d"
+    },
+    {
+      "etf": false,
+      "first": "1.02",
+      "last": "1.0779",
+      "month": "2025-05",
+      "name": "MYINVESTOR MUNDO DESARROLLADO Y EMERGENTE, FI",
+      "naturalDays": 31,
+      "registerSha256": "a336d0ec108412e1a1ec516ce11ea50cd467a544b8db80187130bc2198c70e3d",
+      "url": "https://www.cnmv.es/webservices/verdocumento/ver?e=ETH%2fEYS384qu8UYX0jyJDaZYksC08FGXDZqhBuQ1yuqFlerR29xMLByS4tDpv62S",
+      "xmlSha256": "6e3618d12dcc79e737cc18c64b95e8c236f777197846de8d7d37cae47eab153a",
+      "zipSha256": "a7f845e822e477be2a9779aa9572f5ed0a552c4d5e8e8d1774c6e581be58782f"
+    },
+    {
+      "etf": false,
+      "first": "1.0779",
+      "last": "1.0879",
+      "month": "2025-06",
+      "name": "MYINVESTOR MUNDO DESARROLLADO Y EMERGENTE, FI",
+      "naturalDays": 30,
+      "registerSha256": "2ae790cc950a7b614ed4e67b40e366d3ab8efd8649aa6cad71634de5d3f38b05",
+      "url": "https://www.cnmv.es/webservices/verdocumento/ver?e=8r0XYv4MOWpipiU4zlA9BqZYksC08FGXDZqhBuQ1yuqFlerR29xMLByS4tDpv62S",
+      "xmlSha256": "2e62f056cd3a816afd16ede0e2491b504bf60cde89e0ae0f15b24e906376d1d0",
+      "zipSha256": "34e76635a0e92f1ff49c87d1338bce74f63821a43941f04f90caa6382965e7d0"
+    },
+    {
+      "etf": false,
+      "first": "1.0866",
+      "last": "1.1377",
+      "month": "2025-07",
+      "name": "MYINVESTOR MUNDO DESARROLLADO Y EMERGENTE, FI",
+      "naturalDays": 31,
+      "registerSha256": "6820b581244bf786c023cec17c6730b9321e97fc798402a7b8f0547c20b7d287",
+      "url": "https://www.cnmv.es/webservices/verdocumento/ver?e=YeeLZX8vAbXvdVw3iFW5ZKZYksC08FGXDZqhBuQ1yuqFlerR29xMLByS4tDpv62S",
+      "xmlSha256": "e4412058984c641681b17f9dd874f30cef37503979ec572e084515833fc557cc",
+      "zipSha256": "3ebf7a01699b03f0d272ad71b77143655c42f07a5d2112a16dd2cc9e082bc0e7"
+    },
+    {
+      "etf": false,
+      "first": "1.1056",
+      "last": "1.1357",
+      "month": "2025-08",
+      "name": "MYINVESTOR MUNDO DESARROLLADO Y EMERGENTE, FI",
+      "naturalDays": 31,
+      "registerSha256": "dbe55da2b3bea70f184de83f3e34bf2a92e1f49f91661d07feb65efd26d8d880",
+      "url": "https://www.cnmv.es/webservices/verdocumento/ver?e=VzUz%2fosJPlQOVbfemQxcyqZYksC08FGXDZqhBuQ1yuqFlerR29xMLByS4tDpv62S",
+      "xmlSha256": "5627ba9f4c91ef07cad2a3f1cb550883002216e626d91af320d36474ee66a1c6",
+      "zipSha256": "7161d775d0ad77d2c05323bb57c3a9b7f07d513386734a1c36e4af1a34215941"
+    },
+    {
+      "etf": false,
+      "first": "1.1375",
+      "last": "1.1668",
+      "month": "2025-09",
+      "name": "MYINVESTOR MUNDO DESARROLLADO Y EMERGENTE, FI",
+      "naturalDays": 30,
+      "registerSha256": "b1cec60bef06b6a9fa8f279bbfc0774d56c9d76092fd086da752e2b2e762bced",
+      "url": "https://www.cnmv.es/webservices/verdocumento/ver?e=ePOjkB0Z3ZDeADldvlUVtqZYksC08FGXDZqhBuQ1yuqFlerR29xMLByS4tDpv62S",
+      "xmlSha256": "6e4a6222dd9cadf06d2c872df09f4aa2e8468e9dfc803748f10b9da5c4a5cc83",
+      "zipSha256": "ead50e077615b33d007078999d5ebfaf1f7ddbd366570bbb1f8f076a804eed05"
+    },
+    {
+      "etf": false,
+      "first": "1.1748",
+      "last": "1.2156",
+      "month": "2025-10",
+      "name": "MYINVESTOR MUNDO DESARROLLADO Y EMERGENTE, FI",
+      "naturalDays": 31,
+      "registerSha256": "69341f862b41cb5c2869e7b189f06fdc8727578754b28ca7acbb4e8866436f96",
+      "url": "https://www.cnmv.es/webservices/verdocumento/ver?e=5CM2XxnHHqd%2fQOno8MQEPqZYksC08FGXDZqhBuQ1yuqFlerR29xMLByS4tDpv62S",
+      "xmlSha256": "a35824ba8ced855fd2a148ad43750c59f06b296dc314155a030e0e94ce25b8f4",
+      "zipSha256": "6f79b703373f2472126d859b7cb9ce93770456d398bf911ff2c5dfa2c8d2efca"
+    },
+    {
+      "etf": false,
+      "first": "1.2155",
+      "last": "1.2112",
+      "month": "2025-11",
+      "name": "MYINVESTOR MUNDO DESARROLLADO Y EMERGENTE, FI",
+      "naturalDays": 30,
+      "registerSha256": "7e69d7ac69c8feaffc3cd4669108068aeeb9c3351a60792d364aabed385a0990",
+      "url": "https://www.cnmv.es/webservices/verdocumento/ver?e=gNnBCYLm1OSoE41Jxc7q6KZYksC08FGXDZqhBuQ1yuqFlerR29xMLByS4tDpv62S",
+      "xmlSha256": "e0df09d510121c2742f1df4a57101488403eb29a20185b8ed36480259f82b209",
+      "zipSha256": "94fa8f812a54548b862ae5e28a7376b0dbab57e9fb36793dfb4b7d62ed5e401e"
+    },
+    {
+      "etf": false,
+      "first": "1.2066",
+      "last": "1.2136",
+      "month": "2025-12",
+      "name": "MYINVESTOR MUNDO DESARROLLADO Y EMERGENTE, FI",
+      "naturalDays": 31,
+      "registerSha256": "2221cf82232e896abd4d3e3eb21d36b5ee0c6edea0bbb10bef93c4328ec28a34",
+      "url": "https://www.cnmv.es/webservices/verdocumento/ver?e=UAFaYc%2fLd1IcWxz6HUASKqZYksC08FGXDZqhBuQ1yuqFlerR29xMLByS4tDpv62S",
+      "xmlSha256": "6ca28337a447ddad879126c2e3ef4ca9b72027fe60f07903f414bf28eb092185",
+      "zipSha256": "5f05feda6d9f083d2d30d2d16516de34c7a7e7fe958207ce52bf782869d7b2ca"
+    },
+    {
+      "etf": false,
+      "first": "1.2135",
+      "last": "1.2298",
+      "month": "2026-01",
+      "name": "MYINVESTOR MUNDO DESARROLLADO Y EMERGENTE, FI",
+      "naturalDays": 31,
+      "registerSha256": "454f27e02c47f6f2e0442d6b43b7f2c68aff89125885b7092a99af1752ace783",
+      "url": "https://www.cnmv.es/webservices/verdocumento/ver?e=THx14QjYKFsVqDvtXkZh9KZYksC08FGXDZqhBuQ1yuqFlerR29xMLByS4tDpv62S",
+      "xmlSha256": "59be698d1b76631623a61847b22781f3e6889d10a4e61f1d8d91325e3b63ba87",
+      "zipSha256": "f855a1fcc3adc6495994e281844c6b984d702997e62a2616ce5133ddac7be321"
+    },
+    {
+      "etf": false,
+      "first": "1.2297",
+      "last": "1.2494",
+      "month": "2026-02",
+      "name": "MYINVESTOR MUNDO DESARROLLADO Y EMERGENTE, FI",
+      "naturalDays": 28,
+      "registerSha256": "b146f56475e4f0c3d24884b7fc5083d7ade1d2d63a333f4b558bbc8772ead764",
+      "url": "https://www.cnmv.es/webservices/verdocumento/ver?e=cw1vRCsch23e4F6AryOTtaZYksC08FGXDZqhBuQ1yuqFlerR29xMLByS4tDpv62S",
+      "xmlSha256": "1d51d5b400566ce9259dbbc745e9a4101490fb990defe28734702c30125d5900",
+      "zipSha256": "3dd185306947026123aa9ca1898dae3bb40c38119063c40b56e6cfa7684bf375"
+    },
+    {
+      "etf": false,
+      "first": "1.2494",
+      "last": "1.1842",
+      "month": "2026-03",
+      "name": "MYINVESTOR MUNDO DESARROLLADO Y EMERGENTE, FI",
+      "naturalDays": 31,
+      "registerSha256": "6b47fd43b1b71ed639bb7e654d87a3cc8af1034fd52197640eb7b65b2dce2de8",
+      "url": "https://www.cnmv.es/webservices/verdocumento/ver?e=3cbVReQcSPfk3aduVC%2fggKZYksC08FGXDZqhBuQ1yuqFlerR29xMLByS4tDpv62S",
+      "xmlSha256": "e76b7de5e7bc31a0ccb2d923b28ff2eac86632a6816446c4036d9c727926bd24",
+      "zipSha256": "427333072ab469f357cacd077e627daf1bc5ac75566f08f55c9fe5d8c16c7396"
+    },
+    {
+      "etf": false,
+      "first": "1.2068",
+      "last": "1.2847",
+      "month": "2026-04",
+      "name": "MYINVESTOR MUNDO DESARROLLADO Y EMERGENTE, FI",
+      "naturalDays": 30,
+      "registerSha256": "69069ec49fecefd589cb8b380a6a0760ec52d902a92e56900647329c604e89ef",
+      "url": "https://www.cnmv.es/webservices/verdocumento/ver?e=qSw9mjhGq3dpZATUT5%2f8gaZYksC08FGXDZqhBuQ1yuqFlerR29xMLByS4tDpv62S",
+      "xmlSha256": "44615bd3ca2abb997def6397fe014cabcee805a91d523e60576bcb04c80bd0e6",
+      "zipSha256": "c43d88fe35ce53ac9b455543419e578c7163e7a77a76cdc96612e8bce28e6fb5"
+    },
+    {
+      "etf": false,
+      "first": "1.2854",
+      "last": "1.3557",
+      "month": "2026-05",
+      "name": "MYINVESTOR MUNDO DESARROLLADO Y EMERGENTE, FI",
+      "naturalDays": 31,
+      "registerSha256": "9329fcb8e2a4f1c8beb1ec35226dd28e7cefd4d12d59ab413e675bbd5e14457f",
+      "url": "https://www.cnmv.es/webservices/verdocumento/ver?e=Tsx4HEb7wTJoUByKGhAdfaZYksC08FGXDZqhBuQ1yuqFlerR29xMLByS4tDpv62S",
+      "xmlSha256": "85d04a3f44dabcdbb4318a190d61456dabac50d576db750d6c89f7804bfc51b3",
+      "zipSha256": "ad2203b724b06dd1fcf2a00d992a53854d2ae99a7bbdf41d9998d4229fd83df0"
+    },
+    {
+      "etf": false,
+      "first": "1.3612",
+      "last": "1.3712",
+      "month": "2026-06",
+      "name": "MYINVESTOR MUNDO DESARROLLADO Y EMERGENTE, FI",
+      "naturalDays": 30,
+      "registerSha256": "eee4f8633f3dfee411975cc4c8318dada9cba9e638444783be8f6d7d16878840",
+      "url": "https://www.cnmv.es/webservices/verdocumento/ver?e=aI8loTPqUm5M4Rb%2ft29ZJqZYksC08FGXDZqhBuQ1yuqFlerR29xMLByS4tDpv62S",
+      "xmlSha256": "2701467003c05b2c0f6486843d014af7b7d94d32ac5b321c3e1f302b9a7a2554",
+      "zipSha256": "18ebb0f5e9d05f4adc5ee1064f6c242ba2b7e8d3079c67a1626c31ffd5d94070"
+    },
+    {
+      "etf": false,
+      "first": "1.3749",
+      "last": "1.3544",
+      "month": "2026-07",
+      "name": "MYINVESTOR MUNDO DESARROLLADO Y EMERGENTE, FI",
+      "naturalDays": 31,
+      "registerSha256": "d2d3744f20ce596c33220a021d7bd5b8315aa0334109aa2183db379c64a81675",
+      "url": "https://www.cnmv.es/webservices/verdocumento/ver?e=t3iUyLyz%2fDdASl39Pc2F7KZYksC08FGXDZqhBuQ1yuqFlerR29xMLByS4tDpv62S",
+      "xmlSha256": "cf76d81ecf216c2b4c48aa7eea291fdafbb0c13f6ba3455095bb5dfc4dbb70fe",
+      "zipSha256": "09059b8e6125111b93f9db929b38240119b81e4671f01a169805dca2d8d685d0"
+    },
+    {
+      "etf": false,
+      "first": "1.3543",
+      "last": "1.3825",
+      "month": "2026-08",
+      "name": "MYINVESTOR MUNDO DESARROLLADO Y EMERGENTE, FI",
+      "naturalDays": 31,
+      "registerSha256": "d59a0af64f90143af5a3d9b54b6fd8051cf09ee0032ab6c52927cd20c8feb21c",
+      "url": "https://www.cnmv.es/webservices/verdocumento/ver?e=ZJFmPmIecZUuHylJG0i4YaZYksC08FGXDZqhBuQ1yuqFlerR29xMLByS4tDpv62S",
+      "xmlSha256": "badd0b289019d0a2388cd4f3011ccb176f0cd91857e16e5623152753b21f4c36",
+      "zipSha256": "00b72cc10a813cdc02b95b9a39d2da7723dc9da7cadff026c8a89f76fcb7c7d7"
+    }
+  ],
+  "start": "2025-01-02"
+}
