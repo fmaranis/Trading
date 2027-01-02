@@ -1,0 +1,483 @@
+{
+  "businessClosed": [
+    "2027-01-01",
+    "2027-03-26",
+    "2027-12-27"
+  ],
+  "checks": 10337,
+  "classes": {
+    "IE0007286036": {
+      "closed": [
+        "2027-01-01",
+        "2027-01-11",
+        "2027-02-11",
+        "2027-02-23",
+        "2027-03-22",
+        "2027-03-26",
+        "2027-03-29",
+        "2027-04-29",
+        "2027-05-03",
+        "2027-05-04",
+        "2027-05-05",
+        "2027-07-19",
+        "2027-08-11",
+        "2027-09-20",
+        "2027-09-23",
+        "2027-10-11",
+        "2027-11-03",
+        "2027-11-23",
+        "2027-12-27",
+        "2027-12-31"
+      ],
+      "cutoffHourMadrid": 17,
+      "lagBusinessDays": 1,
+      "markCountIncluding2028Jan1": 21,
+      "name": "Japan Stock Index Fund"
+    },
+    "IE0007987708": {
+      "closed": [
+        "2027-01-01",
+        "2027-03-26",
+        "2027-03-29",
+        "2027-05-17",
+        "2027-12-24",
+        "2027-12-27",
+        "2027-12-31"
+      ],
+      "cutoffHourMadrid": 12,
+      "lagBusinessDays": 0,
+      "markCountIncluding2028Jan1": 8,
+      "name": "European Stock Index Fund"
+    },
+    "IE0008248803": {
+      "closed": [
+        "2027-01-01",
+        "2027-03-26",
+        "2027-03-29",
+        "2027-05-17",
+        "2027-12-24",
+        "2027-12-27",
+        "2027-12-30",
+        "2027-12-31"
+      ],
+      "cutoffHourMadrid": 12,
+      "lagBusinessDays": 0,
+      "markCountIncluding2028Jan1": 9,
+      "name": "Eurozone Stock Index Fund"
+    },
+    "IE0031786696": {
+      "closed": [
+        "2027-01-01",
+        "2027-02-05",
+        "2027-02-08",
+        "2027-02-09",
+        "2027-03-26",
+        "2027-03-29",
+        "2027-04-05",
+        "2027-05-13",
+        "2027-06-09",
+        "2027-09-15",
+        "2027-09-16",
+        "2027-12-27",
+        "2027-12-31"
+      ],
+      "cutoffHourMadrid": 17,
+      "lagBusinessDays": 1,
+      "markCountIncluding2028Jan1": 14,
+      "name": "Emerging Markets Stock Index Fund"
+    },
+    "IE0032126645": {
+      "closed": [
+        "2027-01-01",
+        "2027-01-18",
+        "2027-02-15",
+        "2027-03-26",
+        "2027-05-28",
+        "2027-05-31",
+        "2027-06-18",
+        "2027-07-02",
+        "2027-07-05",
+        "2027-09-06",
+        "2027-10-11",
+        "2027-11-11",
+        "2027-11-25",
+        "2027-12-23",
+        "2027-12-24",
+        "2027-12-27",
+        "2027-12-31"
+      ],
+      "cutoffHourMadrid": 15,
+      "lagBusinessDays": 0,
+      "markCountIncluding2028Jan1": 18,
+      "name": "U.S. 500 Stock Index Fund"
+    },
+    "IE00B03HD191": {
+      "closed": [
+        "2027-01-01",
+        "2027-01-18",
+        "2027-02-15",
+        "2027-03-26",
+        "2027-03-29",
+        "2027-05-31",
+        "2027-06-18",
+        "2027-07-05",
+        "2027-09-06",
+        "2027-11-25",
+        "2027-12-24",
+        "2027-12-27"
+      ],
+      "cutoffHourMadrid": 12,
+      "lagBusinessDays": 0,
+      "markCountIncluding2028Jan1": 13,
+      "name": "Global Stock Index Fund"
+    },
+    "IE00B5456744": {
+      "closed": [
+        "2027-01-01",
+        "2027-01-18",
+        "2027-02-15",
+        "2027-03-26",
+        "2027-03-29",
+        "2027-05-28",
+        "2027-05-31",
+        "2027-06-18",
+        "2027-07-02",
+        "2027-07-05",
+        "2027-09-06",
+        "2027-10-11",
+        "2027-11-11",
+        "2027-11-25",
+        "2027-12-23",
+        "2027-12-24",
+        "2027-12-27",
+        "2027-12-31"
+      ],
+      "cutoffHourMadrid": 17,
+      "lagBusinessDays": 1,
+      "markCountIncluding2028Jan1": 19,
+      "name": "ESG Developed World All Cap Equity Index Fund"
+    },
+    "IE00BKV0W243": {
+      "closed": [
+        "2027-01-01",
+        "2027-02-05",
+        "2027-02-08",
+        "2027-02-09",
+        "2027-03-26",
+        "2027-03-29",
+        "2027-04-05",
+        "2027-06-09",
+        "2027-09-15",
+        "2027-09-16",
+        "2027-12-27",
+        "2027-12-31"
+      ],
+      "cutoffHourMadrid": 17,
+      "lagBusinessDays": 1,
+      "markCountIncluding2028Jan1": 13,
+      "name": "ESG Emerging Markets All Cap Equity Index Fund"
+    }
+  },
+  "differentOrUnavailableConservativeLabels": 182,
+  "examples": [
+    {
+      "earliestIssuerOnly": {
+        "IE0007286036": {
+          "cutoffMadrid": "2027-01-11T17:00:00+01:00",
+          "dealing": "2027-01-12",
+          "priorFundClosed": true
+        },
+        "IE0007987708": {
+          "cutoffMadrid": "2027-01-11T12:00:00+01:00",
+          "dealing": "2027-01-11",
+          "priorFundClosed": false
+        },
+        "IE0008248803": {
+          "cutoffMadrid": "2027-01-11T12:00:00+01:00",
+          "dealing": "2027-01-11",
+          "priorFundClosed": false
+        },
+        "IE0031786696": {
+          "cutoffMadrid": "2027-01-08T17:00:00+01:00",
+          "dealing": "2027-01-11",
+          "priorFundClosed": false
+        },
+        "IE0032126645": {
+          "cutoffMadrid": "2027-01-11T15:00:00+01:00",
+          "dealing": "2027-01-11",
+          "priorFundClosed": false
+        },
+        "IE00B03HD191": {
+          "cutoffMadrid": "2027-01-11T12:00:00+01:00",
+          "dealing": "2027-01-11",
+          "priorFundClosed": false
+        },
+        "IE00B5456744": {
+          "cutoffMadrid": "2027-01-08T17:00:00+01:00",
+          "dealing": "2027-01-11",
+          "priorFundClosed": false
+        },
+        "IE00BKV0W243": {
+          "cutoffMadrid": "2027-01-08T17:00:00+01:00",
+          "dealing": "2027-01-11",
+          "priorFundClosed": false
+        }
+      },
+      "excludeUncertainPriorFundHoliday": {
+        "IE0007286036": {
+          "cutoffMadrid": "2027-01-12T17:00:00+01:00",
+          "dealing": "2027-01-13",
+          "priorFundClosed": false
+        },
+        "IE0007987708": {
+          "cutoffMadrid": "2027-01-11T12:00:00+01:00",
+          "dealing": "2027-01-11",
+          "priorFundClosed": false
+        },
+        "IE0008248803": {
+          "cutoffMadrid": "2027-01-11T12:00:00+01:00",
+          "dealing": "2027-01-11",
+          "priorFundClosed": false
+        },
+        "IE0031786696": {
+          "cutoffMadrid": "2027-01-08T17:00:00+01:00",
+          "dealing": "2027-01-11",
+          "priorFundClosed": false
+        },
+        "IE0032126645": {
+          "cutoffMadrid": "2027-01-11T15:00:00+01:00",
+          "dealing": "2027-01-11",
+          "priorFundClosed": false
+        },
+        "IE00B03HD191": {
+          "cutoffMadrid": "2027-01-11T12:00:00+01:00",
+          "dealing": "2027-01-11",
+          "priorFundClosed": false
+        },
+        "IE00B5456744": {
+          "cutoffMadrid": "2027-01-08T17:00:00+01:00",
+          "dealing": "2027-01-11",
+          "priorFundClosed": false
+        },
+        "IE00BKV0W243": {
+          "cutoffMadrid": "2027-01-08T17:00:00+01:00",
+          "dealing": "2027-01-11",
+          "priorFundClosed": false
+        }
+      },
+      "timestampMadrid": "2027-01-08T16:59:00+01:00"
+    },
+    {
+      "earliestIssuerOnly": {
+        "IE0007286036": {
+          "cutoffMadrid": "2027-03-29T17:00:00+02:00",
+          "dealing": "2027-03-30",
+          "priorFundClosed": true
+        },
+        "IE0007987708": {
+          "cutoffMadrid": "2027-03-30T12:00:00+02:00",
+          "dealing": "2027-03-30",
+          "priorFundClosed": false
+        },
+        "IE0008248803": {
+          "cutoffMadrid": "2027-03-30T12:00:00+02:00",
+          "dealing": "2027-03-30",
+          "priorFundClosed": false
+        },
+        "IE0031786696": {
+          "cutoffMadrid": "2027-03-29T17:00:00+02:00",
+          "dealing": "2027-03-30",
+          "priorFundClosed": true
+        },
+        "IE0032126645": {
+          "cutoffMadrid": "2027-03-29T15:00:00+02:00",
+          "dealing": "2027-03-29",
+          "priorFundClosed": false
+        },
+        "IE00B03HD191": {
+          "cutoffMadrid": "2027-03-30T12:00:00+02:00",
+          "dealing": "2027-03-30",
+          "priorFundClosed": false
+        },
+        "IE00B5456744": {
+          "cutoffMadrid": "2027-03-29T17:00:00+02:00",
+          "dealing": "2027-03-30",
+          "priorFundClosed": true
+        },
+        "IE00BKV0W243": {
+          "cutoffMadrid": "2027-03-29T17:00:00+02:00",
+          "dealing": "2027-03-30",
+          "priorFundClosed": true
+        }
+      },
+      "excludeUncertainPriorFundHoliday": {
+        "IE0007286036": {
+          "cutoffMadrid": "2027-03-30T17:00:00+02:00",
+          "dealing": "2027-03-31",
+          "priorFundClosed": false
+        },
+        "IE0007987708": {
+          "cutoffMadrid": "2027-03-30T12:00:00+02:00",
+          "dealing": "2027-03-30",
+          "priorFundClosed": false
+        },
+        "IE0008248803": {
+          "cutoffMadrid": "2027-03-30T12:00:00+02:00",
+          "dealing": "2027-03-30",
+          "priorFundClosed": false
+        },
+        "IE0031786696": {
+          "cutoffMadrid": "2027-03-30T17:00:00+02:00",
+          "dealing": "2027-03-31",
+          "priorFundClosed": false
+        },
+        "IE0032126645": {
+          "cutoffMadrid": "2027-03-29T15:00:00+02:00",
+          "dealing": "2027-03-29",
+          "priorFundClosed": false
+        },
+        "IE00B03HD191": {
+          "cutoffMadrid": "2027-03-30T12:00:00+02:00",
+          "dealing": "2027-03-30",
+          "priorFundClosed": false
+        },
+        "IE00B5456744": {
+          "cutoffMadrid": "2027-03-30T17:00:00+02:00",
+          "dealing": "2027-03-31",
+          "priorFundClosed": false
+        },
+        "IE00BKV0W243": {
+          "cutoffMadrid": "2027-03-30T17:00:00+02:00",
+          "dealing": "2027-03-31",
+          "priorFundClosed": false
+        }
+      },
+      "timestampMadrid": "2027-03-25T16:59:00+01:00"
+    },
+    {
+      "earliestIssuerOnly": {
+        "IE0007286036": {
+          "cutoffMadrid": "2027-07-02T17:00:00+02:00",
+          "dealing": "2027-07-05",
+          "priorFundClosed": false
+        },
+        "IE0007987708": {
+          "cutoffMadrid": "2027-07-05T12:00:00+02:00",
+          "dealing": "2027-07-05",
+          "priorFundClosed": false
+        },
+        "IE0008248803": {
+          "cutoffMadrid": "2027-07-05T12:00:00+02:00",
+          "dealing": "2027-07-05",
+          "priorFundClosed": false
+        },
+        "IE0031786696": {
+          "cutoffMadrid": "2027-07-02T17:00:00+02:00",
+          "dealing": "2027-07-05",
+          "priorFundClosed": false
+        },
+        "IE0032126645": {
+          "cutoffMadrid": "2027-07-06T15:00:00+02:00",
+          "dealing": "2027-07-06",
+          "priorFundClosed": false
+        },
+        "IE00B03HD191": {
+          "cutoffMadrid": "2027-07-06T12:00:00+02:00",
+          "dealing": "2027-07-06",
+          "priorFundClosed": false
+        },
+        "IE00B5456744": {
+          "cutoffMadrid": "2027-07-05T17:00:00+02:00",
+          "dealing": "2027-07-06",
+          "priorFundClosed": true
+        },
+        "IE00BKV0W243": {
+          "cutoffMadrid": "2027-07-02T17:00:00+02:00",
+          "dealing": "2027-07-05",
+          "priorFundClosed": false
+        }
+      },
+      "excludeUncertainPriorFundHoliday": {
+        "IE0007286036": {
+          "cutoffMadrid": "2027-07-02T17:00:00+02:00",
+          "dealing": "2027-07-05",
+          "priorFundClosed": false
+        },
+        "IE0007987708": {
+          "cutoffMadrid": "2027-07-05T12:00:00+02:00",
+          "dealing": "2027-07-05",
+          "priorFundClosed": false
+        },
+        "IE0008248803": {
+          "cutoffMadrid": "2027-07-05T12:00:00+02:00",
+          "dealing": "2027-07-05",
+          "priorFundClosed": false
+        },
+        "IE0031786696": {
+          "cutoffMadrid": "2027-07-02T17:00:00+02:00",
+          "dealing": "2027-07-05",
+          "priorFundClosed": false
+        },
+        "IE0032126645": {
+          "cutoffMadrid": "2027-07-06T15:00:00+02:00",
+          "dealing": "2027-07-06",
+          "priorFundClosed": false
+        },
+        "IE00B03HD191": {
+          "cutoffMadrid": "2027-07-06T12:00:00+02:00",
+          "dealing": "2027-07-06",
+          "priorFundClosed": false
+        },
+        "IE00B5456744": {
+          "cutoffMadrid": "2027-07-06T17:00:00+02:00",
+          "dealing": "2027-07-07",
+          "priorFundClosed": false
+        },
+        "IE00BKV0W243": {
+          "cutoffMadrid": "2027-07-02T17:00:00+02:00",
+          "dealing": "2027-07-05",
+          "priorFundClosed": false
+        }
+      },
+      "timestampMadrid": "2027-07-02T16:59:00+02:00"
+    },
+    {
+      "earliestIssuerOnly": {
+        "IE0007286036": null,
+        "IE0007987708": null,
+        "IE0008248803": null,
+        "IE0031786696": null,
+        "IE0032126645": null,
+        "IE00B03HD191": null,
+        "IE00B5456744": null,
+        "IE00BKV0W243": null
+      },
+      "excludeUncertainPriorFundHoliday": {
+        "IE0007286036": null,
+        "IE0007987708": null,
+        "IE0008248803": null,
+        "IE0031786696": null,
+        "IE0032126645": null,
+        "IE00B03HD191": null,
+        "IE00B5456744": null,
+        "IE00BKV0W243": null
+      },
+      "timestampMadrid": "2027-12-31T17:00:00+01:00"
+    }
+  ],
+  "fullResultSHA256": "73471ed96793d514910ab00ce23d9a98c15636fe0e5366e210ee778a2fc64e8b",
+  "priorSHA256": "ac36b7f25548227fd42257105cbde7c091819358b6e8393350edf91e13fab007",
+  "prospectusSHA256": "748f286dc97a774294fd23b0d14983270fdab36803e9cae3288960ff27d31145",
+  "samplesCount": 176,
+  "scope": "ISSUER_ONLY_CALENDAR_NOT_BROKER_OR_TRANSFER",
+  "sourceDestinationSameTimestampComparisons": {
+    "dest_after_source": 1786,
+    "dest_before_source": 1786,
+    "same": 5836,
+    "unknown": 448
+  },
+  "sourceSHA256": "5668d956c85653744629f8cc510d9867dfa9d0d9422d49ecfc3156c3d27a87b8",
+  "unknownAccountCutoff": true,
+  "unknownCashAvailability": true,
+  "unknownOrderAcceptance": true
+}
