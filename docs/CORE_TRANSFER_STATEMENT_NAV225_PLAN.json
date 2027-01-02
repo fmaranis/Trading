@@ -1,0 +1,13 @@
+{
+  "scope": "SYNTHETIC_STATEMENT_PRECISION_NOT_REAL_EXECUTION",
+  "priorNAV224ResultSHA256": "513cc991c08fcc16673b8feac128d7805c29638a37bb357efb17977958ec2bb1",
+  "asOf":"2027-01-02",
+  "capitalEUR":[1000,10000,50000],
+  "syntheticNAVPairsEUR":[["20.123456","200.654321"],["100.123456","100.654321"],["300.123456","30.654321"]],
+  "displayNAVDecimals":[2,4],
+  "displayUnitsDecimals":[3,6],
+  "syntheticUnexplainedGrossDifferencesEUR":["0","0.01","0.25","1","5"],
+  "documentedHypotheticalFeesEUR":"0",
+  "roundingRule":"Nearest, inclusive half-unit bounds; only for this synthetic case where the rounding mode is known. Unknown precision/mode or provisional confirmation is not verifiable. Exact money is used as a separate reconciliation input; no inference of actual cost or loss from displayed rounded numbers.",
+  "method":"Generate exact source/destination units from synthetic capital and gross difference, round to display precision; use exact Fraction interval arithmetic with independent Decimal corner evaluation; classify whether the sign can be established. Distinguish application date, fiscal title date, NAV label, operation confirmation and settlement. No timestamp inference, no actual account, no operation or signal."
+}
