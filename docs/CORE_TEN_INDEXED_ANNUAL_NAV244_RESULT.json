@@ -1,0 +1,2485 @@
+{
+  "checks": 204,
+  "runs": {
+    "eightSame": {
+      "annualMarkDrawdownNotDaily": true,
+      "annualReturnPctByFund": {
+        "ESG desarrollado": [
+          29.239345,
+          -8.176127,
+          7.456438,
+          31.921278,
+          5.807116,
+          15.793306
+        ],
+        "ESG emergentes": [
+          8.55572,
+          -8.919979,
+          -2.543355,
+          19.086667,
+          12.138329,
+          15.301775
+        ],
+        "Emergentes": [
+          8.280736,
+          -9.717511,
+          -1.969455,
+          15.449691,
+          17.72638,
+          21.387977
+        ],
+        "Europa": [
+          21.693284,
+          -0.776576,
+          8.0704,
+          13.460028,
+          16.000551,
+          14.974742
+        ],
+        "Eurozona": [
+          19.257987,
+          -4.283964,
+          11.457058,
+          12.012923,
+          22.995811,
+          11.678912
+        ],
+        "Global MSCI World": [
+          29.310672,
+          -2.624264,
+          6.576179,
+          31.94104,
+          6.363386,
+          15.418738
+        ],
+        "Japón": [
+          10.220059,
+          -7.47759,
+          8.965312,
+          17.003073,
+          12.257983,
+          21.012918
+        ],
+        "USA 500": [
+          35.278191,
+          -1.294538,
+          6.811422,
+          37.617377,
+          4.170773,
+          15.220716
+        ]
+      },
+      "checks": 36,
+      "dates": [
+        "2020-11-30",
+        "2021-11-30",
+        "2022-11-30",
+        "2023-11-30",
+        "2024-11-29",
+        "2025-11-28",
+        "2026-11-30"
+      ],
+      "end": "2026-11-30",
+      "funds": [
+        "IE00B03HD191",
+        "IE0032126645",
+        "IE0007987708",
+        "IE0008248803",
+        "IE0007286036",
+        "IE0031786696",
+        "IE00B5456744",
+        "IE00BKV0W243"
+      ],
+      "numberAnnualReturns": 6,
+      "start": "2020-11-30",
+      "strategies": {
+        "ESG desarrollado": {
+          "annualMarkDrawdownPct": -8.1761,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            12923.934501,
+            11867.257142,
+            12752.131853,
+            16822.775337,
+            17799.693422,
+            20610.853428
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 20610.85,
+          "totalReturnPct": 106.1085,
+          "turnoverEUR": 0.0
+        },
+        "ESG emergentes": {
+          "annualMarkDrawdownPct": -11.2365,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            10855.571962,
+            9887.257255,
+            9635.789177,
+            11474.94018,
+            12867.806159,
+            14836.808898
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 14836.81,
+          "totalReturnPct": 48.3681,
+          "turnoverEUR": 0.0
+        },
+        "Emergentes": {
+          "annualMarkDrawdownPct": -11.4956,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            10828.073573,
+            9775.85432,
+            9583.323313,
+            11063.917109,
+            13025.149055,
+            15810.96499
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 15810.96,
+          "totalReturnPct": 58.1096,
+          "turnoverEUR": 0.0
+        },
+        "Equiponderada anual 25 pb/pata": {
+          "annualMarkDrawdownPct": -5.4167,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            12020.787185,
+            11369.653755,
+            12005.577076,
+            14681.612091,
+            16468.347331,
+            19160.697393
+          ],
+          "extraFeesEUR": 8.68,
+          "finalEUR": 19160.7,
+          "totalReturnPct": 91.607,
+          "turnoverEUR": 3472.24
+        },
+        "Equiponderada anual sin coste": {
+          "annualMarkDrawdownPct": -5.4088,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            12022.949903,
+            11372.650335,
+            12009.859936,
+            14689.440994,
+            16478.988187,
+            19173.077884
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 19173.08,
+          "totalReturnPct": 91.7308,
+          "turnoverEUR": 3473.28
+        },
+        "Equiponderada fija": {
+          "annualMarkDrawdownPct": -5.2205,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            12022.949903,
+            11395.292289,
+            12067.16776,
+            14844.177706,
+            16533.704317,
+            19192.160085
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 19192.16,
+          "totalReturnPct": 91.9216,
+          "turnoverEUR": 0.0
+        },
+        "Europa": {
+          "annualMarkDrawdownPct": -0.7766,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            12169.328362,
+            12074.824254,
+            13049.310927,
+            14805.751859,
+            17174.75377,
+            19746.628828
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 19746.63,
+          "totalReturnPct": 97.4663,
+          "turnoverEUR": 0.0
+        },
+        "Eurozona": {
+          "annualMarkDrawdownPct": -4.284,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            11925.798663,
+            11414.901753,
+            12722.713674,
+            14251.083505,
+            17528.235799,
+            19575.342954
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 19575.34,
+          "totalReturnPct": 95.7534,
+          "turnoverEUR": 0.0
+        },
+        "Global MSCI World": {
+          "annualMarkDrawdownPct": -2.6243,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            12931.067192,
+            12591.72183,
+            13419.776006,
+            17706.192028,
+            18832.905355,
+            21736.701605
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 21736.7,
+          "totalReturnPct": 117.367,
+          "turnoverEUR": 0.0
+        },
+        "Japón": {
+          "annualMarkDrawdownPct": -7.4776,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            11022.005904,
+            10197.825444,
+            11112.092316,
+            13001.489496,
+            14595.209845,
+            17662.089323
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 17662.09,
+          "totalReturnPct": 76.6209,
+          "turnoverEUR": 0.0
+        },
+        "USA 500": {
+          "annualMarkDrawdownPct": -1.2945,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            13527.819068,
+            13352.696314,
+            14262.204812,
+            19627.272131,
+            20445.881135,
+            23557.890652
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 23557.89,
+          "totalReturnPct": 135.5789,
+          "turnoverEUR": 0.0
+        }
+      },
+      "windows": {
+        "1": {
+          "annualWinsVsGlobal": 2,
+          "cases": [
+            {
+              "annualEUR": 12022.95,
+              "annualRank": 5,
+              "bestIndividual": "USA 500",
+              "end": "2021-11-30",
+              "fixedEUR": 12022.95,
+              "fixedRank": 5,
+              "globalEUR": 12931.07,
+              "singleRangeEUR": [
+                10828.07,
+                13527.82
+              ],
+              "start": "2020-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 9459.12,
+              "annualRank": 5,
+              "bestIndividual": "Europa",
+              "end": "2022-11-30",
+              "fixedEUR": 9459.12,
+              "fixedRank": 5,
+              "globalEUR": 9737.57,
+              "singleRangeEUR": [
+                9028.25,
+                9922.34
+              ],
+              "start": "2021-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 10560.3,
+              "annualRank": 7,
+              "bestIndividual": "Eurozona",
+              "end": "2023-11-30",
+              "fixedEUR": 10560.3,
+              "fixedRank": 7,
+              "globalEUR": 10657.62,
+              "singleRangeEUR": [
+                9745.66,
+                11145.71
+              ],
+              "start": "2022-11-30",
+              "worstIndividual": "ESG emergentes"
+            },
+            {
+              "annualEUR": 12231.15,
+              "annualRank": 4,
+              "bestIndividual": "USA 500",
+              "end": "2024-11-29",
+              "fixedEUR": 12231.15,
+              "fixedRank": 4,
+              "globalEUR": 13194.1,
+              "singleRangeEUR": [
+                11201.29,
+                13761.74
+              ],
+              "start": "2023-11-30",
+              "worstIndividual": "Eurozona"
+            },
+            {
+              "annualEUR": 11218.25,
+              "annualRank": 5,
+              "bestIndividual": "Eurozona",
+              "end": "2025-11-28",
+              "fixedEUR": 11218.25,
+              "fixedRank": 5,
+              "globalEUR": 10636.34,
+              "singleRangeEUR": [
+                10417.08,
+                12299.58
+              ],
+              "start": "2024-11-29",
+              "worstIndividual": "USA 500"
+            },
+            {
+              "annualEUR": 11634.86,
+              "annualRank": 3,
+              "bestIndividual": "Emergentes",
+              "end": "2026-11-30",
+              "fixedEUR": 11634.86,
+              "fixedRank": 3,
+              "globalEUR": 11541.87,
+              "singleRangeEUR": [
+                11167.89,
+                12138.8
+              ],
+              "start": "2025-11-28",
+              "worstIndividual": "Eurozona"
+            }
+          ],
+          "total": 6
+        },
+        "3": {
+          "annualWinsVsGlobal": 0,
+          "cases": [
+            {
+              "annualEUR": 12006.7,
+              "annualRank": 6,
+              "bestIndividual": "USA 500",
+              "end": "2023-11-30",
+              "fixedEUR": 12067.17,
+              "fixedRank": 6,
+              "globalEUR": 13419.78,
+              "singleRangeEUR": [
+                9583.32,
+                14262.2
+              ],
+              "start": "2020-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 12215.67,
+              "annualRank": 4,
+              "bestIndividual": "USA 500",
+              "end": "2024-11-29",
+              "fixedEUR": 12239.86,
+              "fixedRank": 4,
+              "globalEUR": 13692.75,
+              "singleRangeEUR": [
+                10217.81,
+                14508.82
+              ],
+              "start": "2021-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 14486.11,
+              "annualRank": 5,
+              "bestIndividual": "Eurozona",
+              "end": "2025-11-28",
+              "fixedEUR": 14437.17,
+              "fixedRank": 5,
+              "globalEUR": 14956.58,
+              "singleRangeEUR": [
+                13014.54,
+                15355.57
+              ],
+              "start": "2022-11-30",
+              "worstIndividual": "ESG emergentes"
+            },
+            {
+              "annualEUR": 15959.83,
+              "annualRank": 5,
+              "bestIndividual": "USA 500",
+              "end": "2026-11-30",
+              "fixedEUR": 15898.36,
+              "fixedRank": 5,
+              "globalEUR": 16197.51,
+              "singleRangeEUR": [
+                15132.32,
+                16517.71
+              ],
+              "start": "2023-11-30",
+              "worstIndividual": "Europa"
+            }
+          ],
+          "total": 4
+        },
+        "5": {
+          "annualWinsVsGlobal": 0,
+          "cases": [
+            {
+              "annualEUR": 16470.21,
+              "annualRank": 6,
+              "bestIndividual": "USA 500",
+              "end": "2025-11-28",
+              "fixedEUR": 16533.7,
+              "fixedRank": 6,
+              "globalEUR": 18832.91,
+              "singleRangeEUR": [
+                12867.81,
+                20445.88
+              ],
+              "start": "2020-11-30",
+              "worstIndividual": "ESG emergentes"
+            },
+            {
+              "annualEUR": 15939.64,
+              "annualRank": 7,
+              "bestIndividual": "USA 500",
+              "end": "2026-11-30",
+              "fixedEUR": 15888.3,
+              "fixedRank": 7,
+              "globalEUR": 16809.67,
+              "singleRangeEUR": [
+                13667.46,
+                17414.4
+              ],
+              "start": "2021-11-30",
+              "worstIndividual": "ESG emergentes"
+            }
+          ],
+          "total": 2
+        }
+      }
+    },
+    "nineLong": {
+      "annualMarkDrawdownNotDaily": true,
+      "annualReturnPctByFund": {
+        "ESG desarrollado": [
+          9.939349,
+          4.692458,
+          17.287049,
+          6.91711,
+          29.239345,
+          -8.176127,
+          7.456438,
+          31.921278,
+          5.807116,
+          15.793306
+        ],
+        "Emergentes": [
+          18.087135,
+          -4.455514,
+          9.754776,
+          8.96518,
+          8.280736,
+          -9.717511,
+          -1.969455,
+          15.449691,
+          17.72638,
+          21.387977
+        ],
+        "Europa": [
+          16.117856,
+          -4.557063,
+          16.846366,
+          -3.354875,
+          21.693284,
+          -0.776576,
+          8.0704,
+          13.460028,
+          16.000551,
+          14.974742
+        ],
+        "Eurozona": [
+          21.843617,
+          -7.801138,
+          17.443523,
+          -1.580929,
+          19.257987,
+          -4.283964,
+          11.457058,
+          12.012923,
+          22.995811,
+          11.678912
+        ],
+        "Global MSCI World": [
+          9.853224,
+          5.338692,
+          17.402436,
+          5.53061,
+          29.310672,
+          -2.624264,
+          6.576179,
+          31.94104,
+          6.363386,
+          15.418738
+        ],
+        "Global Small Cap": [
+          9.84,
+          1.29,
+          13.31,
+          2.87,
+          27.19,
+          -4.66,
+          -3.77,
+          30.11,
+          1.57,
+          18.73
+        ],
+        "Japón": [
+          10.408869,
+          -1.223927,
+          12.100369,
+          3.320807,
+          10.220059,
+          -7.47759,
+          8.965312,
+          17.003073,
+          12.257983,
+          21.012918
+        ],
+        "Pacífico sin Japón": [
+          7.21,
+          -0.33,
+          16.14,
+          -4.45,
+          13.3,
+          5.64,
+          -7.64,
+          24.71,
+          1.08,
+          16.95
+        ],
+        "USA 500": [
+          8.558673,
+          11.123365,
+          18.441745,
+          7.578436,
+          35.278191,
+          -1.294538,
+          6.811422,
+          37.617377,
+          4.170773,
+          15.220716
+        ]
+      },
+      "checks": 66,
+      "dates": [
+        "2016-11-30",
+        "2017-11-30",
+        "2018-11-30",
+        "2019-11-29",
+        "2020-11-30",
+        "2021-11-30",
+        "2022-11-30",
+        "2023-11-30",
+        "2024-11-29",
+        "2025-11-28",
+        "2026-11-30"
+      ],
+      "end": "2026-11-30",
+      "funds": [
+        "IE00B03HD191",
+        "IE0032126645",
+        "IE0007987708",
+        "IE0008248803",
+        "IE0007286036",
+        "IE0031786696",
+        "IE00B5456744",
+        "IE00B42W4L06",
+        "IE0007201266"
+      ],
+      "numberAnnualReturns": 10,
+      "start": "2016-11-30",
+      "strategies": {
+        "ESG desarrollado": {
+          "annualMarkDrawdownPct": -8.1761,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            10993.93491,
+            11509.820738,
+            13499.529143,
+            14433.306427,
+            18653.51069,
+            17128.375879,
+            18405.542663,
+            24280.827139,
+            25690.842947,
+            29748.276326
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 29748.28,
+          "totalReturnPct": 197.4828,
+          "turnoverEUR": 0.0
+        },
+        "Emergentes": {
+          "annualMarkDrawdownPct": -11.4956,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            11808.71346,
+            11282.574523,
+            12383.164362,
+            13493.337275,
+            14610.684876,
+            13190.88995,
+            12931.101369,
+            14928.916514,
+            17575.272927,
+            21334.268326
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 21334.27,
+          "totalReturnPct": 113.3427,
+          "turnoverEUR": 0.0
+        },
+        "Equiponderada anual 25 pb/pata": {
+          "annualMarkDrawdownPct": -3.7166,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            11241.833215,
+            11291.468884,
+            13031.243787,
+            13403.450001,
+            16286.605327,
+            15681.296824,
+            16305.594053,
+            20183.407287,
+            22152.91833,
+            25873.803924
+          ],
+          "extraFeesEUR": 17.31,
+          "finalEUR": 25873.8,
+          "roundedInputSensitivityEUR": [
+            25871.18,
+            25876.43
+          ],
+          "totalReturnPct": 158.738,
+          "turnoverEUR": 6922.68
+        },
+        "Equiponderada anual sin coste": {
+          "annualMarkDrawdownPct": -3.7078,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            11242.874701,
+            11293.803329,
+            13034.633505,
+            13408.239972,
+            16295.038099,
+            15690.843955,
+            16317.734236,
+            20201.81569,
+            22176.47584,
+            25901.31824
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 25901.32,
+          "roundedInputSensitivityEUR": [
+            25898.69,
+            25903.94
+          ],
+          "totalReturnPct": 159.0132,
+          "turnoverEUR": 6925.31
+        },
+        "Equiponderada fija": {
+          "annualMarkDrawdownPct": -3.7606,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            11242.874701,
+            11273.459562,
+            13015.737201,
+            13399.141466,
+            16351.597559,
+            15736.681633,
+            16403.121878,
+            20473.133703,
+            22323.018458,
+            25996.39568
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 25996.4,
+          "roundedInputSensitivityEUR": [
+            25994.17,
+            25998.62
+          ],
+          "totalReturnPct": 159.964,
+          "turnoverEUR": 0.0
+        },
+        "Europa": {
+          "annualMarkDrawdownPct": -4.5571,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            11611.785598,
+            11082.629184,
+            12949.649473,
+            12515.204977,
+            15230.163889,
+            15111.89006,
+            16331.480106,
+            18529.701936,
+            21494.556386,
+            24713.310739
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 24713.31,
+          "totalReturnPct": 147.1331,
+          "turnoverEUR": 0.0
+        },
+        "Eurozona": {
+          "annualMarkDrawdownPct": -7.8011,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            12184.361713,
+            11233.842853,
+            13193.420852,
+            12984.842206,
+            15485.461382,
+            14822.069807,
+            16520.242948,
+            18504.807057,
+            22760.1376,
+            25418.273938
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 25418.27,
+          "totalReturnPct": 154.1827,
+          "turnoverEUR": 0.0
+        },
+        "Global MSCI World": {
+          "annualMarkDrawdownPct": -2.6243,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            10985.322402,
+            11571.794922,
+            13585.569133,
+            14336.933927,
+            18539.185592,
+            18052.668389,
+            19239.84419,
+            25385.25052,
+            27000.611971,
+            31163.765469
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 31163.77,
+          "totalReturnPct": 211.6377,
+          "turnoverEUR": 0.0
+        },
+        "Global Small Cap": {
+          "annualMarkDrawdownPct": -8.2543,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            10984.0,
+            11125.6936,
+            12606.523418,
+            12968.33064,
+            16494.419741,
+            15725.779781,
+            15132.917884,
+            19689.439458,
+            19998.563658,
+            23744.294631
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 23744.29,
+          "totalReturnPct": 137.4429,
+          "turnoverEUR": 0.0
+        },
+        "Japón": {
+          "annualMarkDrawdownPct": -7.4776,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            11040.886911,
+            10905.754486,
+            12225.391054,
+            12631.3727,
+            13922.306446,
+            12881.253391,
+            14036.097952,
+            16422.665948,
+            18435.753518,
+            22309.643289
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 22309.64,
+          "totalReturnPct": 123.0964,
+          "turnoverEUR": 0.0
+        },
+        "Pacífico sin Japón": {
+          "annualMarkDrawdownPct": -7.64,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            10721.0,
+            10685.6207,
+            12410.279881,
+            11858.022426,
+            13435.139409,
+            14192.881272,
+            13108.545142,
+            16347.666647,
+            16524.221447,
+            19325.076982
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 19325.08,
+          "totalReturnPct": 93.2508,
+          "turnoverEUR": 0.0
+        },
+        "USA 500": {
+          "annualMarkDrawdownPct": -1.2945,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            10855.867313,
+            12063.40505,
+            14288.107497,
+            15370.922614,
+            20793.506004,
+            20524.326173,
+            21922.324647,
+            30168.928105,
+            31427.20567,
+            36210.651417
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 36210.65,
+          "totalReturnPct": 262.1065,
+          "turnoverEUR": 0.0
+        }
+      },
+      "windows": {
+        "1": {
+          "annualWinsVsGlobal": 3,
+          "cases": [
+            {
+              "annualEUR": 11242.87,
+              "annualRank": 4,
+              "bestIndividual": "Eurozona",
+              "end": "2017-11-30",
+              "fixedEUR": 11242.87,
+              "fixedRank": 4,
+              "globalEUR": 10985.32,
+              "singleRangeEUR": [
+                10721.0,
+                12184.36
+              ],
+              "start": "2016-11-30",
+              "worstIndividual": "Pacífico sin Japón"
+            },
+            {
+              "annualEUR": 10045.3,
+              "annualRank": 5,
+              "bestIndividual": "USA 500",
+              "end": "2018-11-30",
+              "fixedEUR": 10045.3,
+              "fixedRank": 5,
+              "globalEUR": 10533.87,
+              "singleRangeEUR": [
+                9219.89,
+                11112.34
+              ],
+              "start": "2017-11-30",
+              "worstIndividual": "Eurozona"
+            },
+            {
+              "annualEUR": 11541.4,
+              "annualRank": 7,
+              "bestIndividual": "USA 500",
+              "end": "2019-11-29",
+              "fixedEUR": 11541.4,
+              "fixedRank": 7,
+              "globalEUR": 11740.24,
+              "singleRangeEUR": [
+                10975.48,
+                11844.17
+              ],
+              "start": "2018-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 10286.63,
+              "annualRank": 7,
+              "bestIndividual": "Emergentes",
+              "end": "2020-11-30",
+              "fixedEUR": 10286.63,
+              "fixedRank": 7,
+              "globalEUR": 10553.06,
+              "singleRangeEUR": [
+                9555.0,
+                10896.52
+              ],
+              "start": "2019-11-29",
+              "worstIndividual": "Pacífico sin Japón"
+            },
+            {
+              "annualEUR": 12153.0,
+              "annualRank": 6,
+              "bestIndividual": "USA 500",
+              "end": "2021-11-30",
+              "fixedEUR": 12153.0,
+              "fixedRank": 6,
+              "globalEUR": 12931.07,
+              "singleRangeEUR": [
+                10828.07,
+                13527.82
+              ],
+              "start": "2020-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 9629.22,
+              "annualRank": 5,
+              "bestIndividual": "Pacífico sin Japón",
+              "end": "2022-11-30",
+              "fixedEUR": 9629.22,
+              "fixedRank": 5,
+              "globalEUR": 9737.57,
+              "singleRangeEUR": [
+                9028.25,
+                10564.0
+              ],
+              "start": "2021-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 10399.53,
+              "annualRank": 7,
+              "bestIndividual": "Eurozona",
+              "end": "2023-11-30",
+              "fixedEUR": 10399.53,
+              "fixedRank": 7,
+              "globalEUR": 10657.62,
+              "singleRangeEUR": [
+                9236.0,
+                11145.71
+              ],
+              "start": "2022-11-30",
+              "worstIndividual": "Pacífico sin Japón"
+            },
+            {
+              "annualEUR": 12380.28,
+              "annualRank": 6,
+              "bestIndividual": "USA 500",
+              "end": "2024-11-29",
+              "fixedEUR": 12380.28,
+              "fixedRank": 6,
+              "globalEUR": 13194.1,
+              "singleRangeEUR": [
+                11201.29,
+                13761.74
+              ],
+              "start": "2023-11-30",
+              "worstIndividual": "Eurozona"
+            },
+            {
+              "annualEUR": 10977.47,
+              "annualRank": 5,
+              "bestIndividual": "Eurozona",
+              "end": "2025-11-28",
+              "fixedEUR": 10977.47,
+              "fixedRank": 5,
+              "globalEUR": 10636.34,
+              "singleRangeEUR": [
+                10108.0,
+                12299.58
+              ],
+              "start": "2024-11-29",
+              "worstIndividual": "Pacífico sin Japón"
+            },
+            {
+              "annualEUR": 11679.64,
+              "annualRank": 5,
+              "bestIndividual": "Emergentes",
+              "end": "2026-11-30",
+              "fixedEUR": 11679.64,
+              "fixedRank": 5,
+              "globalEUR": 11541.87,
+              "singleRangeEUR": [
+                11167.89,
+                12138.8
+              ],
+              "start": "2025-11-28",
+              "worstIndividual": "Eurozona"
+            }
+          ],
+          "total": 10
+        },
+        "3": {
+          "annualWinsVsGlobal": 0,
+          "cases": [
+            {
+              "annualEUR": 13031.94,
+              "annualRank": 5,
+              "bestIndividual": "USA 500",
+              "end": "2019-11-29",
+              "fixedEUR": 13015.74,
+              "fixedRank": 5,
+              "globalEUR": 13585.57,
+              "singleRangeEUR": [
+                12225.39,
+                14288.11
+              ],
+              "start": "2016-11-30",
+              "worstIndividual": "Japón"
+            },
+            {
+              "annualEUR": 11923.99,
+              "annualRank": 4,
+              "bestIndividual": "USA 500",
+              "end": "2020-11-30",
+              "fixedEUR": 11945.31,
+              "fixedRank": 4,
+              "globalEUR": 13050.99,
+              "singleRangeEUR": [
+                10656.97,
+                14159.09
+              ],
+              "start": "2017-11-30",
+              "worstIndividual": "Eurozona"
+            },
+            {
+              "annualEUR": 14426.13,
+              "annualRank": 5,
+              "bestIndividual": "USA 500",
+              "end": "2021-11-30",
+              "fixedEUR": 14456.21,
+              "fixedRank": 5,
+              "globalEUR": 16021.01,
+              "singleRangeEUR": [
+                12573.1,
+                17236.85
+              ],
+              "start": "2018-11-30",
+              "worstIndividual": "Pacífico sin Japón"
+            },
+            {
+              "annualEUR": 12034.71,
+              "annualRank": 5,
+              "bestIndividual": "USA 500",
+              "end": "2022-11-30",
+              "fixedEUR": 12038.28,
+              "fixedRank": 5,
+              "globalEUR": 13288.12,
+              "singleRangeEUR": [
+                10536.48,
+                14364.62
+              ],
+              "start": "2019-11-29",
+              "worstIndividual": "Japón"
+            },
+            {
+              "annualEUR": 12166.87,
+              "annualRank": 6,
+              "bestIndividual": "USA 500",
+              "end": "2023-11-30",
+              "fixedEUR": 12180.59,
+              "fixedRank": 6,
+              "globalEUR": 13419.78,
+              "singleRangeEUR": [
+                9583.32,
+                14262.2
+              ],
+              "start": "2020-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 12394.72,
+              "annualRank": 4,
+              "bestIndividual": "USA 500",
+              "end": "2024-11-29",
+              "fixedEUR": 12383.69,
+              "fixedRank": 4,
+              "globalEUR": 13692.75,
+              "singleRangeEUR": [
+                10217.81,
+                14508.82
+              ],
+              "start": "2021-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 14129.1,
+              "annualRank": 7,
+              "bestIndividual": "Eurozona",
+              "end": "2025-11-28",
+              "fixedEUR": 14093.61,
+              "fixedRank": 7,
+              "globalEUR": 14956.58,
+              "singleRangeEUR": [
+                11642.61,
+                15355.57
+              ],
+              "start": "2022-11-30",
+              "worstIndividual": "Pacífico sin Japón"
+            },
+            {
+              "annualEUR": 15868.05,
+              "annualRank": 6,
+              "bestIndividual": "USA 500",
+              "end": "2026-11-30",
+              "fixedEUR": 15802.45,
+              "fixedRank": 6,
+              "globalEUR": 16197.51,
+              "singleRangeEUR": [
+                14742.35,
+                16517.71
+              ],
+              "start": "2023-11-30",
+              "worstIndividual": "Pacífico sin Japón"
+            }
+          ],
+          "total": 8
+        },
+        "5": {
+          "annualWinsVsGlobal": 0,
+          "cases": [
+            {
+              "annualEUR": 16289.22,
+              "annualRank": 5,
+              "bestIndividual": "USA 500",
+              "end": "2021-11-30",
+              "fixedEUR": 16351.6,
+              "fixedRank": 5,
+              "globalEUR": 18539.19,
+              "singleRangeEUR": [
+                13435.14,
+                20793.51
+              ],
+              "start": "2016-11-30",
+              "worstIndividual": "Pacífico sin Japón"
+            },
+            {
+              "annualEUR": 13950.33,
+              "annualRank": 5,
+              "bestIndividual": "USA 500",
+              "end": "2022-11-30",
+              "fixedEUR": 14054.59,
+              "fixedRank": 5,
+              "globalEUR": 16433.44,
+              "singleRangeEUR": [
+                11170.47,
+                18906.21
+              ],
+              "start": "2017-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 14442.59,
+              "annualRank": 6,
+              "bestIndividual": "USA 500",
+              "end": "2023-11-30",
+              "fixedEUR": 14492.54,
+              "fixedRank": 6,
+              "globalEUR": 16626.5,
+              "singleRangeEUR": [
+                11461.13,
+                18172.58
+              ],
+              "start": "2018-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 15491.07,
+              "annualRank": 5,
+              "bestIndividual": "USA 500",
+              "end": "2024-11-29",
+              "fixedEUR": 15600.18,
+              "fixedRank": 5,
+              "globalEUR": 18685.45,
+              "singleRangeEUR": [
+                12055.82,
+                21114.71
+              ],
+              "start": "2019-11-29",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 16530.27,
+              "annualRank": 6,
+              "bestIndividual": "USA 500",
+              "end": "2025-11-28",
+              "fixedEUR": 16528.66,
+              "fixedRank": 6,
+              "globalEUR": 18832.91,
+              "singleRangeEUR": [
+                13025.15,
+                20445.88
+              ],
+              "start": "2020-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 15886.55,
+              "annualRank": 7,
+              "bestIndividual": "USA 500",
+              "end": "2026-11-30",
+              "fixedEUR": 15802.03,
+              "fixedRank": 7,
+              "globalEUR": 16809.67,
+              "singleRangeEUR": [
+                14383.98,
+                17414.4
+              ],
+              "start": "2021-11-30",
+              "worstIndividual": "Pacífico sin Japón"
+            }
+          ],
+          "total": 6
+        }
+      }
+    },
+    "sevenLong": {
+      "annualMarkDrawdownNotDaily": true,
+      "annualReturnPctByFund": {
+        "ESG desarrollado": [
+          9.939349,
+          4.692458,
+          17.287049,
+          6.91711,
+          29.239345,
+          -8.176127,
+          7.456438,
+          31.921278,
+          5.807116,
+          15.793306
+        ],
+        "Emergentes": [
+          18.087135,
+          -4.455514,
+          9.754776,
+          8.96518,
+          8.280736,
+          -9.717511,
+          -1.969455,
+          15.449691,
+          17.72638,
+          21.387977
+        ],
+        "Europa": [
+          16.117856,
+          -4.557063,
+          16.846366,
+          -3.354875,
+          21.693284,
+          -0.776576,
+          8.0704,
+          13.460028,
+          16.000551,
+          14.974742
+        ],
+        "Eurozona": [
+          21.843617,
+          -7.801138,
+          17.443523,
+          -1.580929,
+          19.257987,
+          -4.283964,
+          11.457058,
+          12.012923,
+          22.995811,
+          11.678912
+        ],
+        "Global MSCI World": [
+          9.853224,
+          5.338692,
+          17.402436,
+          5.53061,
+          29.310672,
+          -2.624264,
+          6.576179,
+          31.94104,
+          6.363386,
+          15.418738
+        ],
+        "Japón": [
+          10.408869,
+          -1.223927,
+          12.100369,
+          3.320807,
+          10.220059,
+          -7.47759,
+          8.965312,
+          17.003073,
+          12.257983,
+          21.012918
+        ],
+        "USA 500": [
+          8.558673,
+          11.123365,
+          18.441745,
+          7.578436,
+          35.278191,
+          -1.294538,
+          6.811422,
+          37.617377,
+          4.170773,
+          15.220716
+        ]
+      },
+      "checks": 60,
+      "dates": [
+        "2016-11-30",
+        "2017-11-30",
+        "2018-11-30",
+        "2019-11-29",
+        "2020-11-30",
+        "2021-11-30",
+        "2022-11-30",
+        "2023-11-30",
+        "2024-11-29",
+        "2025-11-28",
+        "2026-11-30"
+      ],
+      "end": "2026-11-30",
+      "funds": [
+        "IE00B03HD191",
+        "IE0032126645",
+        "IE0007987708",
+        "IE0008248803",
+        "IE0007286036",
+        "IE0031786696",
+        "IE00B5456744"
+      ],
+      "numberAnnualReturns": 10,
+      "start": "2016-11-30",
+      "strategies": {
+        "ESG desarrollado": {
+          "annualMarkDrawdownPct": -8.1761,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            10993.93491,
+            11509.820738,
+            13499.529143,
+            14433.306427,
+            18653.51069,
+            17128.375879,
+            18405.542663,
+            24280.827139,
+            25690.842947,
+            29748.276326
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 29748.28,
+          "totalReturnPct": 197.4828,
+          "turnoverEUR": 0.0
+        },
+        "Emergentes": {
+          "annualMarkDrawdownPct": -11.4956,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            11808.71346,
+            11282.574523,
+            12383.164362,
+            13493.337275,
+            14610.684876,
+            13190.88995,
+            12931.101369,
+            14928.916514,
+            17575.272927,
+            21334.268326
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 21334.27,
+          "totalReturnPct": 113.3427,
+          "turnoverEUR": 0.0
+        },
+        "Equiponderada anual 25 pb/pata": {
+          "annualMarkDrawdownPct": -4.9148,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            11353.309559,
+            11402.255529,
+            13181.485992,
+            13695.744273,
+            16691.97476,
+            15871.591908,
+            16944.57214,
+            20799.211857,
+            23331.392223,
+            27180.648919
+          ],
+          "extraFeesEUR": 16.78,
+          "finalEUR": 27180.65,
+          "totalReturnPct": 171.8065,
+          "turnoverEUR": 6712.53
+        },
+        "Equiponderada anual sin coste": {
+          "annualMarkDrawdownPct": -4.9072,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            11354.41033,
+            11404.967827,
+            13185.385386,
+            13701.053351,
+            16701.197912,
+            15881.632642,
+            16956.305411,
+            20817.629437,
+            23355.060557,
+            27208.222098
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 27208.22,
+          "totalReturnPct": 172.0822,
+          "turnoverEUR": 6715.76
+        },
+        "Equiponderada fija": {
+          "annualMarkDrawdownPct": -4.7114,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            11354.41033,
+            11378.545965,
+            13160.690216,
+            13680.845732,
+            16747.831268,
+            15958.78195,
+            17055.233411,
+            21174.44246,
+            23483.483003,
+            27271.169929
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 27271.17,
+          "totalReturnPct": 172.7117,
+          "turnoverEUR": 0.0
+        },
+        "Europa": {
+          "annualMarkDrawdownPct": -4.5571,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            11611.785598,
+            11082.629184,
+            12949.649473,
+            12515.204977,
+            15230.163889,
+            15111.89006,
+            16331.480106,
+            18529.701936,
+            21494.556386,
+            24713.310739
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 24713.31,
+          "totalReturnPct": 147.1331,
+          "turnoverEUR": 0.0
+        },
+        "Eurozona": {
+          "annualMarkDrawdownPct": -7.8011,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            12184.361713,
+            11233.842853,
+            13193.420852,
+            12984.842206,
+            15485.461382,
+            14822.069807,
+            16520.242948,
+            18504.807057,
+            22760.1376,
+            25418.273938
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 25418.27,
+          "totalReturnPct": 154.1827,
+          "turnoverEUR": 0.0
+        },
+        "Global MSCI World": {
+          "annualMarkDrawdownPct": -2.6243,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            10985.322402,
+            11571.794922,
+            13585.569133,
+            14336.933927,
+            18539.185592,
+            18052.668389,
+            19239.84419,
+            25385.25052,
+            27000.611971,
+            31163.765469
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 31163.77,
+          "totalReturnPct": 211.6377,
+          "turnoverEUR": 0.0
+        },
+        "Japón": {
+          "annualMarkDrawdownPct": -7.4776,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            11040.886911,
+            10905.754486,
+            12225.391054,
+            12631.3727,
+            13922.306446,
+            12881.253391,
+            14036.097952,
+            16422.665948,
+            18435.753518,
+            22309.643289
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 22309.64,
+          "totalReturnPct": 123.0964,
+          "turnoverEUR": 0.0
+        },
+        "USA 500": {
+          "annualMarkDrawdownPct": -1.2945,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            10855.867313,
+            12063.40505,
+            14288.107497,
+            15370.922614,
+            20793.506004,
+            20524.326173,
+            21922.324647,
+            30168.928105,
+            31427.20567,
+            36210.651417
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 36210.65,
+          "totalReturnPct": 262.1065,
+          "turnoverEUR": 0.0
+        }
+      },
+      "windows": {
+        "1": {
+          "annualWinsVsGlobal": 4,
+          "cases": [
+            {
+              "annualEUR": 11354.41,
+              "annualRank": 4,
+              "bestIndividual": "Eurozona",
+              "end": "2017-11-30",
+              "fixedEUR": 11354.41,
+              "fixedRank": 4,
+              "globalEUR": 10985.32,
+              "singleRangeEUR": [
+                10855.87,
+                12184.36
+              ],
+              "start": "2016-11-30",
+              "worstIndividual": "USA 500"
+            },
+            {
+              "annualEUR": 10044.53,
+              "annualRank": 4,
+              "bestIndividual": "USA 500",
+              "end": "2018-11-30",
+              "fixedEUR": 10044.53,
+              "fixedRank": 4,
+              "globalEUR": 10533.87,
+              "singleRangeEUR": [
+                9219.89,
+                11112.34
+              ],
+              "start": "2017-11-30",
+              "worstIndividual": "Eurozona"
+            },
+            {
+              "annualEUR": 11561.09,
+              "annualRank": 6,
+              "bestIndividual": "USA 500",
+              "end": "2019-11-29",
+              "fixedEUR": 11561.09,
+              "fixedRank": 6,
+              "globalEUR": 11740.24,
+              "singleRangeEUR": [
+                10975.48,
+                11844.17
+              ],
+              "start": "2018-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 10391.09,
+              "annualRank": 5,
+              "bestIndividual": "Emergentes",
+              "end": "2020-11-30",
+              "fixedEUR": 10391.09,
+              "fixedRank": 5,
+              "globalEUR": 10553.06,
+              "singleRangeEUR": [
+                9664.51,
+                10896.52
+              ],
+              "start": "2019-11-29",
+              "worstIndividual": "Europa"
+            },
+            {
+              "annualEUR": 12189.72,
+              "annualRank": 4,
+              "bestIndividual": "USA 500",
+              "end": "2021-11-30",
+              "fixedEUR": 12189.72,
+              "fixedRank": 4,
+              "globalEUR": 12931.07,
+              "singleRangeEUR": [
+                10828.07,
+                13527.82
+              ],
+              "start": "2020-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 9509.28,
+              "annualRank": 5,
+              "bestIndividual": "Europa",
+              "end": "2022-11-30",
+              "fixedEUR": 9509.28,
+              "fixedRank": 5,
+              "globalEUR": 9737.57,
+              "singleRangeEUR": [
+                9028.25,
+                9922.34
+              ],
+              "start": "2021-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 10676.68,
+              "annualRank": 6,
+              "bestIndividual": "Eurozona",
+              "end": "2023-11-30",
+              "fixedEUR": 10676.68,
+              "fixedRank": 6,
+              "globalEUR": 10657.62,
+              "singleRangeEUR": [
+                9803.05,
+                11145.71
+              ],
+              "start": "2022-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 12277.22,
+              "annualRank": 4,
+              "bestIndividual": "USA 500",
+              "end": "2024-11-29",
+              "fixedEUR": 12277.22,
+              "fixedRank": 4,
+              "globalEUR": 13194.1,
+              "singleRangeEUR": [
+                11201.29,
+                13761.74
+              ],
+              "start": "2023-11-30",
+              "worstIndividual": "Eurozona"
+            },
+            {
+              "annualEUR": 11218.89,
+              "annualRank": 5,
+              "bestIndividual": "Eurozona",
+              "end": "2025-11-28",
+              "fixedEUR": 11218.89,
+              "fixedRank": 5,
+              "globalEUR": 10636.34,
+              "singleRangeEUR": [
+                10417.08,
+                12299.58
+              ],
+              "start": "2024-11-29",
+              "worstIndividual": "USA 500"
+            },
+            {
+              "annualEUR": 11649.82,
+              "annualRank": 3,
+              "bestIndividual": "Emergentes",
+              "end": "2026-11-30",
+              "fixedEUR": 11649.82,
+              "fixedRank": 3,
+              "globalEUR": 11541.87,
+              "singleRangeEUR": [
+                11167.89,
+                12138.8
+              ],
+              "start": "2025-11-28",
+              "worstIndividual": "Eurozona"
+            }
+          ],
+          "total": 10
+        },
+        "3": {
+          "annualWinsVsGlobal": 0,
+          "cases": [
+            {
+              "annualEUR": 13182.25,
+              "annualRank": 5,
+              "bestIndividual": "USA 500",
+              "end": "2019-11-29",
+              "fixedEUR": 13160.69,
+              "fixedRank": 5,
+              "globalEUR": 13585.57,
+              "singleRangeEUR": [
+                12225.39,
+                14288.11
+              ],
+              "start": "2016-11-30",
+              "worstIndividual": "Japón"
+            },
+            {
+              "annualEUR": 12064.32,
+              "annualRank": 4,
+              "bestIndividual": "USA 500",
+              "end": "2020-11-30",
+              "fixedEUR": 12091.52,
+              "fixedRank": 4,
+              "globalEUR": 13050.99,
+              "singleRangeEUR": [
+                10656.97,
+                14159.09
+              ],
+              "start": "2017-11-30",
+              "worstIndividual": "Eurozona"
+            },
+            {
+              "annualEUR": 14641.6,
+              "annualRank": 4,
+              "bestIndividual": "USA 500",
+              "end": "2021-11-30",
+              "fixedEUR": 14672.47,
+              "fixedRank": 4,
+              "globalEUR": 16021.01,
+              "singleRangeEUR": [
+                12766.02,
+                17236.85
+              ],
+              "start": "2018-11-30",
+              "worstIndividual": "Japón"
+            },
+            {
+              "annualEUR": 12041.79,
+              "annualRank": 4,
+              "bestIndividual": "USA 500",
+              "end": "2022-11-30",
+              "fixedEUR": 12061.97,
+              "fixedRank": 4,
+              "globalEUR": 13288.12,
+              "singleRangeEUR": [
+                10536.48,
+                14364.62
+              ],
+              "start": "2019-11-29",
+              "worstIndividual": "Japón"
+            },
+            {
+              "annualEUR": 12372.88,
+              "annualRank": 6,
+              "bestIndividual": "USA 500",
+              "end": "2023-11-30",
+              "fixedEUR": 12414.51,
+              "fixedRank": 6,
+              "globalEUR": 13419.78,
+              "singleRangeEUR": [
+                9583.32,
+                14262.2
+              ],
+              "start": "2020-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 12463.01,
+              "annualRank": 4,
+              "bestIndividual": "USA 500",
+              "end": "2024-11-29",
+              "fixedEUR": 12478.33,
+              "fixedRank": 4,
+              "globalEUR": 13692.75,
+              "singleRangeEUR": [
+                10217.81,
+                14508.82
+              ],
+              "start": "2021-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 14701.99,
+              "annualRank": 5,
+              "bestIndividual": "Eurozona",
+              "end": "2025-11-28",
+              "fixedEUR": 14640.4,
+              "fixedRank": 5,
+              "globalEUR": 14956.58,
+              "singleRangeEUR": [
+                13323.8,
+                15355.57
+              ],
+              "start": "2022-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 16040.92,
+              "annualRank": 5,
+              "bestIndividual": "USA 500",
+              "end": "2026-11-30",
+              "fixedEUR": 15969.89,
+              "fixedRank": 5,
+              "globalEUR": 16197.51,
+              "singleRangeEUR": [
+                15132.32,
+                16517.71
+              ],
+              "start": "2023-11-30",
+              "worstIndividual": "Europa"
+            }
+          ],
+          "total": 8
+        },
+        "5": {
+          "annualWinsVsGlobal": 0,
+          "cases": [
+            {
+              "annualEUR": 16694.73,
+              "annualRank": 4,
+              "bestIndividual": "USA 500",
+              "end": "2021-11-30",
+              "fixedEUR": 16747.83,
+              "fixedRank": 4,
+              "globalEUR": 18539.19,
+              "singleRangeEUR": [
+                13922.31,
+                20793.51
+              ],
+              "start": "2016-11-30",
+              "worstIndividual": "Japón"
+            },
+            {
+              "annualEUR": 13980.82,
+              "annualRank": 4,
+              "bestIndividual": "USA 500",
+              "end": "2022-11-30",
+              "fixedEUR": 14133.7,
+              "fixedRank": 4,
+              "globalEUR": 16433.44,
+              "singleRangeEUR": [
+                11170.47,
+                18906.21
+              ],
+              "start": "2017-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 14861.61,
+              "annualRank": 4,
+              "bestIndividual": "USA 500",
+              "end": "2023-11-30",
+              "fixedEUR": 14937.66,
+              "fixedRank": 4,
+              "globalEUR": 16626.5,
+              "singleRangeEUR": [
+                11461.13,
+                18172.58
+              ],
+              "start": "2018-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 15782.15,
+              "annualRank": 4,
+              "bestIndividual": "USA 500",
+              "end": "2024-11-29",
+              "fixedEUR": 15944.35,
+              "fixedRank": 4,
+              "globalEUR": 18685.45,
+              "singleRangeEUR": [
+                12055.82,
+                21114.71
+              ],
+              "start": "2019-11-29",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 17037.7,
+              "annualRank": 6,
+              "bestIndividual": "USA 500",
+              "end": "2025-11-28",
+              "fixedEUR": 17057.4,
+              "fixedRank": 6,
+              "globalEUR": 18832.91,
+              "singleRangeEUR": [
+                13025.15,
+                20445.88
+              ],
+              "start": "2020-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 16283.66,
+              "annualRank": 4,
+              "bestIndividual": "USA 500",
+              "end": "2026-11-30",
+              "fixedEUR": 16205.56,
+              "fixedRank": 5,
+              "globalEUR": 16809.67,
+              "singleRangeEUR": [
+                14601.83,
+                17414.4
+              ],
+              "start": "2021-11-30",
+              "worstIndividual": "Emergentes"
+            }
+          ],
+          "total": 6
+        }
+      }
+    },
+    "ten": {
+      "annualMarkDrawdownNotDaily": true,
+      "annualReturnPctByFund": {
+        "ESG desarrollado": [
+          29.239345,
+          -8.176127,
+          7.456438,
+          31.921278,
+          5.807116,
+          15.793306
+        ],
+        "ESG emergentes": [
+          8.55572,
+          -8.919979,
+          -2.543355,
+          19.086667,
+          12.138329,
+          15.301775
+        ],
+        "Emergentes": [
+          8.280736,
+          -9.717511,
+          -1.969455,
+          15.449691,
+          17.72638,
+          21.387977
+        ],
+        "Europa": [
+          21.693284,
+          -0.776576,
+          8.0704,
+          13.460028,
+          16.000551,
+          14.974742
+        ],
+        "Eurozona": [
+          19.257987,
+          -4.283964,
+          11.457058,
+          12.012923,
+          22.995811,
+          11.678912
+        ],
+        "Global MSCI World": [
+          29.310672,
+          -2.624264,
+          6.576179,
+          31.94104,
+          6.363386,
+          15.418738
+        ],
+        "Global Small Cap": [
+          27.19,
+          -4.66,
+          -3.77,
+          30.11,
+          1.57,
+          18.73
+        ],
+        "Japón": [
+          10.220059,
+          -7.47759,
+          8.965312,
+          17.003073,
+          12.257983,
+          21.012918
+        ],
+        "Pacífico sin Japón": [
+          13.3,
+          5.64,
+          -7.64,
+          24.71,
+          1.08,
+          16.95
+        ],
+        "USA 500": [
+          35.278191,
+          -1.294538,
+          6.811422,
+          37.617377,
+          4.170773,
+          15.220716
+        ]
+      },
+      "checks": 42,
+      "dates": [
+        "2020-11-30",
+        "2021-11-30",
+        "2022-11-30",
+        "2023-11-30",
+        "2024-11-29",
+        "2025-11-28",
+        "2026-11-30"
+      ],
+      "end": "2026-11-30",
+      "funds": [
+        "IE00B03HD191",
+        "IE0032126645",
+        "IE0007987708",
+        "IE0008248803",
+        "IE0007286036",
+        "IE0031786696",
+        "IE00B5456744",
+        "IE00BKV0W243",
+        "IE00B42W4L06",
+        "IE0007201266"
+      ],
+      "numberAnnualReturns": 6,
+      "start": "2020-11-30",
+      "strategies": {
+        "ESG desarrollado": {
+          "annualMarkDrawdownPct": -8.1761,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            12923.934501,
+            11867.257142,
+            12752.131853,
+            16822.775337,
+            17799.693422,
+            20610.853428
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 20610.85,
+          "totalReturnPct": 106.1085,
+          "turnoverEUR": 0.0
+        },
+        "ESG emergentes": {
+          "annualMarkDrawdownPct": -11.2365,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            10855.571962,
+            9887.257255,
+            9635.789177,
+            11474.94018,
+            12867.806159,
+            14836.808898
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 14836.81,
+          "totalReturnPct": 48.3681,
+          "turnoverEUR": 0.0
+        },
+        "Emergentes": {
+          "annualMarkDrawdownPct": -11.4956,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            10828.073573,
+            9775.85432,
+            9583.323313,
+            11063.917109,
+            13025.149055,
+            15810.96499
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 15810.96,
+          "totalReturnPct": 58.1096,
+          "turnoverEUR": 0.0
+        },
+        "Equiponderada anual 25 pb/pata": {
+          "annualMarkDrawdownPct": -4.238,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            12021.182498,
+            11511.727073,
+            11894.693279,
+            14667.51113,
+            16133.602347,
+            18819.348339
+          ],
+          "extraFeesEUR": 9.47,
+          "finalEUR": 18819.35,
+          "roundedInputSensitivityEUR": [
+            18818.33,
+            18820.37
+          ],
+          "totalReturnPct": 88.1935,
+          "turnoverEUR": 3789.19
+        },
+        "Equiponderada anual sin coste": {
+          "annualMarkDrawdownPct": -4.2291,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            12023.259922,
+            11514.789648,
+            11899.544831,
+            14675.852354,
+            16145.056763,
+            18832.709561
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 18832.71,
+          "roundedInputSensitivityEUR": [
+            18831.69,
+            18833.73
+          ],
+          "totalReturnPct": 88.3271,
+          "turnoverEUR": 3790.22
+        },
+        "Equiponderada fija": {
+          "annualMarkDrawdownPct": -4.1378,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            12023.259922,
+            11525.764491,
+            11926.105485,
+            14772.229705,
+            16162.576907,
+            18814.37752
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 18814.38,
+          "roundedInputSensitivityEUR": [
+            18813.42,
+            18815.33
+          ],
+          "totalReturnPct": 88.1438,
+          "turnoverEUR": 0.0
+        },
+        "Europa": {
+          "annualMarkDrawdownPct": -0.7766,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            12169.328362,
+            12074.824254,
+            13049.310927,
+            14805.751859,
+            17174.75377,
+            19746.628828
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 19746.63,
+          "totalReturnPct": 97.4663,
+          "turnoverEUR": 0.0
+        },
+        "Eurozona": {
+          "annualMarkDrawdownPct": -4.284,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            11925.798663,
+            11414.901753,
+            12722.713674,
+            14251.083505,
+            17528.235799,
+            19575.342954
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 19575.34,
+          "totalReturnPct": 95.7534,
+          "turnoverEUR": 0.0
+        },
+        "Global MSCI World": {
+          "annualMarkDrawdownPct": -2.6243,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            12931.067192,
+            12591.72183,
+            13419.776006,
+            17706.192028,
+            18832.905355,
+            21736.701605
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 21736.7,
+          "totalReturnPct": 117.367,
+          "turnoverEUR": 0.0
+        },
+        "Global Small Cap": {
+          "annualMarkDrawdownPct": -8.2543,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            12719.0,
+            12126.2946,
+            11669.133294,
+            15182.709328,
+            15421.077865,
+            18309.445749
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 18309.45,
+          "totalReturnPct": 83.0945,
+          "turnoverEUR": 0.0
+        },
+        "Japón": {
+          "annualMarkDrawdownPct": -7.4776,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            11022.005904,
+            10197.825444,
+            11112.092316,
+            13001.489496,
+            14595.209845,
+            17662.089323
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 17662.09,
+          "totalReturnPct": 76.6209,
+          "turnoverEUR": 0.0
+        },
+        "Pacífico sin Japón": {
+          "annualMarkDrawdownPct": -7.64,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            11330.0,
+            11969.012,
+            11054.579483,
+            13786.166073,
+            13935.056667,
+            16297.048772
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 16297.05,
+          "totalReturnPct": 62.9705,
+          "turnoverEUR": 0.0
+        },
+        "USA 500": {
+          "annualMarkDrawdownPct": -1.2945,
+          "capitalAtAnnualMarksEUR": [
+            10000.0,
+            13527.819068,
+            13352.696314,
+            14262.204812,
+            19627.272131,
+            20445.881135,
+            23557.890652
+          ],
+          "extraFeesEUR": 0.0,
+          "finalEUR": 23557.89,
+          "totalReturnPct": 135.5789,
+          "turnoverEUR": 0.0
+        }
+      },
+      "windows": {
+        "1": {
+          "annualWinsVsGlobal": 2,
+          "cases": [
+            {
+              "annualEUR": 12023.26,
+              "annualRank": 6,
+              "bestIndividual": "USA 500",
+              "end": "2021-11-30",
+              "fixedEUR": 12023.26,
+              "fixedRank": 6,
+              "globalEUR": 12931.07,
+              "singleRangeEUR": [
+                10828.07,
+                13527.82
+              ],
+              "start": "2020-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 9577.09,
+              "annualRank": 5,
+              "bestIndividual": "Pacífico sin Japón",
+              "end": "2022-11-30",
+              "fixedEUR": 9577.09,
+              "fixedRank": 5,
+              "globalEUR": 9737.57,
+              "singleRangeEUR": [
+                9028.25,
+                10564.0
+              ],
+              "start": "2021-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 10334.14,
+              "annualRank": 7,
+              "bestIndividual": "Eurozona",
+              "end": "2023-11-30",
+              "fixedEUR": 10334.14,
+              "fixedRank": 7,
+              "globalEUR": 10657.62,
+              "singleRangeEUR": [
+                9236.0,
+                11145.71
+              ],
+              "start": "2022-11-30",
+              "worstIndividual": "Pacífico sin Japón"
+            },
+            {
+              "annualEUR": 12333.12,
+              "annualRank": 6,
+              "bestIndividual": "USA 500",
+              "end": "2024-11-29",
+              "fixedEUR": 12333.12,
+              "fixedRank": 6,
+              "globalEUR": 13194.1,
+              "singleRangeEUR": [
+                11201.29,
+                13761.74
+              ],
+              "start": "2023-11-30",
+              "worstIndividual": "Eurozona"
+            },
+            {
+              "annualEUR": 11001.1,
+              "annualRank": 6,
+              "bestIndividual": "Eurozona",
+              "end": "2025-11-28",
+              "fixedEUR": 11001.1,
+              "fixedRank": 6,
+              "globalEUR": 10636.34,
+              "singleRangeEUR": [
+                10108.0,
+                12299.58
+              ],
+              "start": "2024-11-29",
+              "worstIndividual": "Pacífico sin Japón"
+            },
+            {
+              "annualEUR": 11664.69,
+              "annualRank": 5,
+              "bestIndividual": "Emergentes",
+              "end": "2026-11-30",
+              "fixedEUR": 11664.69,
+              "fixedRank": 5,
+              "globalEUR": 11541.87,
+              "singleRangeEUR": [
+                11167.89,
+                12138.8
+              ],
+              "start": "2025-11-28",
+              "worstIndividual": "Eurozona"
+            }
+          ],
+          "total": 6
+        },
+        "3": {
+          "annualWinsVsGlobal": 0,
+          "cases": [
+            {
+              "annualEUR": 11896.38,
+              "annualRank": 6,
+              "bestIndividual": "USA 500",
+              "end": "2023-11-30",
+              "fixedEUR": 11926.11,
+              "fixedRank": 6,
+              "globalEUR": 13419.78,
+              "singleRangeEUR": [
+                9583.32,
+                14262.2
+              ],
+              "start": "2020-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 12203.35,
+              "annualRank": 4,
+              "bestIndividual": "USA 500",
+              "end": "2024-11-29",
+              "fixedEUR": 12202.38,
+              "fixedRank": 4,
+              "globalEUR": 13692.75,
+              "singleRangeEUR": [
+                10217.81,
+                14508.82
+              ],
+              "start": "2021-11-30",
+              "worstIndividual": "Emergentes"
+            },
+            {
+              "annualEUR": 14016.91,
+              "annualRank": 7,
+              "bestIndividual": "Eurozona",
+              "end": "2025-11-28",
+              "fixedEUR": 13985.7,
+              "fixedRank": 7,
+              "globalEUR": 14956.58,
+              "singleRangeEUR": [
+                11642.61,
+                15355.57
+              ],
+              "start": "2022-11-30",
+              "worstIndividual": "Pacífico sin Japón"
+            },
+            {
+              "annualEUR": 15821.63,
+              "annualRank": 6,
+              "bestIndividual": "USA 500",
+              "end": "2026-11-30",
+              "fixedEUR": 15761.97,
+              "fixedRank": 6,
+              "globalEUR": 16197.51,
+              "singleRangeEUR": [
+                14742.35,
+                16517.71
+              ],
+              "start": "2023-11-30",
+              "worstIndividual": "Pacífico sin Japón"
+            }
+          ],
+          "total": 4
+        },
+        "5": {
+          "annualWinsVsGlobal": 0,
+          "cases": [
+            {
+              "annualEUR": 16135.88,
+              "annualRank": 6,
+              "bestIndividual": "USA 500",
+              "end": "2025-11-28",
+              "fixedEUR": 16162.58,
+              "fixedRank": 6,
+              "globalEUR": 18832.91,
+              "singleRangeEUR": [
+                12867.81,
+                20445.88
+              ],
+              "start": "2020-11-30",
+              "worstIndividual": "ESG emergentes"
+            },
+            {
+              "annualEUR": 15655.16,
+              "annualRank": 7,
+              "bestIndividual": "USA 500",
+              "end": "2026-11-30",
+              "fixedEUR": 15588.57,
+              "fixedRank": 7,
+              "globalEUR": 16809.67,
+              "singleRangeEUR": [
+                13667.46,
+                17414.4
+              ],
+              "start": "2021-11-30",
+              "worstIndividual": "ESG emergentes"
+            }
+          ],
+          "total": 2
+        }
+      }
+    }
+  },
+  "scope": "Historical annual observation only; no daily NAV for 2 additions, no motor re-execution, no fiscal/transfer test or live order. November annual rebalance after closing; hypothetical 25bp per traded leg. Eligibility additional classes unverified.",
+  "sourceSHA256": {
+    "NAV82": "7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5",
+    "pacificTxt": "e9334de279e6479c5b97eb4022a1753f52a747990bb120743e34ed99a721a2f1",
+    "smallTxt": "08fe99fd0f836e3eacdb0bd61dcd9abb44199df9f72c685255308df523267597"
+  }
+}
