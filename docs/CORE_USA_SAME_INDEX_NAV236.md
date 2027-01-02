@@ -1,0 +1,16 @@
+# NAV236 — El menor TER no garantiza el mejor fondo S&P 500
+
+Contraste retrospectivo del mismo índice, sin cambiar exposición geográfica: iShares US Index Fund S EUR Acc IE000N4ZYX28, D EUR Acc IE00BDZS0987 y Vanguard US 500 EUR Acc IE0032126645. MyInvestor publica la clase S y TER 0,05% ([oferta oficial](https://myinvestor.es/notas-de-prensa/myinvestor-comercializa-los-fondos-indexados-de-ishares-con-las-comisiones-mas-competitivas-de-espana/)); no acredita disponibilidad en una cuenta concreta.
+
+Los KID de S (07/07/2026), D (15/04/2026) y Vanguard (29/09/2026) estiman gastos internos de 48, 54 y 11 EUR al año por 10.000 EUR respectivamente: gestión 5/8/10 EUR, transacción 43/46/1 EUR. Son estimaciones con fechas y bases distintas, no costes futuros garantizados ni cobros adicionales al cliente. En particular, el TER de S es inferior pero el coste total estimado es muy superior. No restar de nuevo estos costes a precios liquidativos históricos.
+
+330 fechas comunes 21/08/2025–23/12/2026. Archivo previamente autorizado NAV82 (Vanguard), descargas oficiales BlackRock, sólo fechas hasta 24/12 inclusive; sin relleno, mismo label no equivale a mismo instante de exposición.
+| Clase | Retorno acumulado | DD máximo en fechas comunes |
+|---|---:|---:|
+| S | 27,000% | -9,828% |
+| D | 26,934% | -9,834% |
+| Vanguard | 27,345% | -9,886% |
+
+Vanguard supera S en 0,345 pp; intervalo conservador por redondeo del VL 0,231–0,458 pp. Supera D en 0,411 pp, intervalo 0,370–0,451 pp. El diferencial de drawdown observado es pequeño y no se certifica robusto. Las fichas BlackRock al 30/11/26 dan 1 año S 14,93%, D 14,84%, índice 15,33%; ambas por debajo de su índice. No atribuir automáticamente toda la diferencia a gastos: fechas, valoración, fiscalidad de dividendos y fricción no están reconciliadas. Comparación descriptiva corta, no prueba independiente de superioridad futura. Vanguard factsheet exacta no accesible en el intento directo (403); no sustituir por ETF. Fidelity S&P 500 IE00BYX5MX67 (TER publicado 0,06%) pendiente de KID y datos exactos.
+
+Fuentes: [S ficha](https://www.blackrock.com/gls-download/literature/fact-sheet/ishares-us-index-fund-ie-class-s-eur-factsheet-ie000n4zyx28-lu-en-individual.pdf), [D ficha](https://www.blackrock.com/gls-download/literature/fact-sheet/ishares-us-index-fund-ie-class-d-eur-factsheet-ie00bdzs0987-lu-en-individual.pdf), [S KID](https://www.blackrock.com/gls-download/literature/kiid/eu-priips-ishares-us-index-fund-ie-s-acc-eur-ie000n4zyx28-en.pdf), [D KID](https://www.blackrock.com/gls-download/literature/kiid/eu-priips-ishares-us-index-fund-ie-class-d-acc-eur-ie00bdzs0987-en.pdf), [Vanguard KID](https://fund-docs.vanguard.com/ie0032126645_priipskid_en.pdf). NAV XML oficiales BlackRock portfolioId 345272/287902 mediante fundDownloadV2; se extrae exclusivamente worksheet Historical NAVs porque hay XML inválido en otra hoja. Coincidencia exacta con extracción independiente por expresión regular. 2.513 controles, dd por mínimo exhaustivo de pares, Fraction/Decimal, repetición binaria. Hashes en resultado; copia de evidencia privada preservada. Mantener clasificación de candidato, no recomendar aumentar USA ni cambiar motor, no órdenes, datos prospectivos ni nuevos permisos.

@@ -1,0 +1,72 @@
+{
+  "cutoff": "2026-12-24",
+  "common": 330,
+  "first": "2025-08-21",
+  "last": "2026-12-23",
+  "metrics": {
+    "S": {
+      "return": 0.27,
+      "drawdown": -0.09828393135725429,
+      "low": 0.2688655672163918,
+      "high": 0.271135567783892
+    },
+    "D": {
+      "return": 0.26933995741660754,
+      "drawdown": -0.09833795013850416,
+      "low": 0.26893737803796347,
+      "high": 0.26974267968056787
+    },
+    "Vanguard": {
+      "return": 0.27344601142430647,
+      "drawdown": -0.09886238807158734,
+      "low": 0.27344430090505056,
+      "high": 0.27344772194613626
+    }
+  },
+  "difference_vs_vanguard": {
+    "S": {
+      "pp": -0.344601142430645,
+      "low_pp": -0.45821547297444365,
+      "high_pp": -0.23087331211585904
+    },
+    "D": {
+      "pp": -0.41060540076989227,
+      "low_pp": -0.4510343908172787,
+      "high_pp": -0.37016212244826985
+    }
+  },
+  "annual_KID_estimated_EUR_per_10000": {
+    "S": {
+      "management": 5,
+      "transactions": 43,
+      "total": 48
+    },
+    "D": {
+      "management": 8,
+      "transactions": 46,
+      "total": 54
+    },
+    "Vanguard": {
+      "management": 10,
+      "transactions": 1,
+      "total": 11
+    }
+  },
+  "issuer_1y_2026_11_30_percent": {
+    "S": 14.93,
+    "D": 14.84,
+    "index": 15.33
+  },
+  "checks": 2513,
+  "input_sha256": {
+    "s.pdf": "545067f058a0091e3c3eb4b9f09e2bee5b735053ee1ac47fe7e948eb28248245",
+    "d.pdf": "4811c0cd3696e9c54cd517243f9c8eef5a5bff3d1d1ed533b070c75fd69c298d",
+    "sk.pdf": "b95f72e6feba8eab83e7adcdc1a6be9df60e473717d250bded465860b94fd614",
+    "dk.pdf": "8b19215fe92944c7950592f8488fdf34f0fca09a71d1b4faae9890e09cb2aa31",
+    "vk.pdf": "15accb0f8751d6f334d3b5567b305a4d4a7cc9748c923c43dd743dc32097f7e8",
+    "s.xml": "0704455f8ddbbdc7aab3c2ab9bf8624d5c3f898489ee2ca3189e78912fa5c947",
+    "d.xml": "1686c913ef9da8f10ef38f16fca186be56b7b706b46d3277d16f6c8d8ce166ff",
+    "Custodia_8_indexados_NAV82_historico.json": "7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5"
+  },
+  "status": "RESEARCH_ONLY_NO_ENGINE_NO_ORDERS"
+}
