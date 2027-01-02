@@ -1,0 +1,30 @@
+{
+  "schema": "NAV226_PROSPECTIVE_RESEARCH_DRAFT",
+  "status": "NOT_ACTIVATED_NO_OBSERVATIONS",
+  "predeclared_utc_date": "2027-01-02",
+  "first_permitted_valuation": "2027-01-04",
+  "last_permitted_valuation": "2029-12-31",
+  "earliest_evaluation_utc": "2030-01-15T00:00:00+00:00",
+  "benchmark": "IE00B03HD191",
+  "sleeve": "IE0032126645",
+  "currency": "EUR",
+  "initial_eur": "10000",
+  "initial_sleeve_weight": "0.20",
+  "rebalance": false,
+  "additional_cashflows": false,
+  "incremental_cost_bp_per_sleeve_leg": [
+    0,
+    25
+  ],
+  "comparison": "Fixed initial shares; sell neither sleeve nor benchmark between marks. Terminal liquidation is a hypothetical exit cost comparison, not a transaction. VL already net of internal expense.",
+  "coverage": "Exact independently archived official intersection calendar for each year, frozen before its first mark; no missing, duplicate, forward-filled or backdated labels. Each final issuer VL must be observed with publication timestamp, exact share class, EUR, source digest, and final status; no later data than as-of. Expected calendar cannot be constructed from observed VL.",
+  "criteria": {
+    "relative_cagr_min": "0.0025",
+    "max_drawdown_delta": "0",
+    "annual_blocks_positive_min": 2,
+    "max_down_capture": "1.05"
+  },
+  "interpretation": "All criteria must hold at both charges, complete 3-year cohort and 3 separately initialized nonoverlapping calendar-year blocks. Temporal dependence remains. A pass merits independent review only; not motor admission, actual availability or trade authorization. No prior data retune, no collection or seal opening.",
+  "real_scoring_gate": "Disabled in this draft until independent issuer archived source content and prospective calendar provenance validated, separately check broker class eligibility, minimum order, exact charges/clock and applicable fiscal treatment. Never use fixture mode on real data.",
+  "risk_basis": "Common valuation labels only, not intraday. No infer execution equal to closing VL. MDD no worse, loss capture <=105% vs Global, 2/3 positive annual blocks as robustness only. 0.25% annualized relative growth is predetermined decision margin, not estimated alpha."
+}
