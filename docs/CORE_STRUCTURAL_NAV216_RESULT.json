@@ -1,0 +1,92 @@
+{
+  "brokerVerified": false,
+  "checks": 23614,
+  "costAndConcentration": {
+    "esg": {
+      "alphabetCombinedPct": "3.89950",
+      "annualEstimatedFundCostPct": "0.21",
+      "annualFeeFraction": "0.0021",
+      "top10Securities9IssuersPct": "29.03819",
+      "top3IssuerPct": "15.43512",
+      "top9IssuerHHIContribution": "0.01178897704507"
+    },
+    "global": {
+      "alphabetCombinedPct": "3.57180",
+      "annualEstimatedFundCostPct": "0.19",
+      "annualFeeFraction": "0.0019",
+      "top10Securities9IssuersPct": "26.33964",
+      "top3IssuerPct": "13.92559",
+      "top9IssuerHHIContribution": "0.00972875146330"
+    }
+  },
+  "currentCommonCountriesESGMinusGlobalPctPoints": {
+    "Australia": "0.06",
+    "Canada": "-0.82",
+    "France": "-1.05",
+    "Germany": "-0.37",
+    "Japan": "0.90",
+    "Netherlands": "0.03",
+    "Spain": "-0.20",
+    "Switzerland": "0.01",
+    "UK": "-0.94",
+    "USA": "-0.76"
+  },
+  "currentFundCostGapPctPoints": "0.02",
+  "esgMinusGlobalTop10PctPoints": "2.69855",
+  "extraAnnualGrossReturnRequiredESGUnderIdenticalCostsOnlyPct": "0.020042088385609780539132200",
+  "illustrativeCostOnly": [
+    {
+      "globalMinusESGOnIdenticalZeroGrossReturnEUR": "2.00",
+      "years": 1
+    },
+    {
+      "globalMinusESGOnIdenticalZeroGrossReturnEUR": "9.92",
+      "years": 5
+    },
+    {
+      "globalMinusESGOnIdenticalZeroGrossReturnEUR": "19.64",
+      "years": 10
+    },
+    {
+      "globalMinusESGOnIdenticalZeroGrossReturnEUR": "38.51",
+      "years": 20
+    }
+  ],
+  "inputSHA256": "a2509ade6474970170df5372d0b69bd51c5d9a67534858e297c14213e23e8cf4",
+  "noHistoricFeeInference": true,
+  "productionAuthority": false,
+  "regimeAuditNoReturns": {
+    "eight": {
+      "count": 1689,
+      "first": "2020-06-09",
+      "firstDecisionWith252PostChangeReturnsAnd3LabelLag": "2021-06-04",
+      "firstPostChange": "2020-06-09",
+      "last": "2026-12-24",
+      "oldBenchmarkLabels": 0,
+      "strictlyPostChangeLabels": 1689,
+      "transitionLabel": 0
+    },
+    "pair": {
+      "count": 3121,
+      "first": "2014-11-18",
+      "firstDecisionWith252PostChangeReturnsAnd3LabelLag": "2021-05-11",
+      "firstPostChange": "2020-05-14",
+      "last": "2026-12-24",
+      "oldBenchmarkLabels": 1413,
+      "strictlyPostChangeLabels": 1707,
+      "transitionLabel": 1
+    },
+    "seven": {
+      "count": 3121,
+      "first": "2014-11-18",
+      "firstDecisionWith252PostChangeReturnsAnd3LabelLag": "2021-05-11",
+      "firstPostChange": "2020-05-14",
+      "last": "2026-12-24",
+      "oldBenchmarkLabels": 1413,
+      "strictlyPostChangeLabels": 1707,
+      "transitionLabel": 1
+    }
+  },
+  "scope": "DATED_ISSUER_STRUCTURE_NOT_INVESTMENT_SIGNAL",
+  "stockCountRatioESGToGlobal": "2.724448078495502861815208504"
+}

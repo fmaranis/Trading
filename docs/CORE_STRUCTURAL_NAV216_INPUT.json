@@ -1,0 +1,41 @@
+{
+  "scope": "DATED_ISSUER_STRUCTURE_NOT_INVESTMENT_SIGNAL",
+  "checkedDate": "2027-01-02",
+  "portfolioSnapshotDate": "2026-11-30",
+  "kidDate": "2026-09-29",
+  "esgBenchmarkChange": "2020-05-13",
+  "sources": {
+    "globalProduct": "https://www.vanguard.co.uk/professional/product/fund/equity/9837/global-stock-index-fund-eur-acc",
+    "esgProduct": "https://www.vanguard.co.uk/professional/product/fund/equity/9164/esg-developed-world-all-cap-equity-index-fund-eur-acc",
+    "globalKID": "https://fund-docs.vanguard.com/ie00b03hd191_priipskid_en.pdf",
+    "esgKID": "https://fund-docs.vanguard.com/ie00b5456744_priipskid_en.pdf",
+    "esgBenchmarkChangeKIID": "https://fund-docs.vanguard.com/ie00b5456744-en.pdf",
+    "msciWorld": "https://www.msci.com/indexes/index/990100/msci-world-index",
+    "msciKorea": "https://www.msci.com/indexes/index/941000",
+    "ftseGroundRules": "https://www.lseg.com/content/dam/ftse-russell/en_us/documents/ground-rules/ftse-global-choice-index-series-ground-rules.pdf",
+    "ftseCountryClassification": "https://www.lseg.com/en/ftse-russell/equity-country-classification"
+  },
+  "global": {
+    "isin": "IE00B03HD191",
+    "index": "MSCI World Index",
+    "stocks": 1223,
+    "benchmarkStocks": 1249,
+    "ocfPct": "0.18",
+    "underlyingTransactionPct": "0.01",
+    "kidYearCostsEUR10000": "19",
+    "countriesPct": {"USA":"72.92","Japan":"5.65","UK":"3.51","Canada":"3.43","Switzerland":"2.36","France":"2.27","Germany":"2.05","Australia":"1.55","Netherlands":"1.22","Spain":"0.94"},
+    "top10Pct": {"Apple":["5.94823"],"NVIDIA":["4.02091"],"Microsoft":["3.95645"],"Amazon":["2.89158"],"Alphabet":["2.00691","1.56489"],"Broadcom":["1.69311"],"Meta":["1.60845"],"Tesla":["1.36484"],"Eli Lilly":["1.28427"]}
+  },
+  "esg": {
+    "isin": "IE00B5456744",
+    "index": "FTSE Developed All Cap Choice Index",
+    "stocks": 3332,
+    "benchmarkStocks": 4297,
+    "ocfPct": "0.20",
+    "underlyingTransactionPct": "0.01",
+    "kidYearCostsEUR10000": "21",
+    "countriesPct": {"USA":"72.16","Japan":"6.55","Canada":"2.61","UK":"2.57","South Korea":"2.56","Switzerland":"2.37","Germany":"1.68","Australia":"1.61","Netherlands":"1.25","France":"1.22","Spain":"0.74"},
+    "top10Pct": {"Apple":["6.42491"],"Microsoft":["4.54345"],"NVIDIA":["4.46676"],"Amazon":["3.14993"],"Alphabet":["2.20082","1.69868"],"Broadcom":["1.89305"],"Meta":["1.74707"],"Tesla":["1.51621"],"Eli Lilly":["1.39731"]}
+  },
+  "historySHA256": "7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5"
+}
