@@ -1,0 +1,19 @@
+"""Render aggregate NAV246 chart; does not need private holdings path."""
+import json,sys
+from pathlib import Path
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import numpy as np
+r=json.loads(Path(sys.argv[1]).read_text());v=r['sleeves'];plt.rcParams.update({'font.family':'DejaVu Sans','font.size':12,'axes.spines.top':False,'axes.spines.right':False,'axes.spines.left':False,'axes.spines.bottom':False});bg='#f6f7fa';navy='#16324e';green='#128469';red='#c04e55';gold='#be8b31';fig=plt.figure(figsize=(9,14),dpi=140,facecolor=bg);gs=fig.add_gridspec(3,1,height_ratios=[1,2.4,1.15],left=.22,right=.94,top=.845,bottom=.15,hspace=.6)
+fig.text(.06,.965,'CUSTODIA  |  INVESTIGACIÓN NAV246',fontsize=12,weight='bold',color='#547484');fig.text(.06,.922,'¿Dónde perdió frente al Global?',fontsize=24,weight='bold',color=navy);fig.text(.06,.893,'04/01/2021–30/12/2022 · Capital inicial: 10.000 €',fontsize=13,color=navy)
+def es(x):return f'{x:,.0f}'.replace(',','.')+' €'
+a=fig.add_subplot(gs[0]);a.set_facecolor(bg);a.barh([1,0],[r['globalEUR'],r['actualMotorEUR']],color=[navy,gold],height=.53);a.set_yticks([1,0],['Global fijo','Motor real']);a.set_xlim(0,13700);a.set_xticks([]);a.tick_params(axis='y',length=0);[a.text(x+100,i,f'{x:,.2f}'.replace(',','_').replace('.',',').replace('_','.')+' €',va='center',weight='bold',color=navy) for i,x in [(1,r['globalEUR']),(0,r['actualMotorEUR'])]];a.set_title('Capital final de la misma muestra',loc='left',weight='bold',color=navy,pad=12);a.text(0,-.8,'Diferencia: −1.025 €',color=red,weight='bold')
+a=fig.add_subplot(gs[1]);a.set_facecolor(bg);labels={'FUND_VANGUARD_ESG_DEVELOPED':'ESG Developed\n(core elegido)','FUND_VANGUARD_EMERGING':'Emergentes\n(fondo)','IS3N':'Emergentes\n(ETF)','IUSN':'Small Caps\n(ETF)','CASH':'Efectivo','FEES':'Comisiones','TAX':'Impuestos'};v=sorted(v,key=lambda x:x['terminalRelativeEUR']);y=np.arange(len(v));vals=np.array([x['terminalRelativeEUR'] for x in v]);a.barh(y,vals,color=[red if x<0 else green for x in vals],height=.56);a.set_yticks(y,[labels[x['id']] for x in v]);a.invert_yaxis();a.set_xlim(-750,80);a.axvline(0,color='#8997a2',lw=1);a.set_xticks([-600,-400,-200,0],['','','','']);a.grid(axis='x',alpha=.15);a.tick_params(axis='both',length=0);a.set_axisbelow(True)
+for i,x in enumerate(vals):a.text(x-12 if x<-80 else min(x+16,20),i,('−' if x<-.5 else '')+es(abs(x)),ha='right' if x<-80 else 'left',va='center',fontsize=11,weight='bold',color=navy)
+a.set_title('Contribución a la diferencia final (euros)',loc='left',weight='bold',color=navy,pad=12);a.text(-750,7.08,'Core ESG: 63 % del retraso total del motor.',color=red,weight='bold',fontsize=12)
+a=fig.add_subplot(gs[2]);a.set_facecolor(bg);groups=r['directionTotals'];bars=[groups['down'],groups['up'],groups['initial']];y=[0,1,2];a.barh(y,bars,color=[green,red,'#8293a5'],height=.58);a.set_yticks(y,['Global baja','Global sube','Primera marca']);a.invert_yaxis();a.set_xlim(-2100,1200);a.axvline(0,color='#8997a2',lw=1);a.set_xticks([]);a.tick_params(axis='y',length=0)
+for i,x in enumerate(bars):a.text(x+35,i,('+' if x>0 else '−')+es(abs(x)),ha='left',va='center',weight='bold',color='white' if x<-50 else navy)
+a.set_title('En qué intervalos se produjo la diferencia',loc='left',weight='bold',color=navy,pad=12)
+fig.text(.06,.098,'Balance: la protección en caídas no compensó las subidas perdidas.\nEl core ESG también restó frente al Global en las bajadas.',fontsize=14,weight='bold',color=navy,linespacing=1.5);fig.text(.06,.048,'Atribución contable de 512 marcas y 10 operaciones archivadas.\nCada contribución se expresa a valor de cierre; suma −1.025 €.\nNo demuestra qué decisión habría sido mejor ni predice el futuro.',fontsize=10,color='#53677a',linespacing=1.45)
+fig.savefig(sys.argv[2],facecolor=bg,bbox_inches='tight',pad_inches=.18)

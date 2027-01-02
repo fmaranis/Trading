@@ -1,0 +1,150 @@
+{
+  "actualHistoricalReplayRerun": false,
+  "actualMotorEUR": 10509.325830142216,
+  "archiveSha256": "6f7281edd32e8864c32202d59d5f60f235daaf54fd67b441235cc9a4e9206212",
+  "causalDecisionRankingAvailable": false,
+  "checks": 4702,
+  "directionTotals": {
+    "down": 808.0431238789818,
+    "flat": 0.0,
+    "initial": -10.011952255583514,
+    "noTrade": -1022.8343894709886,
+    "trade": -2.3472153934808984,
+    "up": -1823.2127764878678
+  },
+  "end": "2022-12-30",
+  "fills": 10,
+  "gapEUR": -1025.1816048644698,
+  "globalEUR": 11534.507435006686,
+  "initialEUR": 10000,
+  "initialGapEUR": -8.679999828339,
+  "intervalCounts": {
+    "down": 234,
+    "flat": 0,
+    "initial": 1,
+    "noTrade": 507,
+    "trade": 5,
+    "up": 277
+  },
+  "matchedPrivateSha256": "a85cdce622cdde69370328b4d3491920406534bece14274ae8d9f7502476be99",
+  "nav82Sha256": "7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5",
+  "planSha256": "15c01cb4be1f308d57f2f4ab41fae8f1b5ddf96bafba070535467b4fb4103d61",
+  "productionAdmitted": false,
+  "schema": "NAV246_ARCHIVED_SLEEVE_ATTRIBUTION",
+  "scope": "DESCRIPTIVE_ACCOUNTING_ONLY_CONSUMED_2021_22_NO_CAUSAL_POLICY",
+  "sleeves": [
+    {
+      "absoluteProfitEUR": -48.99030538498997,
+      "byDirection": {
+        "down": 305.2130383928223,
+        "flat": 0.0,
+        "initial": 0.0,
+        "up": -434.26555040300366
+      },
+      "byTrade": {
+        "noTrade": -133.73016014590524,
+        "trade": 4.677648135723853
+      },
+      "id": "FUND_VANGUARD_EMERGING",
+      "label": "IE0031786696",
+      "terminalRelativeEUR": -129.05251201018137
+    },
+    {
+      "absoluteProfitEUR": 586.7941889444488,
+      "byDirection": {
+        "down": -857.9592677754309,
+        "flat": 0.0,
+        "initial": 0.0,
+        "up": 209.5611335601145
+      },
+      "byTrade": {
+        "noTrade": -634.4775209736379,
+        "trade": -13.92061324167854
+      },
+      "id": "FUND_VANGUARD_ESG_DEVELOPED",
+      "label": "IE00B5456744",
+      "terminalRelativeEUR": -648.3981342153164
+    },
+    {
+      "absoluteProfitEUR": -39.77401542663574,
+      "byDirection": {
+        "down": 188.3425125413208,
+        "flat": 0.0,
+        "initial": -4.031306916483789,
+        "up": -300.35978954258326
+      },
+      "byTrade": {
+        "noTrade": -119.02056273605304,
+        "trade": 2.9719788183067646
+      },
+      "id": "IS3N",
+      "label": "IS3N.DE",
+      "terminalRelativeEUR": -116.04858391774627
+    },
+    {
+      "absoluteProfitEUR": 12.63500213623047,
+      "byDirection": {
+        "down": 90.51871354993622,
+        "flat": 0.0,
+        "initial": -3.673743852097696,
+        "up": -102.54618197936882
+      },
+      "byTrade": {
+        "noTrade": -15.481598327166948,
+        "trade": -0.2196139543633505
+      },
+      "id": "IUSN",
+      "label": "IUSN.DE",
+      "terminalRelativeEUR": -15.701212281530298
+    },
+    {
+      "absoluteProfitEUR": 2.66095987316262,
+      "byDirection": {
+        "down": 1082.8933035655125,
+        "flat": 0.0,
+        "initial": -6.920704461004011e-13,
+        "up": -1194.6058799073196
+      },
+      "byTrade": {
+        "noTrade": -120.12454728822563,
+        "trade": 8.411970946417823
+      },
+      "id": "CASH",
+      "label": "Efectivo",
+      "terminalRelativeEUR": -111.7125763418078
+    },
+    {
+      "absoluteProfitEUR": -4.0,
+      "byDirection": {
+        "down": -0.9651763951791784,
+        "flat": 0.0,
+        "initial": -2.3069014870013373,
+        "up": -0.9965082157069339
+      },
+      "byTrade": {
+        "noTrade": 0.0,
+        "trade": -4.268586097887449
+      },
+      "id": "FEES",
+      "label": "Comisiones",
+      "terminalRelativeEUR": -4.268586097887449
+    },
+    {
+      "absoluteProfitEUR": 0.0,
+      "byDirection": {
+        "down": 0.0,
+        "flat": 0.0,
+        "initial": 0.0,
+        "up": 0.0
+      },
+      "byTrade": {
+        "noTrade": 0.0,
+        "trade": 0.0
+      },
+      "id": "TAX",
+      "label": "Impuestos",
+      "terminalRelativeEUR": 0.0
+    }
+  ],
+  "start": "2021-01-04"
+}

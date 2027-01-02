@@ -1,0 +1,22 @@
+# NAV246 · ¿De dónde viene la diferencia de 1.025,18 € entre Motor y Global?
+
+Investigación contable retrospectiva, no reejecución del motor ni comparación causal. Archivo original del 24/12 con 516 marcas, 558 señales y 10 ejecuciones, pin SHA256 6f7281edd32e8864c32202d59d5f60f235daaf54fd67b441235cc9a4e9206212; cruce exacto de 512 fechas NAV239 de los ocho fondos NAV82. Descartar diferencias de calendario mediante agregación de las marcas y operaciones intermedias, no interpolar precios. 04/01/2021–30/12/2022, capital inicial 10.000 €, primer patrimonio observado Motor 9.991,32 €, Global 10.000 €. Global independiente 11.534,507435 €, publicado 11.534,507389 €; Motor 10.509,325830 €. Diferencia −1.025,181605 €.
+
+Para cada intervalo y posición, P&L = valor final − valor inicial − nominal de compras + nominal de ventas. Efectivo: variación + nominal de compras − nominal de ventas + comisiones + impuestos; este residual observado no se supone remuneración independiente. Comisiones e impuestos se separan. Restar a cada posición y efectivo el rendimiento Global aplicado a su valor inicial observado; multiplicar el exceso por el factor Global desde el final del intervalo hasta el final de la muestra. Así se incorpora la capitalización de cada diferencial, con telescopado exacto sin residuo material y sin estimar precios fuera de la tenencia. La primera marca tiene factor del benchmark 1 antes de invertir y recoge el diferencial inicial, no se rebasa. En fechas de operaciones el componente de la posición incluye la diferencia marca/ejecución, no toda transmisión de efectivo ni su atribución causal. Los precios de valoración pueden corresponder a distintas horas/sesiones (NAV239); los grupos «sube/baja» son retrospectivos, no señales contemporáneas.
+
+| Componente | P&L absoluto (€) | Diferencia a valor de cierre (€) | Global sube (€) | Global baja (€) |
+|---|---:|---:|---:|---:|
+| ESG Developed World / IE00B5456744 | +586,79 | −648,40 | +209,56 | −857,96 |
+| Emergentes fondo | −48,99 | −129,05 | −434,27 | +305,21 |
+| Emergentes ETF | −39,77 | −116,05 | −300,36 | +188,34 |
+| Efectivo | +2,66 | −111,71 | −1.194,61 | +1.082,89 |
+| Small Cap ETF | +12,64 | −15,70 | −102,55 | +90,52 |
+| Comisiones | −4,00 | −4,27 | −1,00 | −0,97 |
+| Impuestos | 0 | 0 | 0 | 0 |
+| Total | +509,33 | −1.025,18 | −1.823,21 | +808,04 |
+
+Primera marca: −8,68 € observados, equivalentes a −10,01 € al cierre, incluidos en la columna de diferencia. 277 intervalos alcistas, 234 bajistas, ninguno plano. 5 intervalos con compras/ventas, contribución relativa −2,35 €, 507 sin ellas −1.022,83 €. Esto **no significa que las decisiones de compra no causen el resultado posterior**; los activos y pesos permanecen por decisiones pasadas. El componente de efectivo amparó en las bajadas (+1.082,89 € relativos) a cambio de no capturar subidas (−1.194,61 €). Emergentes fondo/ETF amortiguaron algunos intervalos, pero sufrieron un retraso acumulado de 245,10 €. La posición core ESG aporta el 63,25% del retraso total respecto al Global, y resta en los intervalos bajistas pese a aportar en alcistas; no son retornos independientes de cada producto y no se presume sincronía de mercado. Esto refuerza el diagnóstico NAV139, no prueba causalidad de la selección inicial (ranking y evidencia PIT incompletos). 
+
+**Prioridad de trabajo:** mejorar cómo se decide el core estructural y preservar trazas de la decisión ejecutada (NAV140 ya integra para futuras simulaciones), antes de buscar una rotación más frecuente. Evaluar las alternativas de forma prospectiva predeclarada e independiente; no adoptar el mejor índice a posteriori, ni relajar filtros ni reoptimizar períodos consumidos. No cambiar motor ni operar. La protección observada no basta para justificar rotaciones. Para una decisión alternativa hace falta replay comparable con datos de decisión, precios y ejecución verificados; la exportación existente no contiene todo el ranking original ni los datos históricos de todos los activos. 
+
+4.702 comprobaciones internas, contabilidad Decimal y ledger vectorial NumPy independiente por intervalo, reconciliación de cada prefijo, ejecución/señal, unidades, coste y comparadores; repetición byte idéntica (resultado agregado SHA d99b3875f6035db237db95a7d968b4ab0dd2e93319b0d230658116bdb78d4852). Registro diario privado SHA d9000c7d08df3a945cf26f0dee14a559df75313139ee09f418456d344c837251, no se incorpora al repositorio. Generación de gráfico reproducible desde agregado. 

@@ -1,0 +1,11 @@
+{
+  "scope": "DESCRIPTIVE_ACCOUNTING_ONLY_CONSUMED_2021_22_NO_CAUSAL_POLICY",
+  "archiveSha256": "6f7281edd32e8864c32202d59d5f60f235daaf54fd67b441235cc9a4e9206212",
+  "nav82Sha256": "7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5",
+  "matchedPrivateSha256": "a85cdce622cdde69370328b4d3491920406534bece14274ae8d9f7502476be99",
+  "start": "2021-01-04", "end": "2022-12-30", "initialEUR": 10000,
+  "calendar": "same 512 exact common marks as NAV239; aggregate archived fills between observed dates; initial predecision to first matched mark with benchmark factor 1; never interpolate",
+  "attribution": "For each position, marked value change minus signed executed notional; cash change plus signed notional plus fees and taxes is the observed nontrade residual, not assumed interest. Subtract previous marked sleeve value times common benchmark return. Fees and tax are separate negative entries. Multiply excess by benchmark growth from current mark to terminal mark; telescope exactly to Motor minus Global. Split benchmark-direction and trade/no-trade without changing policy, report initial execution gap separately within attribution, not double counted.",
+  "independent": "Decimal exact values compared against independent float vector ledgers, direct endpoint telescoping and original published NAV239 marks, verify execution IDs, net cash, total equity and first gap. No reconstructed missing prices, no counterfactual execution, no future input or investment decision.",
+  "productionAdmitted": false
+}
