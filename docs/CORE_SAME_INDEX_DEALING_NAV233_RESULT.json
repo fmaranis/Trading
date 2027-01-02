@@ -1,0 +1,1339 @@
+{
+  "scope": "DOCUMENTARY_AND_SYNTHETIC_ISSUER_CUTOFF_ONLY",
+  "as_of": "2027-01-02",
+  "source_sha256": {
+    "blackrock-s-kid.pdf": "0f8dce26bf9da1feb4c841321a7313915c9f6390e57f76ab657dac42e3607d53",
+    "br-d-kid.pdf": "0a27bb239622698dca5eb46737b3e5abecafc0f53beb5454d5af864408364a5d",
+    "br-prospectus.pdf": "bfeeb34caa7b9606e60a88f4380e5901c77e1ef8efbb113bff8c4d56bbb6de65",
+    "fi-2026-r4.pdf": "3cfb416e4f36adea80702b5543c737cf41708c1d0c07bf8ba0ce029d60b289eb",
+    "fi-kid-r4.pdf": "40f316255fcbd968d5a8e261aaa59ce7686982df8e835992e5dcd96d75385fe3",
+    "nav218.json": "ac36b7f25548227fd42257105cbde7c091819358b6e8393350edf91e13fab007",
+    "nav232.json": "7ea7f1f5572b811f4c4eb1602b57c8cba1f42ffe437f7c615fb5d34930788a7d"
+  },
+  "issuer_terms": {
+    "Global": {
+      "cutoff_madrid": "12:00",
+      "business_days_before_dealing": 0,
+      "subscription_eur_receipt": "D+2, 15:15 London",
+      "redemption_cash_receipt_verified": false
+    },
+    "S": {
+      "isin": "IE000ZYRH0Q7",
+      "cutoff_ireland": "14:30",
+      "cutoff_madrid": "15:30",
+      "business_days_before_dealing": 1,
+      "valuation": "last relevant market close on dealing day",
+      "settlement_max_business_days_after_dealing": 3,
+      "direct_initial_min_eur": 200000000
+    },
+    "D": {
+      "isin": "IE00BD0NCM55",
+      "cutoff_ireland": "14:30",
+      "cutoff_madrid": "15:30",
+      "business_days_before_dealing": 1,
+      "valuation": "last relevant market close on dealing day",
+      "settlement_max_business_days_after_dealing": 3,
+      "direct_initial_min_eur": 100000
+    },
+    "Fidelity": {
+      "isin": "IE00BYX5NX33",
+      "cutoff_ireland": "17:00",
+      "cutoff_madrid": "18:00",
+      "business_days_before_dealing": 1,
+      "valuation_point_ireland": "23:00 on valuation day",
+      "valuation_date_to_dealing_date_not_certified": true,
+      "subscription_settlement_business_days_after_dealing": 2,
+      "redemption_outer_limit_business_days_from_deadline": 10,
+      "kid_typical_settlement_business_days": 2,
+      "market_timing_rejection": true
+    }
+  },
+  "blackrock_direct_intrasubfund_conversion": {
+    "notice_business_days": 2,
+    "shorter_discretionary": true,
+    "fee_intent_none_not_guarantee": true,
+    "broker_offers_pair_verified": false,
+    "tax_eligibility_verified": false
+  },
+  "synthetic_no_holidays": [
+    {
+      "receipt_hypothetical_madrid": "2026-06-08T11:59:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-08",
+        "S": "2026-06-09",
+        "D": "2026-06-09",
+        "Fidelity": "2026-06-09"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-10"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-08T12:00:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-09",
+        "S": "2026-06-09",
+        "D": "2026-06-09",
+        "Fidelity": "2026-06-09"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-10"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-08T12:01:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-09",
+        "S": "2026-06-09",
+        "D": "2026-06-09",
+        "Fidelity": "2026-06-09"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-10"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-08T15:29:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-09",
+        "S": "2026-06-09",
+        "D": "2026-06-09",
+        "Fidelity": "2026-06-09"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-10"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-08T15:30:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-09",
+        "S": "2026-06-10",
+        "D": "2026-06-10",
+        "Fidelity": "2026-06-09"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-10"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-08T15:31:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-09",
+        "S": "2026-06-10",
+        "D": "2026-06-10",
+        "Fidelity": "2026-06-09"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-10"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-08T17:59:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-09",
+        "S": "2026-06-10",
+        "D": "2026-06-10",
+        "Fidelity": "2026-06-09"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-10"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-08T18:00:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-09",
+        "S": "2026-06-10",
+        "D": "2026-06-10",
+        "Fidelity": "2026-06-10"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-10"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-08T18:01:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-09",
+        "S": "2026-06-10",
+        "D": "2026-06-10",
+        "Fidelity": "2026-06-10"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-10"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-09T11:59:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-09",
+        "S": "2026-06-10",
+        "D": "2026-06-10",
+        "Fidelity": "2026-06-10"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-11"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-09T12:00:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-10",
+        "S": "2026-06-10",
+        "D": "2026-06-10",
+        "Fidelity": "2026-06-10"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-11"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-09T12:01:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-10",
+        "S": "2026-06-10",
+        "D": "2026-06-10",
+        "Fidelity": "2026-06-10"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-11"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-09T15:29:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-10",
+        "S": "2026-06-10",
+        "D": "2026-06-10",
+        "Fidelity": "2026-06-10"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-11"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-09T15:30:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-10",
+        "S": "2026-06-11",
+        "D": "2026-06-11",
+        "Fidelity": "2026-06-10"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-11"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-09T15:31:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-10",
+        "S": "2026-06-11",
+        "D": "2026-06-11",
+        "Fidelity": "2026-06-10"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-11"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-09T17:59:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-10",
+        "S": "2026-06-11",
+        "D": "2026-06-11",
+        "Fidelity": "2026-06-10"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-11"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-09T18:00:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-10",
+        "S": "2026-06-11",
+        "D": "2026-06-11",
+        "Fidelity": "2026-06-11"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-11"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-09T18:01:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-10",
+        "S": "2026-06-11",
+        "D": "2026-06-11",
+        "Fidelity": "2026-06-11"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-11"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-10T11:59:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-10",
+        "S": "2026-06-11",
+        "D": "2026-06-11",
+        "Fidelity": "2026-06-11"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-12"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-10T12:00:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-11",
+        "S": "2026-06-11",
+        "D": "2026-06-11",
+        "Fidelity": "2026-06-11"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-12"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-10T12:01:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-11",
+        "S": "2026-06-11",
+        "D": "2026-06-11",
+        "Fidelity": "2026-06-11"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-12"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-10T15:29:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-11",
+        "S": "2026-06-11",
+        "D": "2026-06-11",
+        "Fidelity": "2026-06-11"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-12"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-10T15:30:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-11",
+        "S": "2026-06-12",
+        "D": "2026-06-12",
+        "Fidelity": "2026-06-11"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-12"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-10T15:31:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-11",
+        "S": "2026-06-12",
+        "D": "2026-06-12",
+        "Fidelity": "2026-06-11"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-12"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-10T17:59:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-11",
+        "S": "2026-06-12",
+        "D": "2026-06-12",
+        "Fidelity": "2026-06-11"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-12"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-10T18:00:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-11",
+        "S": "2026-06-12",
+        "D": "2026-06-12",
+        "Fidelity": "2026-06-12"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-12"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-10T18:01:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-11",
+        "S": "2026-06-12",
+        "D": "2026-06-12",
+        "Fidelity": "2026-06-12"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-12"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-11T11:59:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-11",
+        "S": "2026-06-12",
+        "D": "2026-06-12",
+        "Fidelity": "2026-06-12"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-15"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-11T12:00:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-12",
+        "S": "2026-06-12",
+        "D": "2026-06-12",
+        "Fidelity": "2026-06-12"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-15"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-11T12:01:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-12",
+        "S": "2026-06-12",
+        "D": "2026-06-12",
+        "Fidelity": "2026-06-12"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-15"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-11T15:29:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-12",
+        "S": "2026-06-12",
+        "D": "2026-06-12",
+        "Fidelity": "2026-06-12"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-15"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-11T15:30:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-12",
+        "S": "2026-06-15",
+        "D": "2026-06-15",
+        "Fidelity": "2026-06-12"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-15"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-11T15:31:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-12",
+        "S": "2026-06-15",
+        "D": "2026-06-15",
+        "Fidelity": "2026-06-12"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-15"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-11T17:59:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-12",
+        "S": "2026-06-15",
+        "D": "2026-06-15",
+        "Fidelity": "2026-06-12"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-15"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-11T18:00:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-12",
+        "S": "2026-06-15",
+        "D": "2026-06-15",
+        "Fidelity": "2026-06-15"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-15"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-11T18:01:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-12",
+        "S": "2026-06-15",
+        "D": "2026-06-15",
+        "Fidelity": "2026-06-15"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-15"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-12T11:59:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-12",
+        "S": "2026-06-15",
+        "D": "2026-06-15",
+        "Fidelity": "2026-06-15"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-16"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-12T12:00:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-15",
+        "D": "2026-06-15",
+        "Fidelity": "2026-06-15"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-16"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-12T12:01:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-15",
+        "D": "2026-06-15",
+        "Fidelity": "2026-06-15"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-16"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-12T15:29:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-15",
+        "D": "2026-06-15",
+        "Fidelity": "2026-06-15"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-16"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-12T15:30:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-15"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-16"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-12T15:31:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-15"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-16"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-12T17:59:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-15"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-16"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-12T18:00:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-16"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-12T18:01:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-16"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-13T11:59:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-13T12:00:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-13T12:01:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-13T15:29:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-13T15:30:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-13T15:31:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-13T17:59:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-13T18:00:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-13T18:01:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-14T11:59:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-14T12:00:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-14T12:01:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-14T15:29:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-14T15:30:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-14T15:31:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-14T17:59:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-14T18:00:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-06-14T18:01:00+02:00",
+      "earliest_dealing_label": {
+        "Global": "2026-06-15",
+        "S": "2026-06-16",
+        "D": "2026-06-16",
+        "Fidelity": "2026-06-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-06-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-09T11:59:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-09",
+        "S": "2026-11-10",
+        "D": "2026-11-10",
+        "Fidelity": "2026-11-10"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-11"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-09T12:00:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-10",
+        "S": "2026-11-10",
+        "D": "2026-11-10",
+        "Fidelity": "2026-11-10"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-11"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-09T12:01:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-10",
+        "S": "2026-11-10",
+        "D": "2026-11-10",
+        "Fidelity": "2026-11-10"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-11"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-09T15:29:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-10",
+        "S": "2026-11-10",
+        "D": "2026-11-10",
+        "Fidelity": "2026-11-10"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-11"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-09T15:30:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-10",
+        "S": "2026-11-11",
+        "D": "2026-11-11",
+        "Fidelity": "2026-11-10"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-11"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-09T15:31:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-10",
+        "S": "2026-11-11",
+        "D": "2026-11-11",
+        "Fidelity": "2026-11-10"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-11"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-09T17:59:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-10",
+        "S": "2026-11-11",
+        "D": "2026-11-11",
+        "Fidelity": "2026-11-10"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-11"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-09T18:00:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-10",
+        "S": "2026-11-11",
+        "D": "2026-11-11",
+        "Fidelity": "2026-11-11"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-11"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-09T18:01:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-10",
+        "S": "2026-11-11",
+        "D": "2026-11-11",
+        "Fidelity": "2026-11-11"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-11"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-10T11:59:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-10",
+        "S": "2026-11-11",
+        "D": "2026-11-11",
+        "Fidelity": "2026-11-11"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-12"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-10T12:00:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-11",
+        "S": "2026-11-11",
+        "D": "2026-11-11",
+        "Fidelity": "2026-11-11"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-12"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-10T12:01:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-11",
+        "S": "2026-11-11",
+        "D": "2026-11-11",
+        "Fidelity": "2026-11-11"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-12"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-10T15:29:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-11",
+        "S": "2026-11-11",
+        "D": "2026-11-11",
+        "Fidelity": "2026-11-11"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-12"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-10T15:30:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-11",
+        "S": "2026-11-12",
+        "D": "2026-11-12",
+        "Fidelity": "2026-11-11"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-12"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-10T15:31:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-11",
+        "S": "2026-11-12",
+        "D": "2026-11-12",
+        "Fidelity": "2026-11-11"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-12"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-10T17:59:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-11",
+        "S": "2026-11-12",
+        "D": "2026-11-12",
+        "Fidelity": "2026-11-11"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-12"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-10T18:00:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-11",
+        "S": "2026-11-12",
+        "D": "2026-11-12",
+        "Fidelity": "2026-11-12"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-12"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-10T18:01:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-11",
+        "S": "2026-11-12",
+        "D": "2026-11-12",
+        "Fidelity": "2026-11-12"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-12"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-11T11:59:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-11",
+        "S": "2026-11-12",
+        "D": "2026-11-12",
+        "Fidelity": "2026-11-12"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-13"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-11T12:00:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-12",
+        "S": "2026-11-12",
+        "D": "2026-11-12",
+        "Fidelity": "2026-11-12"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-13"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-11T12:01:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-12",
+        "S": "2026-11-12",
+        "D": "2026-11-12",
+        "Fidelity": "2026-11-12"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-13"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-11T15:29:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-12",
+        "S": "2026-11-12",
+        "D": "2026-11-12",
+        "Fidelity": "2026-11-12"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-13"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-11T15:30:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-12",
+        "S": "2026-11-13",
+        "D": "2026-11-13",
+        "Fidelity": "2026-11-12"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-13"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-11T15:31:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-12",
+        "S": "2026-11-13",
+        "D": "2026-11-13",
+        "Fidelity": "2026-11-12"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-13"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-11T17:59:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-12",
+        "S": "2026-11-13",
+        "D": "2026-11-13",
+        "Fidelity": "2026-11-12"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-13"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-11T18:00:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-12",
+        "S": "2026-11-13",
+        "D": "2026-11-13",
+        "Fidelity": "2026-11-13"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-13"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-11T18:01:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-12",
+        "S": "2026-11-13",
+        "D": "2026-11-13",
+        "Fidelity": "2026-11-13"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-13"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-12T11:59:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-12",
+        "S": "2026-11-13",
+        "D": "2026-11-13",
+        "Fidelity": "2026-11-13"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-16"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-12T12:00:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-13",
+        "S": "2026-11-13",
+        "D": "2026-11-13",
+        "Fidelity": "2026-11-13"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-16"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-12T12:01:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-13",
+        "S": "2026-11-13",
+        "D": "2026-11-13",
+        "Fidelity": "2026-11-13"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-16"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-12T15:29:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-13",
+        "S": "2026-11-13",
+        "D": "2026-11-13",
+        "Fidelity": "2026-11-13"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-16"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-12T15:30:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-13",
+        "S": "2026-11-16",
+        "D": "2026-11-16",
+        "Fidelity": "2026-11-13"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-16"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-12T15:31:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-13",
+        "S": "2026-11-16",
+        "D": "2026-11-16",
+        "Fidelity": "2026-11-13"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-16"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-12T17:59:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-13",
+        "S": "2026-11-16",
+        "D": "2026-11-16",
+        "Fidelity": "2026-11-13"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-16"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-12T18:00:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-13",
+        "S": "2026-11-16",
+        "D": "2026-11-16",
+        "Fidelity": "2026-11-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-16"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-12T18:01:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-13",
+        "S": "2026-11-16",
+        "D": "2026-11-16",
+        "Fidelity": "2026-11-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-16"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-13T11:59:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-13",
+        "S": "2026-11-16",
+        "D": "2026-11-16",
+        "Fidelity": "2026-11-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-13T12:00:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-16",
+        "D": "2026-11-16",
+        "Fidelity": "2026-11-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-13T12:01:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-16",
+        "D": "2026-11-16",
+        "Fidelity": "2026-11-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-13T15:29:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-16",
+        "D": "2026-11-16",
+        "Fidelity": "2026-11-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-13T15:30:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-13T15:31:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-13T17:59:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-16"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-13T18:00:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-17"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-13T18:01:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-17"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-17"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-14T11:59:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-17"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-18"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-14T12:00:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-17"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-18"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-14T12:01:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-17"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-18"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-14T15:29:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-17"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-18"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-14T15:30:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-17"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-18"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-14T15:31:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-17"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-18"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-14T17:59:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-17"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-18"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-14T18:00:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-17"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-18"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-14T18:01:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-17"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-18"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-15T11:59:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-17"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-18"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-15T12:00:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-17"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-18"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-15T12:01:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-17"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-18"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-15T15:29:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-17"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-18"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-15T15:30:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-17"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-18"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-15T15:31:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-17"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-18"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-15T17:59:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-17"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-18"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-15T18:00:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-17"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-18"
+    },
+    {
+      "receipt_hypothetical_madrid": "2026-11-15T18:01:00+01:00",
+      "earliest_dealing_label": {
+        "Global": "2026-11-16",
+        "S": "2026-11-17",
+        "D": "2026-11-17",
+        "Fidelity": "2026-11-17"
+      },
+      "same_subfund_conversion_earliest_date_lower_bound": "2026-11-18"
+    }
+  ],
+  "s_different_global_count": 96,
+  "hypothetical_euro_gap_simple_years_equivalent": {
+    "S_vs_Global": {
+      "25": "25/12",
+      "50": "25/6",
+      "100": "25/3"
+    },
+    "D_to_S": {
+      "25": "25/6",
+      "50": "25/3",
+      "100": "50/3"
+    }
+  },
+  "independent_future_data": false,
+  "broker_received_or_accepted": false,
+  "actual_nav_gap_verified": false,
+  "production_admitted": false,
+  "order": false,
+  "checks": 869
+}
