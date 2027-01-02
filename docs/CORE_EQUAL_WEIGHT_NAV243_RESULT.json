@@ -1,0 +1,592 @@
+{
+  "plan": "Fixed equally weighted initial allocations; annual calendar first common date; zero or 25bp one-way friction on actual legs; no taxes or broker transfer lag; historical descriptive only. Common dates, no forward fill or optimizing winners.",
+  "series": [
+    {
+      "checks": 6885,
+      "cohorts": {
+        "12": {
+          "all": {
+            "annual": {
+              "beatsGlobal": 25,
+              "beatsIndividualComparisons": 284,
+              "individualComparisons": 536,
+              "medianDDChangePP": 0.337,
+              "medianDeltaGlobalEUR": -188.13,
+              "medianRank": 5.0,
+              "n": 67
+            },
+            "hold": {
+              "beatsGlobal": 23,
+              "beatsIndividualComparisons": 276,
+              "individualComparisons": 536,
+              "medianDDChangePP": 0.337,
+              "medianDeltaGlobalEUR": -197.01,
+              "medianRank": 5.0,
+              "n": 67
+            }
+          },
+          "nonoverlap": {
+            "annual": {
+              "beatsGlobal": 3,
+              "beatsIndividualComparisons": 26,
+              "individualComparisons": 48,
+              "medianDDChangePP": 0.749,
+              "medianDeltaGlobalEUR": -64.62,
+              "medianRank": 4.5,
+              "n": 6
+            },
+            "hold": {
+              "beatsGlobal": 3,
+              "beatsIndividualComparisons": 26,
+              "individualComparisons": 48,
+              "medianDDChangePP": 0.666,
+              "medianDeltaGlobalEUR": -65.46,
+              "medianRank": 4.5,
+              "n": 6
+            }
+          }
+        },
+        "36": {
+          "all": {
+            "annual": {
+              "beatsGlobal": 2,
+              "beatsIndividualComparisons": 151,
+              "individualComparisons": 344,
+              "medianDDChangePP": 2.041,
+              "medianDeltaGlobalEUR": -1027.7,
+              "medianRank": 6.0,
+              "n": 43
+            },
+            "hold": {
+              "beatsGlobal": 2,
+              "beatsIndividualComparisons": 145,
+              "individualComparisons": 344,
+              "medianDDChangePP": 2.041,
+              "medianDeltaGlobalEUR": -1054.28,
+              "medianRank": 6.0,
+              "n": 43
+            }
+          },
+          "nonoverlap": {
+            "annual": {
+              "beatsGlobal": 1,
+              "beatsIndividualComparisons": 8,
+              "individualComparisons": 16,
+              "medianDDChangePP": 1.373,
+              "medianDeltaGlobalEUR": -468.22,
+              "medianRank": 5.0,
+              "n": 2
+            },
+            "hold": {
+              "beatsGlobal": 1,
+              "beatsIndividualComparisons": 8,
+              "individualComparisons": 16,
+              "medianDDChangePP": 1.255,
+              "medianDeltaGlobalEUR": -516.63,
+              "medianRank": 5.0,
+              "n": 2
+            }
+          }
+        },
+        "60": {
+          "all": {
+            "annual": {
+              "beatsGlobal": 0,
+              "beatsIndividualComparisons": 62,
+              "individualComparisons": 152,
+              "medianDDChangePP": 2.835,
+              "medianDeltaGlobalEUR": -1646.98,
+              "medianRank": 6.0,
+              "n": 19
+            },
+            "hold": {
+              "beatsGlobal": 0,
+              "beatsIndividualComparisons": 60,
+              "individualComparisons": 152,
+              "medianDDChangePP": 2.514,
+              "medianDeltaGlobalEUR": -1707.07,
+              "medianRank": 6.0,
+              "n": 19
+            }
+          },
+          "nonoverlap": {
+            "annual": {
+              "beatsGlobal": 0,
+              "beatsIndividualComparisons": 3,
+              "individualComparisons": 8,
+              "medianDDChangePP": 2.835,
+              "medianDeltaGlobalEUR": -1971.09,
+              "medianRank": 6.0,
+              "n": 1
+            },
+            "hold": {
+              "beatsGlobal": 0,
+              "beatsIndividualComparisons": 3,
+              "individualComparisons": 8,
+              "medianDDChangePP": 2.515,
+              "medianDeltaGlobalEUR": -1996.51,
+              "medianRank": 6.0,
+              "n": 1
+            }
+          }
+        }
+      },
+      "corr": [
+        [
+          1.0,
+          0.9729,
+          0.5431,
+          0.5353,
+          0.2295,
+          0.3717,
+          0.9924,
+          0.3844
+        ],
+        [
+          0.9729,
+          1.0,
+          0.3665,
+          0.3688,
+          0.097,
+          0.2695,
+          0.9669,
+          0.285
+        ],
+        [
+          0.5431,
+          0.3665,
+          1.0,
+          0.967,
+          0.2385,
+          0.3573,
+          0.5189,
+          0.3641
+        ],
+        [
+          0.5353,
+          0.3688,
+          0.967,
+          1.0,
+          0.1992,
+          0.3466,
+          0.5185,
+          0.3427
+        ],
+        [
+          0.2295,
+          0.097,
+          0.2385,
+          0.1992,
+          1.0,
+          0.5102,
+          0.2467,
+          0.4801
+        ],
+        [
+          0.3717,
+          0.2695,
+          0.3573,
+          0.3466,
+          0.5102,
+          1.0,
+          0.4014,
+          0.9571
+        ],
+        [
+          0.9924,
+          0.9669,
+          0.5189,
+          0.5185,
+          0.2467,
+          0.4014,
+          1.0,
+          0.404
+        ],
+        [
+          0.3844,
+          0.285,
+          0.3641,
+          0.3427,
+          0.4801,
+          0.9571,
+          0.404,
+          1.0
+        ]
+      ],
+      "keys": [
+        "IE00B03HD191",
+        "IE0032126645",
+        "IE0007987708",
+        "IE0008248803",
+        "IE0007286036",
+        "IE0031786696",
+        "IE00B5456744",
+        "IE00BKV0W243"
+      ],
+      "label": "8 fondos activos",
+      "metrics": {
+        "ESG desarrollado": {
+          "drawdownPct": -21.4494,
+          "finalEUR": 23236.57,
+          "returnPct": 132.3657
+        },
+        "ESG emergentes": {
+          "drawdownPct": -24.3809,
+          "finalEUR": 16503.24,
+          "returnPct": 65.0324
+        },
+        "Emergentes": {
+          "drawdownPct": -26.5717,
+          "finalEUR": 17704.07,
+          "returnPct": 77.0407
+        },
+        "Equiponderada anual 25 pb por pata": {
+          "drawdownPct": -17.4689,
+          "feesEUR": 11.41,
+          "finalEUR": 21311.73,
+          "grossTradedEUR": 4563.31,
+          "rebalances": 6,
+          "returnPct": 113.1173
+        },
+        "Equiponderada anual sin coste": {
+          "drawdownPct": -17.4689,
+          "feesEUR": 0.0,
+          "finalEUR": 21328.29,
+          "grossTradedEUR": 4565.42,
+          "rebalances": 6,
+          "returnPct": 113.2829
+        },
+        "Equiponderada sin rebalancear": {
+          "drawdownPct": -17.7891,
+          "feesEUR": 0,
+          "finalEUR": 21271.34,
+          "grossTradedEUR": 0,
+          "rebalances": 0,
+          "returnPct": 112.7134
+        },
+        "Europa": {
+          "drawdownPct": -19.288,
+          "finalEUR": 21384.9,
+          "returnPct": 113.849
+        },
+        "Eurozona": {
+          "drawdownPct": -24.4784,
+          "finalEUR": 21801.13,
+          "returnPct": 118.0113
+        },
+        "Global MSCI World": {
+          "drawdownPct": -20.3041,
+          "finalEUR": 24221.62,
+          "returnPct": 142.2162
+        },
+        "Japón": {
+          "drawdownPct": -20.2557,
+          "finalEUR": 19198.93,
+          "returnPct": 91.9893
+        },
+        "USA 500": {
+          "drawdownPct": -23.7746,
+          "finalEUR": 26120.27,
+          "returnPct": 161.2027
+        }
+      },
+      "start": "2020-06-09",
+      "end": "2026-12-24",
+      "commonDates": 1689
+    },
+    {
+      "checks": 12814,
+      "cohorts": {
+        "12": {
+          "all": {
+            "annual": {
+              "beatsGlobal": 47,
+              "beatsIndividualComparisons": 485,
+              "individualComparisons": 938,
+              "medianDDChangePP": 0.235,
+              "medianDeltaGlobalEUR": -180.46,
+              "medianRank": 4.0,
+              "n": 134
+            },
+            "hold": {
+              "beatsGlobal": 46,
+              "beatsIndividualComparisons": 481,
+              "individualComparisons": 938,
+              "medianDDChangePP": 0.235,
+              "medianDeltaGlobalEUR": -192.74,
+              "medianRank": 4.0,
+              "n": 134
+            }
+          },
+          "nonoverlap": {
+            "annual": {
+              "beatsGlobal": 3,
+              "beatsIndividualComparisons": 34,
+              "individualComparisons": 77,
+              "medianDDChangePP": 0.135,
+              "medianDeltaGlobalEUR": -144.43,
+              "medianRank": 5.0,
+              "n": 11
+            },
+            "hold": {
+              "beatsGlobal": 3,
+              "beatsIndividualComparisons": 34,
+              "individualComparisons": 77,
+              "medianDDChangePP": 0.142,
+              "medianDeltaGlobalEUR": -149.51,
+              "medianRank": 5.0,
+              "n": 11
+            }
+          }
+        },
+        "36": {
+          "all": {
+            "annual": {
+              "beatsGlobal": 9,
+              "beatsIndividualComparisons": 378,
+              "individualComparisons": 770,
+              "medianDDChangePP": 1.403,
+              "medianDeltaGlobalEUR": -744.03,
+              "medianRank": 4.0,
+              "n": 110
+            },
+            "hold": {
+              "beatsGlobal": 8,
+              "beatsIndividualComparisons": 369,
+              "individualComparisons": 770,
+              "medianDDChangePP": 1.36,
+              "medianDeltaGlobalEUR": -769.17,
+              "medianRank": 4.0,
+              "n": 110
+            }
+          },
+          "nonoverlap": {
+            "annual": {
+              "beatsGlobal": 1,
+              "beatsIndividualComparisons": 14,
+              "individualComparisons": 28,
+              "medianDDChangePP": 0.628,
+              "medianDeltaGlobalEUR": -539.77,
+              "medianRank": 4.5,
+              "n": 4
+            },
+            "hold": {
+              "beatsGlobal": 1,
+              "beatsIndividualComparisons": 14,
+              "individualComparisons": 28,
+              "medianDDChangePP": 0.605,
+              "medianDeltaGlobalEUR": -561.78,
+              "medianRank": 4.5,
+              "n": 4
+            }
+          }
+        },
+        "60": {
+          "all": {
+            "annual": {
+              "beatsGlobal": 0,
+              "beatsIndividualComparisons": 311,
+              "individualComparisons": 602,
+              "medianDDChangePP": 1.403,
+              "medianDeltaGlobalEUR": -1681.52,
+              "medianRank": 4.0,
+              "n": 86
+            },
+            "hold": {
+              "beatsGlobal": 0,
+              "beatsIndividualComparisons": 310,
+              "individualComparisons": 602,
+              "medianDDChangePP": 1.358,
+              "medianDeltaGlobalEUR": -1648.39,
+              "medianRank": 4.0,
+              "n": 86
+            }
+          },
+          "nonoverlap": {
+            "annual": {
+              "beatsGlobal": 0,
+              "beatsIndividualComparisons": 7,
+              "individualComparisons": 14,
+              "medianDDChangePP": -0.422,
+              "medianDeltaGlobalEUR": -1918.27,
+              "medianRank": 4.5,
+              "n": 2
+            },
+            "hold": {
+              "beatsGlobal": 0,
+              "beatsIndividualComparisons": 7,
+              "individualComparisons": 14,
+              "medianDDChangePP": -0.442,
+              "medianDeltaGlobalEUR": -1850.91,
+              "medianRank": 4.5,
+              "n": 2
+            }
+          }
+        }
+      },
+      "corr": [
+        [
+          1.0,
+          0.9693,
+          0.6869,
+          0.6648,
+          0.2918,
+          0.546,
+          0.9953
+        ],
+        [
+          0.9693,
+          1.0,
+          0.5226,
+          0.5081,
+          0.161,
+          0.4379,
+          0.9637
+        ],
+        [
+          0.6869,
+          0.5226,
+          1.0,
+          0.9719,
+          0.2531,
+          0.5317,
+          0.6737
+        ],
+        [
+          0.6648,
+          0.5081,
+          0.9719,
+          1.0,
+          0.2158,
+          0.5041,
+          0.6553
+        ],
+        [
+          0.2918,
+          0.161,
+          0.2531,
+          0.2158,
+          1.0,
+          0.4896,
+          0.3082
+        ],
+        [
+          0.546,
+          0.4379,
+          0.5317,
+          0.5041,
+          0.4896,
+          1.0,
+          0.564
+        ],
+        [
+          0.9953,
+          0.9637,
+          0.6737,
+          0.6553,
+          0.3082,
+          0.564,
+          1.0
+        ]
+      ],
+      "keys": [
+        "IE00B03HD191",
+        "IE0032126645",
+        "IE0007987708",
+        "IE0008248803",
+        "IE0007286036",
+        "IE0031786696",
+        "IE00B5456744"
+      ],
+      "label": "7 fondos — histórico ampliado",
+      "metrics": {
+        "ESG desarrollado": {
+          "drawdownPct": -33.7536,
+          "finalEUR": 36656.74,
+          "returnPct": 266.5674
+        },
+        "Emergentes": {
+          "drawdownPct": -34.8167,
+          "finalEUR": 22487.65,
+          "returnPct": 124.8765
+        },
+        "Equiponderada anual 25 pb por pata": {
+          "drawdownPct": -32.3538,
+          "feesEUR": 23.19,
+          "finalEUR": 32572.31,
+          "grossTradedEUR": 9277.78,
+          "rebalances": 12,
+          "returnPct": 225.7231
+        },
+        "Equiponderada anual sin coste": {
+          "drawdownPct": -32.3538,
+          "feesEUR": 0.0,
+          "finalEUR": 32613.1,
+          "grossTradedEUR": 9284.18,
+          "rebalances": 12,
+          "returnPct": 226.131
+        },
+        "Equiponderada sin rebalancear": {
+          "drawdownPct": -32.3692,
+          "feesEUR": 0,
+          "finalEUR": 32979.38,
+          "grossTradedEUR": 0,
+          "rebalances": 0,
+          "returnPct": 229.7938
+        },
+        "Europa": {
+          "drawdownPct": -35.2578,
+          "finalEUR": 26736.51,
+          "returnPct": 167.3651
+        },
+        "Eurozona": {
+          "drawdownPct": -38.0666,
+          "finalEUR": 28639.52,
+          "returnPct": 186.3952
+        },
+        "Global MSCI World": {
+          "drawdownPct": -33.7572,
+          "finalEUR": 38865.26,
+          "returnPct": 288.6526
+        },
+        "Japón": {
+          "drawdownPct": -26.4115,
+          "finalEUR": 28878.41,
+          "returnPct": 188.7841
+        },
+        "USA 500": {
+          "drawdownPct": -33.6373,
+          "finalEUR": 48591.58,
+          "returnPct": 385.9158
+        }
+      },
+      "start": "2014-11-18",
+      "end": "2026-12-24",
+      "commonDates": 3121
+    }
+  ],
+  "motorArchiveComparison": {
+    "motor": {
+      "finalEUR": 10509.33,
+      "returnPct": 5.0933,
+      "drawdownPct": -18.8927
+    },
+    "global": {
+      "finalEUR": 11534.51,
+      "returnPct": 15.3451,
+      "drawdownPct": -16.8999
+    },
+    "hold8": {
+      "finalEUR": 10515.96,
+      "returnPct": 5.1596,
+      "drawdownPct": -16.9713
+    },
+    "annual8": {
+      "finalEUR": 10514.49,
+      "returnPct": 5.1449,
+      "drawdownPct": -16.9889
+    },
+    "archiveSHA256": "a85cdce622cdde69370328b4d3491920406534bece14274ae8d9f7502476be99",
+    "scope": "descriptive; archived motor, not same tax or universe"
+  }
+}
