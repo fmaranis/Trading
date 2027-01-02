@@ -1,0 +1,150 @@
+{
+  "controls": 90,
+  "pairInequalities": 25177104,
+  "productionAdmitted": false,
+  "rows": [
+    {
+      "boundDates": null,
+      "cashAPR": 0,
+      "cohort": "NAV82_EXTENDED",
+      "dominates": true,
+      "dynamicDDPct": -33.75722,
+      "dynamicEndEUR": 33066.901438,
+      "matchedStaticEndEUR": 38865.261606,
+      "maximumCashForEqualTerminalPct": 20.08767579,
+      "minimumInitialCashPct": 0.0,
+      "roundingRangePct": [
+        0.0,
+        1.2e-06
+      ],
+      "staticAdvantageEUR": 5798.360168,
+      "study": 203
+    },
+    {
+      "boundDates": null,
+      "cashAPR": 0,
+      "cohort": "NAV82_EXTENDED",
+      "dominates": true,
+      "dynamicDDPct": -33.75722,
+      "dynamicEndEUR": 33388.872621,
+      "matchedStaticEndEUR": 38865.261606,
+      "maximumCashForEqualTerminalPct": 18.97224789,
+      "minimumInitialCashPct": 0.0,
+      "roundingRangePct": [
+        0.0,
+        1.2e-06
+      ],
+      "staticAdvantageEUR": 5476.388985,
+      "study": 204
+    },
+    {
+      "boundDates": null,
+      "cashAPR": 2.5,
+      "cohort": "NAV82_EXTENDED",
+      "dominates": true,
+      "dynamicDDPct": -33.75722,
+      "dynamicEndEUR": 33728.75234,
+      "matchedStaticEndEUR": 38865.261606,
+      "maximumCashForEqualTerminalPct": 20.23774089,
+      "minimumInitialCashPct": 0.0,
+      "roundingRangePct": [
+        0.0,
+        1.05e-06
+      ],
+      "staticAdvantageEUR": 5136.509266,
+      "study": 203
+    },
+    {
+      "boundDates": null,
+      "cashAPR": 2.5,
+      "cohort": "NAV82_EXTENDED",
+      "dominates": true,
+      "dynamicDDPct": -33.75722,
+      "dynamicEndEUR": 33929.097649,
+      "matchedStaticEndEUR": 38865.261606,
+      "maximumCashForEqualTerminalPct": 19.44838449,
+      "minimumInitialCashPct": 0.0,
+      "roundingRangePct": [
+        0.0,
+        1.05e-06
+      ],
+      "staticAdvantageEUR": 4936.163957,
+      "study": 204
+    },
+    {
+      "boundDates": [
+        "2025-02-19",
+        "2025-04-21"
+      ],
+      "cashAPR": 0,
+      "cohort": "NAV82_COMMON",
+      "dominates": true,
+      "dynamicDDPct": -19.722383,
+      "dynamicEndEUR": 23070.307166,
+      "matchedStaticEndEUR": 23429.959353,
+      "maximumCashForEqualTerminalPct": 8.09552485,
+      "minimumInitialCashPct": 5.5666137,
+      "roundingRangePct": [
+        5.56660904,
+        5.56661835
+      ],
+      "staticAdvantageEUR": 359.652187,
+      "study": 203
+    },
+    {
+      "boundDates": null,
+      "cashAPR": 0,
+      "cohort": "NAV82_COMMON",
+      "dominates": true,
+      "dynamicDDPct": -20.304115,
+      "dynamicEndEUR": 23088.163361,
+      "matchedStaticEndEUR": 24221.622118,
+      "maximumCashForEqualTerminalPct": 7.96996818,
+      "minimumInitialCashPct": 0.0,
+      "roundingRangePct": [
+        0.0,
+        4.76e-06
+      ],
+      "staticAdvantageEUR": 1133.458757,
+      "study": 204
+    },
+    {
+      "boundDates": [
+        "2025-02-19",
+        "2025-04-21"
+      ],
+      "cashAPR": 2.5,
+      "cohort": "NAV82_COMMON",
+      "dominates": true,
+      "dynamicDDPct": -19.680284,
+      "dynamicEndEUR": 23283.482926,
+      "matchedStaticEndEUR": 23568.918039,
+      "maximumCashForEqualTerminalPct": 7.52467287,
+      "minimumInitialCashPct": 5.2352409,
+      "roundingRangePct": [
+        5.23523681,
+        5.235245
+      ],
+      "staticAdvantageEUR": 285.435113,
+      "study": 203
+    },
+    {
+      "boundDates": null,
+      "cashAPR": 2.5,
+      "cohort": "NAV82_COMMON",
+      "dominates": true,
+      "dynamicDDPct": -20.304115,
+      "dynamicEndEUR": 23253.562443,
+      "matchedStaticEndEUR": 24221.622118,
+      "maximumCashForEqualTerminalPct": 7.76466054,
+      "minimumInitialCashPct": 0.0,
+      "roundingRangePct": [
+        0.0,
+        4.15e-06
+      ],
+      "staticAdvantageEUR": 968.059675,
+      "study": 204
+    }
+  ],
+  "scope": "retrospective NAV82 consumed, diagnostic exact cash/DD frontier, not selection or independent data"
+}
