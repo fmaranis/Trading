@@ -1,0 +1,8 @@
+{
+  "scope":"Consumed historical cohort sensitivity, not an independent forward test or probability. Fixed 12/36/60 calendar-month holdings, start at first common NAV/index/FX date in each month from December 2014; end first common date in target month through December 2026. Nonoverlapping anchored December 2014; rolling monthly overlaps shown separately. No choice or tuning by returns. 90/10 reset at each start, no rebalancing during holding. MSCI ACWI index and ETF are observational benchmarks, not qualified funds. Motor not newly executed; no fabricated rolling motor history.",
+  "source_nav241_result_sha":"08c0c7ff6714abf9d5859929baf92b28dab7d251c327c7c707d06a56b712d176",
+  "source_nav82_sha":"7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5",
+  "start_month":"2014-12","end_month":"2026-12","holding_months":[12,36,60],
+  "strategies":["global","blend90_10","acwi_net_index","acwi_etf"],
+  "initial_eur":10000,"no_cost_double_counting":true,"production_admitted":false
+}

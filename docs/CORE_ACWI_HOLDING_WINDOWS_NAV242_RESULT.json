@@ -1,0 +1,234 @@
+{
+  "checks": 3097,
+  "motorRunAvailable": false,
+  "planSha256": "10199eb3cd9ffe1c7bd18716f1db8fd22c864b9865eff16018973f1511fda94b",
+  "productionAdmitted": false,
+  "schema": "NAV242_CORE_HOLDING_WINDOWS",
+  "windows": [
+    {
+      "months": 12,
+      "summary": {
+        "nonoverlap": {
+          "acwi_etf": {
+            "count": 12,
+            "lessDrawdown": 9,
+            "maxDeltaEUR": 146.238677,
+            "medianDeltaEUR": -53.6317845,
+            "medianDrawdownDeltaPP": -0.212805,
+            "minDeltaEUR": -279.383003,
+            "ties": 0,
+            "winAndLessDrawdown": 4,
+            "wins": 5
+          },
+          "acwi_net_index": {
+            "count": 12,
+            "lessDrawdown": 10,
+            "maxDeltaEUR": 142.87223,
+            "medianDeltaEUR": -45.4058475,
+            "medianDrawdownDeltaPP": -0.234284,
+            "minDeltaEUR": -291.579975,
+            "ties": 0,
+            "winAndLessDrawdown": 4,
+            "wins": 5
+          },
+          "blend90_10": {
+            "count": 12,
+            "lessDrawdown": 9,
+            "maxDeltaEUR": 112.267751,
+            "medianDeltaEUR": -82.836361,
+            "medianDrawdownDeltaPP": -0.17461300000000002,
+            "minDeltaEUR": -192.31778,
+            "ties": 0,
+            "winAndLessDrawdown": 4,
+            "wins": 5
+          }
+        },
+        "rolling": {
+          "acwi_etf": {
+            "count": 133,
+            "lessDrawdown": 100,
+            "maxDeltaEUR": 308.565467,
+            "medianDeltaEUR": -50.211221,
+            "medianDrawdownDeltaPP": -0.273007,
+            "minDeltaEUR": -354.889106,
+            "ties": 0,
+            "winAndLessDrawdown": 37,
+            "wins": 51
+          },
+          "acwi_net_index": {
+            "count": 133,
+            "lessDrawdown": 109,
+            "maxDeltaEUR": 300.481974,
+            "medianDeltaEUR": -35.396325,
+            "medianDrawdownDeltaPP": -0.242321,
+            "minDeltaEUR": -378.424534,
+            "ties": 0,
+            "winAndLessDrawdown": 42,
+            "wins": 53
+          },
+          "blend90_10": {
+            "count": 133,
+            "lessDrawdown": 101,
+            "maxDeltaEUR": 303.735715,
+            "medianDeltaEUR": -49.001913,
+            "medianDrawdownDeltaPP": -0.254002,
+            "minDeltaEUR": -292.624004,
+            "ties": 0,
+            "winAndLessDrawdown": 35,
+            "wins": 48
+          }
+        }
+      }
+    },
+    {
+      "months": 36,
+      "summary": {
+        "nonoverlap": {
+          "acwi_etf": {
+            "count": 4,
+            "lessDrawdown": 3,
+            "maxDeltaEUR": 103.153621,
+            "medianDeltaEUR": -139.559914,
+            "medianDrawdownDeltaPP": -0.2240135,
+            "minDeltaEUR": -562.970159,
+            "ties": 0,
+            "winAndLessDrawdown": 1,
+            "wins": 1
+          },
+          "acwi_net_index": {
+            "count": 4,
+            "lessDrawdown": 3,
+            "maxDeltaEUR": 102.76582,
+            "medianDeltaEUR": -27.875359,
+            "medianDrawdownDeltaPP": -0.2530405,
+            "minDeltaEUR": -621.841634,
+            "ties": 0,
+            "winAndLessDrawdown": 1,
+            "wins": 1
+          },
+          "blend90_10": {
+            "count": 4,
+            "lessDrawdown": 3,
+            "maxDeltaEUR": 36.534407,
+            "medianDeltaEUR": -106.19196350000001,
+            "medianDrawdownDeltaPP": -0.318184,
+            "minDeltaEUR": -402.769323,
+            "ties": 0,
+            "winAndLessDrawdown": 1,
+            "wins": 1
+          }
+        },
+        "rolling": {
+          "acwi_etf": {
+            "count": 109,
+            "lessDrawdown": 99,
+            "maxDeltaEUR": 272.162496,
+            "medianDeltaEUR": -210.740625,
+            "medianDrawdownDeltaPP": -0.295424,
+            "minDeltaEUR": -650.013136,
+            "ties": 0,
+            "winAndLessDrawdown": 18,
+            "wins": 21
+          },
+          "acwi_net_index": {
+            "count": 109,
+            "lessDrawdown": 99,
+            "maxDeltaEUR": 271.255263,
+            "medianDeltaEUR": -165.739781,
+            "medianDrawdownDeltaPP": -0.279834,
+            "minDeltaEUR": -712.652961,
+            "ties": 0,
+            "winAndLessDrawdown": 22,
+            "wins": 28
+          },
+          "blend90_10": {
+            "count": 109,
+            "lessDrawdown": 100,
+            "maxDeltaEUR": 177.436012,
+            "medianDeltaEUR": -176.95584,
+            "medianDrawdownDeltaPP": -0.381064,
+            "minDeltaEUR": -538.187636,
+            "ties": 0,
+            "winAndLessDrawdown": 14,
+            "wins": 19
+          }
+        }
+      }
+    },
+    {
+      "months": 60,
+      "summary": {
+        "nonoverlap": {
+          "acwi_etf": {
+            "count": 2,
+            "lessDrawdown": 1,
+            "maxDeltaEUR": -342.271687,
+            "medianDeltaEUR": -675.4479905,
+            "medianDrawdownDeltaPP": 0.7099165,
+            "minDeltaEUR": -1008.624294,
+            "ties": 0,
+            "winAndLessDrawdown": 0,
+            "wins": 0
+          },
+          "acwi_net_index": {
+            "count": 2,
+            "lessDrawdown": 1,
+            "maxDeltaEUR": -155.758863,
+            "medianDeltaEUR": -565.7442985,
+            "medianDrawdownDeltaPP": 0.6302494999999999,
+            "minDeltaEUR": -975.729734,
+            "ties": 0,
+            "winAndLessDrawdown": 0,
+            "wins": 0
+          },
+          "blend90_10": {
+            "count": 2,
+            "lessDrawdown": 1,
+            "maxDeltaEUR": -294.810861,
+            "medianDeltaEUR": -487.6418745,
+            "medianDrawdownDeltaPP": 0.49438050000000006,
+            "minDeltaEUR": -680.472888,
+            "ties": 0,
+            "winAndLessDrawdown": 0,
+            "wins": 0
+          }
+        },
+        "rolling": {
+          "acwi_etf": {
+            "count": 85,
+            "lessDrawdown": 80,
+            "maxDeltaEUR": 165.721105,
+            "medianDeltaEUR": -553.764486,
+            "medianDrawdownDeltaPP": -0.152603,
+            "minDeltaEUR": -1008.624294,
+            "ties": 0,
+            "winAndLessDrawdown": 4,
+            "wins": 4
+          },
+          "acwi_net_index": {
+            "count": 85,
+            "lessDrawdown": 80,
+            "maxDeltaEUR": 310.092513,
+            "medianDeltaEUR": -533.508355,
+            "medianDrawdownDeltaPP": -0.226247,
+            "minDeltaEUR": -975.729734,
+            "ties": 0,
+            "winAndLessDrawdown": 8,
+            "wins": 8
+          },
+          "blend90_10": {
+            "count": 85,
+            "lessDrawdown": 81,
+            "maxDeltaEUR": 139.999998,
+            "medianDeltaEUR": -466.240459,
+            "medianDrawdownDeltaPP": -0.255071,
+            "minDeltaEUR": -721.010185,
+            "ties": 0,
+            "winAndLessDrawdown": 3,
+            "wins": 3
+          }
+        }
+      }
+    }
+  ]
+}
