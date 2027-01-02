@@ -1,0 +1,495 @@
+{
+  "schema": "CORE_CASH_PARCELS_NAV223_V1",
+  "scope": "Historical attribution, previously consumed NAV82; not independent or live",
+  "sourceSHA256": "7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5",
+  "checks": 190,
+  "rows": [
+    {
+      "strategy": "NAV203",
+      "cohort": "NAV82_EXTENDED",
+      "closedCount": 17,
+      "netPositiveCount": 2,
+      "netNegativeCount": 15,
+      "closedTerminalDeltaEUR": -5683.867554,
+      "openTerminalDeltaEUR": -114.49262,
+      "totalDeltaEUR": -5798.360173,
+      "archivedDeltaEUR": -5798.360168,
+      "reconcileErrorEUR": 1e-06,
+      "closed": [
+        {
+          "sale": "2015-09-04",
+          "purchase": "2015-12-04",
+          "sessions": 65,
+          "cashEUR": 1584.063319,
+          "benchmarkPct": 8.824761,
+          "terminalDeltaEUR": -500.935045,
+          "gainNet": false
+        },
+        {
+          "sale": "2015-09-04",
+          "purchase": "2016-05-05",
+          "sessions": 171,
+          "cashEUR": 1868.856038,
+          "benchmarkPct": 1.504024,
+          "terminalDeltaEUR": -136.10753,
+          "gainNet": false
+        },
+        {
+          "sale": "2015-09-04",
+          "purchase": "2016-06-06",
+          "sessions": 193,
+          "cashEUR": 291.001201,
+          "benchmarkPct": 4.926474,
+          "terminalDeltaEUR": -55.537279,
+          "gainNet": false
+        },
+        {
+          "sale": "2016-03-04",
+          "purchase": "2016-06-06",
+          "sessions": 65,
+          "cashEUR": 1353.062572,
+          "benchmarkPct": 2.351858,
+          "terminalDeltaEUR": -135.683715,
+          "gainNet": false
+        },
+        {
+          "sale": "2019-01-07",
+          "purchase": "2019-04-04",
+          "sessions": 63,
+          "cashEUR": 1790.182045,
+          "benchmarkPct": 14.705404,
+          "terminalDeltaEUR": -708.152468,
+          "gainNet": false
+        },
+        {
+          "sale": "2019-01-07",
+          "purchase": "2020-08-06",
+          "sessions": 409,
+          "cashEUR": 1e-06,
+          "benchmarkPct": 22.4478,
+          "terminalDeltaEUR": -1e-06,
+          "gainNet": false
+        },
+        {
+          "sale": "2020-04-06",
+          "purchase": "2020-08-06",
+          "sessions": 87,
+          "cashEUR": 3646.03283,
+          "benchmarkPct": 14.797599,
+          "terminalDeltaEUR": -1359.278835,
+          "gainNet": false
+        },
+        {
+          "sale": "2020-04-06",
+          "purchase": "2020-10-06",
+          "sessions": 130,
+          "cashEUR": 3033.173404,
+          "benchmarkPct": 16.728475,
+          "terminalDeltaEUR": -1252.474089,
+          "gainNet": false
+        },
+        {
+          "sale": "2020-04-06",
+          "purchase": "2021-01-07",
+          "sessions": 195,
+          "cashEUR": 2e-06,
+          "benchmarkPct": 29.190903,
+          "terminalDeltaEUR": -1e-06,
+          "gainNet": false
+        },
+        {
+          "sale": "2020-12-04",
+          "purchase": "2021-01-07",
+          "sessions": 22,
+          "cashEUR": 2016.949817,
+          "benchmarkPct": 2.66825,
+          "terminalDeltaEUR": -138.338985,
+          "gainNet": false
+        },
+        {
+          "sale": "2020-12-04",
+          "purchase": "2022-10-06",
+          "sessions": 472,
+          "cashEUR": 2e-06,
+          "benchmarkPct": 18.967756,
+          "terminalDeltaEUR": -1e-06,
+          "gainNet": false
+        },
+        {
+          "sale": "2022-03-04",
+          "purchase": "2022-10-06",
+          "sessions": 152,
+          "cashEUR": 2997.652678,
+          "benchmarkPct": -4.007308,
+          "terminalDeltaEUR": 196.570086,
+          "gainNet": true
+        },
+        {
+          "sale": "2022-06-06",
+          "purchase": "2022-10-06",
+          "sessions": 87,
+          "cashEUR": 857.784426,
+          "benchmarkPct": -2.758987,
+          "terminalDeltaEUR": 36.235925,
+          "gainNet": true
+        },
+        {
+          "sale": "2022-06-06",
+          "purchase": "2023-02-06",
+          "sessions": 172,
+          "cashEUR": 1421.11961,
+          "benchmarkPct": 0.851098,
+          "terminalDeltaEUR": -34.569504,
+          "gainNet": false
+        },
+        {
+          "sale": "2022-12-06",
+          "purchase": "2023-02-06",
+          "sessions": 42,
+          "cashEUR": 1214.376118,
+          "benchmarkPct": 2.838884,
+          "terminalDeltaEUR": -73.041396,
+          "gainNet": false
+        },
+        {
+          "sale": "2022-12-06",
+          "purchase": "2025-08-06",
+          "sessions": 687,
+          "cashEUR": 808.132842,
+          "benchmarkPct": 44.318446,
+          "terminalDeltaEUR": -465.09289,
+          "gainNet": false
+        },
+        {
+          "sale": "2025-05-06",
+          "purchase": "2025-08-06",
+          "sessions": 66,
+          "cashEUR": 8996.802342,
+          "benchmarkPct": 8.654264,
+          "terminalDeltaEUR": -1057.461826,
+          "gainNet": false
+        }
+      ],
+      "open": [
+        {
+          "sale": "2025-05-06",
+          "sessions": 424,
+          "cashEUR": 2e-06,
+          "terminalDeltaEUR": -1e-06
+        },
+        {
+          "sale": "2026-12-04",
+          "sessions": 14,
+          "cashEUR": 4302.758305,
+          "terminalDeltaEUR": -114.492619
+        }
+      ]
+    },
+    {
+      "strategy": "NAV203",
+      "cohort": "NAV82_RECENT",
+      "closedCount": 7,
+      "netPositiveCount": 2,
+      "netNegativeCount": 5,
+      "closedTerminalDeltaEUR": -1071.435079,
+      "openTerminalDeltaEUR": -79.879873,
+      "totalDeltaEUR": -1151.314953,
+      "archivedDeltaEUR": -1151.314952,
+      "reconcileErrorEUR": -1e-06,
+      "closed": [
+        {
+          "sale": "2020-12-04",
+          "purchase": "2021-01-07",
+          "sessions": 22,
+          "cashEUR": 1407.197222,
+          "benchmarkPct": 2.66825,
+          "terminalDeltaEUR": -96.517144,
+          "gainNet": false
+        },
+        {
+          "sale": "2022-03-04",
+          "purchase": "2022-10-06",
+          "sessions": 152,
+          "cashEUR": 2091.419669,
+          "benchmarkPct": -4.007308,
+          "terminalDeltaEUR": 137.144156,
+          "gainNet": true
+        },
+        {
+          "sale": "2022-06-06",
+          "purchase": "2022-10-06",
+          "sessions": 87,
+          "cashEUR": 598.464004,
+          "benchmarkPct": -2.758987,
+          "terminalDeltaEUR": 25.28129,
+          "gainNet": true
+        },
+        {
+          "sale": "2022-06-06",
+          "purchase": "2023-02-06",
+          "sessions": 172,
+          "cashEUR": 991.494952,
+          "benchmarkPct": 0.851098,
+          "terminalDeltaEUR": -24.118652,
+          "gainNet": false
+        },
+        {
+          "sale": "2022-12-06",
+          "purchase": "2023-02-06",
+          "sessions": 42,
+          "cashEUR": 847.252959,
+          "benchmarkPct": 2.838884,
+          "terminalDeltaEUR": -50.959944,
+          "gainNet": false
+        },
+        {
+          "sale": "2022-12-06",
+          "purchase": "2025-08-06",
+          "sessions": 687,
+          "cashEUR": 563.822797,
+          "benchmarkPct": 44.318446,
+          "terminalDeltaEUR": -324.488698,
+          "gainNet": false
+        },
+        {
+          "sale": "2025-05-06",
+          "purchase": "2025-08-06",
+          "sessions": 66,
+          "cashEUR": 6276.941127,
+          "benchmarkPct": 8.654264,
+          "terminalDeltaEUR": -737.776087,
+          "gainNet": false
+        }
+      ],
+      "open": [
+        {
+          "sale": "2026-12-04",
+          "sessions": 14,
+          "cashEUR": 3001.973315,
+          "terminalDeltaEUR": -79.879873
+        }
+      ]
+    },
+    {
+      "strategy": "NAV204",
+      "cohort": "NAV82_EXTENDED",
+      "closedCount": 12,
+      "netPositiveCount": 2,
+      "netNegativeCount": 10,
+      "closedTerminalDeltaEUR": -5258.211011,
+      "openTerminalDeltaEUR": -218.177968,
+      "totalDeltaEUR": -5476.38898,
+      "archivedDeltaEUR": -5476.388985,
+      "reconcileErrorEUR": -1e-06,
+      "closed": [
+        {
+          "sale": "2015-09-04",
+          "purchase": "2015-12-04",
+          "sessions": 65,
+          "cashEUR": 2637.30113,
+          "benchmarkPct": 8.824761,
+          "terminalDeltaEUR": -834.004891,
+          "gainNet": false
+        },
+        {
+          "sale": "2016-02-04",
+          "purchase": "2016-05-05",
+          "sessions": 64,
+          "cashEUR": 2506.07661,
+          "benchmarkPct": 4.526815,
+          "terminalDeltaEUR": -457.987073,
+          "gainNet": false
+        },
+        {
+          "sale": null,
+          "purchase": "2016-05-05",
+          "sessions": 0,
+          "cashEUR": 1e-06,
+          "benchmarkPct": null,
+          "terminalDeltaEUR": 3e-06,
+          "gainNet": false
+        },
+        {
+          "sale": "2017-07-06",
+          "purchase": "2017-10-05",
+          "sessions": 65,
+          "cashEUR": 3076.492168,
+          "benchmarkPct": 3.272808,
+          "terminalDeltaEUR": -343.691851,
+          "gainNet": false
+        },
+        {
+          "sale": "2018-04-05",
+          "purchase": "2018-06-06",
+          "sessions": 44,
+          "cashEUR": 3134.882916,
+          "benchmarkPct": 7.144465,
+          "terminalDeltaEUR": -665.196069,
+          "gainNet": false
+        },
+        {
+          "sale": "2018-11-06",
+          "purchase": "2019-03-06",
+          "sessions": 84,
+          "cashEUR": 3282.474181,
+          "benchmarkPct": 2.831826,
+          "terminalDeltaEUR": -296.623432,
+          "gainNet": false
+        },
+        {
+          "sale": "2020-04-06",
+          "purchase": "2020-07-06",
+          "sessions": 64,
+          "cashEUR": 3246.705301,
+          "benchmarkPct": 15.226871,
+          "terminalDeltaEUR": -1239.73796,
+          "gainNet": false
+        },
+        {
+          "sale": "2022-02-04",
+          "purchase": "2022-09-06",
+          "sessions": 151,
+          "cashEUR": 4926.404777,
+          "benchmarkPct": -1.398253,
+          "terminalDeltaEUR": 80.036312,
+          "gainNet": true
+        },
+        {
+          "sale": "2022-11-04",
+          "purchase": "2023-01-06",
+          "sessions": 43,
+          "cashEUR": 4736.365975,
+          "benchmarkPct": -1.140242,
+          "terminalDeltaEUR": 57.059979,
+          "gainNet": true
+        },
+        {
+          "sale": "2022-11-04",
+          "purchase": "2023-06-06",
+          "sessions": 149,
+          "cashEUR": 1e-06,
+          "benchmarkPct": 7.427446,
+          "terminalDeltaEUR": -0.0,
+          "gainNet": false
+        },
+        {
+          "sale": "2023-05-04",
+          "purchase": "2023-06-06",
+          "sessions": 23,
+          "cashEUR": 4770.38443,
+          "benchmarkPct": 6.834715,
+          "terminalDeltaEUR": -604.594463,
+          "gainNet": false
+        },
+        {
+          "sale": "2023-11-06",
+          "purchase": "2023-12-06",
+          "sessions": 22,
+          "cashEUR": 5027.834708,
+          "benchmarkPct": 4.321776,
+          "terminalDeltaEUR": -399.995471,
+          "gainNet": false
+        },
+        {
+          "sale": "2025-05-06",
+          "purchase": "2025-07-04",
+          "sessions": 43,
+          "cashEUR": 6132.260965,
+          "benchmarkPct": 6.382871,
+          "terminalDeltaEUR": -553.476095,
+          "gainNet": false
+        }
+      ],
+      "open": [
+        {
+          "sale": "2025-05-06",
+          "sessions": 424,
+          "cashEUR": 1e-06,
+          "terminalDeltaEUR": -0.0
+        },
+        {
+          "sale": "2026-12-04",
+          "sessions": 14,
+          "cashEUR": 8199.367577,
+          "terminalDeltaEUR": -218.177968
+        }
+      ]
+    },
+    {
+      "strategy": "NAV204",
+      "cohort": "NAV82_RECENT",
+      "closedCount": 5,
+      "netPositiveCount": 2,
+      "netNegativeCount": 3,
+      "closedTerminalDeltaEUR": -982.590273,
+      "openTerminalDeltaEUR": -150.868484,
+      "totalDeltaEUR": -1133.458756,
+      "archivedDeltaEUR": -1133.458757,
+      "reconcileErrorEUR": 1e-06,
+      "closed": [
+        {
+          "sale": "2022-02-04",
+          "purchase": "2022-09-06",
+          "sessions": 151,
+          "cashEUR": 3406.573189,
+          "benchmarkPct": -1.398253,
+          "terminalDeltaEUR": 55.34453,
+          "gainNet": true
+        },
+        {
+          "sale": "2022-11-04",
+          "purchase": "2023-01-06",
+          "sessions": 43,
+          "cashEUR": 3275.162735,
+          "benchmarkPct": -1.140242,
+          "terminalDeltaEUR": 39.456561,
+          "gainNet": true
+        },
+        {
+          "sale": "2023-05-04",
+          "purchase": "2023-06-06",
+          "sessions": 23,
+          "cashEUR": 3298.68625,
+          "benchmarkPct": 6.834715,
+          "terminalDeltaEUR": -418.072686,
+          "gainNet": false
+        },
+        {
+          "sale": "2023-11-06",
+          "purchase": "2023-12-06",
+          "sessions": 22,
+          "cashEUR": 3476.711251,
+          "benchmarkPct": 4.321776,
+          "terminalDeltaEUR": -276.593969,
+          "gainNet": false
+        },
+        {
+          "sale": "2025-05-06",
+          "purchase": "2025-07-04",
+          "sessions": 43,
+          "cashEUR": 4240.414001,
+          "benchmarkPct": 6.382871,
+          "terminalDeltaEUR": -382.724709,
+          "gainNet": false
+        },
+        {
+          "sale": null,
+          "purchase": "2025-07-04",
+          "sessions": 0,
+          "cashEUR": 1e-06,
+          "benchmarkPct": null,
+          "terminalDeltaEUR": 0.0,
+          "gainNet": false
+        }
+      ],
+      "open": [
+        {
+          "sale": "2026-12-04",
+          "sessions": 14,
+          "cashEUR": 5669.803237,
+          "terminalDeltaEUR": -150.868484
+        }
+      ]
+    }
+  ]
+}
