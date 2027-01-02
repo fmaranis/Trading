@@ -1,0 +1,943 @@
+{
+  "actualOrdinaryEligibilityVerified": 0,
+  "actualSwitchEligibilityVerified": 0,
+  "decisionAuthority": false,
+  "differentIssuerCutoffSignature": 38,
+  "pairs": [
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0032126645",
+      "destinationIssuerCutoff": [
+        0,
+        15
+      ],
+      "origin": "IE00B03HD191",
+      "originIssuerCutoff": [
+        0,
+        12
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0007987708",
+      "destinationIssuerCutoff": [
+        0,
+        12
+      ],
+      "origin": "IE00B03HD191",
+      "originIssuerCutoff": [
+        0,
+        12
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": true,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0008248803",
+      "destinationIssuerCutoff": [
+        0,
+        12
+      ],
+      "origin": "IE00B03HD191",
+      "originIssuerCutoff": [
+        0,
+        12
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": true,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0007286036",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE00B03HD191",
+      "originIssuerCutoff": [
+        0,
+        12
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0031786696",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE00B03HD191",
+      "originIssuerCutoff": [
+        0,
+        12
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE00B5456744",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE00B03HD191",
+      "originIssuerCutoff": [
+        0,
+        12
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE00BKV0W243",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE00B03HD191",
+      "originIssuerCutoff": [
+        0,
+        12
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE00B03HD191",
+      "destinationIssuerCutoff": [
+        0,
+        12
+      ],
+      "origin": "IE0032126645",
+      "originIssuerCutoff": [
+        0,
+        15
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0007987708",
+      "destinationIssuerCutoff": [
+        0,
+        12
+      ],
+      "origin": "IE0032126645",
+      "originIssuerCutoff": [
+        0,
+        15
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0008248803",
+      "destinationIssuerCutoff": [
+        0,
+        12
+      ],
+      "origin": "IE0032126645",
+      "originIssuerCutoff": [
+        0,
+        15
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0007286036",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE0032126645",
+      "originIssuerCutoff": [
+        0,
+        15
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0031786696",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE0032126645",
+      "originIssuerCutoff": [
+        0,
+        15
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE00B5456744",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE0032126645",
+      "originIssuerCutoff": [
+        0,
+        15
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE00BKV0W243",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE0032126645",
+      "originIssuerCutoff": [
+        0,
+        15
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE00B03HD191",
+      "destinationIssuerCutoff": [
+        0,
+        12
+      ],
+      "origin": "IE0007987708",
+      "originIssuerCutoff": [
+        0,
+        12
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": true,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0032126645",
+      "destinationIssuerCutoff": [
+        0,
+        15
+      ],
+      "origin": "IE0007987708",
+      "originIssuerCutoff": [
+        0,
+        12
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0008248803",
+      "destinationIssuerCutoff": [
+        0,
+        12
+      ],
+      "origin": "IE0007987708",
+      "originIssuerCutoff": [
+        0,
+        12
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": true,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0007286036",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE0007987708",
+      "originIssuerCutoff": [
+        0,
+        12
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0031786696",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE0007987708",
+      "originIssuerCutoff": [
+        0,
+        12
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE00B5456744",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE0007987708",
+      "originIssuerCutoff": [
+        0,
+        12
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE00BKV0W243",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE0007987708",
+      "originIssuerCutoff": [
+        0,
+        12
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE00B03HD191",
+      "destinationIssuerCutoff": [
+        0,
+        12
+      ],
+      "origin": "IE0008248803",
+      "originIssuerCutoff": [
+        0,
+        12
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": true,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0032126645",
+      "destinationIssuerCutoff": [
+        0,
+        15
+      ],
+      "origin": "IE0008248803",
+      "originIssuerCutoff": [
+        0,
+        12
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0007987708",
+      "destinationIssuerCutoff": [
+        0,
+        12
+      ],
+      "origin": "IE0008248803",
+      "originIssuerCutoff": [
+        0,
+        12
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": true,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0007286036",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE0008248803",
+      "originIssuerCutoff": [
+        0,
+        12
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0031786696",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE0008248803",
+      "originIssuerCutoff": [
+        0,
+        12
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE00B5456744",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE0008248803",
+      "originIssuerCutoff": [
+        0,
+        12
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE00BKV0W243",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE0008248803",
+      "originIssuerCutoff": [
+        0,
+        12
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE00B03HD191",
+      "destinationIssuerCutoff": [
+        0,
+        12
+      ],
+      "origin": "IE0007286036",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0032126645",
+      "destinationIssuerCutoff": [
+        0,
+        15
+      ],
+      "origin": "IE0007286036",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0007987708",
+      "destinationIssuerCutoff": [
+        0,
+        12
+      ],
+      "origin": "IE0007286036",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0008248803",
+      "destinationIssuerCutoff": [
+        0,
+        12
+      ],
+      "origin": "IE0007286036",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0031786696",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE0007286036",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": true,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE00B5456744",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE0007286036",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": true,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE00BKV0W243",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE0007286036",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": true,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE00B03HD191",
+      "destinationIssuerCutoff": [
+        0,
+        12
+      ],
+      "origin": "IE0031786696",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0032126645",
+      "destinationIssuerCutoff": [
+        0,
+        15
+      ],
+      "origin": "IE0031786696",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0007987708",
+      "destinationIssuerCutoff": [
+        0,
+        12
+      ],
+      "origin": "IE0031786696",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0008248803",
+      "destinationIssuerCutoff": [
+        0,
+        12
+      ],
+      "origin": "IE0031786696",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0007286036",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE0031786696",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": true,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE00B5456744",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE0031786696",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": true,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE00BKV0W243",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE0031786696",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": true,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE00B03HD191",
+      "destinationIssuerCutoff": [
+        0,
+        12
+      ],
+      "origin": "IE00B5456744",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0032126645",
+      "destinationIssuerCutoff": [
+        0,
+        15
+      ],
+      "origin": "IE00B5456744",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0007987708",
+      "destinationIssuerCutoff": [
+        0,
+        12
+      ],
+      "origin": "IE00B5456744",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0008248803",
+      "destinationIssuerCutoff": [
+        0,
+        12
+      ],
+      "origin": "IE00B5456744",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0007286036",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE00B5456744",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": true,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0031786696",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE00B5456744",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": true,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE00BKV0W243",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE00B5456744",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": true,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE00B03HD191",
+      "destinationIssuerCutoff": [
+        0,
+        12
+      ],
+      "origin": "IE00BKV0W243",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0032126645",
+      "destinationIssuerCutoff": [
+        0,
+        15
+      ],
+      "origin": "IE00BKV0W243",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0007987708",
+      "destinationIssuerCutoff": [
+        0,
+        12
+      ],
+      "origin": "IE00BKV0W243",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0008248803",
+      "destinationIssuerCutoff": [
+        0,
+        12
+      ],
+      "origin": "IE00BKV0W243",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": false,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0007286036",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE00BKV0W243",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": true,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE0031786696",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE00BKV0W243",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": true,
+      "switchValuationGap": "UNKNOWN"
+    },
+    {
+      "brokerCutoffEvidence": "UNKNOWN",
+      "destination": "IE00B5456744",
+      "destinationIssuerCutoff": [
+        1,
+        17
+      ],
+      "origin": "IE00BKV0W243",
+      "originIssuerCutoff": [
+        1,
+        17
+      ],
+      "routeEligibility": "UNKNOWN",
+      "sameIssuerCutoffSignature": true,
+      "switchValuationGap": "UNKNOWN"
+    }
+  ],
+  "sameIssuerCutoffSignature": 18,
+  "scope": "OFFLINE_DOCUMENTARY_SWITCH_ROUTE_NOT_TRADE",
+  "syntheticOrdinary": {
+    "actualEligibilityProven": false,
+    "actualExecutionProven": false,
+    "administrativeConfirmationSecondsAfterLastValuation": 57600,
+    "administrativeSettlementSecondsFromRequest": 259200,
+    "asOfReceiptCount": 2,
+    "cashResidualEUR": "0",
+    "decisionAuthority": false,
+    "destination": "IE0032126645",
+    "ordinaryFundsTransitSeconds": 147600,
+    "origin": "IE00B03HD191",
+    "outOfMarketSeconds": null,
+    "routeKind": "ORDINARY",
+    "sameValuationLabel": false,
+    "signedValuationPointSeparationSeconds": 172800,
+    "status": "OFFLINE_CONSISTENCY_ONLY",
+    "taxApplicabilityProven": false
+  },
+  "syntheticSwitch": {
+    "actualEligibilityProven": false,
+    "actualExecutionProven": false,
+    "administrativeConfirmationSecondsAfterLastValuation": 144000,
+    "administrativeSettlementSecondsFromRequest": 259200,
+    "asOfReceiptCount": 2,
+    "cashResidualEUR": "0",
+    "decisionAuthority": false,
+    "destination": "IE0032126645",
+    "ordinaryFundsTransitSeconds": null,
+    "origin": "IE00B03HD191",
+    "outOfMarketSeconds": null,
+    "routeKind": "SWITCH",
+    "sameValuationLabel": true,
+    "signedValuationPointSeparationSeconds": 3600,
+    "status": "OFFLINE_CONSISTENCY_ONLY",
+    "taxApplicabilityProven": false
+  },
+  "totalPairs": 56
+}

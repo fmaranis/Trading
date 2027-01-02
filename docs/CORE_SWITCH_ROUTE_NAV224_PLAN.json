@@ -1,0 +1,14 @@
+{
+  "scope": "OFFLINE_DOCUMENTARY_SWITCH_ROUTE_NOT_TRADE",
+  "asOf": "2027-01-02",
+  "priorNAV215SHA256": "fa2312a212e233d6dd17af606a111998a9ad6c5dc074e85d7ffc6537627911ba",
+  "priorNAV218InputSHA256": "ac36b7f25548227fd42257105cbde7c091819358b6e8393350edf91e13fab007",
+  "sources": [
+    {"url": "https://blog.myinvestor.es/descubre-diferencia-entre-switch-y-traspaso/", "date": "2020-06-09; updated 2025-12-16", "finding": "Same manager is not sufficient. Inversis has pair-specific parametrization visible in the order preparation screen; the article describes same-day execution in a fund-merger context, not a guarantee of dates or eligibility for these eight classes."},
+    {"url": "https://www.cnmv.es/DocPortal/Publicaciones/Fichas/TraspasosEntreFondosDeInversion.pdf", "finding": "General equity-fund transfer process starts at destination; general administrative deadlines of 5/8 business days have exceptions and are not valuation-point gaps. Actual funds and intermediaries must be verified."},
+    {"url": "https://www.boe.es/buscar/act.php?id=BOE-A-2003-20331#a28", "finding": "Article 28 distinguishes original request at destination, forwarding, origin checks, transfer of funds and information directly to destination, and fund-specific applicable NAV; distinguish administrative instruction, valuation and confirmation."}
+  ],
+  "test": "All 56 directed distinct pairs of NAV218 exact eight ISINs remain UNKNOWN for actual switch eligibility. Compare issuer cutoff signatures only. Verify a synthetic route gate for an ordinary destination-initiated transfer with exact distinct second-leg submission, versus pair-specific same-label switch. Exact observed valuation timestamps, not order confirmation, determine signed valuation-point separation; neither this nor a same-date label proves market exposure. No account data, no actual operation, no historical retuning or future collection.",
+  "frozenExistingProtocols": "Do not open or modify NAV143 or the factor queue B/C or PIT R2; this is a documentary gate only.",
+  "activation": false
+}
