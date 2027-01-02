@@ -1,0 +1,84 @@
+{
+  "scope": "ISSUER_SAME_INDEX_COST_DIAGNOSTIC_NOT_SELECTION",
+  "date": "2026-11-30",
+  "sources_sha256": {
+    "blackrock-s-kid.pdf": "0f8dce26bf9da1feb4c841321a7313915c9f6390e57f76ab657dac42e3607d53",
+    "d-factsheet.pdf": "6ac5ec4e4185fdb74443b4801bcffe3e3bed1a1968ba2f7db5bd7dad5813034d",
+    "s-factsheet.pdf": "54bc52f8a91d476217df20b4fb69d16008b17f1e23eac3a92650e34317c253bd",
+    "vanguard-factsheet.pdf": "8f5f3f37f3eeeca09cd9a7926d929b6e4e7e8e942e62e2bb9fdfc1464d0d3dd8",
+    "vanguard-kid.pdf": "a707196cafebf3643277111557363ee34b7677333cfc8aa665ce7bd14b35e968"
+  },
+  "rows": [
+    {
+      "pair": "S-vs-Global",
+      "returnA_pct": "15.54",
+      "returnB_pct": "15.42",
+      "difference_pp": "0.12",
+      "rounding_bounds_pp": [
+        "0.11",
+        "0.13"
+      ],
+      "terminal_difference_eur10k": "12.00",
+      "relative_wealth_pct": "0.10396812"
+    },
+    {
+      "pair": "S-vs-D",
+      "returnA_pct": "15.54",
+      "returnB_pct": "15.50",
+      "difference_pp": "0.04",
+      "rounding_bounds_pp": [
+        "0.03",
+        "0.05"
+      ],
+      "terminal_difference_eur10k": "4.00",
+      "relative_wealth_pct": "0.03463203"
+    },
+    {
+      "pair": "D-vs-Global",
+      "returnA_pct": "15.50",
+      "returnB_pct": "15.42",
+      "difference_pp": "0.08",
+      "rounding_bounds_pp": [
+        "0.07",
+        "0.09"
+      ],
+      "terminal_difference_eur10k": "8.00",
+      "relative_wealth_pct": "0.06931208"
+    },
+    {
+      "pair": "S-vs-index",
+      "returnA_pct": "15.54",
+      "returnB_pct": "15.52",
+      "difference_pp": "0.02",
+      "rounding_bounds_pp": [
+        "0.01",
+        "0.03"
+      ],
+      "terminal_difference_eur10k": "2.00",
+      "relative_wealth_pct": "0.01731302"
+    },
+    {
+      "pair": "Global-vs-index",
+      "returnA_pct": "15.42",
+      "returnB_pct": "15.52",
+      "difference_pp": "-0.10",
+      "rounding_bounds_pp": [
+        "-0.11",
+        "-0.09"
+      ],
+      "terminal_difference_eur10k": "-10.00",
+      "relative_wealth_pct": "-0.08656510"
+    }
+  ],
+  "annual_estimated_cost_pct": {
+    "S": "0.07",
+    "Global": "0.19"
+  },
+  "annual_estimated_saving_eur10k": "12.0000",
+  "hypothetical_oneoff_pct": "0.25",
+  "cost_only_break_even_years": "2.083230",
+  "checks": 21,
+  "broker_public_listed": true,
+  "personal_eligibility_verified": false,
+  "production_admitted": false
+}
