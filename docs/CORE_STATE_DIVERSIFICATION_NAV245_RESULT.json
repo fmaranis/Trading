@@ -1,0 +1,3209 @@
+{
+  "archiveSHA256": "a85cdce622cdde69370328b4d3491920406534bece14274ae8d9f7502476be99",
+  "checks": 104647,
+  "multiLabelDiagnostic": {
+    "1": {
+      "correlationGlobal": {
+        "ESG desarrollado": 0.99224,
+        "ESG emergentes": 0.37652,
+        "Emergentes": 0.36499,
+        "Europa": 0.52529,
+        "Eurozona": 0.51891,
+        "Global MSCI World": 1.0,
+        "Japón": 0.22643,
+        "USA 500": 0.97295
+      },
+      "globalDownWindows": 715,
+      "globalUpWindows": 907,
+      "meanReturnOnGlobalDownPct": {
+        "ESG desarrollado": -0.68831,
+        "ESG emergentes": -0.29165,
+        "Emergentes": -0.3124,
+        "Europa": -0.33541,
+        "Eurozona": -0.38836,
+        "Global MSCI World": -0.6483,
+        "Japón": -0.18482,
+        "USA 500": -0.77428
+      },
+      "meanReturnOnGlobalUpPct": {
+        "ESG desarrollado": 0.6403,
+        "ESG emergentes": 0.28817,
+        "Emergentes": 0.31469,
+        "Europa": 0.3545,
+        "Eurozona": 0.3998,
+        "Global MSCI World": 0.61381,
+        "Japón": 0.23534,
+        "USA 500": 0.72417
+      },
+      "nonoverlapWindows": 1622
+    },
+    "20": {
+      "correlationGlobal": {
+        "ESG desarrollado": 0.99049,
+        "ESG emergentes": 0.55504,
+        "Emergentes": 0.56837,
+        "Europa": 0.68868,
+        "Eurozona": 0.66262,
+        "Global MSCI World": 1.0,
+        "Japón": 0.67099,
+        "USA 500": 0.97103
+      },
+      "globalDownWindows": 26,
+      "globalUpWindows": 55,
+      "meanReturnOnGlobalDownPct": {
+        "ESG desarrollado": -3.04473,
+        "ESG emergentes": -1.88258,
+        "Emergentes": -1.88276,
+        "Europa": -1.94889,
+        "Eurozona": -2.32793,
+        "Global MSCI World": -2.68619,
+        "Japón": -2.29604,
+        "USA 500": -2.7623
+      },
+      "meanReturnOnGlobalUpPct": {
+        "ESG desarrollado": 3.00372,
+        "ESG emergentes": 1.80982,
+        "Emergentes": 1.94575,
+        "Europa": 2.39179,
+        "Eurozona": 2.62106,
+        "Global MSCI World": 2.91758,
+        "Japón": 2.45954,
+        "USA 500": 3.09387
+      },
+      "nonoverlapWindows": 81
+    },
+    "5": {
+      "correlationGlobal": {
+        "ESG desarrollado": 0.99255,
+        "ESG emergentes": 0.61509,
+        "Emergentes": 0.62626,
+        "Europa": 0.7081,
+        "Eurozona": 0.68558,
+        "Global MSCI World": 1.0,
+        "Japón": 0.60694,
+        "USA 500": 0.97705
+      },
+      "globalDownWindows": 130,
+      "globalUpWindows": 194,
+      "meanReturnOnGlobalDownPct": {
+        "ESG desarrollado": -1.66453,
+        "ESG emergentes": -1.12883,
+        "Emergentes": -1.20654,
+        "Europa": -0.91123,
+        "Eurozona": -1.04463,
+        "Global MSCI World": -1.53459,
+        "Japón": -1.09237,
+        "USA 500": -1.71113
+      },
+      "meanReturnOnGlobalUpPct": {
+        "ESG desarrollado": 1.56615,
+        "ESG emergentes": 1.03025,
+        "Emergentes": 1.12343,
+        "Europa": 1.02803,
+        "Eurozona": 1.12957,
+        "Global MSCI World": 1.50238,
+        "Japón": 1.14106,
+        "USA 500": 1.66345
+      },
+      "nonoverlapWindows": 324
+    }
+  },
+  "planSHA256": "4029464680251f391ecbc66944dd02b37cdb95e09311a7bacbd939cf9e759ad0",
+  "runs": [
+    {
+      "checks": 32728,
+      "end": "2026-12-24",
+      "individual": {
+        "ESG desarrollado": {
+          "dailyCorrelationGlobal": 0.99224,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 0.985274,
+              "globalMeanDailyReturnPct": -0.648303,
+              "meanDailyReturnPct": -0.68831,
+              "meanRelativeLogBp": -4.04668,
+              "n": 715,
+              "outperformDays": 268,
+              "relativeLogPP": -28.93374915
+            },
+            "up": {
+              "correlationWithGlobal": 0.982715,
+              "globalMeanDailyReturnPct": 0.61381,
+              "meanDailyReturnPct": 0.640299,
+              "meanRelativeLogBp": 2.61202,
+              "n": 907,
+              "outperformDays": 567,
+              "relativeLogPP": 23.69098793
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 0.996548,
+              "globalMeanDailyReturnPct": 0.223521,
+              "meanDailyReturnPct": 0.235334,
+              "meanRelativeLogBp": 1.07484,
+              "n": 72,
+              "outperformDays": 37,
+              "relativeLogPP": 0.77388568
+            },
+            "moderate": {
+              "correlationWithGlobal": 0.994423,
+              "globalMeanDailyReturnPct": 0.092107,
+              "meanDailyReturnPct": 0.08488,
+              "meanRelativeLogBp": -0.78995,
+              "n": 210,
+              "outperformDays": 102,
+              "relativeLogPP": -1.65890162
+            },
+            "shallow": {
+              "correlationWithGlobal": 0.990459,
+              "globalMeanDailyReturnPct": 0.043099,
+              "meanDailyReturnPct": 0.040179,
+              "meanRelativeLogBp": -0.3252,
+              "n": 1340,
+              "outperformDays": 696,
+              "relativeLogPP": -4.35774528
+            }
+          }
+        },
+        "ESG emergentes": {
+          "dailyCorrelationGlobal": 0.37652,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 0.289531,
+              "globalMeanDailyReturnPct": -0.648303,
+              "meanDailyReturnPct": -0.291645,
+              "meanRelativeLogBp": 35.61494,
+              "n": 715,
+              "outperformDays": 464,
+              "relativeLogPP": 254.6468519
+            },
+            "up": {
+              "correlationWithGlobal": 0.193167,
+              "globalMeanDailyReturnPct": 0.61381,
+              "meanDailyReturnPct": 0.288171,
+              "meanRelativeLogBp": -32.65244,
+              "n": 907,
+              "outperformDays": 319,
+              "relativeLogPP": -296.15763525
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 0.427741,
+              "globalMeanDailyReturnPct": 0.223521,
+              "meanDailyReturnPct": 0.185671,
+              "meanRelativeLogBp": -3.36195,
+              "n": 72,
+              "outperformDays": 37,
+              "relativeLogPP": -2.42060662
+            },
+            "moderate": {
+              "correlationWithGlobal": 0.188138,
+              "globalMeanDailyReturnPct": 0.092107,
+              "meanDailyReturnPct": 0.022991,
+              "meanRelativeLogBp": -7.01685,
+              "n": 210,
+              "outperformDays": 100,
+              "relativeLogPP": -14.7353784
+            },
+            "shallow": {
+              "correlationWithGlobal": 0.433228,
+              "globalMeanDailyReturnPct": 0.043099,
+              "meanDailyReturnPct": 0.025857,
+              "meanRelativeLogBp": -1.81752,
+              "n": 1340,
+              "outperformDays": 646,
+              "relativeLogPP": -24.35479833
+            }
+          }
+        },
+        "Emergentes": {
+          "dailyCorrelationGlobal": 0.36499,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 0.283753,
+              "globalMeanDailyReturnPct": -0.648303,
+              "meanDailyReturnPct": -0.312397,
+              "meanRelativeLogBp": 33.42742,
+              "n": 715,
+              "outperformDays": 449,
+              "relativeLogPP": 239.0060699
+            },
+            "up": {
+              "correlationWithGlobal": 0.181489,
+              "globalMeanDailyReturnPct": 0.61381,
+              "meanDailyReturnPct": 0.314689,
+              "meanRelativeLogBp": -30.10483,
+              "n": 907,
+              "outperformDays": 341,
+              "relativeLogPP": -273.05084897
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 0.453912,
+              "globalMeanDailyReturnPct": 0.223521,
+              "meanDailyReturnPct": 0.161534,
+              "meanRelativeLogBp": -5.79761,
+              "n": 72,
+              "outperformDays": 35,
+              "relativeLogPP": -4.17427964
+            },
+            "moderate": {
+              "correlationWithGlobal": 0.18681,
+              "globalMeanDailyReturnPct": 0.092107,
+              "meanDailyReturnPct": 0.046624,
+              "meanRelativeLogBp": -4.72748,
+              "n": 210,
+              "outperformDays": 99,
+              "relativeLogPP": -9.92771241
+            },
+            "shallow": {
+              "correlationWithGlobal": 0.411086,
+              "globalMeanDailyReturnPct": 0.043099,
+              "meanDailyReturnPct": 0.030327,
+              "meanRelativeLogBp": -1.48827,
+              "n": 1340,
+              "outperformDays": 656,
+              "relativeLogPP": -19.94278702
+            }
+          }
+        },
+        "Europa": {
+          "dailyCorrelationGlobal": 0.52529,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 0.431693,
+              "globalMeanDailyReturnPct": -0.648303,
+              "meanDailyReturnPct": -0.33541,
+              "meanRelativeLogBp": 31.3087,
+              "n": 715,
+              "outperformDays": 493,
+              "relativeLogPP": 223.85719149
+            },
+            "up": {
+              "correlationWithGlobal": 0.318223,
+              "globalMeanDailyReturnPct": 0.61381,
+              "meanDailyReturnPct": 0.354496,
+              "meanRelativeLogBp": -25.92997,
+              "n": 907,
+              "outperformDays": 321,
+              "relativeLogPP": -235.18482824
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 0.269317,
+              "globalMeanDailyReturnPct": 0.223521,
+              "meanDailyReturnPct": 0.32547,
+              "meanRelativeLogBp": 10.64202,
+              "n": 72,
+              "outperformDays": 40,
+              "relativeLogPP": 7.66225356
+            },
+            "moderate": {
+              "correlationWithGlobal": 0.55788,
+              "globalMeanDailyReturnPct": 0.092107,
+              "meanDailyReturnPct": 0.112499,
+              "meanRelativeLogBp": 1.93481,
+              "n": 210,
+              "outperformDays": 112,
+              "relativeLogPP": 4.06309746
+            },
+            "shallow": {
+              "correlationWithGlobal": 0.561967,
+              "globalMeanDailyReturnPct": 0.043099,
+              "meanDailyReturnPct": 0.025859,
+              "meanRelativeLogBp": -1.72037,
+              "n": 1340,
+              "outperformDays": 662,
+              "relativeLogPP": -23.05298776
+            }
+          }
+        },
+        "Eurozona": {
+          "dailyCorrelationGlobal": 0.51891,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 0.407063,
+              "globalMeanDailyReturnPct": -0.648303,
+              "meanDailyReturnPct": -0.388364,
+              "meanRelativeLogBp": 25.89587,
+              "n": 715,
+              "outperformDays": 463,
+              "relativeLogPP": 185.15547255
+            },
+            "up": {
+              "correlationWithGlobal": 0.332057,
+              "globalMeanDailyReturnPct": 0.61381,
+              "meanDailyReturnPct": 0.399799,
+              "meanRelativeLogBp": -21.52386,
+              "n": 907,
+              "outperformDays": 349,
+              "relativeLogPP": -195.22139819
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 0.320988,
+              "globalMeanDailyReturnPct": 0.223521,
+              "meanDailyReturnPct": 0.34604,
+              "meanRelativeLogBp": 12.54778,
+              "n": 72,
+              "outperformDays": 39,
+              "relativeLogPP": 9.03440238
+            },
+            "moderate": {
+              "correlationWithGlobal": 0.54094,
+              "globalMeanDailyReturnPct": 0.092107,
+              "meanDailyReturnPct": 0.126013,
+              "meanRelativeLogBp": 3.00137,
+              "n": 210,
+              "outperformDays": 112,
+              "relativeLogPP": 6.30287062
+            },
+            "shallow": {
+              "correlationWithGlobal": 0.547961,
+              "globalMeanDailyReturnPct": 0.043099,
+              "meanDailyReturnPct": 0.025045,
+              "meanRelativeLogBp": -1.89576,
+              "n": 1340,
+              "outperformDays": 661,
+              "relativeLogPP": -25.40319864
+            }
+          }
+        },
+        "Global MSCI World": {
+          "dailyCorrelationGlobal": 1.0,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 1.0,
+              "globalMeanDailyReturnPct": -0.648303,
+              "meanDailyReturnPct": -0.648303,
+              "meanRelativeLogBp": 0.0,
+              "n": 715,
+              "outperformDays": 0,
+              "relativeLogPP": 0.0
+            },
+            "up": {
+              "correlationWithGlobal": 1.0,
+              "globalMeanDailyReturnPct": 0.61381,
+              "meanDailyReturnPct": 0.61381,
+              "meanRelativeLogBp": 0.0,
+              "n": 907,
+              "outperformDays": 0,
+              "relativeLogPP": 0.0
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 1.0,
+              "globalMeanDailyReturnPct": 0.223521,
+              "meanDailyReturnPct": 0.223521,
+              "meanRelativeLogBp": 0.0,
+              "n": 72,
+              "outperformDays": 0,
+              "relativeLogPP": 0.0
+            },
+            "moderate": {
+              "correlationWithGlobal": 1.0,
+              "globalMeanDailyReturnPct": 0.092107,
+              "meanDailyReturnPct": 0.092107,
+              "meanRelativeLogBp": 0.0,
+              "n": 210,
+              "outperformDays": 0,
+              "relativeLogPP": 0.0
+            },
+            "shallow": {
+              "correlationWithGlobal": 1.0,
+              "globalMeanDailyReturnPct": 0.043099,
+              "meanDailyReturnPct": 0.043099,
+              "meanRelativeLogBp": 0.0,
+              "n": 1340,
+              "outperformDays": 0,
+              "relativeLogPP": 0.0
+            }
+          }
+        },
+        "Japón": {
+          "dailyCorrelationGlobal": 0.22643,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 0.181225,
+              "globalMeanDailyReturnPct": -0.648303,
+              "meanDailyReturnPct": -0.184824,
+              "meanRelativeLogBp": 45.95396,
+              "n": 715,
+              "outperformDays": 475,
+              "relativeLogPP": 328.57080253
+            },
+            "up": {
+              "correlationWithGlobal": 0.123863,
+              "globalMeanDailyReturnPct": 0.61381,
+              "meanDailyReturnPct": 0.235335,
+              "meanRelativeLogBp": -38.20867,
+              "n": 907,
+              "outperformDays": 333,
+              "relativeLogPP": -346.55261216
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": -0.020659,
+              "globalMeanDailyReturnPct": 0.223521,
+              "meanDailyReturnPct": 0.248174,
+              "meanRelativeLogBp": 2.2265,
+              "n": 72,
+              "outperformDays": 36,
+              "relativeLogPP": 1.60307896
+            },
+            "moderate": {
+              "correlationWithGlobal": 0.222224,
+              "globalMeanDailyReturnPct": 0.092107,
+              "meanDailyReturnPct": 0.129517,
+              "meanRelativeLogBp": 3.3675,
+              "n": 210,
+              "outperformDays": 106,
+              "relativeLogPP": 7.07175143
+            },
+            "shallow": {
+              "correlationWithGlobal": 0.270024,
+              "globalMeanDailyReturnPct": 0.043099,
+              "meanDailyReturnPct": 0.02704,
+              "meanRelativeLogBp": -1.9893,
+              "n": 1340,
+              "outperformDays": 666,
+              "relativeLogPP": -26.65664001
+            }
+          }
+        },
+        "USA 500": {
+          "dailyCorrelationGlobal": 0.97295,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 0.948766,
+              "globalMeanDailyReturnPct": -0.648303,
+              "meanDailyReturnPct": -0.774283,
+              "meanRelativeLogBp": -12.81148,
+              "n": 715,
+              "outperformDays": 214,
+              "relativeLogPP": -91.60210637
+            },
+            "up": {
+              "correlationWithGlobal": 0.94613,
+              "globalMeanDailyReturnPct": 0.61381,
+              "meanDailyReturnPct": 0.724167,
+              "meanRelativeLogBp": 10.85604,
+              "n": 907,
+              "outperformDays": 608,
+              "relativeLogPP": 98.4642853
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 0.981739,
+              "globalMeanDailyReturnPct": 0.223521,
+              "meanDailyReturnPct": 0.202379,
+              "meanRelativeLogBp": -3.05907,
+              "n": 72,
+              "outperformDays": 34,
+              "relativeLogPP": -2.20252855
+            },
+            "moderate": {
+              "correlationWithGlobal": 0.971279,
+              "globalMeanDailyReturnPct": 0.092107,
+              "meanDailyReturnPct": 0.079561,
+              "meanRelativeLogBp": -1.57696,
+              "n": 210,
+              "outperformDays": 99,
+              "relativeLogPP": -3.31162221
+            },
+            "shallow": {
+              "correlationWithGlobal": 0.972274,
+              "globalMeanDailyReturnPct": 0.043099,
+              "meanDailyReturnPct": 0.053678,
+              "meanRelativeLogBp": 0.92361,
+              "n": 1340,
+              "outperformDays": 689,
+              "relativeLogPP": 12.37632969
+            }
+          }
+        }
+      },
+      "keys": [
+        "IE00B03HD191",
+        "IE0032126645",
+        "IE0007987708",
+        "IE0008248803",
+        "IE0007286036",
+        "IE0031786696",
+        "IE00B5456744",
+        "IE00BKV0W243"
+      ],
+      "label": "8 fondos activos",
+      "motor": null,
+      "observations": 1623,
+      "scenarios": {
+        "friction": {
+          "Equal fixed": {
+            "cashDays": 0,
+            "cumulativeTradedEUR": 0.0,
+            "drawdownPct": -17.79438,
+            "feesEUR": 0.0,
+            "finalEUR": 20953.68,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 0.788564,
+                "globalMeanDailyReturnPct": -0.648303,
+                "meanDailyReturnPct": -0.470772,
+                "meanRelativeLogBp": 17.89038,
+                "n": 715,
+                "outperformDays": 490,
+                "relativeLogPP": 127.91622729
+              },
+              "up": {
+                "correlationWithGlobal": 0.741915,
+                "globalMeanDailyReturnPct": 0.61381,
+                "meanDailyReturnPct": 0.457313,
+                "meanRelativeLogBp": -15.53734,
+                "n": 907,
+                "outperformDays": 287,
+                "relativeLogPP": -140.92365156
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 13.145,
+              "ESG emergentes": 10.7028,
+              "Emergentes": 10.8452,
+              "Europa": 12.8226,
+              "Eurozona": 12.802,
+              "Global MSCI World": 13.6147,
+              "Japón": 11.8412,
+              "USA 500": 14.2265
+            },
+            "rebalanceSales": 0,
+            "returnPct": 109.53676,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 0.872662,
+                "globalMeanDailyReturnPct": 0.223521,
+                "meanDailyReturnPct": 0.23402,
+                "meanRelativeLogBp": 1.71072,
+                "n": 72,
+                "outperformDays": 35,
+                "relativeLogPP": 1.2317201
+              },
+              "moderate": {
+                "correlationWithGlobal": 0.852864,
+                "globalMeanDailyReturnPct": 0.092107,
+                "meanDailyReturnPct": 0.083561,
+                "meanRelativeLogBp": -0.61454,
+                "n": 210,
+                "outperformDays": 106,
+                "relativeLogPP": -1.29053132
+              },
+              "shallow": {
+                "correlationWithGlobal": 0.877985,
+                "globalMeanDailyReturnPct": 0.043099,
+                "meanDailyReturnPct": 0.032675,
+                "meanRelativeLogBp": -0.96631,
+                "n": 1340,
+                "outperformDays": 636,
+                "relativeLogPP": -12.94861305
+              }
+            }
+          },
+          "Equal quarterly": {
+            "cashDays": 75,
+            "cumulativeTradedEUR": 8711.49,
+            "drawdownPct": -17.17674,
+            "feesEUR": 21.78,
+            "finalEUR": 21007.0,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 0.746892,
+                "globalMeanDailyReturnPct": -0.648303,
+                "meanDailyReturnPct": -0.453918,
+                "meanRelativeLogBp": 19.57958,
+                "n": 715,
+                "outperformDays": 485,
+                "relativeLogPP": 139.99396915
+              },
+              "up": {
+                "correlationWithGlobal": 0.693163,
+                "globalMeanDailyReturnPct": 0.61381,
+                "meanDailyReturnPct": 0.444269,
+                "meanRelativeLogBp": -16.84093,
+                "n": 907,
+                "outperformDays": 287,
+                "relativeLogPP": -152.74724411
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 12.5235,
+              "ESG emergentes": 12.3912,
+              "Emergentes": 12.4156,
+              "Europa": 12.5227,
+              "Eurozona": 12.5274,
+              "Global MSCI World": 12.5323,
+              "Japón": 12.4855,
+              "USA 500": 12.5452
+            },
+            "rebalanceSales": 25,
+            "returnPct": 110.06997,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 0.833829,
+                "globalMeanDailyReturnPct": 0.223521,
+                "meanDailyReturnPct": 0.235601,
+                "meanRelativeLogBp": 1.90552,
+                "n": 72,
+                "outperformDays": 34,
+                "relativeLogPP": 1.3719726
+              },
+              "moderate": {
+                "correlationWithGlobal": 0.816429,
+                "globalMeanDailyReturnPct": 0.092107,
+                "meanDailyReturnPct": 0.083265,
+                "meanRelativeLogBp": -0.63575,
+                "n": 210,
+                "outperformDays": 105,
+                "relativeLogPP": -1.33507622
+              },
+              "shallow": {
+                "correlationWithGlobal": 0.85295,
+                "globalMeanDailyReturnPct": 0.043099,
+                "meanDailyReturnPct": 0.0328,
+                "meanRelativeLogBp": -0.95449,
+                "n": 1340,
+                "outperformDays": 633,
+                "relativeLogPP": -12.79017134
+              }
+            }
+          },
+          "Global fixed": {
+            "cashDays": 0,
+            "cumulativeTradedEUR": 0.0,
+            "drawdownPct": -20.30411,
+            "feesEUR": 0.0,
+            "finalEUR": 23864.41,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": -0.648303,
+                "meanDailyReturnPct": -0.648303,
+                "meanRelativeLogBp": 0.0,
+                "n": 715,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              },
+              "up": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.61381,
+                "meanDailyReturnPct": 0.61381,
+                "meanRelativeLogBp": -0.0,
+                "n": 907,
+                "outperformDays": 0,
+                "relativeLogPP": -0.0
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 0.0,
+              "ESG emergentes": 0.0,
+              "Emergentes": 0.0,
+              "Europa": 0.0,
+              "Eurozona": 0.0,
+              "Global MSCI World": 100.0,
+              "Japón": 0.0,
+              "USA 500": 0.0
+            },
+            "rebalanceSales": 0,
+            "returnPct": 138.64412,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.223521,
+                "meanDailyReturnPct": 0.223521,
+                "meanRelativeLogBp": 0.0,
+                "n": 72,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              },
+              "moderate": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.092107,
+                "meanDailyReturnPct": 0.092107,
+                "meanRelativeLogBp": 0.0,
+                "n": 210,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              },
+              "shallow": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.043099,
+                "meanDailyReturnPct": 0.043099,
+                "meanRelativeLogBp": 0.0,
+                "n": 1340,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              }
+            }
+          },
+          "Inverse volatility quarterly": {
+            "cashDays": 75,
+            "cumulativeTradedEUR": 44852.72,
+            "drawdownPct": -17.19875,
+            "feesEUR": 112.13,
+            "finalEUR": 21084.92,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 0.762009,
+                "globalMeanDailyReturnPct": -0.648303,
+                "meanDailyReturnPct": -0.45607,
+                "meanRelativeLogBp": 19.37331,
+                "n": 715,
+                "outperformDays": 490,
+                "relativeLogPP": 138.5191912
+              },
+              "up": {
+                "correlationWithGlobal": 0.705312,
+                "globalMeanDailyReturnPct": 0.61381,
+                "meanDailyReturnPct": 0.446252,
+                "meanRelativeLogBp": -16.63751,
+                "n": 907,
+                "outperformDays": 285,
+                "relativeLogPP": -150.90220837
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 13.477,
+              "ESG emergentes": 12.4235,
+              "Emergentes": 11.6449,
+              "Europa": 13.8651,
+              "Eurozona": 12.1859,
+              "Global MSCI World": 14.2504,
+              "Japón": 10.1002,
+              "USA 500": 11.762
+            },
+            "rebalanceSales": 25,
+            "returnPct": 110.84921,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 0.808177,
+                "globalMeanDailyReturnPct": 0.223521,
+                "meanDailyReturnPct": 0.231672,
+                "meanRelativeLogBp": 1.52875,
+                "n": 72,
+                "outperformDays": 34,
+                "relativeLogPP": 1.10070106
+              },
+              "moderate": {
+                "correlationWithGlobal": 0.818205,
+                "globalMeanDailyReturnPct": 0.092107,
+                "meanDailyReturnPct": 0.079919,
+                "meanRelativeLogBp": -0.95933,
+                "n": 210,
+                "outperformDays": 104,
+                "relativeLogPP": -2.01458803
+              },
+              "shallow": {
+                "correlationWithGlobal": 0.873661,
+                "globalMeanDailyReturnPct": 0.043099,
+                "meanDailyReturnPct": 0.033729,
+                "meanRelativeLogBp": -0.85591,
+                "n": 1340,
+                "outperformDays": 637,
+                "relativeLogPP": -11.46913019
+              }
+            }
+          }
+        },
+        "ideal": {
+          "Equal fixed": {
+            "cashDays": 0,
+            "cumulativeTradedEUR": 0.0,
+            "drawdownPct": -17.79438,
+            "feesEUR": 0.0,
+            "finalEUR": 20953.68,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 0.788564,
+                "globalMeanDailyReturnPct": -0.648303,
+                "meanDailyReturnPct": -0.470772,
+                "meanRelativeLogBp": 17.89038,
+                "n": 715,
+                "outperformDays": 490,
+                "relativeLogPP": 127.91622729
+              },
+              "up": {
+                "correlationWithGlobal": 0.741915,
+                "globalMeanDailyReturnPct": 0.61381,
+                "meanDailyReturnPct": 0.457313,
+                "meanRelativeLogBp": -15.53734,
+                "n": 907,
+                "outperformDays": 287,
+                "relativeLogPP": -140.92365156
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 13.145,
+              "ESG emergentes": 10.7028,
+              "Emergentes": 10.8452,
+              "Europa": 12.8226,
+              "Eurozona": 12.802,
+              "Global MSCI World": 13.6147,
+              "Japón": 11.8412,
+              "USA 500": 14.2265
+            },
+            "rebalanceSales": 0,
+            "returnPct": 109.53676,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 0.872662,
+                "globalMeanDailyReturnPct": 0.223521,
+                "meanDailyReturnPct": 0.23402,
+                "meanRelativeLogBp": 1.71072,
+                "n": 72,
+                "outperformDays": 35,
+                "relativeLogPP": 1.2317201
+              },
+              "moderate": {
+                "correlationWithGlobal": 0.852864,
+                "globalMeanDailyReturnPct": 0.092107,
+                "meanDailyReturnPct": 0.083561,
+                "meanRelativeLogBp": -0.61454,
+                "n": 210,
+                "outperformDays": 106,
+                "relativeLogPP": -1.29053132
+              },
+              "shallow": {
+                "correlationWithGlobal": 0.877985,
+                "globalMeanDailyReturnPct": 0.043099,
+                "meanDailyReturnPct": 0.032675,
+                "meanRelativeLogBp": -0.96631,
+                "n": 1340,
+                "outperformDays": 636,
+                "relativeLogPP": -12.94861305
+              }
+            }
+          },
+          "Equal quarterly": {
+            "cashDays": 0,
+            "cumulativeTradedEUR": 8768.67,
+            "drawdownPct": -17.45362,
+            "feesEUR": 0.0,
+            "finalEUR": 20989.44,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 0.748167,
+                "globalMeanDailyReturnPct": -0.648303,
+                "meanDailyReturnPct": -0.454421,
+                "meanRelativeLogBp": 19.52729,
+                "n": 715,
+                "outperformDays": 485,
+                "relativeLogPP": 139.62013577
+              },
+              "up": {
+                "correlationWithGlobal": 0.692766,
+                "globalMeanDailyReturnPct": 0.61381,
+                "meanDailyReturnPct": 0.444592,
+                "meanRelativeLogBp": -16.80893,
+                "n": 907,
+                "outperformDays": 287,
+                "relativeLogPP": -152.45700775
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 12.5271,
+              "ESG emergentes": 12.4033,
+              "Emergentes": 12.4266,
+              "Europa": 12.531,
+              "Eurozona": 12.5363,
+              "Global MSCI World": 12.5351,
+              "Japón": 12.4916,
+              "USA 500": 12.5489
+            },
+            "rebalanceSales": 25,
+            "returnPct": 109.89443,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 0.833776,
+                "globalMeanDailyReturnPct": 0.223521,
+                "meanDailyReturnPct": 0.234532,
+                "meanRelativeLogBp": 1.78832,
+                "n": 72,
+                "outperformDays": 34,
+                "relativeLogPP": 1.28759069
+              },
+              "moderate": {
+                "correlationWithGlobal": 0.816397,
+                "globalMeanDailyReturnPct": 0.092107,
+                "meanDailyReturnPct": 0.082461,
+                "meanRelativeLogBp": -0.71934,
+                "n": 210,
+                "outperformDays": 105,
+                "relativeLogPP": -1.51062102
+              },
+              "shallow": {
+                "correlationWithGlobal": 0.852835,
+                "globalMeanDailyReturnPct": 0.043099,
+                "meanDailyReturnPct": 0.032934,
+                "meanRelativeLogBp": -0.94133,
+                "n": 1340,
+                "outperformDays": 633,
+                "relativeLogPP": -12.61384164
+              }
+            }
+          },
+          "Global fixed": {
+            "cashDays": 0,
+            "cumulativeTradedEUR": 0.0,
+            "drawdownPct": -20.30411,
+            "feesEUR": 0.0,
+            "finalEUR": 23864.41,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": -0.648303,
+                "meanDailyReturnPct": -0.648303,
+                "meanRelativeLogBp": 0.0,
+                "n": 715,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              },
+              "up": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.61381,
+                "meanDailyReturnPct": 0.61381,
+                "meanRelativeLogBp": -0.0,
+                "n": 907,
+                "outperformDays": 0,
+                "relativeLogPP": -0.0
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 0.0,
+              "ESG emergentes": 0.0,
+              "Emergentes": 0.0,
+              "Europa": 0.0,
+              "Eurozona": 0.0,
+              "Global MSCI World": 100.0,
+              "Japón": 0.0,
+              "USA 500": 0.0
+            },
+            "rebalanceSales": 0,
+            "returnPct": 138.64412,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.223521,
+                "meanDailyReturnPct": 0.223521,
+                "meanRelativeLogBp": 0.0,
+                "n": 72,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              },
+              "moderate": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.092107,
+                "meanDailyReturnPct": 0.092107,
+                "meanRelativeLogBp": 0.0,
+                "n": 210,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              },
+              "shallow": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.043099,
+                "meanDailyReturnPct": 0.043099,
+                "meanRelativeLogBp": 0.0,
+                "n": 1340,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              }
+            }
+          },
+          "Inverse volatility quarterly": {
+            "cashDays": 0,
+            "cumulativeTradedEUR": 45330.6,
+            "drawdownPct": -17.19348,
+            "feesEUR": 0.0,
+            "finalEUR": 21279.89,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 0.759622,
+                "globalMeanDailyReturnPct": -0.648303,
+                "meanDailyReturnPct": -0.457234,
+                "meanRelativeLogBp": 19.25274,
+                "n": 715,
+                "outperformDays": 489,
+                "relativeLogPP": 137.65707075
+              },
+              "up": {
+                "correlationWithGlobal": 0.704844,
+                "globalMeanDailyReturnPct": 0.61381,
+                "meanDailyReturnPct": 0.448237,
+                "meanRelativeLogBp": -16.44098,
+                "n": 907,
+                "outperformDays": 285,
+                "relativeLogPP": -149.11965251
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 13.511,
+              "ESG emergentes": 12.4585,
+              "Emergentes": 11.6768,
+              "Europa": 13.9108,
+              "Eurozona": 12.2391,
+              "Global MSCI World": 14.2866,
+              "Japón": 10.124,
+              "USA 500": 11.7932
+            },
+            "rebalanceSales": 25,
+            "returnPct": 112.7989,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 0.810074,
+                "globalMeanDailyReturnPct": 0.223521,
+                "meanDailyReturnPct": 0.23496,
+                "meanRelativeLogBp": 1.84153,
+                "n": 72,
+                "outperformDays": 35,
+                "relativeLogPP": 1.32589816
+              },
+              "moderate": {
+                "correlationWithGlobal": 0.812746,
+                "globalMeanDailyReturnPct": 0.092107,
+                "meanDailyReturnPct": 0.077898,
+                "meanRelativeLogBp": -1.17161,
+                "n": 210,
+                "outperformDays": 104,
+                "relativeLogPP": -2.46037506
+              },
+              "shallow": {
+                "correlationWithGlobal": 0.873122,
+                "globalMeanDailyReturnPct": 0.043099,
+                "meanDailyReturnPct": 0.034592,
+                "meanRelativeLogBp": -0.77075,
+                "n": 1340,
+                "outperformDays": 635,
+                "relativeLogPP": -10.32810486
+              }
+            }
+          }
+        }
+      },
+      "start": "2020-09-09",
+      "warmupLabels": 66
+    },
+    {
+      "checks": 61588,
+      "end": "2026-12-24",
+      "individual": {
+        "ESG desarrollado": {
+          "dailyCorrelationGlobal": 0.99522,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 0.992796,
+              "globalMeanDailyReturnPct": -0.680529,
+              "meanDailyReturnPct": -0.697454,
+              "meanRelativeLogBp": -1.70777,
+              "n": 1369,
+              "outperformDays": 646,
+              "relativeLogPP": -23.37935057
+            },
+            "flat": {
+              "correlationWithGlobal": null,
+              "globalMeanDailyReturnPct": 0.0,
+              "meanDailyReturnPct": -0.002723,
+              "meanRelativeLogBp": -0.27228,
+              "n": 1,
+              "outperformDays": 0,
+              "relativeLogPP": -0.00272281
+            },
+            "up": {
+              "correlationWithGlobal": 0.989309,
+              "globalMeanDailyReturnPct": 0.635182,
+              "meanDailyReturnPct": 0.645718,
+              "meanRelativeLogBp": 1.04134,
+              "n": 1684,
+              "outperformDays": 907,
+              "relativeLogPP": 17.536093
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 0.998549,
+              "globalMeanDailyReturnPct": 0.126899,
+              "meanDailyReturnPct": 0.12825,
+              "meanRelativeLogBp": 0.1875,
+              "n": 216,
+              "outperformDays": 108,
+              "relativeLogPP": 0.40500666
+            },
+            "moderate": {
+              "correlationWithGlobal": 0.995795,
+              "globalMeanDailyReturnPct": 0.087252,
+              "meanDailyReturnPct": 0.084785,
+              "meanRelativeLogBp": -0.2756,
+              "n": 403,
+              "outperformDays": 204,
+              "relativeLogPP": -1.11066945
+            },
+            "shallow": {
+              "correlationWithGlobal": 0.993073,
+              "globalMeanDailyReturnPct": 0.030977,
+              "meanDailyReturnPct": 0.029035,
+              "meanRelativeLogBp": -0.2111,
+              "n": 2435,
+              "outperformDays": 1241,
+              "relativeLogPP": -5.14031759
+            }
+          }
+        },
+        "Emergentes": {
+          "dailyCorrelationGlobal": 0.53728,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 0.487076,
+              "globalMeanDailyReturnPct": -0.680529,
+              "meanDailyReturnPct": -0.42927,
+              "meanRelativeLogBp": 25.02687,
+              "n": 1369,
+              "outperformDays": 828,
+              "relativeLogPP": 342.61787673
+            },
+            "flat": {
+              "correlationWithGlobal": null,
+              "globalMeanDailyReturnPct": 0.0,
+              "meanDailyReturnPct": -0.722878,
+              "meanRelativeLogBp": -72.55032,
+              "n": 1,
+              "outperformDays": 0,
+              "relativeLogPP": -0.72550324
+            },
+            "up": {
+              "correlationWithGlobal": 0.324123,
+              "globalMeanDailyReturnPct": 0.635182,
+              "meanDailyReturnPct": 0.402503,
+              "meanRelativeLogBp": -23.39441,
+              "n": 1684,
+              "outperformDays": 697,
+              "relativeLogPP": -393.96181752
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 0.693311,
+              "globalMeanDailyReturnPct": 0.126899,
+              "meanDailyReturnPct": 0.126638,
+              "meanRelativeLogBp": 0.68308,
+              "n": 216,
+              "outperformDays": 113,
+              "relativeLogPP": 1.47544643
+            },
+            "moderate": {
+              "correlationWithGlobal": 0.445678,
+              "globalMeanDailyReturnPct": 0.087252,
+              "meanDailyReturnPct": 0.056396,
+              "meanRelativeLogBp": -3.26388,
+              "n": 403,
+              "outperformDays": 189,
+              "relativeLogPP": -13.1534254
+            },
+            "shallow": {
+              "correlationWithGlobal": 0.509036,
+              "globalMeanDailyReturnPct": 0.030977,
+              "meanDailyReturnPct": 0.016156,
+              "meanRelativeLogBp": -1.65879,
+              "n": 2435,
+              "outperformDays": 1223,
+              "relativeLogPP": -40.39146507
+            }
+          }
+        },
+        "Europa": {
+          "dailyCorrelationGlobal": 0.68221,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 0.635564,
+              "globalMeanDailyReturnPct": -0.680529,
+              "meanDailyReturnPct": -0.463484,
+              "meanRelativeLogBp": 21.6739,
+              "n": 1369,
+              "outperformDays": 864,
+              "relativeLogPP": 296.7156629
+            },
+            "flat": {
+              "correlationWithGlobal": null,
+              "globalMeanDailyReturnPct": 0.0,
+              "meanDailyReturnPct": 0.033446,
+              "meanRelativeLogBp": 3.34404,
+              "n": 1,
+              "outperformDays": 1,
+              "relativeLogPP": 0.0334404
+            },
+            "up": {
+              "correlationWithGlobal": 0.499475,
+              "globalMeanDailyReturnPct": 0.635182,
+              "meanDailyReturnPct": 0.437153,
+              "meanRelativeLogBp": -19.8207,
+              "n": 1684,
+              "outperformDays": 636,
+              "relativeLogPP": -333.78051161
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 0.73256,
+              "globalMeanDailyReturnPct": 0.126899,
+              "meanDailyReturnPct": 0.112865,
+              "meanRelativeLogBp": -1.16756,
+              "n": 216,
+              "outperformDays": 109,
+              "relativeLogPP": -2.52193081
+            },
+            "moderate": {
+              "correlationWithGlobal": 0.648181,
+              "globalMeanDailyReturnPct": 0.087252,
+              "meanDailyReturnPct": 0.115359,
+              "meanRelativeLogBp": 2.73129,
+              "n": 403,
+              "outperformDays": 203,
+              "relativeLogPP": 11.00708434
+            },
+            "shallow": {
+              "correlationWithGlobal": 0.664101,
+              "globalMeanDailyReturnPct": 0.030977,
+              "meanDailyReturnPct": 0.012657,
+              "meanRelativeLogBp": -1.86926,
+              "n": 2435,
+              "outperformDays": 1189,
+              "relativeLogPP": -45.51656183
+            }
+          }
+        },
+        "Eurozona": {
+          "dailyCorrelationGlobal": 0.66037,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 0.609237,
+              "globalMeanDailyReturnPct": -0.680529,
+              "meanDailyReturnPct": -0.495832,
+              "meanRelativeLogBp": 18.32388,
+              "n": 1369,
+              "outperformDays": 834,
+              "relativeLogPP": 250.8539151
+            },
+            "flat": {
+              "correlationWithGlobal": null,
+              "globalMeanDailyReturnPct": 0.0,
+              "meanDailyReturnPct": -0.189518,
+              "meanRelativeLogBp": -18.96978,
+              "n": 1,
+              "outperformDays": 0,
+              "relativeLogPP": -0.1896978
+            },
+            "up": {
+              "correlationWithGlobal": 0.479596,
+              "globalMeanDailyReturnPct": 0.635182,
+              "meanDailyReturnPct": 0.468942,
+              "meanRelativeLogBp": -16.73991,
+              "n": 1684,
+              "outperformDays": 699,
+              "relativeLogPP": -281.90007974
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 0.72941,
+              "globalMeanDailyReturnPct": 0.126899,
+              "meanDailyReturnPct": 0.102013,
+              "meanRelativeLogBp": -2.49052,
+              "n": 216,
+              "outperformDays": 112,
+              "relativeLogPP": -5.37951606
+            },
+            "moderate": {
+              "correlationWithGlobal": 0.615987,
+              "globalMeanDailyReturnPct": 0.087252,
+              "meanDailyReturnPct": 0.125642,
+              "meanRelativeLogBp": 3.56874,
+              "n": 403,
+              "outperformDays": 208,
+              "relativeLogPP": 14.38203352
+            },
+            "shallow": {
+              "correlationWithGlobal": 0.639088,
+              "globalMeanDailyReturnPct": 0.030977,
+              "meanDailyReturnPct": 0.015625,
+              "meanRelativeLogBp": -1.6525,
+              "n": 2435,
+              "outperformDays": 1213,
+              "relativeLogPP": -40.2383799
+            }
+          }
+        },
+        "Global MSCI World": {
+          "dailyCorrelationGlobal": 1.0,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 1.0,
+              "globalMeanDailyReturnPct": -0.680529,
+              "meanDailyReturnPct": -0.680529,
+              "meanRelativeLogBp": 0.0,
+              "n": 1369,
+              "outperformDays": 0,
+              "relativeLogPP": 0.0
+            },
+            "flat": {
+              "correlationWithGlobal": null,
+              "globalMeanDailyReturnPct": 0.0,
+              "meanDailyReturnPct": 0.0,
+              "meanRelativeLogBp": 0.0,
+              "n": 1,
+              "outperformDays": 0,
+              "relativeLogPP": 0.0
+            },
+            "up": {
+              "correlationWithGlobal": 1.0,
+              "globalMeanDailyReturnPct": 0.635182,
+              "meanDailyReturnPct": 0.635182,
+              "meanRelativeLogBp": 0.0,
+              "n": 1684,
+              "outperformDays": 0,
+              "relativeLogPP": 0.0
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 1.0,
+              "globalMeanDailyReturnPct": 0.126899,
+              "meanDailyReturnPct": 0.126899,
+              "meanRelativeLogBp": 0.0,
+              "n": 216,
+              "outperformDays": 0,
+              "relativeLogPP": 0.0
+            },
+            "moderate": {
+              "correlationWithGlobal": 1.0,
+              "globalMeanDailyReturnPct": 0.087252,
+              "meanDailyReturnPct": 0.087252,
+              "meanRelativeLogBp": 0.0,
+              "n": 403,
+              "outperformDays": 0,
+              "relativeLogPP": 0.0
+            },
+            "shallow": {
+              "correlationWithGlobal": 1.0,
+              "globalMeanDailyReturnPct": 0.030977,
+              "meanDailyReturnPct": 0.030977,
+              "meanRelativeLogBp": 0.0,
+              "n": 2435,
+              "outperformDays": 0,
+              "relativeLogPP": 0.0
+            }
+          }
+        },
+        "Japón": {
+          "dailyCorrelationGlobal": 0.2895,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 0.263143,
+              "globalMeanDailyReturnPct": -0.680529,
+              "meanDailyReturnPct": -0.242718,
+              "meanRelativeLogBp": 43.63092,
+              "n": 1369,
+              "outperformDays": 918,
+              "relativeLogPP": 597.30723046
+            },
+            "flat": {
+              "correlationWithGlobal": null,
+              "globalMeanDailyReturnPct": 0.0,
+              "meanDailyReturnPct": 0.365829,
+              "meanRelativeLogBp": 36.51611,
+              "n": 1,
+              "outperformDays": 1,
+              "relativeLogPP": 0.36516111
+            },
+            "up": {
+              "correlationWithGlobal": 0.147962,
+              "globalMeanDailyReturnPct": 0.635182,
+              "meanDailyReturnPct": 0.264337,
+              "meanRelativeLogBp": -37.4043,
+              "n": 1684,
+              "outperformDays": 625,
+              "relativeLogPP": -629.88849544
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 0.232322,
+              "globalMeanDailyReturnPct": 0.126899,
+              "meanDailyReturnPct": 0.153897,
+              "meanRelativeLogBp": 2.93036,
+              "n": 216,
+              "outperformDays": 112,
+              "relativeLogPP": 6.32957585
+            },
+            "moderate": {
+              "correlationWithGlobal": 0.327141,
+              "globalMeanDailyReturnPct": 0.087252,
+              "meanDailyReturnPct": 0.103378,
+              "meanRelativeLogBp": 1.31926,
+              "n": 403,
+              "outperformDays": 208,
+              "relativeLogPP": 5.31660299
+            },
+            "shallow": {
+              "correlationWithGlobal": 0.311035,
+              "globalMeanDailyReturnPct": 0.030977,
+              "meanDailyReturnPct": 0.015739,
+              "meanRelativeLogBp": -1.80133,
+              "n": 2435,
+              "outperformDays": 1224,
+              "relativeLogPP": -43.86228272
+            }
+          }
+        },
+        "USA 500": {
+          "dailyCorrelationGlobal": 0.96925,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 0.95395,
+              "globalMeanDailyReturnPct": -0.680529,
+              "meanDailyReturnPct": -0.798055,
+              "meanRelativeLogBp": -11.98736,
+              "n": 1369,
+              "outperformDays": 444,
+              "relativeLogPP": -164.10694076
+            },
+            "flat": {
+              "correlationWithGlobal": null,
+              "globalMeanDailyReturnPct": 0.0,
+              "meanDailyReturnPct": -0.099389,
+              "meanRelativeLogBp": -9.94389,
+              "n": 1,
+              "outperformDays": 0,
+              "relativeLogPP": -0.09943889
+            },
+            "up": {
+              "correlationWithGlobal": 0.937653,
+              "globalMeanDailyReturnPct": 0.635182,
+              "meanDailyReturnPct": 0.747687,
+              "meanRelativeLogBp": 11.04087,
+              "n": 1684,
+              "outperformDays": 1111,
+              "relativeLogPP": 185.92825065
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 0.974603,
+              "globalMeanDailyReturnPct": 0.126899,
+              "meanDailyReturnPct": 0.14148,
+              "meanRelativeLogBp": 0.34785,
+              "n": 216,
+              "outperformDays": 104,
+              "relativeLogPP": 0.75134948
+            },
+            "moderate": {
+              "correlationWithGlobal": 0.966792,
+              "globalMeanDailyReturnPct": 0.087252,
+              "meanDailyReturnPct": 0.078254,
+              "meanRelativeLogBp": -1.20089,
+              "n": 403,
+              "outperformDays": 193,
+              "relativeLogPP": -4.83960592
+            },
+            "shallow": {
+              "correlationWithGlobal": 0.966387,
+              "globalMeanDailyReturnPct": 0.030977,
+              "meanDailyReturnPct": 0.042863,
+              "meanRelativeLogBp": 1.05996,
+              "n": 2435,
+              "outperformDays": 1258,
+              "relativeLogPP": 25.81012743
+            }
+          }
+        }
+      },
+      "keys": [
+        "IE00B03HD191",
+        "IE0032126645",
+        "IE0007987708",
+        "IE0008248803",
+        "IE0007286036",
+        "IE0031786696",
+        "IE00B5456744"
+      ],
+      "label": "7 fondos historia larga",
+      "motor": null,
+      "observations": 3055,
+      "scenarios": {
+        "friction": {
+          "Equal fixed": {
+            "cashDays": 0,
+            "cumulativeTradedEUR": 0.0,
+            "drawdownPct": -32.39164,
+            "feesEUR": 0.0,
+            "finalEUR": 29096.18,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 0.92977,
+                "globalMeanDailyReturnPct": -0.680529,
+                "meanDailyReturnPct": -0.569169,
+                "meanRelativeLogBp": 11.26328,
+                "n": 1369,
+                "outperformDays": 911,
+                "relativeLogPP": 154.19431999
+              },
+              "flat": {
+                "correlationWithGlobal": null,
+                "globalMeanDailyReturnPct": 0.0,
+                "meanDailyReturnPct": -0.082412,
+                "meanRelativeLogBp": -8.24462,
+                "n": 1,
+                "outperformDays": 0,
+                "relativeLogPP": -0.08244625
+              },
+              "up": {
+                "correlationWithGlobal": 0.88714,
+                "globalMeanDailyReturnPct": 0.635182,
+                "meanDailyReturnPct": 0.532791,
+                "meanRelativeLogBp": -10.13985,
+                "n": 1684,
+                "outperformDays": 600,
+                "relativeLogPP": -170.75515664
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 15.232,
+              "Emergentes": 12.1374,
+              "Europa": 12.5584,
+              "Eurozona": 13.0528,
+              "Global MSCI World": 15.6316,
+              "Japón": 13.4089,
+              "USA 500": 17.9789
+            },
+            "rebalanceSales": 0,
+            "returnPct": 190.96179,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 0.962403,
+                "globalMeanDailyReturnPct": 0.126899,
+                "meanDailyReturnPct": 0.118907,
+                "meanRelativeLogBp": -0.09217,
+                "n": 216,
+                "outperformDays": 110,
+                "relativeLogPP": -0.19909372
+              },
+              "moderate": {
+                "correlationWithGlobal": 0.943906,
+                "globalMeanDailyReturnPct": 0.087252,
+                "meanDailyReturnPct": 0.089604,
+                "meanRelativeLogBp": 0.38192,
+                "n": 403,
+                "outperformDays": 204,
+                "relativeLogPP": 1.53915589
+              },
+              "shallow": {
+                "correlationWithGlobal": 0.943315,
+                "globalMeanDailyReturnPct": 0.030977,
+                "meanDailyReturnPct": 0.02306,
+                "meanRelativeLogBp": -0.73854,
+                "n": 2435,
+                "outperformDays": 1197,
+                "relativeLogPP": -17.98334507
+              }
+            }
+          },
+          "Equal quarterly": {
+            "cashDays": 141,
+            "cumulativeTradedEUR": 16332.66,
+            "drawdownPct": -32.36474,
+            "feesEUR": 40.83,
+            "finalEUR": 28864.2,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 0.8954,
+                "globalMeanDailyReturnPct": -0.680529,
+                "meanDailyReturnPct": -0.545072,
+                "meanRelativeLogBp": 13.68478,
+                "n": 1369,
+                "outperformDays": 911,
+                "relativeLogPP": 187.34461973
+              },
+              "flat": {
+                "correlationWithGlobal": null,
+                "globalMeanDailyReturnPct": 0.0,
+                "meanDailyReturnPct": -0.090456,
+                "meanRelativeLogBp": -9.04974,
+                "n": 1,
+                "outperformDays": 0,
+                "relativeLogPP": -0.09049739
+              },
+              "up": {
+                "correlationWithGlobal": 0.837544,
+                "globalMeanDailyReturnPct": 0.635182,
+                "meanDailyReturnPct": 0.512549,
+                "meanRelativeLogBp": -12.15546,
+                "n": 1684,
+                "outperformDays": 595,
+                "relativeLogPP": -204.69787238
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 14.3101,
+              "Emergentes": 14.1732,
+              "Europa": 14.2646,
+              "Eurozona": 14.2889,
+              "Global MSCI World": 14.3173,
+              "Japón": 14.2426,
+              "USA 500": 14.3527
+            },
+            "rebalanceSales": 47,
+            "returnPct": 188.64203,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 0.944444,
+                "globalMeanDailyReturnPct": 0.126899,
+                "meanDailyReturnPct": 0.11948,
+                "meanRelativeLogBp": 0.03355,
+                "n": 216,
+                "outperformDays": 109,
+                "relativeLogPP": 0.07247709
+              },
+              "moderate": {
+                "correlationWithGlobal": 0.911456,
+                "globalMeanDailyReturnPct": 0.087252,
+                "meanDailyReturnPct": 0.090997,
+                "meanRelativeLogBp": 0.53644,
+                "n": 403,
+                "outperformDays": 206,
+                "relativeLogPP": 2.16184392
+              },
+              "shallow": {
+                "correlationWithGlobal": 0.915525,
+                "globalMeanDailyReturnPct": 0.030977,
+                "meanDailyReturnPct": 0.022324,
+                "meanRelativeLogBp": -0.80813,
+                "n": 2435,
+                "outperformDays": 1191,
+                "relativeLogPP": -19.67807105
+              }
+            }
+          },
+          "Global fixed": {
+            "cashDays": 0,
+            "cumulativeTradedEUR": 0.0,
+            "drawdownPct": -33.75722,
+            "feesEUR": 0.0,
+            "finalEUR": 34365.04,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": -0.680529,
+                "meanDailyReturnPct": -0.680529,
+                "meanRelativeLogBp": 0.0,
+                "n": 1369,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              },
+              "flat": {
+                "correlationWithGlobal": null,
+                "globalMeanDailyReturnPct": 0.0,
+                "meanDailyReturnPct": 0.0,
+                "meanRelativeLogBp": 0.0,
+                "n": 1,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              },
+              "up": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.635182,
+                "meanDailyReturnPct": 0.635182,
+                "meanRelativeLogBp": -0.0,
+                "n": 1684,
+                "outperformDays": 0,
+                "relativeLogPP": -0.0
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 0.0,
+              "Emergentes": 0.0,
+              "Europa": 0.0,
+              "Eurozona": 0.0,
+              "Global MSCI World": 100.0,
+              "Japón": 0.0,
+              "USA 500": 0.0
+            },
+            "rebalanceSales": 0,
+            "returnPct": 243.65037,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.126899,
+                "meanDailyReturnPct": 0.126899,
+                "meanRelativeLogBp": 0.0,
+                "n": 216,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              },
+              "moderate": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.087252,
+                "meanDailyReturnPct": 0.087252,
+                "meanRelativeLogBp": 0.0,
+                "n": 403,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              },
+              "shallow": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.030977,
+                "meanDailyReturnPct": 0.030977,
+                "meanRelativeLogBp": 0.0,
+                "n": 2435,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              }
+            }
+          },
+          "Inverse volatility quarterly": {
+            "cashDays": 141,
+            "cumulativeTradedEUR": 90188.69,
+            "drawdownPct": -32.22153,
+            "feesEUR": 225.47,
+            "finalEUR": 28574.26,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 0.903664,
+                "globalMeanDailyReturnPct": -0.680529,
+                "meanDailyReturnPct": -0.546497,
+                "meanRelativeLogBp": 13.54835,
+                "n": 1369,
+                "outperformDays": 920,
+                "relativeLogPP": 185.47689449
+              },
+              "flat": {
+                "correlationWithGlobal": null,
+                "globalMeanDailyReturnPct": 0.0,
+                "meanDailyReturnPct": -0.123476,
+                "meanRelativeLogBp": -12.35527,
+                "n": 1,
+                "outperformDays": 0,
+                "relativeLogPP": -0.1235527
+              },
+              "up": {
+                "correlationWithGlobal": 0.846463,
+                "globalMeanDailyReturnPct": 0.635182,
+                "meanDailyReturnPct": 0.51303,
+                "meanRelativeLogBp": -12.10254,
+                "n": 1684,
+                "outperformDays": 592,
+                "relativeLogPP": -203.80668981
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 15.7296,
+              "Emergentes": 13.2873,
+              "Europa": 15.2414,
+              "Eurozona": 13.7052,
+              "Global MSCI World": 16.1341,
+              "Japón": 12.2592,
+              "USA 500": 13.3583
+            },
+            "rebalanceSales": 47,
+            "returnPct": 185.74257,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 0.942647,
+                "globalMeanDailyReturnPct": 0.126899,
+                "meanDailyReturnPct": 0.113842,
+                "meanRelativeLogBp": -0.49915,
+                "n": 216,
+                "outperformDays": 108,
+                "relativeLogPP": -1.07817191
+              },
+              "moderate": {
+                "correlationWithGlobal": 0.91758,
+                "globalMeanDailyReturnPct": 0.087252,
+                "meanDailyReturnPct": 0.088444,
+                "meanRelativeLogBp": 0.28214,
+                "n": 403,
+                "outperformDays": 206,
+                "relativeLogPP": 1.13702291
+              },
+              "shallow": {
+                "correlationWithGlobal": 0.926266,
+                "globalMeanDailyReturnPct": 0.030977,
+                "meanDailyReturnPct": 0.022765,
+                "meanRelativeLogBp": -0.76025,
+                "n": 2435,
+                "outperformDays": 1198,
+                "relativeLogPP": -18.51219902
+              }
+            }
+          }
+        },
+        "ideal": {
+          "Equal fixed": {
+            "cashDays": 0,
+            "cumulativeTradedEUR": 0.0,
+            "drawdownPct": -32.39164,
+            "feesEUR": 0.0,
+            "finalEUR": 29096.18,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 0.92977,
+                "globalMeanDailyReturnPct": -0.680529,
+                "meanDailyReturnPct": -0.569169,
+                "meanRelativeLogBp": 11.26328,
+                "n": 1369,
+                "outperformDays": 911,
+                "relativeLogPP": 154.19431999
+              },
+              "flat": {
+                "correlationWithGlobal": null,
+                "globalMeanDailyReturnPct": 0.0,
+                "meanDailyReturnPct": -0.082412,
+                "meanRelativeLogBp": -8.24462,
+                "n": 1,
+                "outperformDays": 0,
+                "relativeLogPP": -0.08244625
+              },
+              "up": {
+                "correlationWithGlobal": 0.88714,
+                "globalMeanDailyReturnPct": 0.635182,
+                "meanDailyReturnPct": 0.532791,
+                "meanRelativeLogBp": -10.13985,
+                "n": 1684,
+                "outperformDays": 600,
+                "relativeLogPP": -170.75515664
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 15.232,
+              "Emergentes": 12.1374,
+              "Europa": 12.5584,
+              "Eurozona": 13.0528,
+              "Global MSCI World": 15.6316,
+              "Japón": 13.4089,
+              "USA 500": 17.9789
+            },
+            "rebalanceSales": 0,
+            "returnPct": 190.96179,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 0.962403,
+                "globalMeanDailyReturnPct": 0.126899,
+                "meanDailyReturnPct": 0.118907,
+                "meanRelativeLogBp": -0.09217,
+                "n": 216,
+                "outperformDays": 110,
+                "relativeLogPP": -0.19909372
+              },
+              "moderate": {
+                "correlationWithGlobal": 0.943906,
+                "globalMeanDailyReturnPct": 0.087252,
+                "meanDailyReturnPct": 0.089604,
+                "meanRelativeLogBp": 0.38192,
+                "n": 403,
+                "outperformDays": 204,
+                "relativeLogPP": 1.53915589
+              },
+              "shallow": {
+                "correlationWithGlobal": 0.943315,
+                "globalMeanDailyReturnPct": 0.030977,
+                "meanDailyReturnPct": 0.02306,
+                "meanRelativeLogBp": -0.73854,
+                "n": 2435,
+                "outperformDays": 1197,
+                "relativeLogPP": -17.98334507
+              }
+            }
+          },
+          "Equal quarterly": {
+            "cashDays": 0,
+            "cumulativeTradedEUR": 16453.15,
+            "drawdownPct": -32.36511,
+            "feesEUR": 0.0,
+            "finalEUR": 28872.74,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 0.895554,
+                "globalMeanDailyReturnPct": -0.680529,
+                "meanDailyReturnPct": -0.545446,
+                "meanRelativeLogBp": 13.64597,
+                "n": 1369,
+                "outperformDays": 912,
+                "relativeLogPP": 186.81329456
+              },
+              "flat": {
+                "correlationWithGlobal": null,
+                "globalMeanDailyReturnPct": 0.0,
+                "meanDailyReturnPct": -0.09045,
+                "meanRelativeLogBp": -9.04904,
+                "n": 1,
+                "outperformDays": 0,
+                "relativeLogPP": -0.09049045
+              },
+              "up": {
+                "correlationWithGlobal": 0.837483,
+                "globalMeanDailyReturnPct": 0.635182,
+                "meanDailyReturnPct": 0.512887,
+                "meanRelativeLogBp": -12.12215,
+                "n": 1684,
+                "outperformDays": 595,
+                "relativeLogPP": -204.13699787
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 14.3131,
+              "Emergentes": 14.1867,
+              "Europa": 14.2729,
+              "Eurozona": 14.2991,
+              "Global MSCI World": 14.3199,
+              "Japón": 14.2512,
+              "USA 500": 14.3571
+            },
+            "rebalanceSales": 47,
+            "returnPct": 188.72736,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 0.944496,
+                "globalMeanDailyReturnPct": 0.126899,
+                "meanDailyReturnPct": 0.119957,
+                "meanRelativeLogBp": 0.07473,
+                "n": 216,
+                "outperformDays": 109,
+                "relativeLogPP": 0.16142621
+              },
+              "moderate": {
+                "correlationWithGlobal": 0.911377,
+                "globalMeanDailyReturnPct": 0.087252,
+                "meanDailyReturnPct": 0.090379,
+                "meanRelativeLogBp": 0.4723,
+                "n": 403,
+                "outperformDays": 206,
+                "relativeLogPP": 1.90336334
+              },
+              "shallow": {
+                "correlationWithGlobal": 0.915408,
+                "globalMeanDailyReturnPct": 0.030977,
+                "meanDailyReturnPct": 0.022408,
+                "meanRelativeLogBp": -0.79996,
+                "n": 2435,
+                "outperformDays": 1192,
+                "relativeLogPP": -19.4789833
+              }
+            }
+          },
+          "Global fixed": {
+            "cashDays": 0,
+            "cumulativeTradedEUR": 0.0,
+            "drawdownPct": -33.75722,
+            "feesEUR": 0.0,
+            "finalEUR": 34365.04,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": -0.680529,
+                "meanDailyReturnPct": -0.680529,
+                "meanRelativeLogBp": 0.0,
+                "n": 1369,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              },
+              "flat": {
+                "correlationWithGlobal": null,
+                "globalMeanDailyReturnPct": 0.0,
+                "meanDailyReturnPct": 0.0,
+                "meanRelativeLogBp": 0.0,
+                "n": 1,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              },
+              "up": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.635182,
+                "meanDailyReturnPct": 0.635182,
+                "meanRelativeLogBp": -0.0,
+                "n": 1684,
+                "outperformDays": 0,
+                "relativeLogPP": -0.0
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 0.0,
+              "Emergentes": 0.0,
+              "Europa": 0.0,
+              "Eurozona": 0.0,
+              "Global MSCI World": 100.0,
+              "Japón": 0.0,
+              "USA 500": 0.0
+            },
+            "rebalanceSales": 0,
+            "returnPct": 243.65037,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.126899,
+                "meanDailyReturnPct": 0.126899,
+                "meanRelativeLogBp": 0.0,
+                "n": 216,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              },
+              "moderate": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.087252,
+                "meanDailyReturnPct": 0.087252,
+                "meanRelativeLogBp": 0.0,
+                "n": 403,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              },
+              "shallow": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.030977,
+                "meanDailyReturnPct": 0.030977,
+                "meanRelativeLogBp": 0.0,
+                "n": 2435,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              }
+            }
+          },
+          "Inverse volatility quarterly": {
+            "cashDays": 0,
+            "cumulativeTradedEUR": 91828.25,
+            "drawdownPct": -32.22324,
+            "feesEUR": 0.0,
+            "finalEUR": 29206.65,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 0.902575,
+                "globalMeanDailyReturnPct": -0.680529,
+                "meanDailyReturnPct": -0.547395,
+                "meanRelativeLogBp": 13.45588,
+                "n": 1369,
+                "outperformDays": 919,
+                "relativeLogPP": 184.21101922
+              },
+              "flat": {
+                "correlationWithGlobal": null,
+                "globalMeanDailyReturnPct": 0.0,
+                "meanDailyReturnPct": -0.123304,
+                "meanRelativeLogBp": -12.33799,
+                "n": 1,
+                "outperformDays": 0,
+                "relativeLogPP": -0.1233799
+              },
+              "up": {
+                "correlationWithGlobal": 0.847174,
+                "globalMeanDailyReturnPct": 0.635182,
+                "meanDailyReturnPct": 0.515109,
+                "meanRelativeLogBp": -11.89738,
+                "n": 1684,
+                "outperformDays": 598,
+                "relativeLogPP": -200.35194991
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 15.7606,
+              "Emergentes": 13.3325,
+              "Europa": 15.2865,
+              "Eurozona": 13.7597,
+              "Global MSCI World": 16.1678,
+              "Japón": 12.3003,
+              "USA 500": 13.3926
+            },
+            "rebalanceSales": 47,
+            "returnPct": 192.06655,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 0.943146,
+                "globalMeanDailyReturnPct": 0.126899,
+                "meanDailyReturnPct": 0.119533,
+                "meanRelativeLogBp": 0.05326,
+                "n": 216,
+                "outperformDays": 110,
+                "relativeLogPP": 0.11504775
+              },
+              "moderate": {
+                "correlationWithGlobal": 0.915567,
+                "globalMeanDailyReturnPct": 0.087252,
+                "meanDailyReturnPct": 0.087272,
+                "meanRelativeLogBp": 0.15968,
+                "n": 403,
+                "outperformDays": 206,
+                "relativeLogPP": 0.64351284
+              },
+              "shallow": {
+                "correlationWithGlobal": 0.925968,
+                "globalMeanDailyReturnPct": 0.030977,
+                "meanDailyReturnPct": 0.023387,
+                "meanRelativeLogBp": -0.69909,
+                "n": 2435,
+                "outperformDays": 1201,
+                "relativeLogPP": -17.02287118
+              }
+            }
+          }
+        }
+      },
+      "start": "2015-02-20",
+      "warmupLabels": 66
+    },
+    {
+      "checks": 10331,
+      "end": "2022-12-30",
+      "individual": {
+        "ESG desarrollado": {
+          "dailyCorrelationGlobal": 0.99324,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 0.986052,
+              "globalMeanDailyReturnPct": -0.75854,
+              "meanDailyReturnPct": -0.802787,
+              "meanRelativeLogBp": -4.47924,
+              "n": 234,
+              "outperformDays": 89,
+              "relativeLogPP": -10.48142318
+            },
+            "up": {
+              "correlationWithGlobal": 0.984175,
+              "globalMeanDailyReturnPct": 0.701185,
+              "meanDailyReturnPct": 0.714456,
+              "meanRelativeLogBp": 1.29239,
+              "n": 277,
+              "outperformDays": 152,
+              "relativeLogPP": 3.57992216
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 0.991659,
+              "globalMeanDailyReturnPct": 0.179623,
+              "meanDailyReturnPct": 0.192978,
+              "meanRelativeLogBp": 1.25696,
+              "n": 39,
+              "outperformDays": 20,
+              "relativeLogPP": 0.49021537
+            },
+            "moderate": {
+              "correlationWithGlobal": 0.994942,
+              "globalMeanDailyReturnPct": 0.007444,
+              "meanDailyReturnPct": -0.013136,
+              "meanRelativeLogBp": -2.14643,
+              "n": 124,
+              "outperformDays": 56,
+              "relativeLogPP": -2.66156943
+            },
+            "shallow": {
+              "correlationWithGlobal": 0.992688,
+              "globalMeanDailyReturnPct": 0.025292,
+              "meanDailyReturnPct": 0.011939,
+              "meanRelativeLogBp": -1.35924,
+              "n": 348,
+              "outperformDays": 165,
+              "relativeLogPP": -4.73014696
+            }
+          }
+        },
+        "ESG emergentes": {
+          "dailyCorrelationGlobal": 0.33374,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 0.237917,
+              "globalMeanDailyReturnPct": -0.75854,
+              "meanDailyReturnPct": -0.336221,
+              "meanRelativeLogBp": 42.22571,
+              "n": 234,
+              "outperformDays": 150,
+              "relativeLogPP": 98.80815304
+            },
+            "up": {
+              "correlationWithGlobal": 0.157362,
+              "globalMeanDailyReturnPct": 0.701185,
+              "meanDailyReturnPct": 0.259039,
+              "meanRelativeLogBp": -44.35336,
+              "n": 277,
+              "outperformDays": 90,
+              "relativeLogPP": -122.85880965
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 0.492262,
+              "globalMeanDailyReturnPct": 0.179623,
+              "meanDailyReturnPct": 0.022195,
+              "meanRelativeLogBp": -15.73073,
+              "n": 39,
+              "outperformDays": 17,
+              "relativeLogPP": -6.13498439
+            },
+            "moderate": {
+              "correlationWithGlobal": 0.087953,
+              "globalMeanDailyReturnPct": 0.007444,
+              "meanDailyReturnPct": -0.061791,
+              "meanRelativeLogBp": -6.97342,
+              "n": 124,
+              "outperformDays": 59,
+              "relativeLogPP": -8.64703748
+            },
+            "shallow": {
+              "correlationWithGlobal": 0.446695,
+              "globalMeanDailyReturnPct": 0.025292,
+              "meanDailyReturnPct": -0.000361,
+              "meanRelativeLogBp": -2.6634,
+              "n": 348,
+              "outperformDays": 164,
+              "relativeLogPP": -9.26863473
+            }
+          }
+        },
+        "Emergentes": {
+          "dailyCorrelationGlobal": 0.33435,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 0.233781,
+              "globalMeanDailyReturnPct": -0.75854,
+              "meanDailyReturnPct": -0.348354,
+              "meanRelativeLogBp": 41.00714,
+              "n": 234,
+              "outperformDays": 148,
+              "relativeLogPP": 95.95671061
+            },
+            "up": {
+              "correlationWithGlobal": 0.158436,
+              "globalMeanDailyReturnPct": 0.701185,
+              "meanDailyReturnPct": 0.25903,
+              "meanRelativeLogBp": -44.37288,
+              "n": 277,
+              "outperformDays": 96,
+              "relativeLogPP": -122.91287763
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 0.461889,
+              "globalMeanDailyReturnPct": 0.179623,
+              "meanDailyReturnPct": -0.025933,
+              "meanRelativeLogBp": -20.58934,
+              "n": 39,
+              "outperformDays": 15,
+              "relativeLogPP": -8.02984117
+            },
+            "moderate": {
+              "correlationWithGlobal": 0.089449,
+              "globalMeanDailyReturnPct": 0.007444,
+              "meanDailyReturnPct": -0.052742,
+              "meanRelativeLogBp": -6.10041,
+              "n": 124,
+              "outperformDays": 57,
+              "relativeLogPP": -7.56451022
+            },
+            "shallow": {
+              "correlationWithGlobal": 0.457175,
+              "globalMeanDailyReturnPct": 0.025292,
+              "meanDailyReturnPct": -0.006356,
+              "meanRelativeLogBp": -3.26489,
+              "n": 348,
+              "outperformDays": 172,
+              "relativeLogPP": -11.36181563
+            }
+          }
+        },
+        "Europa": {
+          "dailyCorrelationGlobal": 0.57109,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 0.40762,
+              "globalMeanDailyReturnPct": -0.75854,
+              "meanDailyReturnPct": -0.469394,
+              "meanRelativeLogBp": 28.91649,
+              "n": 234,
+              "outperformDays": 152,
+              "relativeLogPP": 67.66457569
+            },
+            "up": {
+              "correlationWithGlobal": 0.364642,
+              "globalMeanDailyReturnPct": 0.701185,
+              "meanDailyReturnPct": 0.450068,
+              "meanRelativeLogBp": -25.14526,
+              "n": 277,
+              "outperformDays": 110,
+              "relativeLogPP": -69.65235951
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 0.556639,
+              "globalMeanDailyReturnPct": 0.179623,
+              "meanDailyReturnPct": 0.262736,
+              "meanRelativeLogBp": 8.46571,
+              "n": 39,
+              "outperformDays": 22,
+              "relativeLogPP": 3.3016262
+            },
+            "moderate": {
+              "correlationWithGlobal": 0.487804,
+              "globalMeanDailyReturnPct": 0.007444,
+              "meanDailyReturnPct": 0.072491,
+              "meanRelativeLogBp": 6.39058,
+              "n": 124,
+              "outperformDays": 67,
+              "relativeLogPP": 7.92432252
+            },
+            "shallow": {
+              "correlationWithGlobal": 0.635645,
+              "globalMeanDailyReturnPct": 0.025292,
+              "meanDailyReturnPct": -0.012658,
+              "meanRelativeLogBp": -3.79705,
+              "n": 348,
+              "outperformDays": 173,
+              "relativeLogPP": -13.21373254
+            }
+          }
+        },
+        "Eurozona": {
+          "dailyCorrelationGlobal": 0.5594,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 0.378111,
+              "globalMeanDailyReturnPct": -0.75854,
+              "meanDailyReturnPct": -0.551241,
+              "meanRelativeLogBp": 20.56407,
+              "n": 234,
+              "outperformDays": 141,
+              "relativeLogPP": 48.11991738
+            },
+            "up": {
+              "correlationWithGlobal": 0.364654,
+              "globalMeanDailyReturnPct": 0.701185,
+              "meanDailyReturnPct": 0.502906,
+              "meanRelativeLogBp": -20.02778,
+              "n": 277,
+              "outperformDays": 118,
+              "relativeLogPP": -55.47693765
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 0.552604,
+              "globalMeanDailyReturnPct": 0.179623,
+              "meanDailyReturnPct": 0.24757,
+              "meanRelativeLogBp": 6.68702,
+              "n": 39,
+              "outperformDays": 22,
+              "relativeLogPP": 2.60793953
+            },
+            "moderate": {
+              "correlationWithGlobal": 0.478299,
+              "globalMeanDailyReturnPct": 0.007444,
+              "meanDailyReturnPct": 0.06508,
+              "meanRelativeLogBp": 5.26194,
+              "n": 124,
+              "outperformDays": 68,
+              "relativeLogPP": 6.52481024
+            },
+            "shallow": {
+              "correlationWithGlobal": 0.630002,
+              "globalMeanDailyReturnPct": 0.025292,
+              "meanDailyReturnPct": -0.021294,
+              "meanRelativeLogBp": -4.73844,
+              "n": 348,
+              "outperformDays": 169,
+              "relativeLogPP": -16.48977004
+            }
+          }
+        },
+        "Global MSCI World": {
+          "dailyCorrelationGlobal": 1.0,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 1.0,
+              "globalMeanDailyReturnPct": -0.75854,
+              "meanDailyReturnPct": -0.75854,
+              "meanRelativeLogBp": 0.0,
+              "n": 234,
+              "outperformDays": 0,
+              "relativeLogPP": 0.0
+            },
+            "up": {
+              "correlationWithGlobal": 1.0,
+              "globalMeanDailyReturnPct": 0.701185,
+              "meanDailyReturnPct": 0.701185,
+              "meanRelativeLogBp": 0.0,
+              "n": 277,
+              "outperformDays": 0,
+              "relativeLogPP": 0.0
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 1.0,
+              "globalMeanDailyReturnPct": 0.179623,
+              "meanDailyReturnPct": 0.179623,
+              "meanRelativeLogBp": 0.0,
+              "n": 39,
+              "outperformDays": 0,
+              "relativeLogPP": 0.0
+            },
+            "moderate": {
+              "correlationWithGlobal": 1.0,
+              "globalMeanDailyReturnPct": 0.007444,
+              "meanDailyReturnPct": 0.007444,
+              "meanRelativeLogBp": 0.0,
+              "n": 124,
+              "outperformDays": 0,
+              "relativeLogPP": 0.0
+            },
+            "shallow": {
+              "correlationWithGlobal": 1.0,
+              "globalMeanDailyReturnPct": 0.025292,
+              "meanDailyReturnPct": 0.025292,
+              "meanRelativeLogBp": 0.0,
+              "n": 348,
+              "outperformDays": 0,
+              "relativeLogPP": 0.0
+            }
+          }
+        },
+        "Japón": {
+          "dailyCorrelationGlobal": 0.20395,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 0.158412,
+              "globalMeanDailyReturnPct": -0.75854,
+              "meanDailyReturnPct": -0.171158,
+              "meanRelativeLogBp": 58.70429,
+              "n": 234,
+              "outperformDays": 163,
+              "relativeLogPP": 137.36803463
+            },
+            "up": {
+              "correlationWithGlobal": 0.12863,
+              "globalMeanDailyReturnPct": 0.701185,
+              "meanDailyReturnPct": 0.146226,
+              "meanRelativeLogBp": -55.6452,
+              "n": 277,
+              "outperformDays": 80,
+              "relativeLogPP": -154.13719492
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 0.114495,
+              "globalMeanDailyReturnPct": 0.179623,
+              "meanDailyReturnPct": 0.00284,
+              "meanRelativeLogBp": -17.61341,
+              "n": 39,
+              "outperformDays": 18,
+              "relativeLogPP": -6.8692299
+            },
+            "moderate": {
+              "correlationWithGlobal": 0.127372,
+              "globalMeanDailyReturnPct": 0.007444,
+              "meanDailyReturnPct": 0.065452,
+              "meanRelativeLogBp": 5.76841,
+              "n": 124,
+              "outperformDays": 64,
+              "relativeLogPP": 7.15282752
+            },
+            "shallow": {
+              "correlationWithGlobal": 0.270645,
+              "globalMeanDailyReturnPct": 0.025292,
+              "meanDailyReturnPct": -0.022337,
+              "meanRelativeLogBp": -4.90022,
+              "n": 348,
+              "outperformDays": 161,
+              "relativeLogPP": -17.05275792
+            }
+          }
+        },
+        "USA 500": {
+          "dailyCorrelationGlobal": 0.97313,
+          "marketDays": {
+            "down": {
+              "correlationWithGlobal": 0.948102,
+              "globalMeanDailyReturnPct": -0.75854,
+              "meanDailyReturnPct": -0.892538,
+              "meanRelativeLogBp": -13.66289,
+              "n": 234,
+              "outperformDays": 75,
+              "relativeLogPP": -31.97115357
+            },
+            "up": {
+              "correlationWithGlobal": 0.939518,
+              "globalMeanDailyReturnPct": 0.701185,
+              "meanDailyReturnPct": 0.838322,
+              "meanRelativeLogBp": 13.48523,
+              "n": 277,
+              "outperformDays": 190,
+              "relativeLogPP": 37.35407601
+            }
+          },
+          "states": {
+            "deep": {
+              "correlationWithGlobal": 0.983269,
+              "globalMeanDailyReturnPct": 0.179623,
+              "meanDailyReturnPct": 0.186037,
+              "meanRelativeLogBp": 0.16525,
+              "n": 39,
+              "outperformDays": 19,
+              "relativeLogPP": 0.06444709
+            },
+            "moderate": {
+              "correlationWithGlobal": 0.97408,
+              "globalMeanDailyReturnPct": 0.007444,
+              "meanDailyReturnPct": -0.011819,
+              "meanRelativeLogBp": -2.32048,
+              "n": 124,
+              "outperformDays": 59,
+              "relativeLogPP": -2.87739554
+            },
+            "shallow": {
+              "correlationWithGlobal": 0.970191,
+              "globalMeanDailyReturnPct": 0.025292,
+              "meanDailyReturnPct": 0.050493,
+              "meanRelativeLogBp": 2.35514,
+              "n": 348,
+              "outperformDays": 187,
+              "relativeLogPP": 8.1958709
+            }
+          }
+        }
+      },
+      "keys": [
+        "IE00B03HD191",
+        "IE0032126645",
+        "IE0007987708",
+        "IE0008248803",
+        "IE0007286036",
+        "IE0031786696",
+        "IE00B5456744",
+        "IE00BKV0W243"
+      ],
+      "label": "8 fondos ventana motor 2021–22",
+      "motor": {
+        "drawdownPct": -18.89274,
+        "finalEUR": 10509.33,
+        "initialGapEUR": -8.68,
+        "initialMarkEUR": 9991.32,
+        "marketDays": {
+          "down": {
+            "correlationWithGlobal": 0.976145,
+            "globalMeanDailyReturnPct": -0.75854,
+            "meanDailyReturnPct": -0.727392,
+            "meanRelativeLogBp": 3.1619,
+            "n": 234,
+            "outperformDays": 134,
+            "relativeLogPP": 7.39884825
+          },
+          "up": {
+            "correlationWithGlobal": 0.972454,
+            "globalMeanDailyReturnPct": 0.701185,
+            "meanDailyReturnPct": 0.640651,
+            "meanRelativeLogBp": -6.00001,
+            "n": 277,
+            "outperformDays": 96,
+            "relativeLogPP": -16.62002573
+          }
+        },
+        "postFirstReturnPct": 5.18456,
+        "returnPct": 5.09326,
+        "sameTaxUniverse": false,
+        "startupRelativeLogPP": -0.08683769,
+        "states": {
+          "deep": {
+            "correlationWithGlobal": 0.990723,
+            "globalMeanDailyReturnPct": 0.179623,
+            "meanDailyReturnPct": 0.16341,
+            "meanRelativeLogBp": -1.52373,
+            "n": 39,
+            "outperformDays": 16,
+            "relativeLogPP": -0.59425276
+          },
+          "moderate": {
+            "correlationWithGlobal": 0.990149,
+            "globalMeanDailyReturnPct": 0.007444,
+            "meanDailyReturnPct": -0.01082,
+            "meanRelativeLogBp": -1.75812,
+            "n": 124,
+            "outperformDays": 60,
+            "relativeLogPP": -2.18007242
+          },
+          "shallow": {
+            "correlationWithGlobal": 0.986395,
+            "globalMeanDailyReturnPct": 0.025292,
+            "meanDailyReturnPct": 0.006378,
+            "meanRelativeLogBp": -1.85254,
+            "n": 348,
+            "outperformDays": 154,
+            "relativeLogPP": -6.44685229
+          }
+        }
+      },
+      "observations": 512,
+      "scenarios": {
+        "friction": {
+          "Equal fixed": {
+            "cashDays": 0,
+            "cumulativeTradedEUR": 0.0,
+            "drawdownPct": -16.97129,
+            "feesEUR": 0.0,
+            "finalEUR": 10515.96,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 0.809598,
+                "globalMeanDailyReturnPct": -0.75854,
+                "meanDailyReturnPct": -0.564819,
+                "meanRelativeLogBp": 19.57207,
+                "n": 234,
+                "outperformDays": 151,
+                "relativeLogPP": 45.79864333
+              },
+              "up": {
+                "correlationWithGlobal": 0.77047,
+                "globalMeanDailyReturnPct": 0.701185,
+                "meanDailyReturnPct": 0.500853,
+                "meanRelativeLogBp": -19.87132,
+                "n": 277,
+                "outperformDays": 87,
+                "relativeLogPP": -55.04355741
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 13.0785,
+              "ESG emergentes": 11.4358,
+              "Emergentes": 11.2261,
+              "Europa": 12.7492,
+              "Eurozona": 12.3445,
+              "Global MSCI World": 13.4333,
+              "Japón": 11.6549,
+              "USA 500": 14.0777
+            },
+            "rebalanceSales": 0,
+            "returnPct": 5.15959,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 0.938161,
+                "globalMeanDailyReturnPct": 0.179623,
+                "meanDailyReturnPct": 0.136543,
+                "meanRelativeLogBp": -3.92545,
+                "n": 39,
+                "outperformDays": 17,
+                "relativeLogPP": -1.53092708
+              },
+              "moderate": {
+                "correlationWithGlobal": 0.866532,
+                "globalMeanDailyReturnPct": 0.007444,
+                "meanDailyReturnPct": 0.005113,
+                "meanRelativeLogBp": 0.07759,
+                "n": 124,
+                "outperformDays": 60,
+                "relativeLogPP": 0.0962085
+              },
+              "shallow": {
+                "correlationWithGlobal": 0.902452,
+                "globalMeanDailyReturnPct": 0.025292,
+                "meanDailyReturnPct": 0.001751,
+                "meanRelativeLogBp": -2.24431,
+                "n": 348,
+                "outperformDays": 161,
+                "relativeLogPP": -7.8101955
+              }
+            }
+          },
+          "Equal quarterly": {
+            "cashDays": 21,
+            "cumulativeTradedEUR": 2041.26,
+            "drawdownPct": -17.0872,
+            "feesEUR": 5.1,
+            "finalEUR": 10490.23,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 0.773197,
+                "globalMeanDailyReturnPct": -0.75854,
+                "meanDailyReturnPct": -0.543631,
+                "meanRelativeLogBp": 21.70318,
+                "n": 234,
+                "outperformDays": 153,
+                "relativeLogPP": 50.78543996
+              },
+              "up": {
+                "correlationWithGlobal": 0.7252,
+                "globalMeanDailyReturnPct": 0.701185,
+                "meanDailyReturnPct": 0.481891,
+                "meanRelativeLogBp": -21.76006,
+                "n": 277,
+                "outperformDays": 86,
+                "relativeLogPP": -60.27537072
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 12.5195,
+              "ESG emergentes": 12.3795,
+              "Emergentes": 12.3608,
+              "Europa": 12.5529,
+              "Eurozona": 12.5255,
+              "Global MSCI World": 12.5752,
+              "Japón": 12.4149,
+              "USA 500": 12.6189
+            },
+            "rebalanceSales": 7,
+            "returnPct": 4.90225,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 0.915282,
+                "globalMeanDailyReturnPct": 0.179623,
+                "meanDailyReturnPct": 0.126108,
+                "meanRelativeLogBp": -4.94174,
+                "n": 39,
+                "outperformDays": 15,
+                "relativeLogPP": -1.92727779
+              },
+              "moderate": {
+                "correlationWithGlobal": 0.825308,
+                "globalMeanDailyReturnPct": 0.007444,
+                "meanDailyReturnPct": 0.005186,
+                "meanRelativeLogBp": 0.1027,
+                "n": 124,
+                "outperformDays": 61,
+                "relativeLogPP": 0.12734991
+              },
+              "shallow": {
+                "correlationWithGlobal": 0.888444,
+                "globalMeanDailyReturnPct": 0.025292,
+                "meanDailyReturnPct": 0.002049,
+                "meanRelativeLogBp": -2.20977,
+                "n": 348,
+                "outperformDays": 163,
+                "relativeLogPP": -7.69000288
+              }
+            }
+          },
+          "Global fixed": {
+            "cashDays": 0,
+            "cumulativeTradedEUR": 0.0,
+            "drawdownPct": -16.89991,
+            "feesEUR": 0.0,
+            "finalEUR": 11534.51,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": -0.75854,
+                "meanDailyReturnPct": -0.75854,
+                "meanRelativeLogBp": 0.0,
+                "n": 234,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              },
+              "up": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.701185,
+                "meanDailyReturnPct": 0.701185,
+                "meanRelativeLogBp": -0.0,
+                "n": 277,
+                "outperformDays": 0,
+                "relativeLogPP": -0.0
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 0.0,
+              "ESG emergentes": 0.0,
+              "Emergentes": 0.0,
+              "Europa": 0.0,
+              "Eurozona": 0.0,
+              "Global MSCI World": 100.0,
+              "Japón": 0.0,
+              "USA 500": 0.0
+            },
+            "rebalanceSales": 0,
+            "returnPct": 15.34507,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.179623,
+                "meanDailyReturnPct": 0.179623,
+                "meanRelativeLogBp": 0.0,
+                "n": 39,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              },
+              "moderate": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.007444,
+                "meanDailyReturnPct": 0.007444,
+                "meanRelativeLogBp": 0.0,
+                "n": 124,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              },
+              "shallow": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.025292,
+                "meanDailyReturnPct": 0.025292,
+                "meanRelativeLogBp": 0.0,
+                "n": 348,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              }
+            }
+          },
+          "Inverse volatility quarterly": {
+            "cashDays": 21,
+            "cumulativeTradedEUR": 12261.76,
+            "drawdownPct": -17.19002,
+            "feesEUR": 30.65,
+            "finalEUR": 10483.8,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 0.768181,
+                "globalMeanDailyReturnPct": -0.75854,
+                "meanDailyReturnPct": -0.547515,
+                "meanRelativeLogBp": 21.31367,
+                "n": 234,
+                "outperformDays": 153,
+                "relativeLogPP": 49.87398087
+              },
+              "up": {
+                "correlationWithGlobal": 0.712748,
+                "globalMeanDailyReturnPct": 0.701185,
+                "meanDailyReturnPct": 0.484995,
+                "meanRelativeLogBp": -21.45313,
+                "n": 277,
+                "outperformDays": 87,
+                "relativeLogPP": -59.42516281
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 13.5175,
+              "ESG emergentes": 12.3907,
+              "Emergentes": 12.3956,
+              "Europa": 12.7085,
+              "Eurozona": 11.353,
+              "Global MSCI World": 13.9624,
+              "Japón": 11.7401,
+              "USA 500": 11.6113
+            },
+            "rebalanceSales": 7,
+            "returnPct": 4.83802,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 0.90673,
+                "globalMeanDailyReturnPct": 0.179623,
+                "meanDailyReturnPct": 0.118238,
+                "meanRelativeLogBp": -5.71934,
+                "n": 39,
+                "outperformDays": 15,
+                "relativeLogPP": -2.2305436
+              },
+              "moderate": {
+                "correlationWithGlobal": 0.813118,
+                "globalMeanDailyReturnPct": 0.007444,
+                "meanDailyReturnPct": 0.002456,
+                "meanRelativeLogBp": -0.16745,
+                "n": 124,
+                "outperformDays": 60,
+                "relativeLogPP": -0.20763214
+              },
+              "shallow": {
+                "correlationWithGlobal": 0.891098,
+                "globalMeanDailyReturnPct": 0.025292,
+                "meanDailyReturnPct": 0.003762,
+                "meanRelativeLogBp": -2.04397,
+                "n": 348,
+                "outperformDays": 165,
+                "relativeLogPP": -7.1130062
+              }
+            }
+          }
+        },
+        "ideal": {
+          "Equal fixed": {
+            "cashDays": 0,
+            "cumulativeTradedEUR": 0.0,
+            "drawdownPct": -16.97129,
+            "feesEUR": 0.0,
+            "finalEUR": 10515.96,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 0.809598,
+                "globalMeanDailyReturnPct": -0.75854,
+                "meanDailyReturnPct": -0.564819,
+                "meanRelativeLogBp": 19.57207,
+                "n": 234,
+                "outperformDays": 151,
+                "relativeLogPP": 45.79864333
+              },
+              "up": {
+                "correlationWithGlobal": 0.77047,
+                "globalMeanDailyReturnPct": 0.701185,
+                "meanDailyReturnPct": 0.500853,
+                "meanRelativeLogBp": -19.87132,
+                "n": 277,
+                "outperformDays": 87,
+                "relativeLogPP": -55.04355741
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 13.0785,
+              "ESG emergentes": 11.4358,
+              "Emergentes": 11.2261,
+              "Europa": 12.7492,
+              "Eurozona": 12.3445,
+              "Global MSCI World": 13.4333,
+              "Japón": 11.6549,
+              "USA 500": 14.0777
+            },
+            "rebalanceSales": 0,
+            "returnPct": 5.15959,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 0.938161,
+                "globalMeanDailyReturnPct": 0.179623,
+                "meanDailyReturnPct": 0.136543,
+                "meanRelativeLogBp": -3.92545,
+                "n": 39,
+                "outperformDays": 17,
+                "relativeLogPP": -1.53092708
+              },
+              "moderate": {
+                "correlationWithGlobal": 0.866532,
+                "globalMeanDailyReturnPct": 0.007444,
+                "meanDailyReturnPct": 0.005113,
+                "meanRelativeLogBp": 0.07759,
+                "n": 124,
+                "outperformDays": 60,
+                "relativeLogPP": 0.0962085
+              },
+              "shallow": {
+                "correlationWithGlobal": 0.902452,
+                "globalMeanDailyReturnPct": 0.025292,
+                "meanDailyReturnPct": 0.001751,
+                "meanRelativeLogBp": -2.24431,
+                "n": 348,
+                "outperformDays": 161,
+                "relativeLogPP": -7.8101955
+              }
+            }
+          },
+          "Equal quarterly": {
+            "cashDays": 0,
+            "cumulativeTradedEUR": 2048.95,
+            "drawdownPct": -17.07835,
+            "feesEUR": 0.0,
+            "finalEUR": 10497.9,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 0.773072,
+                "globalMeanDailyReturnPct": -0.75854,
+                "meanDailyReturnPct": -0.543782,
+                "meanRelativeLogBp": 21.68778,
+                "n": 234,
+                "outperformDays": 153,
+                "relativeLogPP": 50.74941329
+              },
+              "up": {
+                "correlationWithGlobal": 0.724911,
+                "globalMeanDailyReturnPct": 0.701185,
+                "meanDailyReturnPct": 0.48229,
+                "meanRelativeLogBp": -21.72065,
+                "n": 277,
+                "outperformDays": 86,
+                "relativeLogPP": -60.1661969
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 12.5229,
+              "ESG emergentes": 12.397,
+              "Emergentes": 12.3791,
+              "Europa": 12.5541,
+              "Eurozona": 12.5272,
+              "Global MSCI World": 12.5761,
+              "Japón": 12.4236,
+              "USA 500": 12.62
+            },
+            "rebalanceSales": 7,
+            "returnPct": 4.97901,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 0.914892,
+                "globalMeanDailyReturnPct": 0.179623,
+                "meanDailyReturnPct": 0.127956,
+                "meanRelativeLogBp": -4.75891,
+                "n": 39,
+                "outperformDays": 15,
+                "relativeLogPP": -1.85597509
+              },
+              "moderate": {
+                "correlationWithGlobal": 0.825297,
+                "globalMeanDailyReturnPct": 0.007444,
+                "meanDailyReturnPct": 0.005107,
+                "meanRelativeLogBp": 0.09462,
+                "n": 124,
+                "outperformDays": 61,
+                "relativeLogPP": 0.11732924
+              },
+              "shallow": {
+                "correlationWithGlobal": 0.888297,
+                "globalMeanDailyReturnPct": 0.025292,
+                "meanDailyReturnPct": 0.002085,
+                "meanRelativeLogBp": -2.20636,
+                "n": 348,
+                "outperformDays": 163,
+                "relativeLogPP": -7.67813776
+              }
+            }
+          },
+          "Global fixed": {
+            "cashDays": 0,
+            "cumulativeTradedEUR": 0.0,
+            "drawdownPct": -16.89991,
+            "feesEUR": 0.0,
+            "finalEUR": 11534.51,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": -0.75854,
+                "meanDailyReturnPct": -0.75854,
+                "meanRelativeLogBp": 0.0,
+                "n": 234,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              },
+              "up": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.701185,
+                "meanDailyReturnPct": 0.701185,
+                "meanRelativeLogBp": -0.0,
+                "n": 277,
+                "outperformDays": 0,
+                "relativeLogPP": -0.0
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 0.0,
+              "ESG emergentes": 0.0,
+              "Emergentes": 0.0,
+              "Europa": 0.0,
+              "Eurozona": 0.0,
+              "Global MSCI World": 100.0,
+              "Japón": 0.0,
+              "USA 500": 0.0
+            },
+            "rebalanceSales": 0,
+            "returnPct": 15.34507,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.179623,
+                "meanDailyReturnPct": 0.179623,
+                "meanRelativeLogBp": 0.0,
+                "n": 39,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              },
+              "moderate": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.007444,
+                "meanDailyReturnPct": 0.007444,
+                "meanRelativeLogBp": 0.0,
+                "n": 124,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              },
+              "shallow": {
+                "correlationWithGlobal": 1.0,
+                "globalMeanDailyReturnPct": 0.025292,
+                "meanDailyReturnPct": 0.025292,
+                "meanRelativeLogBp": 0.0,
+                "n": 348,
+                "outperformDays": 0,
+                "relativeLogPP": 0.0
+              }
+            }
+          },
+          "Inverse volatility quarterly": {
+            "cashDays": 0,
+            "cumulativeTradedEUR": 12365.29,
+            "drawdownPct": -16.95472,
+            "feesEUR": 0.0,
+            "finalEUR": 10546.57,
+            "marketDays": {
+              "down": {
+                "correlationWithGlobal": 0.767859,
+                "globalMeanDailyReturnPct": -0.75854,
+                "meanDailyReturnPct": -0.547546,
+                "meanRelativeLogBp": 21.31025,
+                "n": 234,
+                "outperformDays": 153,
+                "relativeLogPP": 49.86598965
+              },
+              "up": {
+                "correlationWithGlobal": 0.711744,
+                "globalMeanDailyReturnPct": 0.701185,
+                "meanDailyReturnPct": 0.4872,
+                "meanRelativeLogBp": -21.23474,
+                "n": 277,
+                "outperformDays": 88,
+                "relativeLogPP": -58.82023238
+              }
+            },
+            "meanWeightsPct": {
+              "ESG desarrollado": 13.5366,
+              "ESG emergentes": 12.4474,
+              "Emergentes": 12.4529,
+              "Europa": 12.7636,
+              "Eurozona": 11.4159,
+              "Global MSCI World": 13.9771,
+              "Japón": 11.7802,
+              "USA 500": 11.6262
+            },
+            "rebalanceSales": 7,
+            "returnPct": 5.46571,
+            "states": {
+              "deep": {
+                "correlationWithGlobal": 0.903716,
+                "globalMeanDailyReturnPct": 0.179623,
+                "meanDailyReturnPct": 0.128221,
+                "meanRelativeLogBp": -4.73275,
+                "n": 39,
+                "outperformDays": 16,
+                "relativeLogPP": -1.84577398
+              },
+              "moderate": {
+                "correlationWithGlobal": 0.812754,
+                "globalMeanDailyReturnPct": 0.007444,
+                "meanDailyReturnPct": 0.002007,
+                "meanRelativeLogBp": -0.21288,
+                "n": 124,
+                "outperformDays": 60,
+                "relativeLogPP": -0.26396949
+              },
+              "shallow": {
+                "correlationWithGlobal": 0.891093,
+                "globalMeanDailyReturnPct": 0.025292,
+                "meanDailyReturnPct": 0.004537,
+                "meanRelativeLogBp": -1.96681,
+                "n": 348,
+                "outperformDays": 165,
+                "relativeLogPP": -6.84449926
+              }
+            }
+          }
+        }
+      },
+      "start": "2021-01-04",
+      "warmupLabels": 147
+    }
+  ],
+  "scope": "descriptive historical diversification study; no new out-of-sample validation, no orders, no motor or frozen phase changes",
+  "sourceSHA256": "7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5"
+}

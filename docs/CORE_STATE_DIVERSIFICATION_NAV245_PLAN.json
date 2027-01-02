@@ -1,0 +1,35 @@
+{
+  "scope": "descriptive historical diversification study; no new out-of-sample validation, no orders, no motor or frozen phase changes",
+  "sourceSHA256": "7fee0626dd69901474ccce0f066fabe39293f0fa478ca5381cf0c48c768f97d5",
+  "archiveSHA256": "a85cdce622cdde69370328b4d3491920406534bece14274ae8d9f7502476be99",
+  "benchmark": "IE00B03HD191",
+  "initialEUR": 10000,
+  "universe": "NAV82 eight exact EUR Acc, and seven excluding ESG EM for extended sensitivity",
+  "strategies": [
+    "Global fixed",
+    "Equal fixed",
+    "Equal quarterly",
+    "Inverse volatility quarterly"
+  ],
+  "riskWindowReturns": 63,
+  "knowledgeLagLabels": 3,
+  "review": "first common valuation label of each calendar quarter; first allocation uses 63 trailing returns ending 3 labels before start; no predicted ranking or chosen winner",
+  "allocation": "inverse sample standard deviation of 63 equal-date daily fund returns; normalise all positive weights to 1, no leverage/cash target. No weights reset retrospectively. Equal controls use same universe and exact review dates.",
+  "scenarios": [
+    {
+      "name": "ideal",
+      "feeBpPerLeg": 0,
+      "delayLabels": 0
+    },
+    {
+      "name": "friction",
+      "feeBpPerLeg": 25,
+      "delayLabels": 3
+    }
+  ],
+  "execution": "Review at t with information <= t-3; sale first common label at t+1, sell only excess against intended target at actual sale mark; reinvest available cash net of sale and purchase costs proportionally to deficits fixed at sale, after 0 or 3 common labels. No interest, tax, loan or unmatched calendar. Initial purchases same cost-free assumption as prior NAV243; final mark not force liquidation.",
+  "start": "earliest common mark with 63 complete lagged returns; archive matched 512 dates 2021-01-04 to 2022-12-30 with pre-sample warmup; no fills/price extrapolation",
+  "states": "Global observed drawdown from previous 63 common valuations at t-3 (state for day ending t); shallow 0 to -5%, moderate below -5% to -10%, deep below -10%. Not signals; daily relative log-factor attribution exactly reconciles to relative portfolio final capital. States fixed before computing; observations dependent.",
+  "limits": "Historical already consumed, no tuning, no fresh validation; lag and commission illustrative, broker eligibility and tax unverified. Only 8 daily; ten additional series still annual, not invented.",
+  "conditionalMarketDay": "Descriptive contemporaneous up/down/flat Global days, not signal: arithmetic mean return and relative log attribution, per fund and portfolio; one-day correlation with Global in each group and exact counts. Also within observed lagged states. No selected best retrospective trade."
+}
