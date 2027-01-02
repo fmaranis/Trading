@@ -1,0 +1,191 @@
+{
+  "annualMarks": 7,
+  "annualRows": [
+    {
+      "drawdownPct": null,
+      "finalEUR": 21736.7,
+      "gainEUR": 11736.7,
+      "kind": "benchmark",
+      "label": "Solo Global",
+      "returnPct": 117.367,
+      "source": "NAV244"
+    },
+    {
+      "drawdownPct": null,
+      "finalEUR": 23557.89,
+      "gainEUR": 13557.89,
+      "kind": "hypothesis",
+      "label": "USA 500",
+      "returnPct": 135.5789,
+      "source": "NAV244"
+    },
+    {
+      "drawdownPct": null,
+      "finalEUR": 19160.7,
+      "gainEUR": 9160.7,
+      "kind": "hypothesis",
+      "label": "8 × 12,5 % anual",
+      "returnPct": 91.607,
+      "source": "NAV244"
+    },
+    {
+      "drawdownPct": null,
+      "finalEUR": 18819.35,
+      "gainEUR": 8819.35,
+      "kind": "hypothesis",
+      "label": "10 × 10 % anual",
+      "returnPct": 88.1935,
+      "source": "NAV244"
+    }
+  ],
+  "annualWindow": [
+    "2020-11-30",
+    "2026-11-30"
+  ],
+  "archiveSHA256": "6f7281edd32e8864c32202d59d5f60f235daaf54fd67b441235cc9a4e9206212",
+  "checks": 1060,
+  "commonMarks": 512,
+  "esgRelativeEUR": -648.4,
+  "gapEUR": -1025.18,
+  "initialEUR": 10000,
+  "initialSignals": [
+    {
+      "consensus": 3,
+      "executed": 0,
+      "favorableTiming": 5,
+      "funded": 0,
+      "initialFundedEUR": 0.0,
+      "label": "Global",
+      "missingTiming": 0,
+      "observedSignals": 12,
+      "timing": "WAIT",
+      "timingScore": 0
+    },
+    {
+      "consensus": 4,
+      "executed": 3,
+      "favorableTiming": 7,
+      "funded": 3,
+      "initialFundedEUR": 8371.03,
+      "label": "ESG desarrollado",
+      "missingTiming": 7,
+      "observedSignals": 22,
+      "timing": "ENTRY_READY",
+      "timingScore": 80
+    },
+    {
+      "consensus": 4,
+      "executed": 0,
+      "favorableTiming": 9,
+      "funded": 0,
+      "initialFundedEUR": 0.0,
+      "label": "VWCE",
+      "missingTiming": 0,
+      "observedSignals": 15,
+      "timing": "ENTRY_STRONG",
+      "timingScore": 90
+    },
+    {
+      "consensus": 4,
+      "executed": 0,
+      "favorableTiming": 9,
+      "funded": 0,
+      "initialFundedEUR": 0.0,
+      "label": "EUNL",
+      "missingTiming": 0,
+      "observedSignals": 18,
+      "timing": "ENTRY_STRONG",
+      "timingScore": 90
+    }
+  ],
+  "matchedSHA256": "a85cdce622cdde69370328b4d3491920406534bece14274ae8d9f7502476be99",
+  "motorNotRerun": true,
+  "productionAdmitted": false,
+  "rankingRecorded": false,
+  "rows": [
+    {
+      "drawdownPct": 18.8927,
+      "finalEUR": 10509.33,
+      "gainEUR": 509.33,
+      "kind": "motor",
+      "label": "Motor Custodia",
+      "returnPct": 5.0933,
+      "source": "NAV239"
+    },
+    {
+      "drawdownPct": 16.8999,
+      "finalEUR": 11534.51,
+      "gainEUR": 1534.51,
+      "kind": "benchmark",
+      "label": "Solo Global",
+      "returnPct": 15.3451,
+      "source": "NAV239"
+    },
+    {
+      "drawdownPct": 20.3825,
+      "finalEUR": 10765.3,
+      "gainEUR": 765.3,
+      "kind": "hypothesis",
+      "label": "Solo ESG desarrollado",
+      "returnPct": 7.653,
+      "source": "NAV239"
+    },
+    {
+      "drawdownPct": 16.9713,
+      "finalEUR": 10515.96,
+      "gainEUR": 515.96,
+      "kind": "hypothesis",
+      "label": "8 × 12,5 % fijo",
+      "returnPct": 5.1596,
+      "source": "NAV243"
+    },
+    {
+      "drawdownPct": 16.9889,
+      "finalEUR": 10514.49,
+      "gainEUR": 514.49,
+      "kind": "hypothesis",
+      "label": "8 × 12,5 % anual",
+      "returnPct": 5.1449,
+      "source": "NAV243"
+    },
+    {
+      "drawdownPct": 17.19,
+      "finalEUR": 10483.8,
+      "gainEUR": 483.8,
+      "kind": "hypothesis",
+      "label": "8 · inversa del riesgo trimestral",
+      "returnPct": 4.838,
+      "source": "NAV245"
+    },
+    {
+      "drawdownPct": 14.5481,
+      "finalEUR": 11709.85,
+      "gainEUR": 1709.85,
+      "kind": "hypothesis",
+      "label": "Protección por volatilidad",
+      "returnPct": 17.0985,
+      "source": "NAV239"
+    },
+    {
+      "drawdownPct": 14.4391,
+      "finalEUR": 11665.95,
+      "gainEUR": 1665.95,
+      "kind": "hypothesis",
+      "label": "Protección regional",
+      "returnPct": 16.6595,
+      "source": "NAV239"
+    }
+  ],
+  "scope": "CONSUMED_HISTORICAL_STUDIES_NOT_PRODUCTION_POLICY",
+  "sourcePins": {
+    "CORE_ARCHIVED_SLEEVE_ATTRIBUTION_NAV246_RESULT.json": "d99b3875f6035db237db95a7d968b4ab0dd2e93319b0d230658116bdb78d4852",
+    "CORE_EQUAL_WEIGHT_NAV243_RESULT.json": "04cbb2a53b79f3f34022cf4b1b32517731dba35a03060f4ed60b3addbf3fc056",
+    "CORE_MATCHED_ARCHIVE_NAV239_RESULT.json": "43295bccde6398dddd3b70883a637233733ce4d06581a283d0f54f2f02d3b414",
+    "CORE_STATE_DIVERSIFICATION_NAV245_RESULT.json": "3b055d9adb68e95f16a50e23df7c090fa7b2f8cc84ea7adc2316ea0521355a29",
+    "CORE_TEN_INDEXED_ANNUAL_NAV244_RESULT.json": "a4a591ccf2daf7602c611d88054cb568bb7eb4e35891c04beb0ca96ef1835706"
+  },
+  "window": [
+    "2021-01-04",
+    "2022-12-30"
+  ]
+}

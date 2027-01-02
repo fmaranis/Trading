@@ -1,4 +1,5 @@
 import React from 'react';
+import {CoreStudyComparisonNav249} from './CoreStudyComparisonNav249';
 
 /** Published simulated-account replay aggregates NAV139/141; no imported/current portfolio. */
 export function CoreOracleSavedReplayEvidenceNav181(){
@@ -27,5 +28,6 @@ export function CoreOracleSavedReplayEvidenceNav181(){
     </ul>
     <p className="mt-2 text-slate-400">Fuentes: NAV139 y NAV141, mismo archivo completo archivado. No se repite la prueba ni se tocan el motor, la cartera o las órdenes. No hay validación fuera de muestra.</p>
    </details>
+   <CoreStudyComparisonNav249/>
  </section>;
 }
