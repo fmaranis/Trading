@@ -1,0 +1,19 @@
+{
+  "actualEngineChoices": [
+    "EUNL",
+    "FUND_VANGUARD_GLOBAL",
+    null,
+    "EUNL"
+  ],
+  "actualEngineSyntheticCases": 4,
+  "actualEngineTraceSha256": "042e0f6a175e2987baa975e71f07a98c2e5fbaa7d7caf236c49f801e33f2ecf2",
+  "checks": 1587,
+  "mutantsRejected": 20,
+  "noOrders": true,
+  "planSha256": "745091fe666b355f5e58614dcfbc956e0125121fabdf1e90331642b7d152934b",
+  "productionAdmitted": false,
+  "realCaptureEnabled": false,
+  "realObservations": 0,
+  "sourcePinsVerified": 4,
+  "syntheticCases": 3
+}
