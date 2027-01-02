@@ -1,0 +1,87 @@
+{
+  "scope": "DATED_COMPOSITION_NOT_PERFORMANCE_OR_TRADE",
+  "holdings_date": "2026-11-30",
+  "usa_isin": "IE0032126645",
+  "usa_source": "https://www.vanguard.co.uk/professional/product/fund/equity/9834/us-500-stock-index-fund-eur-acc",
+  "global_source": "https://www.vanguard.co.uk/professional/product/fund/equity/9837/global-stock-index-fund-eur-acc",
+  "usa_stocks": 505,
+  "usa_country_pct": "100.00",
+  "usa_top_securities_pct": {
+    "Apple": [
+      "8.06859"
+    ],
+    "NVIDIA": [
+      "5.76550"
+    ],
+    "Microsoft": [
+      "5.64963"
+    ],
+    "Amazon": [
+      "3.96630"
+    ],
+    "Alphabet": [
+      "2.70435",
+      "2.16646"
+    ],
+    "Broadcom": [
+      "2.40947"
+    ],
+    "Meta": [
+      "2.18147"
+    ],
+    "Tesla": [
+      "1.82073"
+    ],
+    "Eli Lilly": [
+      "1.74259"
+    ]
+  },
+  "weights_pct": [
+    0,
+    5,
+    10,
+    20,
+    30,
+    50,
+    100
+  ],
+  "illustrative_us_caps_pct": [
+    "75",
+    "77.5",
+    "80",
+    "85"
+  ],
+  "illustrative_shared_issuer_caps_pct": [
+    "28",
+    "30",
+    "32",
+    "35"
+  ],
+  "stress_pairs_pct": [
+    [
+      -20,
+      0
+    ],
+    [
+      -10,
+      0
+    ],
+    [
+      0,
+      -20
+    ],
+    [
+      20,
+      0
+    ],
+    [
+      -20,
+      -20
+    ]
+  ],
+  "issuer_rounding": "country allocation at 2 decimals and issuer weights at 5 decimals; nearest-display assumption for indicative bounds only. Country exposure excludes cash/derivatives; issuer weights are market-value percentages. Report separately, not exact NAV exposure.",
+  "prior_inputs": {
+    "CORE_STRUCTURAL_NAV216_INPUT.json": "a2509ade6474970170df5372d0b69bd51c5d9a67534858e297c14213e23e8cf4",
+    "CORE_UNIVERSE_STRUCTURE_NAV217_INPUT.json": "0df9eada10591576570b8e993b18d357bb89204f2bd0387645f7fc6944020df6"
+  }
+}

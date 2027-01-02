@@ -1,0 +1,511 @@
+{
+  "scope": "DATED_COMPOSITION_NOT_PERFORMANCE_OR_TRADE",
+  "input_sha256": "aeb4ae6fdfff04f0d9185d65cdfc5c676609d3f26020feac31f5b554d74cfcc8",
+  "holdings_date": "2026-11-30",
+  "shared_issuers": 9,
+  "overlap_lower_bound_pct": "26.33964",
+  "whole_holdings_overlap_known": false,
+  "rows": [
+    {
+      "sleeve_pct": 0,
+      "usa_weight_pct": "72.92",
+      "usa_increase_pp": "0.00",
+      "usa_display_interval_pct": [
+        "72.915",
+        "72.925"
+      ],
+      "shared9_pct": "26.33964",
+      "shared9_increase_pp": "0.00000",
+      "shared9_display_interval_pct": [
+        "26.33959",
+        "26.33969"
+      ],
+      "issuers_pct": {
+        "Apple": "5.94823",
+        "NVIDIA": "4.02091",
+        "Microsoft": "3.95645",
+        "Amazon": "2.89158",
+        "Alphabet": "3.57180",
+        "Broadcom": "1.69311",
+        "Meta": "1.60845",
+        "Tesla": "1.36484",
+        "Eli Lilly": "1.28427"
+      },
+      "partial_hhi_lower_bound": "0.0097287514633",
+      "estimated_internal_cost_pct": "0.19",
+      "estimated_saving_eur_per_10000": "0.00",
+      "hypothetical_country_stress": [
+        {
+          "US": -20,
+          "other": 0,
+          "global_return_pct": "-14.584",
+          "mix_return_pct": "-14.584",
+          "delta_pp": "0.000"
+        },
+        {
+          "US": -10,
+          "other": 0,
+          "global_return_pct": "-7.292",
+          "mix_return_pct": "-7.292",
+          "delta_pp": "0.000"
+        },
+        {
+          "US": 0,
+          "other": -20,
+          "global_return_pct": "-5.416",
+          "mix_return_pct": "-5.416",
+          "delta_pp": "0.000"
+        },
+        {
+          "US": 20,
+          "other": 0,
+          "global_return_pct": "14.584",
+          "mix_return_pct": "14.584",
+          "delta_pp": "0.000"
+        },
+        {
+          "US": -20,
+          "other": -20,
+          "global_return_pct": "-20.00",
+          "mix_return_pct": "-20.00",
+          "delta_pp": "0.00"
+        }
+      ]
+    },
+    {
+      "sleeve_pct": 5,
+      "usa_weight_pct": "74.2740",
+      "usa_increase_pp": "1.3540",
+      "usa_display_interval_pct": [
+        "74.26900",
+        "74.27875"
+      ],
+      "shared9_pct": "26.8464125",
+      "shared9_increase_pp": "0.5067725",
+      "shared9_display_interval_pct": [
+        "26.8463625",
+        "26.8464625"
+      ],
+      "issuers_pct": {
+        "Apple": "6.0542480",
+        "NVIDIA": "4.1081395",
+        "Microsoft": "4.0411090",
+        "Amazon": "2.9453160",
+        "Alphabet": "3.6367505",
+        "Broadcom": "1.7289280",
+        "Meta": "1.6371010",
+        "Tesla": "1.3876345",
+        "Eli Lilly": "1.3071860"
+      },
+      "partial_hhi_lower_bound": "0.010106568794352275",
+      "estimated_internal_cost_pct": "0.1860",
+      "estimated_saving_eur_per_10000": "0.4000",
+      "hypothetical_country_stress": [
+        {
+          "US": -20,
+          "other": 0,
+          "global_return_pct": "-14.584",
+          "mix_return_pct": "-14.8548",
+          "delta_pp": "-0.2708"
+        },
+        {
+          "US": -10,
+          "other": 0,
+          "global_return_pct": "-7.292",
+          "mix_return_pct": "-7.4274",
+          "delta_pp": "-0.1354"
+        },
+        {
+          "US": 0,
+          "other": -20,
+          "global_return_pct": "-5.416",
+          "mix_return_pct": "-5.1452",
+          "delta_pp": "0.2708"
+        },
+        {
+          "US": 20,
+          "other": 0,
+          "global_return_pct": "14.584",
+          "mix_return_pct": "14.8548",
+          "delta_pp": "0.2708"
+        },
+        {
+          "US": -20,
+          "other": -20,
+          "global_return_pct": "-20.00",
+          "mix_return_pct": "-20.0000",
+          "delta_pp": "0.0000"
+        }
+      ]
+    },
+    {
+      "sleeve_pct": 10,
+      "usa_weight_pct": "75.628",
+      "usa_increase_pp": "2.708",
+      "usa_display_interval_pct": [
+        "75.6230",
+        "75.6325"
+      ],
+      "shared9_pct": "27.353185",
+      "shared9_increase_pp": "1.013545",
+      "shared9_display_interval_pct": [
+        "27.353135",
+        "27.353235"
+      ],
+      "issuers_pct": {
+        "Apple": "6.160266",
+        "NVIDIA": "4.195369",
+        "Microsoft": "4.125768",
+        "Amazon": "2.999052",
+        "Alphabet": "3.701701",
+        "Broadcom": "1.764746",
+        "Meta": "1.665752",
+        "Tesla": "1.410429",
+        "Eli Lilly": "1.330102"
+      },
+      "partial_hhi_lower_bound": "0.0104916402483311",
+      "estimated_internal_cost_pct": "0.182",
+      "estimated_saving_eur_per_10000": "0.800",
+      "hypothetical_country_stress": [
+        {
+          "US": -20,
+          "other": 0,
+          "global_return_pct": "-14.584",
+          "mix_return_pct": "-15.1256",
+          "delta_pp": "-0.5416"
+        },
+        {
+          "US": -10,
+          "other": 0,
+          "global_return_pct": "-7.292",
+          "mix_return_pct": "-7.5628",
+          "delta_pp": "-0.2708"
+        },
+        {
+          "US": 0,
+          "other": -20,
+          "global_return_pct": "-5.416",
+          "mix_return_pct": "-4.8744",
+          "delta_pp": "0.5416"
+        },
+        {
+          "US": 20,
+          "other": 0,
+          "global_return_pct": "14.584",
+          "mix_return_pct": "15.1256",
+          "delta_pp": "0.5416"
+        },
+        {
+          "US": -20,
+          "other": -20,
+          "global_return_pct": "-20.00",
+          "mix_return_pct": "-20.000",
+          "delta_pp": "0.000"
+        }
+      ]
+    },
+    {
+      "sleeve_pct": 20,
+      "usa_weight_pct": "78.336",
+      "usa_increase_pp": "5.416",
+      "usa_display_interval_pct": [
+        "78.3310",
+        "78.3400"
+      ],
+      "shared9_pct": "28.366730",
+      "shared9_increase_pp": "2.027090",
+      "shared9_display_interval_pct": [
+        "28.366680",
+        "28.366780"
+      ],
+      "issuers_pct": {
+        "Apple": "6.372302",
+        "NVIDIA": "4.369828",
+        "Microsoft": "4.295086",
+        "Amazon": "3.106524",
+        "Alphabet": "3.831602",
+        "Broadcom": "1.836382",
+        "Meta": "1.723054",
+        "Tesla": "1.456018",
+        "Eli Lilly": "1.375934"
+      },
+      "partial_hhi_lower_bound": "0.0112835455250684",
+      "estimated_internal_cost_pct": "0.174",
+      "estimated_saving_eur_per_10000": "1.600",
+      "hypothetical_country_stress": [
+        {
+          "US": -20,
+          "other": 0,
+          "global_return_pct": "-14.584",
+          "mix_return_pct": "-15.6672",
+          "delta_pp": "-1.0832"
+        },
+        {
+          "US": -10,
+          "other": 0,
+          "global_return_pct": "-7.292",
+          "mix_return_pct": "-7.8336",
+          "delta_pp": "-0.5416"
+        },
+        {
+          "US": 0,
+          "other": -20,
+          "global_return_pct": "-5.416",
+          "mix_return_pct": "-4.3328",
+          "delta_pp": "1.0832"
+        },
+        {
+          "US": 20,
+          "other": 0,
+          "global_return_pct": "14.584",
+          "mix_return_pct": "15.6672",
+          "delta_pp": "1.0832"
+        },
+        {
+          "US": -20,
+          "other": -20,
+          "global_return_pct": "-20.00",
+          "mix_return_pct": "-20.000",
+          "delta_pp": "0.000"
+        }
+      ]
+    },
+    {
+      "sleeve_pct": 30,
+      "usa_weight_pct": "81.044",
+      "usa_increase_pp": "8.124",
+      "usa_display_interval_pct": [
+        "81.0390",
+        "81.0475"
+      ],
+      "shared9_pct": "29.380275",
+      "shared9_increase_pp": "3.040635",
+      "shared9_display_interval_pct": [
+        "29.380225",
+        "29.380325"
+      ],
+      "issuers_pct": {
+        "Apple": "6.584338",
+        "NVIDIA": "4.544287",
+        "Microsoft": "4.464404",
+        "Amazon": "3.213996",
+        "Alphabet": "3.961503",
+        "Broadcom": "1.908018",
+        "Meta": "1.780356",
+        "Tesla": "1.501607",
+        "Eli Lilly": "1.421766"
+      },
+      "partial_hhi_lower_bound": "0.0121044672935119",
+      "estimated_internal_cost_pct": "0.166",
+      "estimated_saving_eur_per_10000": "2.400",
+      "hypothetical_country_stress": [
+        {
+          "US": -20,
+          "other": 0,
+          "global_return_pct": "-14.584",
+          "mix_return_pct": "-16.2088",
+          "delta_pp": "-1.6248"
+        },
+        {
+          "US": -10,
+          "other": 0,
+          "global_return_pct": "-7.292",
+          "mix_return_pct": "-8.1044",
+          "delta_pp": "-0.8124"
+        },
+        {
+          "US": 0,
+          "other": -20,
+          "global_return_pct": "-5.416",
+          "mix_return_pct": "-3.7912",
+          "delta_pp": "1.6248"
+        },
+        {
+          "US": 20,
+          "other": 0,
+          "global_return_pct": "14.584",
+          "mix_return_pct": "16.2088",
+          "delta_pp": "1.6248"
+        },
+        {
+          "US": -20,
+          "other": -20,
+          "global_return_pct": "-20.00",
+          "mix_return_pct": "-20.000",
+          "delta_pp": "0.000"
+        }
+      ]
+    },
+    {
+      "sleeve_pct": 50,
+      "usa_weight_pct": "86.460",
+      "usa_increase_pp": "13.540",
+      "usa_display_interval_pct": [
+        "86.4550",
+        "86.4625"
+      ],
+      "shared9_pct": "31.407365",
+      "shared9_increase_pp": "5.067725",
+      "shared9_display_interval_pct": [
+        "31.407315",
+        "31.407415"
+      ],
+      "issuers_pct": {
+        "Apple": "7.008410",
+        "NVIDIA": "4.893205",
+        "Microsoft": "4.803040",
+        "Amazon": "3.428940",
+        "Alphabet": "4.221305",
+        "Broadcom": "2.051290",
+        "Meta": "1.894960",
+        "Tesla": "1.592785",
+        "Eli Lilly": "1.513430"
+      },
+      "partial_hhi_lower_bound": "0.0138333603055175",
+      "estimated_internal_cost_pct": "0.150",
+      "estimated_saving_eur_per_10000": "4.000",
+      "hypothetical_country_stress": [
+        {
+          "US": -20,
+          "other": 0,
+          "global_return_pct": "-14.584",
+          "mix_return_pct": "-17.292",
+          "delta_pp": "-2.708"
+        },
+        {
+          "US": -10,
+          "other": 0,
+          "global_return_pct": "-7.292",
+          "mix_return_pct": "-8.646",
+          "delta_pp": "-1.354"
+        },
+        {
+          "US": 0,
+          "other": -20,
+          "global_return_pct": "-5.416",
+          "mix_return_pct": "-2.708",
+          "delta_pp": "2.708"
+        },
+        {
+          "US": 20,
+          "other": 0,
+          "global_return_pct": "14.584",
+          "mix_return_pct": "17.292",
+          "delta_pp": "2.708"
+        },
+        {
+          "US": -20,
+          "other": -20,
+          "global_return_pct": "-20.00",
+          "mix_return_pct": "-20.000",
+          "delta_pp": "0.000"
+        }
+      ]
+    },
+    {
+      "sleeve_pct": 100,
+      "usa_weight_pct": "100.00",
+      "usa_increase_pp": "27.08",
+      "usa_display_interval_pct": [
+        "99.995",
+        "100.000"
+      ],
+      "shared9_pct": "36.47509",
+      "shared9_increase_pp": "10.13545",
+      "shared9_display_interval_pct": [
+        "36.47504",
+        "36.47514"
+      ],
+      "issuers_pct": {
+        "Apple": "8.06859",
+        "NVIDIA": "5.76550",
+        "Microsoft": "5.64963",
+        "Amazon": "3.96630",
+        "Alphabet": "4.87081",
+        "Broadcom": "2.40947",
+        "Meta": "2.18147",
+        "Tesla": "1.82073",
+        "Eli Lilly": "1.74259"
+      },
+      "partial_hhi_lower_bound": "0.01866338144039",
+      "estimated_internal_cost_pct": "0.11",
+      "estimated_saving_eur_per_10000": "8.00",
+      "hypothetical_country_stress": [
+        {
+          "US": -20,
+          "other": 0,
+          "global_return_pct": "-14.584",
+          "mix_return_pct": "-20.00",
+          "delta_pp": "-5.416"
+        },
+        {
+          "US": -10,
+          "other": 0,
+          "global_return_pct": "-7.292",
+          "mix_return_pct": "-10.00",
+          "delta_pp": "-2.708"
+        },
+        {
+          "US": 0,
+          "other": -20,
+          "global_return_pct": "-5.416",
+          "mix_return_pct": "0.00",
+          "delta_pp": "5.416"
+        },
+        {
+          "US": 20,
+          "other": 0,
+          "global_return_pct": "14.584",
+          "mix_return_pct": "20.00",
+          "delta_pp": "5.416"
+        },
+        {
+          "US": -20,
+          "other": -20,
+          "global_return_pct": "-20.00",
+          "mix_return_pct": "-20.00",
+          "delta_pp": "0.00"
+        }
+      ]
+    }
+  ],
+  "us_caps": [
+    {
+      "cap_pct": "75",
+      "max_sleeve_pct": "7.680945347119645494830132939438700147710"
+    },
+    {
+      "cap_pct": "77.5",
+      "max_sleeve_pct": "16.91285081240768094534711964549483013294"
+    },
+    {
+      "cap_pct": "80",
+      "max_sleeve_pct": "26.14475627769571639586410635155096011817"
+    },
+    {
+      "cap_pct": "85",
+      "max_sleeve_pct": "44.60856720827178729689807976366322008863"
+    }
+  ],
+  "issuer_caps": [
+    {
+      "cap_pct": "28",
+      "max_sleeve_pct": "16.38170974155069582504970178926441351889"
+    },
+    {
+      "cap_pct": "30",
+      "max_sleeve_pct": "36.11443004503993409271418634594418600062"
+    },
+    {
+      "cap_pct": "32",
+      "max_sleeve_pct": "55.84715034852917236037867090262395848236"
+    },
+    {
+      "cap_pct": "35",
+      "max_sleeve_pct": "85.44623080376302976187539773764361720496"
+    }
+  ],
+  "checks": 156,
+  "market_returns_used": 0,
+  "motor_admitted": false
+}
