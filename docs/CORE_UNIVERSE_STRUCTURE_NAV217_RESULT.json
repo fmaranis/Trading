@@ -1,0 +1,174 @@
+{
+  "brokerVerified": false,
+  "checks": 76,
+  "classificationOnlyNoActualZeroExposureClaim": true,
+  "compositions": [
+    {
+      "countryBucketsCovered": 47,
+      "developed": "MSCI_DM",
+      "emerging": "MSCI_EM",
+      "outsideCombinedCoverage": [
+        "IS",
+        "PK",
+        "RO",
+        "VN"
+      ],
+      "overlapBuckets": []
+    },
+    {
+      "countryBucketsCovered": 47,
+      "developed": "MSCI_DM",
+      "emerging": "FTSE_EM",
+      "outsideCombinedCoverage": [
+        "GR",
+        "KR",
+        "PE",
+        "PL"
+      ],
+      "overlapBuckets": []
+    },
+    {
+      "countryBucketsCovered": 47,
+      "developed": "FTSE_DM",
+      "emerging": "MSCI_EM",
+      "outsideCombinedCoverage": [
+        "IS",
+        "PK",
+        "RO",
+        "VN"
+      ],
+      "overlapBuckets": [
+        "GR",
+        "KR",
+        "PL"
+      ]
+    },
+    {
+      "countryBucketsCovered": 50,
+      "developed": "FTSE_DM",
+      "emerging": "FTSE_EM",
+      "outsideCombinedCoverage": [
+        "PE"
+      ],
+      "overlapBuckets": []
+    }
+  ],
+  "countryBucketSetsCount": {
+    "FTSE_DM": 26,
+    "FTSE_EM": 24,
+    "MSCI_DM": 23,
+    "MSCI_EM": 24
+  },
+  "emConcentration": {
+    "FTSE_EM": {
+      "stockCount": 3622,
+      "taiwanChinaIndiaPct": "78.06",
+      "tsmcPct": "18.74440"
+    },
+    "MSCI_EM": {
+      "stockCount": 1137,
+      "taiwanChinaIndiaPct": "61.06",
+      "tsmcPct": "15.02204"
+    }
+  },
+  "illustrativeBlendNoReturn": [
+    {
+      "developed": "MSCI_DM",
+      "emerging": "MSCI_EM",
+      "emergingWeightPct": 10,
+      "estimatedAnnualInternalCostsEUR10000": "20.000",
+      "indicativeFundKoreaPct": "1.844"
+    },
+    {
+      "developed": "FTSE_DM",
+      "emerging": "FTSE_EM",
+      "emergingWeightPct": 10,
+      "estimatedAnnualInternalCostsEUR10000": "22.100",
+      "indicativeFundKoreaPct": "2.304"
+    },
+    {
+      "developed": "FTSE_DM",
+      "emerging": "MSCI_EM",
+      "emergingWeightPct": 10,
+      "estimatedAnnualInternalCostsEUR10000": "21.800",
+      "indicativeFundKoreaPct": "4.148"
+    },
+    {
+      "developed": "MSCI_DM",
+      "emerging": "FTSE_EM",
+      "emergingWeightPct": 10,
+      "estimatedAnnualInternalCostsEUR10000": "20.300",
+      "indicativeFundKoreaPct": "0.0"
+    },
+    {
+      "developed": "MSCI_DM",
+      "emerging": "MSCI_EM",
+      "emergingWeightPct": 20,
+      "estimatedAnnualInternalCostsEUR10000": "21.000",
+      "indicativeFundKoreaPct": "3.688"
+    },
+    {
+      "developed": "FTSE_DM",
+      "emerging": "FTSE_EM",
+      "emergingWeightPct": 20,
+      "estimatedAnnualInternalCostsEUR10000": "23.200",
+      "indicativeFundKoreaPct": "2.048"
+    },
+    {
+      "developed": "FTSE_DM",
+      "emerging": "MSCI_EM",
+      "emergingWeightPct": 20,
+      "estimatedAnnualInternalCostsEUR10000": "22.600",
+      "indicativeFundKoreaPct": "5.736"
+    },
+    {
+      "developed": "MSCI_DM",
+      "emerging": "FTSE_EM",
+      "emergingWeightPct": 20,
+      "estimatedAnnualInternalCostsEUR10000": "21.600",
+      "indicativeFundKoreaPct": "0.0"
+    },
+    {
+      "developed": "MSCI_DM",
+      "emerging": "MSCI_EM",
+      "emergingWeightPct": 30,
+      "estimatedAnnualInternalCostsEUR10000": "22.000",
+      "indicativeFundKoreaPct": "5.532"
+    },
+    {
+      "developed": "FTSE_DM",
+      "emerging": "FTSE_EM",
+      "emergingWeightPct": 30,
+      "estimatedAnnualInternalCostsEUR10000": "24.300",
+      "indicativeFundKoreaPct": "1.792"
+    },
+    {
+      "developed": "FTSE_DM",
+      "emerging": "MSCI_EM",
+      "emergingWeightPct": 30,
+      "estimatedAnnualInternalCostsEUR10000": "23.400",
+      "indicativeFundKoreaPct": "7.324"
+    },
+    {
+      "developed": "MSCI_DM",
+      "emerging": "FTSE_EM",
+      "emergingWeightPct": 30,
+      "estimatedAnnualInternalCostsEUR10000": "22.900",
+      "indicativeFundKoreaPct": "0.0"
+    }
+  ],
+  "inputSHA256": "0df9eada10591576570b8e993b18d357bb89204f2bd0387645f7fc6944020df6",
+  "internalCostPct": {
+    "IE0007286036": "0.17",
+    "IE0007987708": "0.17",
+    "IE0008248803": "0.15",
+    "IE0031786696": "0.29",
+    "IE0032126645": "0.11",
+    "IE00B03HD191": "0.19",
+    "IE00B5456744": "0.21",
+    "IE00BKV0W243": "0.32"
+  },
+  "productionAuthority": false,
+  "scope": "DATED_INDEX_COMPOSITION_NOT_TRADE",
+  "unionBuckets": 51
+}

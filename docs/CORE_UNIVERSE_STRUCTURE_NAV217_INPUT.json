@@ -1,0 +1,39 @@
+{
+ "scope":"DATED_INDEX_COMPOSITION_NOT_TRADE",
+ "asOf":"2027-01-02","holdingsDate":"2026-11-30",
+ "nav216InputSHA":"a2509ade6474970170df5372d0b69bd51c5d9a67534858e297c14213e23e8cf4",
+ "nav216ResultSHA":"123d9ec7e5c4693cc046d6a49370c308813801a9e9033580d91eda51986464e7",
+ "classes":[
+ {"isin":"IE00B03HD191","label":"Global","benchmark":"MSCI World","kidDate":"2026-09-29","ocf":"0.18","transaction":"0.01","kidOneYearEUR":19,"risk":4},
+ {"isin":"IE0032126645","label":"USA 500","benchmark":"S&P 500","kidDate":"2026-09-29","ocf":"0.10","transaction":"0.01","kidOneYearEUR":11,"risk":4},
+ {"isin":"IE0007987708","label":"Europa","benchmark":"MSCI Europe","kidDate":"2026-09-29","ocf":"0.12","transaction":"0.05","kidOneYearEUR":17,"risk":4},
+ {"isin":"IE0008248803","label":"Eurozona","benchmark":"MSCI EMU","kidDate":"2026-09-29","ocf":"0.12","transaction":"0.03","kidOneYearEUR":15,"risk":4},
+ {"isin":"IE0007286036","label":"Japón","benchmark":"MSCI Japan","kidDate":"2026-10-21","ocf":"0.16","transaction":"0.01","kidOneYearEUR":17,"risk":5},
+ {"isin":"IE0031786696","label":"Emergentes","benchmark":"MSCI Emerging Markets","kidDate":"2026-09-29","ocf":"0.23","transaction":"0.06","kidOneYearEUR":29,"risk":4},
+ {"isin":"IE00B5456744","label":"ESG desarrollado","benchmark":"FTSE Developed All Cap Choice","kidDate":"2026-09-29","ocf":"0.20","transaction":"0.01","kidOneYearEUR":21,"risk":4},
+ {"isin":"IE00BKV0W243","label":"ESG emergentes","benchmark":"FTSE Emerging All Cap Choice","kidDate":"2026-09-29","ocf":"0.26","transaction":"0.06","kidOneYearEUR":32,"risk":4}
+ ],
+ "sources":{
+ "kidBase":"https://fund-docs.vanguard.com/",
+ "MSCIClassification":"https://app2.msci.com/eqb/methodology/meth_docs/MSCI_GIMIMethodology_Nov2026.pdf",
+ "FTSEClassification":"https://www.lseg.com/content/dam/ftse-russell/en_us/documents/country-classification/matrix-of-markets.pdf",
+ "FTSEReclassification":"https://www.lseg.com/en/media-centre/press-releases/ftse-russell/2026/ftse-country-classification-review-september-2026",
+ "MSCIGreece":"https://www.msci.com/discover-msci/media-room/msci-to-reclassify-the-msci-greece-indexes-press-release",
+ "FTSEVietnamRoadmap":"https://www.lseg.com/content/dam/ftse-russell/en_us/documents/country-classification/country-classification-roadmap.pdf",
+ "ESGEMHistoricalReport2021":"https://fund-docs.vanguard.com/SAReportSWEN.pdf#page=80",
+ "EMPortfolio":"https://www.vanguard.co.uk/professional/product/etf/equity/9229/emerging-markets-stock-index-fund-eur-acc",
+ "ESGEMPortfolio":"https://www.vanguard.co.uk/professional/product/fund/equity/9684/esg-emerging-markets-all-cap-equity-index-fund-eur-acc"
+ },
+ "marketSets":{
+ "MSCI_DM":["AU","AT","BE","CA","DK","FI","FR","DE","HK","IE","IL","IT","JP","NL","NZ","NO","PT","SG","ES","SE","CH","GB","US"],
+ "MSCI_EM":["BR","CL","CN","CO","CZ","EG","GR","HU","IN","ID","KR","KW","MY","MX","PE","PH","PL","QA","SA","ZA","TW","TH","TR","AE"],
+ "FTSE_DM":["AU","AT","BE","CA","DK","FI","FR","DE","GR","HK","IE","IL","IT","JP","NL","NZ","NO","PL","PT","SG","KR","ES","SE","CH","GB","US"],
+ "FTSE_EM":["BR","CZ","HU","MY","MX","ZA","TW","TH","TR","CL","CN","CO","EG","IS","IN","ID","KW","PH","QA","RO","SA","AE","VN","PK"]
+ },
+ "normalization":"FTSE Belgium/Luxembourg composite label treated as BE bucket; country eligibility, not holdings/issuer overlap. Vietnam phased 10% implementation initially. No inference of actual security weight.",
+ "KoreaFundPct":{"FTSE_DM":"2.56","MSCI_EM":"18.44"},
+ "emCountryPct":{"MSCI_EM":{"TW":"27.48","CN":"19.36","IN":"14.22","KR":"18.44","GR":"0.62"},"FTSE_EM":{"TW":"37.29","CN":"24.21","IN":"16.56"}},
+ "emTSMCPct":{"MSCI_EM":"15.02204","FTSE_EM":"18.74440"},
+ "emStocks":{"MSCI_EM":1137,"FTSE_EM":3622},
+ "ESGEMInception":"2020-06-09"
+}
