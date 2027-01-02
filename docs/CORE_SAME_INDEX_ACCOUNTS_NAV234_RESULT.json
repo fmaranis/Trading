@@ -1,0 +1,77 @@
+{
+  "blackrock": {
+    "TER_pct": 0.01,
+    "agent_fee_share": 0.375,
+    "benchmark_pct": 27.49,
+    "closing_assets": 29913857,
+    "currency": "USD thousands",
+    "gross_tracking_difference_pp": 0.12,
+    "identifiable_transactions_bp_endpoint_mean_assets": 0.604731462946564,
+    "identified_transaction_cost": 1650,
+    "lending_bp_endpoint_mean_assets": 1.5415154746383322,
+    "net_lending": 4206,
+    "net_minus_identifiable_transactions_bp_endpoint_mean_assets": 0.9367840116917682,
+    "opening_assets": 24655819,
+    "period": "2025-06-01/2026-05-31",
+    "realised_tracking_error_pct": 0.03,
+    "usd_flexible_return_pct": 27.6
+  },
+  "checks": 100,
+  "limitations": [
+    "Different fiscal dates; no aligned fund-level attribution.",
+    "Endpoint mean assets is a rough scale, not daily average or contribution to return.",
+    "Portfolio-level USD lending and trading, not S/D/EUR share class expenses.",
+    "Actual NAV already contains these amounts; no double deduction or future guarantee.",
+    "Institutional Plus access not verified at broker."
+  ],
+  "motor_changed": false,
+  "orders": 0,
+  "sources": {
+    "br": [
+      "5aecd9499778c80983116e5d8d6ba71f665781ba3cbf8e765c2e2ab3f3c70266",
+      "https://www.blackrock.com/gls-download/literature/annual-report/blackrock-index-selection-may-annual-gb-2026.pdf"
+    ],
+    "vg": [
+      "e02493d9235ccc0eddc3f51304d0cbbc440cb024413e27870392a77061834d7d",
+      "https://fund-docs.vanguard.com/AReportEN.pdf"
+    ],
+    "vg-semi": [
+      "f2c447a03dd49a62e5afe3081615bff5d5ad7303b3936faf8bd5baf75092ec6b",
+      "https://fund-docs.vanguard.com/SAReportEN.pdf"
+    ]
+  },
+  "status": "DIAGNOSTIC_ONLY",
+  "vanguard": {
+    "benchmark_pct": [
+      6.77,
+      13.07,
+      11.3
+    ],
+    "class_eur_acc_pct": [
+      6.65,
+      12.98,
+      11.19
+    ],
+    "closing_assets": 23690362008,
+    "currency": "USD",
+    "identifiable_transactions_bp_endpoint_mean_assets": 0.42557238765509997,
+    "identified_transaction_cost": 932267,
+    "institutional_plus_eur_acc_pct": [
+      6.73,
+      13.06,
+      11.28
+    ],
+    "institutional_plus_isin": "IE00BFPM9N11",
+    "lending_bp_endpoint_mean_assets": 1.1707635536835175,
+    "net_lending": 2564697,
+    "net_minus_identifiable_transactions_bp_endpoint_mean_assets": 0.7451911660284176,
+    "opening_assets": 20122019953,
+    "period": "2025-01-01/2025-12-31"
+  },
+  "vanguard_interim": {
+    "benchmark_pct": 9.69,
+    "period_end": "2026-06-30",
+    "tracking_error_pct": 0.035,
+    "usd_return_pct": 9.65
+  }
+}
