@@ -1,0 +1,20 @@
+{
+  "scope": "SYNTHETIC_TAX_TIMING_NOT_PERSONAL_ADVICE",
+  "nav220ResultSHA256": "94299af8e2943cd4bcf5008f73956ff38bc9c79ffa78475d8a50bc3b1104df9c",
+  "startMarketValueEUR": "10000",
+  "initialTaxBasisEUR": ["8000","10000","12000"],
+  "months": 36,
+  "flatHypotheticalRates": ["0","0.19","0.25","0.30"],
+  "realizationsIncludingTerminal": [1,3,6,12,36],
+  "paths": {
+    "steady": [["1.006",36]],
+    "upThenDown": [["1.04",18],["0.98",18]],
+    "downThenUp": [["0.98",18],["1.04",18]],
+    "alternating": [["1.04",1],["0.98",1]],
+    "decline": [["0.98",36]]
+  },
+  "repeatAlternating": 18,
+  "lossPolicies": ["NO_OFFSET", "HYPOTHETICAL_FORWARD_CARRY_WITHIN_PATH"],
+  "threshold": "For steady path and matching start market value/basis, compare taxable periodic reinvestment to deferred same original path after terminal sale. Find smallest extra monthly gross factor at which taxable wealth reaches deferred; express annual additional growth in percentage points, not predictions.",
+  "assumptions": "Hypothetical flat rates not actual Spanish brackets. Immediate tax debited from proceeds independent of actual payment date, no external cash, no fees, no market gaps, entire holding switched or sold, no refunds, no use of losses outside this path, no tax on deferred transfers when actually eligible, original basis retained until terminal liquidation. No operations or engine activation."
+}
